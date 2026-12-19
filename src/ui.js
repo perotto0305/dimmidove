@@ -42,10 +42,12 @@
   // ---------- navigazione a schede
   function show(view) {
     if (document.body.classList.contains("wiz") && view !== "v-profile") return;
+    closeZone(); closePsheet();
     state.view = view;
     document.body.dataset.view = view;
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view));
     document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
+    setHeader();
     if (view === "v-map") { setHdr(); drawMap(); }
     if (view === "v-time" && typeof renderTime === "function") renderTime();
     save();
@@ -504,35 +506,6 @@
     const s = n.safety || 3, col = s <= 2 ? "#b03430" : s === 3 ? "#d99a2b" : "#2f6f5e";
     return `<span class="sbar" role="img" aria-label="${s}/5">${[1, 2, 3, 4, 5].map((k) => `<i${k <= s ? ` style="background:${col}"` : ""}></i>`).join("")}</span>`;
   }
-  function zoneHTML(x, rank, maxT, compact) {
-    const w = (v) => Math.max(0, v / maxT * 100).toFixed(1) + "%";
-    const why = x.why || M.explain(x, state.result.ref);
-    const src = cityKey === "newyork" ? L("dati NYPD", "NYPD data") : L("stima", "estimate");
-    const head = `<div class="zhead">${rank ? `<span class="n">${rank}</span>` : ""}<h3>${esc(x.nil.name)}</h3><div class="ztot"><b>${M.fmtEur(x.total)}</b><span>${L("/mese", "/month")}</span></div></div>` +
-      `<div class="stack" title="${L("casa · tempo · trasporti", "housing · time · transport")}"><span style="width:${w(x.housing)};background:#2f6f5e"></span>` +
-      `<span style="width:${w(x.timeCost)};background:#e0a43a"></span><span style="width:${w(x.transport)};background:#3f8fa8"></span></div>` +
-      `<div class="zmeta"><span>${L("Casa", "Housing")} <b>${M.fmtEur(x.housing)}</b></span><span>${L("Tempo", "Time")} <b>${M.fmtH(x.hours)}</b></span><span>${L("Sicurezza", "Safety")} ${safetyHTML(x.nil)}</span></div>` +
-      (x.overBudget ? `<p class="est">${L("Fuori budget: la casa costa", "Over budget: housing costs")} ${M.fmtEur(x.housing)}.</p>` : "") +
-      (x.excluded ? `<p class="est">${L("Esclusa dalla classifica", "Excluded from the ranking")}: ${exclText(x.excluded)}.</p>` : "");
-    const body =
-      `<div class="kv"><span><i class="dot" style="background:#2f6f5e"></i>${L("Casa", "Housing")} <b>${M.fmtEur(x.housing)}</b></span>` +
-      `<span><i class="dot" style="background:#e0a43a"></i>${L("Tempo", "Time")} <b>${M.fmtH(x.hours)}</b> = <b>${M.fmtEur(x.timeCost)}</b></span>` +
-      `<span><i class="dot" style="background:#3f8fa8"></i>${L("Trasporti", "Transport")} <b>${M.fmtEur(x.transport)}</b>${x.usePass ? L(" (abb.)", " (pass)") : ""}</span>` +
-      `<span>${L("Preferenze", "Preferences")} <b>${M.fmtEur(-x.prefBonus)}</b></span>` +
-      `<span>${L("Sicurezza", "Safety")} ${safetyHTML(x.nil)} <span class="small">${src}</span></span></div>` +
-      `<p class="small" style="margin:8px 0 0">${L("Affitto stimato", "Estimated rent")} ${(+x.nil.rentSqm).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 })} ${C.currency}/m² · ${(() => { const m = M.nearestMetro(x.nil, state.result.params); return m ? L("{w} {name} a ~{min} min a piedi", undefined, { w: cloc() ? cloc().station : C.stationWord, name: esc(m.name), min: m.min }) : ""; })()}</p>` +
-      (x.trips.some((t) => t.facility) ? `<div class="sportbox">${x.trips.filter((t) => t.facility).map((t) =>
-        `<div><b>${esc(t.label)}</b>: ${esc(facText(t.facility))} <span class="small">· ${t.oneWayMin} min ${esc(modeShort(t.mode))}</span></div>`).join("")}</div>` : "") +
-      `<ul class="why">${why.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` +
-      (x.trips.length ? `<details class="trips"${state.route && state.route.z === x.nil.id ? " open" : ""}><summary>${L("Tragitti", "Trips")}</summary><table><tr><th>${L("Luogo", "Place")}</th><th>${L("Mezzo", "Mode")}</th><th>${L("Andata", "One way")}</th><th>${L("Volte", "Times")}</th></tr>` +
-      x.trips.map((t, ti) => `<tr><td>${esc(t.label)}${t.facility ? `<br><span class="small">${esc(facText(t.facility))}</span>` : ""}</td><td>${esc(modeText(t.mode))}${t.dest ? `<br><button class="routebtn${state.route && state.route.z === x.nil.id && state.route.t === ti ? " on" : ""}" data-route="${x.nil.id}:${ti}">${L("Mostra tragitto")}</button>` : ""}</td><td>${t.oneWayMin} min</td><td>${t.perMonth}</td></tr>`).join("") +
-      `</table></details>` : "") +
-      `<p style="margin:10px 0 0"><button class="avoid ghost" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più questa zona", "Stop avoiding this zone") : L("Evita questa zona", "Avoid this zone")}</button></p>`;
-    if (!compact) return head + body;
-    const open = state.route && state.route.z === x.nil.id;
-    return head + `<details class="more"${open ? " open" : ""}><summary>${L("Dettagli")}</summary>${body}</details>`;
-  }
-  function maxTotal() { const r = state.result; return r.top.length ? Math.max(...r.top.map((x) => x.housing + x.timeCost + x.transport)) : 1; }
 
   // ---------- tragitto sulla mappa
   const routeCache = {};
@@ -627,6 +600,7 @@
     const box = $("routeInfo"); if (!box) return;
     const html = routeText();
     box.style.display = html ? "block" : "none";
+    document.body.classList.toggle("routeon", !!html);
     box.innerHTML = html ? `<div>${html}</div><button id="routeOff">${L("Nascondi tragitto")}</button>` : "";
     const b = $("routeOff"); if (b) b.onclick = () => { state.route = null; renderRouteInfo(); drawMap(); renderResults(); renderSheet(); };
     syncSheet();
@@ -790,7 +764,7 @@
   $("layersBtn").onclick = (e) => { e.stopPropagation(); $("layers").classList.toggle("open"); };
   cv.addEventListener("pointerdown", () => $("layers").classList.remove("open"));
   function setHdr() { document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px"); }
-  window.addEventListener("resize", () => { setHdr(); if (state.view === "v-map") drawMap(); });
+  window.addEventListener("resize", () => { setHeader(); setHdr(); if (state.view === "v-map") drawMap(); });
   // ---------- menu a scelta come pulsanti (i <select> restano nascosti e tengono il valore)
   function syncSegs() {
     document.querySelectorAll("select.seg").forEach((s) => {
@@ -805,17 +779,6 @@
       }
       box.innerHTML = [...s.options].map((o) => `<button type="button" role="radio" aria-checked="${o.value === s.value}"${o.value === s.value ? ' class="on"' : ""} data-v="${o.value}">${esc(o.text)}</button>`).join("");
     });
-  }
-  function renderResults() {
-    const r = state.result, box = $("results");
-    const hint = state.trips.some((t) => t.perMonth > 0) ? "" :
-      `<p class="est" style="font-size:14px;margin:0 0 10px">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo l'affitto. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).", "You haven't added any places yet: the ranking only looks at rent. Add in Profile where you usually go (work, sport, family…).")}</p>`;
-    if (!r.top.length) { box.innerHTML = "<p>" + L("Nessuna zona rientra nel budget. Prova ad alzarlo o a ridurre i metri quadri.", "No zone fits the budget. Try raising it or reducing the square metres.") + "</p>"; return; }
-    const mt = maxTotal();
-    box.innerHTML = hint + r.top.map((x, i) => `<div class="res" data-id="${x.nil.id}">${zoneHTML(x, i + 1, mt, true)}</div>`).join("") +
-      `<p class="small">${L("{n} zone su {m} rientrano nel budget. Barra: verde casa, arancio tempo, blu trasporti.", undefined, { n: r.eligible.length, m: r.all.length })}</p>` +
-      `<p style="margin:12px 0 0"><button class="pri" id="shareBtn">${L("Condividi il risultato")}</button> <button id="wizAgain">${L("Rifai il percorso guidato")}</button></p>`;
-    // (i pulsanti sono gestiti dal listener delegato qui sotto: la lista si ridisegna quando un campo perde il focus)
   }
   // se un campo perde il focus la lista si ridisegna tra pressione e rilascio: il click andrebbe perso, quindi si gestisce anche pointerup
   let pendBtn = null;
@@ -866,15 +829,189 @@
       ov.querySelector("#shCopy").onclick = (e) => { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { e.target.textContent = "✓"; }).catch(() => { e.target.textContent = text; }); };
     }, "image/png");
   }
+  // ---------- testata a fascia: titolo per scheda
+  const nPlaces = () => state.trips.filter((t) => t.perMonth > 0).length;
+  function setHeader() {
+    const v = state.view || "v-zones", n = nPlaces(), desk = matchMedia("(min-width:1100px)").matches;
+    const kick = cname() + (n ? " · " + (n === 1 ? L("1 luogo") : L("{n} luoghi", undefined, { n: n })) : "");
+    let t = "", s = "";
+    if (desk) { t = L("Dove vivere a") + " " + cname(); $("hK").textContent = "Dimmi Dove · " + kick; }
+    else {
+      $("hK").textContent = kick;
+      if (v === "v-zones") { t = L("La tua zona migliore"); s = (+$("sqm").value || 50) + " m² · " + L("budget") + " " + M.fmtEur(+$("budget").value || 0); }
+      else if (v === "v-profile") { t = L("Il tuo profilo"); s = L("Tocca una voce per cambiarla: la classifica si aggiorna subito."); }
+      else if (v === "v-map") t = L("Mappa");
+      else if (v === "v-time") { t = L("Il tuo mese in viaggio"); s = L("Quanto tempo passi sui mezzi ogni mese"); }
+      else if (v === "v-ad") { t = L("Valuta un annuncio"); s = L("Scopri se fa per te e quanto costa davvero"); }
+    }
+    $("hT").textContent = t; $("hS").textContent = s;
+    $("msq").placeholder = L("Cerca un quartiere");
+    if (v === "v-map") setHdr();
+  }
+  // ---------- pezzi comuni: costo spiegato, numeri chiave, icone dei mezzi
+  const COLS = { casa: "#2f6f5e", tempo: "#e0a43a", trasp: "#3f8fa8", pref: "#c9b89c" };
+  function costHTML(x) {
+    const parts = [[x.housing, COLS.casa], [x.timeCost, COLS.tempo], [x.transport, COLS.trasp]];
+    const tot = parts.reduce((a, p) => a + Math.max(0, p[0]), 0) || 1;
+    return `<div class="cbar">${parts.map((p) => `<span style="width:${(Math.max(0, p[0]) / tot * 100).toFixed(1)}%;background:${p[1]}"></span>`).join("")}</div>` +
+      `<div class="cleg"><div><i style="background:${COLS.casa}"></i>${L("Casa")}<b>${M.fmtEur(x.housing)}</b></div><div><i style="background:${COLS.tempo}"></i>${L("Tempo")}<b>${M.fmtEur(x.timeCost)}</b></div>` +
+      `<div><i style="background:${COLS.trasp}"></i>${L("Trasporti")}<b>${M.fmtEur(x.transport)}</b></div><div><i style="background:${COLS.pref}"></i>${L("Preferenze")}<b>${M.fmtEur(-x.prefBonus)}</b></div></div>`;
+  }
+  const hoursTxt = (h) => (h >= 10 ? Math.round(h) + " h" : M.fmtH(h));
+  function factsHTML(x) {
+    const tr = x.trips.filter((t) => t.perMonth > 0); if (!tr.length) return "";
+    const f = [[hoursTxt(x.hours), L("al mese") + "<br>" + L("sui mezzi")]];
+    const byF = tr.slice().sort((a, b) => b.perMonth - a.perMonth), pick = [byF[0]];
+    const two = tr.find((t) => t.facility && t !== byF[0]) || byF[1]; if (two) pick.push(two);
+    pick.forEach((t) => f.push([t.oneWayMin + " min", esc(modeShort(t.mode)) + "<br>" + esc(t.label)]));
+    return `<div class="facts">${f.map((q) => `<div class="fact"><b>${q[0]}</b><span>${q[1]}</span></div>`).join("")}</div>`;
+  }
+  const TRIP_ICO = {
+    metro: '<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 11h14M8.5 21l1.5-4M15.5 21 14 17"/>',
+    bus: '<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 10h16M7.5 21v-3M16.5 21v-3"/>',
+    walk: '<circle cx="13" cy="4.5" r="2"/><path d="m9 21 3-7 3 3v4M7 12l3-4h4l2 4"/>',
+    bike: '<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="m6 16 4-7h5l3 7M10 9 9 6h3"/>',
+    car: '<path d="M4 16v-4l2-5h12l2 5v4z"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/>',
+    sport: '<circle cx="12" cy="12" r="8.5"/><path d="M5 7c4 2 4 8 0 10M19 7c-4 2-4 8 0 10"/>',
+    pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'
+  };
+  const icoHTML = (k, col) => `<span class="tic" style="background:color-mix(in srgb,${col} 16%,var(--card));color:${col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TRIP_ICO[k]}</svg></span>`;
+  const LINE_FALLBACK = { "1": "#e2231a", "2": "#00a650", "3": "#fcbe00", "4": "#0072bc", "5": "#9b8ac4" };
+  const lineCol = (ln) => (C.metro.colors || LINE_FALLBACK)[ln] || "#2c2218";
+  // ---------- scheda Zone: la migliore in evidenza, le altre in elenco
+  function renderResults() {
+    const r = state.result, box = $("results");
+    const noPlaces = !nPlaces();
+    if (!r.top.length) { box.innerHTML = `<div class="hero"><span class="badge off">${L("Nessuna zona nel budget")}</span><p style="margin:12px 0 0">${L("Nessuna zona rientra nel budget. Prova ad alzarlo o a ridurre i metri quadri.")}</p></div>`; return; }
+    const b = r.top[0];
+    box.innerHTML = `<div class="hero"><span class="badge">★ ${L("1ª di {n} zone nel budget", undefined, { n: r.eligible.length })}</span>` +
+      `<div class="zn">${esc(b.nil.name)}</div><div class="price">${M.fmtEur(b.total)}<small>${L("al mese, tutto compreso")}</small></div>` +
+      costHTML(b) + factsHTML(b) +
+      (noPlaces ? `<p class="hint">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo l'affitto. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).")}</p>` : "") +
+      `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-zmap="${b.nil.id}">${L("Sulla mappa")}</button></div></div>` +
+      (r.top.length > 1 ? `<div class="sh">${L("Le alternative")}</div><div class="list">` + r.top.slice(1).map((x, i) =>
+        `<button class="li" data-zdet="${x.nil.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(x.nil.name)}<small>${L("Casa")} ${M.fmtEur(x.housing)}${x.hours > 0 ? " · " + M.fmtH(x.hours) : ""}</small></span>` +
+        `<span class="pr">${M.fmtEur(x.total)}<small>+${M.fmtEur(Math.max(0, x.total - b.total))}</small></span><i class="chev"></i></button>`).join("") + `</div>` : "") +
+      `<p class="small zfoot">${L("{n} zone su {m} rientrano nel budget.", undefined, { n: r.eligible.length, m: r.all.length })}</p>` +
+      `<div class="zactions"><button class="pri" id="shareBtn">${L("Condividi il risultato")}</button><button id="wizAgain">${L("Rifai il percorso guidato")}</button></div>`;
+  }
+  // ---------- pagina di una zona
+  function zoneDetailHTML(x) {
+    const r = state.result, pos = r.eligible.indexOf(x) + 1, why = x.why || M.explain(x, r.ref);
+    const kick = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª di {n} zone nel budget", undefined, { pos: pos, n: r.eligible.length });
+    const src = cityKey === "newyork" ? L("dati NYPD") : L("stima");
+    const MSt = C.metro.stations;
+    const trips = x.trips.map((t, ti) => {
+      if (!(t.perMonth > 0)) return "";
+      const c = modeCat(t.mode), mp = t.route && c === "metro" && metroPath(t.route.fi, t.route.ti);
+      let sub = mp ? mp.map((sg) => `<span class="lnc" style="background:${lineCol(sg.ln)}">${esc(lineName(sg.ln))}</span>`).join("") + "→ " + esc(MSt[t.route.ti].n) : esc(modeShort(t.mode));
+      if (t.facility) sub = esc(facText(t.facility)) + " · " + sub;
+      sub += " · " + L("{n} volte", undefined, { n: t.perMonth });
+      const tag = t.dest ? `button class="trow" data-route="${x.nil.id}:${ti}"` : `div class="trow"`;
+      return `<${tag}>${icoHTML(t.facility ? "sport" : c, MODE_META[c][1])}<span class="nm">${esc(t.label)}<small>${sub}</small></span><span class="t">${t.oneWayMin} min<small>${L("andata")}</small></span>${t.dest ? '<i class="chev"></i>' : ""}</${t.dest ? "button" : "div"}>`;
+    }).join("");
+    const st = M.nearestMetro(x.nil, r.params);
+    return `<div class="zwrap"><div class="zband"><button class="zback"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>${L("Indietro")}</button>` +
+      `<span class="hk">${esc(kick)}</span><h1>${esc(x.nil.name)}</h1><p class="zsub">${L("Sicurezza")} ${safetyHTML(x.nil)} <span style="opacity:.75">(${src})</span></p></div><div class="zin">` +
+      `<div class="hero"><div class="price">${M.fmtEur(x.total)}<small>${L("al mese, tutto compreso")}</small></div>${costHTML(x)}` +
+      (x.overBudget ? `<p class="hint">${L("Fuori budget: la casa costa")} ${M.fmtEur(x.housing)}.</p>` : "") +
+      (x.excluded ? `<p class="hint">${L("Esclusa dalla classifica")}: ${esc(exclText(x.excluded))}.</p>` : "") + `</div>` +
+      (trips ? `<div class="sh">${L("I tuoi tragitti")}</div><div class="list">${trips}</div>` : "") +
+      (why.length ? `<div class="sh">${pos === 1 ? L("Perché è prima") : L("Perché questa zona")}</div><div class="list whyl">${why.map((l) => `<div><i>✓</i><span>${esc(l)}</span></div>`).join("")}</div>` : "") +
+      `<p class="znote">${L("Affitto stimato")} ${(+x.nil.rentSqm).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 })} ${C.currency}/m²${st ? " · " + L("{w} {name} a ~{min} min a piedi", undefined, { w: cloc() ? cloc().station : C.stationWord, name: esc(st.name), min: st.min }) : ""}</p>` +
+      `<div class="btns"><button class="btn1" data-zmap="${x.nil.id}">${L("Mostra sulla mappa")}</button></div>` +
+      `<button class="zavoid" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più questa zona") : L("Evita questa zona")}</button></div></div>`;
+  }
+  function openZone(id) {
+    const x = byNil(id); if (!x) return;
+    state.zdet = id;
+    let ov = $("zdet");
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "zdet"; ov.setAttribute("data-noi18n", ""); document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".zback")) closeZone(); });
+      ov.scrollTop = 0;
+    }
+    ov.innerHTML = zoneDetailHTML(x);
+  }
+  function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeZone(); closePsheet(); } });
+  // ---------- mappa: centra una zona e la apre nel pannello
+  function focusZone(id) {
+    state.selected = id; renderSheet();
+    const n = C.nils.find((q) => q.id === id);
+    if (n && W) { const p = proj(n.lat, n.lon); OX += W / 2 - p[0]; OY += (mapFull() ? H * 0.3 : H / 2) - p[1]; }
+    drawMap();
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-zdet],[data-zmap],[data-zsel]"); if (!t) return;
+    if (t.dataset.zdet) { openZone(+t.dataset.zdet); return; }
+    if (t.dataset.zmap) { const id = +t.dataset.zmap; state.route = null; renderRouteInfo(); show("v-map"); resize(); fitView(); focusZone(id); window.scrollTo(0, 0); return; }
+    if (t.dataset.zsel) focusZone(+t.dataset.zsel);
+  });
   function renderSheet() {
-    const box = $("sheet"), x = state.selected != null && byNil(state.selected);
-    if (!x) { box.innerHTML = ""; syncSheet(); return; }
-    const rank = state.result.top.indexOf(x) + 1;
-    const pos = state.result.eligible.indexOf(x) + 1;
-    box.innerHTML = zoneHTML(x, rank || 0, Math.max(maxTotal(), x.housing + x.timeCost + x.transport)) +
-      (pos > 5 ? `<p class="small">${L("{pos}ª su {n} zone nel budget.", undefined, { pos: pos, n: state.result.eligible.length })}</p>` : "");
+    const box = $("sheet"), r = state.result; if (!r) return;
+    const x = state.selected != null && byNil(state.selected);
+    $("msheet").classList.toggle("sel", !!x || !!routeData());
+    if (!x) {
+      const b = r.top[0];
+      if (!b) { box.innerHTML = `<p class="small" style="margin:6px 0">${L("Nessuna zona nel budget")}</p>`; syncSheet(); return; }
+      box.innerHTML = `<button class="peek" data-zdet="${b.nil.id}"><span class="rk one">1</span><span class="nm">${esc(b.nil.name)}<small>${b.hours > 0 ? hoursTxt(b.hours) + " " + L("al mese sui mezzi") + " · " : ""}${L("Casa")} ${M.fmtEur(b.housing)}</small></span><span class="pr">${M.fmtEur(b.total)}<small>${L("al mese")}</small></span></button>` +
+        (r.top.length > 1 ? `<div class="pchips">${r.top.slice(1, 5).map((q, i) => `<button class="pchip" data-zsel="${q.nil.id}">${i + 2} · ${esc(q.nil.name)}<b>${M.fmtEur(q.total)}</b></button>`).join("")}</div>` : "");
+      syncSheet(); return;
+    }
+    const rank = r.top.indexOf(x) + 1, pos = r.eligible.indexOf(x) + 1;
+    const status = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª su {n} zone nel budget.", undefined, { pos: pos, n: r.eligible.length }).replace(/\.$/, "");
+    box.innerHTML = `<div class="peek"><span class="rk${rank === 1 ? " one" : ""}">${pos || "·"}</span><span class="nm">${esc(x.nil.name)}<small>${esc(status)}</small></span><span class="pr">${M.fmtEur(x.total)}<small>${L("al mese")}</small></span></div>` +
+      `<div class="smeta"><span>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span>${x.hours > 0 ? `<span>${L("Tempo")} <b>${M.fmtH(x.hours)}</b></span>` : ""}<span>${L("Sicurezza")} ${safetyHTML(x.nil)}</span></div>` +
+      `<div class="btns"><button class="btn1" data-zdet="${x.nil.id}">${L("Dettagli")}</button><button class="btn2" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più") : L("Evita")}</button></div>`;
     syncSheet();
   }
+  // ricerca di un quartiere sulla mappa
+  $("msq").addEventListener("input", () => {
+    const q = noAcc($("msq").value.trim()), out = $("msres");
+    if (q.length < 2) { out.innerHTML = ""; return; }
+    out.innerHTML = C.nils.filter((n) => noAcc(n.name).includes(q)).slice(0, 6).map((n) => `<button type="button" data-zsel="${n.id}">${esc(n.name)}</button>`).join("");
+  });
+  $("msres").addEventListener("click", () => { $("msq").value = ""; $("msres").innerHTML = ""; $("msq").blur(); });
+  // ---------- profilo in stile Impostazioni: riepilogo e pannelli dal basso
+  function renderPsum() {
+    const box = $("psum"); if (!box) return;
+    const ot = (id) => { const s = $(id), o = s.options[s.selectedIndex]; return o ? o.text : ""; };
+    const row = (k, label, val) => `<button class="prow" data-psheet="${k}"><span class="k">${label}</span><b>${val}</b><i class="chev"></i></button>`;
+    const modes = [["m_metro", "Metro"], ["m_bus", "Bus/tram"], ["m_walk", "A piedi"], ["m_bike", "Bici"], ["m_car", "Auto"]].filter((m) => $(m[0]).checked).map((m) => L(m[1])).join(", ");
+    const placeOf = (t) => (typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) + " · " + L("il centro più vicino") : L("Punto sulla mappa"));
+    const safe = ot("p_safe") + ($("safe_excl").checked ? " · " + L("escluse le meno sicure") : "");
+    box.innerHTML =
+      `<div class="list"><div class="lh">${L("Casa")}</div>` +
+      row(0, L("Metri quadri"), (+$("sqm").value || 50) + " m²") + row(0, L("Budget"), M.fmtEur(+$("budget").value || 0) + L("/mese")) +
+      row(0, L("Tempo sui mezzi"), esc(ot("vot").split(/[,(]/)[0].trim())) + row(0, L("Come ti sposti"), esc(modes)) + `</div>` +
+      `<div class="list"><div class="lh">${L("I tuoi luoghi")}</div>` +
+      state.trips.map((t) => { const sp = typeof t.place === "object" && t.place.sport;
+        return `<button class="prow" data-psheet="1">${icoHTML(sp ? "sport" : "pin", sp ? "#3f8fa8" : "var(--acc)")}<span class="nm">${esc(labelOf(t))}<small>${esc(placeOf(t))}</small></span><span class="cnt">${t.perMonth}<small>${L("volte/mese")}</small></span><i class="chev"></i></button>`; }).join("") +
+      `<button class="prow add" data-psheet="1" data-padd="1">+ ${L("Aggiungi un luogo")}</button></div>` +
+      `<div class="list"><div class="lh">${L("Cosa conta")}</div>` +
+      row(2, L("Verde e parchi"), esc(ot("p_green"))) + row(2, L("Vita serale"), esc(ot("p_night"))) + row(2, L("Quiete"), esc(ot("p_quiet"))) + row(2, L("Sicurezza"), esc(safe)) +
+      (state.avoid.length ? row(2, L("Zone che hai escluso"), state.avoid.length) : "") + row(2, L("Parametri avanzati"), "") + `</div>` +
+      `<p class="pnote">${L("Le modifiche si salvano su questo dispositivo.")}</p>`;
+  }
+  let psh = null;
+  function openPsheet(k, add) {
+    closePsheet();
+    const card = wizCards()[k]; if (!card) return;
+    const ph = document.createComment("psheet"); card.before(ph);
+    const ov = document.createElement("div"); ov.id = "psheet";
+    ov.innerHTML = `<div class="pin"><span class="grab"></span><div class="phd" data-noi18n><b>${esc(card.querySelector("h2").textContent)}</b><button type="button" id="psDone">${L("Fatto")}</button></div></div>`;
+    ov.querySelector(".pin").appendChild(card);
+    document.body.appendChild(ov);
+    psh = { card: card, ph: ph, ov: ov };
+    ov.addEventListener("click", (e) => { if (e.target === ov || e.target.id === "psDone") closePsheet(); });
+    if (add) { $("addTrip").click(); setTimeout(() => { const ins = card.querySelectorAll('#trips input[data-k="label"]'); if (ins.length) ins[ins.length - 1].scrollIntoView({ block: "center" }); }, 50); }
+  }
+  function closePsheet() { if (!psh) return; psh.ph.replaceWith(psh.card); psh.ov.remove(); psh = null; renderPsum(); }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-psheet]"); if (!t) return;
+    openPsheet(+t.dataset.psheet, !!t.dataset.padd);
+  });
   function renderBest() {
     const b = state.result.top[0];
     $("best").innerHTML = b ? `${L("Migliore per te", "Best for you")}<b>${esc(b.nil.name)}</b>${M.fmtEur(b.total)}${L("/mese", "/month")}` : L("Nessuna zona nel budget", "No zone within budget");
@@ -896,7 +1033,9 @@
     const prof = readProfile();
     if (!Object.values(prof.modes).some(Boolean)) { $("m_metro").checked = true; $("m_bus").checked = true; prof.modes.metro = prof.modes.bus = true; }
     state.result = M.rank(prof, C.nils, readParams(), C.places, C.sports);
-    renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); renderTime(); evalAd(); syncSegs(); drawMap(); save();
+    renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); renderTime(); evalAd(); syncSegs(); setHeader(); renderPsum();
+    if (state.zdet != null) { if (byNil(state.zdet)) openZone(state.zdet); else closeZone(); }
+    drawMap(); save();
     window.claude?.hot?.snapshot?.(snapshot);
   }
   // se il campo perde il focus perché si sta premendo un pulsante, il ridisegno aspetta il rilascio (altrimenti il click si perde)
@@ -904,7 +1043,7 @@
   document.addEventListener("pointerdown", () => { ptrDown = true; }, true);
   document.addEventListener("pointerup", () => { ptrDown = false; if (updLater) setTimeout(() => { if (updLater) { updLater = false; update(); } }, 150); }, true);
   document.addEventListener("pointercancel", () => { ptrDown = false; }, true);
-  ["input", "change"].forEach((ev) => document.querySelector("main").addEventListener(ev, (e) => {
+  ["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => {
     if (!FIELDS.includes(e.target.id)) return;
     if (ptrDown && ev === "change") { updLater = true; return; }
     update();
@@ -1195,9 +1334,9 @@
     let seen = true; try { seen = !!localStorage.getItem(WIZ_KEY); } catch (e) { /* niente storage */ }
     if (!seen) startWizard();
     showSplash(() => {});
-    const home = document.querySelector("header .logo"), ttl = document.querySelector("header h1");
-    [home, ttl && ttl.firstChild].forEach((el) => { if (el && el.parentNode) el.parentNode.style.cursor = "pointer"; });
-    [home, document.querySelector("header h1")].forEach((el) => { if (el) { el.addEventListener("click", (e) => { if (e.target.closest("select")) return; if (document.getElementById("splash") || document.getElementById("cpick")) return; $("reset").onclick(); showSplash(() => {}, true); }); el.setAttribute("role", "button"); } });
+    const home = document.querySelector("header .logo");
+    home.setAttribute("role", "button"); home.setAttribute("aria-label", "Dimmi Dove");
+    home.addEventListener("click", () => { if (document.getElementById("splash") || document.getElementById("cpick")) return; $("reset").onclick(); showSplash(() => {}, true); });
   }
   if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 

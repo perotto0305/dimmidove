@@ -30,17 +30,7 @@
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,label,summary{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-header{position:sticky;top:0;z-index:5;background:var(--bar);color:#fbf4e8;box-shadow:0 1px 0 rgba(0,0,0,.12);transition:background .4s;padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
-header .logo{width:34px;height:34px;flex:none;cursor:pointer;border-radius:9px;box-shadow:0 0 0 1px rgba(251,240,222,.25)}
-header h1{font-size:19px;line-height:1.05;margin:0;font-weight:800}
-header h1 small{display:block;font-weight:400;font-size:13px;color:#f2dcc4}
 #p_green,#p_night,#p_quiet{padding-left:8px;padding-right:20px;font-size:15px}
-header #lang{width:auto;min-height:0;height:auto;padding:2px 6px;margin:0;font:700 12px system-ui;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.4);border-radius:8px;appearance:none;-webkit-appearance:none;cursor:pointer;flex:none}
-header #lang option{color:#13242e}
-header #city{field-sizing:content;font-size:16px !important;height:auto;min-height:0;line-height:inherit;border-radius:0;box-shadow:none;font-family:inherit;font-weight:700;color:#fff;background:transparent;border:0;padding:0;pointer-events:none;margin:0;width:auto;appearance:none;-webkit-appearance:none;cursor:default;background-image:none}
-header #city option{color:#13242e}
-header .best{margin-left:auto;text-align:right;font-size:13px;line-height:1.2;color:#f2dcc4}
-header .best b{display:block;color:#fff;font-size:16px}
 main{display:grid;gap:14px;padding:14px 14px calc(90px + var(--safe-b));max-width:1500px;margin:0 auto}
 .view{display:none}.view.on{display:block}
 @media(min-width:1100px){
@@ -283,18 +273,156 @@ body.wiz #reset{display:none}
 #finder ul{list-style:none;margin:0;padding:0;text-align:left;display:inline-block}
 #finder li{opacity:.35;margin:8px 0;transition:opacity .4s}#finder li::before{content:"○ ";}#finder li.on{opacity:1}#finder li.on::before{content:"✓ ";font-weight:700}
 @media(prefers-reduced-motion:no-preference){.view.on{animation:fade .18s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}}}
+/* --- ondata 2: testata a fascia (A) e schede --- */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--safe-t);background:var(--bar);z-index:30}
+header{position:relative;z-index:1;background:linear-gradient(165deg,var(--bar),var(--bar2));color:#fbf0de;padding:calc(16px + var(--safe-t)) 20px 66px;transition:background .4s}
+header .logo{position:absolute;right:18px;top:calc(16px + var(--safe-t));width:36px;height:36px;border-radius:10px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.htxt{padding-right:52px}
+.hk{display:block;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.78;padding-top:9px;line-height:18px}
+header h1{margin:6px 0 2px;font-size:29px;line-height:1.12;font-weight:800;letter-spacing:-.01em;color:#fbf0de}
+#hS{margin:0;font-size:14px;opacity:.86;line-height:1.4}#hS:empty{display:none}
+header .best{display:none}
+main{margin-top:-50px;position:relative;z-index:2}
+@media(max-width:1099px){
+  body[data-view=v-map] header{padding-bottom:14px}
+  body[data-view=v-map] header h1{font-size:23px;margin-top:2px}
+  body[data-view=v-map] #hS{display:none}
+  body[data-view=v-map] main{margin-top:0}
+}
+@media(min-width:1100px){
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:12px 24px}
+  header .logo{position:static}
+  .htxt{padding:0}.hk{padding:0;font-size:11px;line-height:14px}
+  header h1{font-size:20px;margin:0}
+  #hS{display:none}
+  header .best{display:block;margin-left:auto;text-align:right;font-size:13px;line-height:1.2;color:#f2dcc4}
+  header .best b{display:block;color:#fff;font-size:16px}
+  main{margin-top:0;padding-top:16px}
+}
+/* riquadro principale e liste */
+.hero{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 10px 30px rgba(60,30,10,.10);margin-bottom:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,#2f6f5e 14%,var(--card));color:light-dark(#2f6f5e,#8fcfb3);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
+.badge.off{background:color-mix(in srgb,#b03430 12%,var(--card));color:light-dark(#8a2622,#f0a39d)}
+.hero .zn{font-size:26px;font-weight:800;margin:10px 0 0;line-height:1.15;letter-spacing:-.01em}
+.hero .price{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+.hero .price small{font-size:14px;font-weight:600;color:var(--mut);margin-left:6px;letter-spacing:0}
+.cbar{display:flex;height:12px;border-radius:8px;overflow:hidden;margin:14px 0 10px;background:var(--line)}.cbar span{display:block}
+.cleg{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:13.5px}.cleg div{display:flex;align-items:center;gap:7px}.cleg i{width:10px;height:10px;border-radius:3px;flex:none}.cleg b{margin-left:auto;font-weight:700}
+.facts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+.fact{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center}.fact b{display:block;font-size:17px;line-height:1.2}.fact span{display:block;font-size:11.5px;color:var(--mut);line-height:1.25;margin-top:3px}
+.btns{display:flex;gap:8px;margin-top:14px}.btns button{flex:1;border-radius:999px;min-height:48px;font-weight:800;border:0;padding:0 10px}
+.btn1{background:var(--bar);color:#fbf0de}
+.btn2{background:color-mix(in srgb,var(--acc) 16%,var(--card));color:light-dark(var(--bar),#fbf0de)}
+.sh{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:22px 6px 8px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:12px}
+.list .lh{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);padding:14px 14px 4px}
+.li,.trow,.prow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;min-height:60px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;font-size:15px}
+.li:last-child,.trow:last-child,.prow:last-child{border-bottom:0}
+button.li:active,button.trow:active,button.prow:active{transform:none;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.rk{flex:none;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--acc) 18%,var(--card));color:light-dark(var(--bar),#fbf0de);font-weight:800;display:grid;place-items:center;font-size:14px}
+.rk.one{background:#2f6f5e;color:#fff}
+.li .nm,.trow .nm,.peek .nm{flex:1;font-weight:700;font-size:16px;line-height:1.25}
+.li .nm small,.trow .nm small,.peek .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--mut);margin-top:2px}
+.li .pr,.peek .pr{text-align:right;font-weight:800;font-size:15px;line-height:1.25;white-space:nowrap}
+.li .pr small{display:block;font-weight:700;font-size:12px;color:light-dark(#b5472a,#f0a07c)}
+.peek .pr{font-size:20px}.peek .pr small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.chev{flex:none;width:8px;height:8px;border-right:2px solid var(--mut);border-top:2px solid var(--mut);transform:rotate(45deg);opacity:.55;margin:0 2px 0 0}
+.zfoot{margin:10px 6px 0}
+.zactions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}.zactions button{border-radius:999px}
+.hint{font-size:14px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+/* pagina della zona */
+#zdet{position:fixed;left:0;right:0;top:0;bottom:calc(61px + var(--safe-b));z-index:5;background:var(--bg);overflow:auto;overscroll-behavior:contain;animation:zdin .22s ease-out}
+@keyframes zdin{from{transform:translateX(24px);opacity:0}}
+#zdet .zband{background:linear-gradient(165deg,var(--bar),var(--bar2));color:#fbf0de;padding:calc(12px + var(--safe-t)) 20px 62px}
+.zback{display:inline-flex;align-items:center;gap:4px;background:rgba(251,240,222,.16);color:#fbf0de;border:0;border-radius:999px;min-height:36px;padding:0 14px 0 8px;font-weight:700;font-size:14px}
+#zdet .hk{padding-top:14px}
+#zdet h1{margin:4px 0 2px;font-size:29px;line-height:1.12;font-weight:800;letter-spacing:-.01em}
+#zdet .zsub{margin:0;font-size:14px;opacity:.92;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#zdet .zin{max-width:560px;margin:-48px auto 0;padding:0 16px 24px}
+#zdet .hero .price{font-size:30px}
+.tic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center}.tic svg{width:20px;height:20px}
+.trow .t{text-align:right;font-weight:800;white-space:nowrap;line-height:1.25}.trow .t small{display:block;font-weight:600;font-size:11.5px;color:var(--mut)}
+.lnc{display:inline-block;padding:0 6px;border-radius:5px;color:#fff;font-size:11px;font-weight:800;margin-right:3px;line-height:17px;vertical-align:1px}
+.whyl{padding:4px 14px}
+.whyl div{display:flex;gap:10px;font-size:14px;padding:9px 0;line-height:1.4;border-bottom:1px solid var(--line)}.whyl div:last-child{border:0}
+.whyl i{color:#2f6f5e;font-style:normal;font-weight:800}
+.znote{font-size:13px;color:var(--mut);margin:4px 6px 12px}
+#zdet .zavoid{display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px}
+@media(min-width:1100px){
+  #zdet{bottom:0;z-index:20;background:rgba(30,20,12,.5);padding:40px 16px}
+  #zdet .zwrap{max-width:560px;margin:0 auto;background:var(--bg);border-radius:24px;overflow:hidden}
+  #zdet .zband{padding-top:16px}
+}
+/* mappa: pannello sempre visibile, ricerca, pulsanti tondi */
+.peek{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:2px 0;min-height:0;text-align:left;color:var(--ink);border-radius:0}
+.peek:active{transform:none}
+.pchips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none}.pchips::-webkit-scrollbar{display:none}
+.pchip{flex:none;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:7px 12px;min-height:0;font-size:12.5px;text-align:left;line-height:1.3;color:var(--mut)}.pchip b{display:block;font-size:14px;color:var(--ink)}
+.smeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:10px 0 0}.smeta b{color:var(--ink)}
+.msheet:not(.sel) .sheet-x{display:none !important}
+.msearch{position:absolute;left:12px;top:12px;right:64px;z-index:4;max-width:420px}
+.msearch input{border-radius:999px;background:var(--card);box-shadow:0 4px 14px rgba(40,20,10,.18);border:0;padding-left:40px;min-height:44px}
+.msearch>svg{position:absolute;left:14px;top:13px;color:var(--mut);pointer-events:none}
+.msres{margin-top:6px;background:var(--card);border-radius:16px;box-shadow:0 8px 24px rgba(40,20,10,.22);overflow:hidden}.msres:empty{display:none}
+.msres button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);background:none;font-size:15px}.msres button:last-child{border:0}
+#banner{z-index:5}
+body[data-view=v-map] #sheet{box-shadow:none}
+body.routeon .msearch,body.routeon .mapwrap .legend{display:none}
+#routeOff{border-radius:999px;margin-top:8px}
+@media(max-width:1099px){
+  body[data-view=v-map] .zoom{right:12px;top:12px;gap:8px}
+  body[data-view=v-map] .zoom button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:0 4px 14px rgba(40,20,10,.2)}
+  body[data-view=v-map] .legend{top:66px;bottom:auto;left:12px}
+  body[data-view=v-map] .msheet{padding:4px 16px 14px;max-height:62%}
+}
+/* profilo in stile Impostazioni */
+#psum{display:none}
+@media(max-width:1099px){
+  body:not(.wiz) #psum{display:block}
+  body:not(.wiz) #v-profile>.card{display:none}
+}
+.prow{min-height:52px}
+.prow .k{flex:1;color:var(--mut)}.prow>b{font-weight:700;text-align:right;max-width:58%}
+.prow .nm{flex:1;font-weight:700;line-height:1.25}.prow .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--mut)}
+.prow .cnt{text-align:right;font-weight:800;line-height:1.2}.prow .cnt small{display:block;font-weight:600;font-size:11px;color:var(--mut)}
+.prow.add{justify-content:center;color:var(--acc);font-weight:800}
+.pnote{font-size:13px;color:var(--mut);margin:0 6px 12px}
+#psheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(30,20,12,.45);animation:psf .2s ease-out}
+#psheet .pin{background:var(--bg);border-radius:22px 22px 0 0;max-height:90vh;overflow:auto;overscroll-behavior:contain;padding:0 14px calc(18px + var(--safe-b));animation:psu .26s ease-out}
+@keyframes psf{from{background:transparent}}@keyframes psu{from{transform:translateY(40%)}}
+#psheet .grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}
+#psheet .phd{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:10px 2px;background:var(--bg)}
+#psheet .phd b{font-size:19px}
+#psheet .phd button{border-radius:999px;background:var(--bar);color:#fbf0de;border:0;font-weight:800;min-height:38px;padding:0 18px}
+#psheet .card{display:block;margin:0 0 6px}
+#psheet .card>h2{display:none}
+#psheet .card details.help>summary{top:10px}
+/* Tempo, Annuncio, barra delle schede */
+@media(max-width:1099px){
+  #v-time .card>h2,#v-ad>.card:first-child>h2,#v-ad>.card:first-child>p.small:first-of-type{display:none}
+  .hero,#v-time>.card,#v-ad>.card,.list{border-radius:22px}
+  #v-time>.card:first-child,#v-ad>.card:first-child{box-shadow:0 10px 30px rgba(60,30,10,.10)}
+}
+.tt b{font-size:40px;letter-spacing:-.02em}
+#ad_text{min-height:96px;font-size:15px;border-radius:14px}
+#ad_read{border-radius:999px;background:var(--bar);color:#fbf0de;border:0;font-weight:800}
+nav.tabs button svg{width:56px;height:30px;padding:3px 16px;border-radius:15px;transition:background .2s}
+nav.tabs button.on svg{background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+nav.tabs button.on{color:light-dark(var(--bar),#fbf0de);font-weight:700}
 </style>
 </head>
 <body>
 <header>
   <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#f3e3c8"/><g stroke="#fff4e4" stroke-width="8"><path d="M70 150c10-50 70-70 110-50 30 15 30 60 5 85-30 30-120 35-115-35z" fill="#5f9b6e"/><path d="M200 96c40-24 100-10 120 28 14 28-6 62-40 66-44 6-90-30-80-94z" fill="#b8c36a"/><path d="M340 120c40-20 100 10 100 60 0 40-40 60-80 50-40-10-50-90-20-110z" fill="#e9b85c"/><path d="M66 250c40-30 110-30 130 10 18 36-10 86-60 90-50 4-100-60-70-100z" fill="#d97b3f"/><path d="M216 232c40-24 100-10 110 36 8 40-30 90-80 86-50-4-70-96-30-122z" fill="#b5472a"/><path d="M350 270c30-20 90-10 98 40 6 40-40 90-90 80-40-8-40-100-8-120z" fill="#8a2f1e"/></g><path d="M256 92c-46 0-80 34-80 78 0 60 80 144 80 144s80-84 80-144c0-44-34-78-80-78z" fill="#2c2218" stroke="#fff4e4" stroke-width="10"/><circle cx="256" cy="166" r="26" fill="#fff4e4"/></svg>
-  <h1>Dimmi Dove<small>Dove vivere a <select id="city" aria-label="Città" tabindex="-1"><option value="milano">Milano</option><option value="barcellona">Barcellona</option><option value="newyork">New York</option></select></small></h1>
+  <div class="htxt" data-noi18n><span class="hk" id="hK"></span><h1 id="hT">Dimmi Dove</h1><p id="hS"></p></div>
+  <select id="city" aria-label="Città" tabindex="-1" hidden><option value="milano">Milano</option><option value="barcellona">Barcellona</option><option value="newyork">New York</option></select>
   <div class="best" id="best"></div>
   <label class="langw" aria-label="Lingua / Language"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="lang" aria-label="Lingua / Language"><option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option></select></label>
 </header>
 
 <main>
   <section class="view" id="v-profile" aria-label="Profilo">
+    <div id="psum" data-noi18n></div>
     <div class="card">
       <h2>Casa e budget</h2>
       <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Serve a confrontare tempo e affitto: più ti pesa, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>.</p></div></details>
@@ -351,7 +479,7 @@ body.wiz #reset{display:none}
   </section>
 
   <section class="view" id="v-map" aria-label="Mappa">
-    <div class="mapwrap"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Ingrandisci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Riduci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="zreset" aria-label="Vista intera" title="Vista intera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="layersBtn" aria-label="Livelli della mappa" title="Livelli della mappa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button></div><div id="banner"></div><div id="tip"></div>
+    <div class="mapwrap"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Ingrandisci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Riduci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="zreset" aria-label="Vista intera" title="Vista intera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="layersBtn" aria-label="Livelli della mappa" title="Livelli della mappa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button></div><div class="msearch" data-noi18n><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="msq" autocomplete="off" enterkeyhint="search"><div class="msres" id="msres"></div></div><div id="banner"></div><div id="tip"></div>
       <div class="legend"><span>meno caro</span><span class="ramp"></span><span>più caro</span></div>
       <div id="layers">
         <label for="map_style">Stile della mappa</label><select id="map_style"><option value="illustrata">Illustrata</option><option value="classica">Classica (OpenStreetMap)</option></select>
@@ -389,7 +517,7 @@ body.wiz #reset{display:none}
   </section>
 
   <section class="view" id="v-zones" aria-label="Zone">
-    <div class="card"><h2>Le zone migliori per te</h2><div id="results"></div></div>
+    <div id="results"></div>
     <div class="card">
       <h2>Da dove vengono i numeri</h2>
       <ul class="small sources" id="sources"></ul>

@@ -275,3 +275,37 @@ Università ||| University ||| Université ||| Universidad
 Sport ||| Sport ||| Sport ||| Deporte
 Amici ||| Friends ||| Amis ||| Amigos
 Aggiungi almeno un luogo per continuare ||| Add at least one place to continue ||| Ajoutez au moins un lieu pour continuer ||| Añade al menos un lugar para continuar
+# --- ondata 2: testata a fascia e schede
+1 luogo ||| 1 place ||| 1 lieu ||| 1 lugar
+{n} luoghi ||| {n} places ||| {n} lieux ||| {n} lugares
+La tua zona migliore ||| Your best area ||| Votre meilleure zone ||| Tu mejor zona
+budget ||| budget ||| budget ||| presupuesto
+Il tuo profilo ||| Your profile ||| Votre profil ||| Tu perfil
+Tocca una voce per cambiarla: la classifica si aggiorna subito. ||| Tap an item to change it: the ranking updates instantly. ||| Touchez une ligne pour la modifier : le classement se met à jour aussitôt. ||| Toca una opción para cambiarla: la clasificación se actualiza al momento.
+Quanto tempo passi sui mezzi ogni mese ||| How much time you spend travelling each month ||| Le temps que vous passez dans les transports chaque mois ||| Cuánto tiempo pasas en transporte cada mes
+Valuta un annuncio ||| Check a listing ||| Évaluer une annonce ||| Evalúa un anuncio
+Scopri se fa per te e quanto costa davvero ||| Find out if it suits you and what it really costs ||| Découvrez s'il vous convient et ce qu'il coûte vraiment ||| Descubre si te conviene y cuánto cuesta de verdad
+sui mezzi ||| travelling ||| en transport ||| en transporte
+al mese sui mezzi ||| a month travelling ||| par mois en transport ||| al mes en transporte
+1ª di {n} zone nel budget ||| #1 of {n} areas in budget ||| 1re sur {n} zones dans le budget ||| 1.ª de {n} zonas en presupuesto
+{pos}ª di {n} zone nel budget ||| #{pos} of {n} areas in budget ||| n°{pos} sur {n} zones dans le budget ||| {pos}.ª de {n} zonas en presupuesto
+Sulla mappa ||| On the map ||| Sur la carte ||| En el mapa
+Le alternative ||| The alternatives ||| Les alternatives ||| Las alternativas
+{n} zone su {m} rientrano nel budget. ||| {n} of {m} areas fit the budget. ||| {n} zones sur {m} rentrent dans le budget. ||| {n} de {m} zonas entran en el presupuesto.
+{n} volte ||| {n} times ||| {n} fois ||| {n} veces
+andata ||| one way ||| aller ||| ida
+I tuoi tragitti ||| Your trips ||| Vos trajets ||| Tus trayectos
+Perché è prima ||| Why it ranks first ||| Pourquoi elle est première ||| Por qué es la primera
+Perché questa zona ||| Why this area ||| Pourquoi cette zone ||| Por qué esta zona
+Mostra sulla mappa ||| Show on the map ||| Afficher sur la carte ||| Mostrar en el mapa
+Non evitare più ||| Stop avoiding ||| Ne plus éviter ||| Dejar de evitar
+Evita ||| Avoid ||| Éviter ||| Evitar
+il centro più vicino ||| the nearest centre ||| le centre le plus proche ||| el centro más cercano
+escluse le meno sicure ||| less safe ones excluded ||| moins sûres exclues ||| excluidas las menos seguras
+Budget ||| Budget ||| Budget ||| Presupuesto
+Tempo sui mezzi ||| Time on transit ||| Temps dans les transports ||| Tiempo en transporte
+volte/mese ||| times/month ||| fois/mois ||| veces/mes
+Cosa conta ||| What matters ||| Ce qui compte ||| Lo que importa
+Le modifiche si salvano su questo dispositivo. ||| Changes are saved on this device. ||| Les modifications sont enregistrées sur cet appareil. ||| Los cambios se guardan en este dispositivo.
+Fatto ||| Done ||| OK ||| Listo
+Cerca un quartiere ||| Search a neighbourhood ||| Chercher un quartier ||| Buscar un barrio
