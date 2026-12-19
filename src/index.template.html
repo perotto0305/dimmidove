@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Dimmi Dove: app per scegliere dove vivere a Milano o Barcellona: classifica i quartieri per costo mensile totale, cioè affitto, tempo di viaggio valorizzato in euro, trasporti e preferenze. Si inseriscono luoghi abituali e frequenze in un profilo, poi si esplorano una mappa colorata e una classifica delle zone con spiegazioni. Interfaccia a schede con barra di navigazione in basso, come un'app per telefono; mappa illustrata o classica.">
 <meta name="theme-color" content="#7d3321">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dimmi Dove">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,8 +28,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,var(--bar),var(--bar2));color:#fbf4e8;box-shadow:0 2px 10px rgba(60,30,10,.25);transition:background .4s;padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
-header .logo{width:30px;height:30px;flex:none;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--bar);color:#fbf4e8;box-shadow:0 1px 0 rgba(0,0,0,.12);transition:background .4s;padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
+header .logo{width:34px;height:34px;flex:none;cursor:pointer;border-radius:9px;box-shadow:0 0 0 1px rgba(251,240,222,.25)}
 header h1{font-size:19px;line-height:1.05;margin:0;font-weight:800}
 header h1 small{display:block;font-weight:400;font-size:13px;color:#f2dcc4}
 #p_green,#p_night,#p_quiet{padding-left:8px;padding-right:20px;font-size:15px}
@@ -100,6 +101,7 @@ nav.tabs button.on{color:var(--acc);font-weight:600}
 #splash .mon{position:absolute;left:50%;bottom:calc(14% + env(safe-area-inset-bottom,0px));width:min(86vw,520px);transform:translate(-50%,40px);opacity:0;transition:transform 1.4s cubic-bezier(.2,.7,.2,1),opacity 1s}
 #splash .sc.on .mon{transform:translate(-50%,0);opacity:1}
 #splash .mon svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 18px rgba(0,0,0,.25))}
+#splash .sp-top p,#splash #spGo .sw{transition:opacity .45s}
 #splash .cn{margin-top:18px;min-height:20px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;font-size:14px;opacity:0;transition:opacity .45s}
 #splash .sp-top{position:absolute;top:calc(10% + env(safe-area-inset-top,0px));z-index:2;left:0;right:0;text-align:center;padding:0 20px}
 .sp-pin{width:44px;height:44px}
@@ -228,16 +230,45 @@ details.more[open]>summary::after,details.trips[open]>summary::after{transform:r
 details.trips>summary{list-style:none;font-size:15px}
 .res{padding:14px 0}
 .adnote.warn{background:color-mix(in srgb,#b03430 10%,var(--card));color:#8a2622}.adnote.warn::before{content:"!";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#b03430;color:#fff;font-weight:800;font-size:12px;margin-right:8px}
-.langw{display:flex;align-items:center;gap:4px;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 8px;margin:0;font-size:12px;flex:none;cursor:pointer}
+.langw{display:none !important;align-items:center;gap:4px;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 8px;margin:0;font-size:12px;flex:none;cursor:pointer}
 .langw select#lang{border:0 !important;padding:0 !important;background:transparent !important}
 @media(max-width:1099px){header .best{display:none !important}}
-body.wiz main{display:block;max-width:560px;padding-top:22px}
-body.wiz .view:not(#v-profile),body.wiz nav.tabs,body.wiz header .best{display:none !important}
+body.wiz{background:linear-gradient(165deg,var(--bar),var(--bar2)) fixed;min-height:100vh}
+body.wiz header{display:none}
+body.wiz main{display:block;max-width:560px;margin:0 auto;padding:calc(168px + var(--safe-t)) 16px calc(120px + var(--safe-b))}
+body.wiz .view:not(#v-profile),body.wiz nav.tabs{display:none !important}
 body.wiz #v-profile>*:not(.wizcur){display:none}
-.wiznav{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}.wiznav .wizlbl{flex:1;text-align:center;font-size:13px;color:var(--mut)}.wiznav a{width:100%;text-align:center;font-size:13px;color:var(--mut)}
-.wiznav{display:none}body.wiz .wiznav{display:flex}
+#wizTop{display:none}
+body.wiz #wizTop{display:block;position:fixed;top:0;left:0;right:0;z-index:6;padding:calc(14px + var(--safe-t)) 20px 18px;color:#fbf0de;background:var(--bar);box-shadow:0 10px 18px -10px rgba(0,0,0,.25)}
+#wizTop .wt-row{display:flex;align-items:center;gap:14px;max-width:560px;margin:0 auto;min-height:38px}
+#wizTop button{background:none;border:0;color:#fbf0de;min-height:0;width:auto;font:600 15px Overpass,system-ui,sans-serif;cursor:pointer;box-shadow:none}
+#wizTop .wt-back{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(251,240,222,.4);display:grid;place-items:center;padding:0}
+#wizTop .wt-skip{flex:none;padding:6px 2px;opacity:.85}
+#wizTop .wt-bar{flex:1;display:flex;gap:6px}
+#wizTop .wt-bar i{flex:1;height:4px;border-radius:4px;background:rgba(251,240,222,.25);transition:background .3s}
+#wizTop .wt-bar i.on{background:#fbf0de}
+#wizTop .wt-head{max-width:560px;margin:20px auto 0}
+#wizTop .wt-k{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+#wizTop h2{margin:6px 0 4px;font-size:30px;line-height:1.1;font-weight:800;color:#fbf0de}
+#wizTop p{margin:0;font-size:15px;opacity:.85}
+body.wiz .wizcur{color-scheme:light;background:#fffaf1;color:#2c2218;border:0;border-radius:26px;padding:22px 20px 24px;box-shadow:0 18px 40px rgba(10,4,2,.28)}
+body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
+body.wiz .wizcur input[type=number]{font-size:22px;font-weight:700;height:56px}
+body.wiz .wquick{display:flex}
+.wquick{display:none;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.wquick button{width:auto;min-height:0;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:#2c2218;font-weight:700;font-size:15px;cursor:pointer}
+@media(hover:hover){.wquick button:hover{border-color:var(--acc);color:var(--acc)}}
+.wq-t{width:100%;font-size:13px;font-weight:700;color:#6e6150;margin:0 0 2px}
+.wiznav{display:none}
+body.wiz .wiznav{display:block;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:28px 20px calc(18px + var(--safe-b));background:linear-gradient(0deg,var(--bar2) 65%,rgba(0,0,0,0))}
+body.wiz .wiznav .wn-go{display:block;width:100%;max-width:520px;margin:0 auto;background:#fbf0de;color:var(--bar);border:0;border-radius:999px;padding:15px;min-height:0;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(10,4,2,.25);cursor:pointer}
+body.wiz .wiznav .wn-go:disabled{opacity:.45;cursor:default}
+body.wiz .wiznav .wn-hint{text-align:center;color:#fbf0de;font-size:13px;margin:0 0 10px;opacity:.9}
 body.wiz .wizcur{animation:wizin .35s ease-out}@keyframes wizin{from{opacity:0;transform:translateY(14px)}}
 body.wiz #reset{display:none}
+.sp-lang{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:3;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.18);border:1px solid rgba(251,240,222,.3)}
+.sp-lang button{background:none;border:0;color:#fbf0de;min-height:0;width:auto;padding:5px 10px;border-radius:999px;font:700 12px Overpass,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:.75}
+.sp-lang button.on{background:#fbf0de;color:#2c2218;opacity:1}
 #finder{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(160deg,var(--bar),var(--bar2));color:#fbf4e8;padding:24px;transition:opacity .4s}
 #finder.out{opacity:0}
 #finder.res .fbox{max-width:min(420px,92vw)}#finder .fimg{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:wizin .5s ease-out}#finder .fbtns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}#finder .fbtns button:not(.pri){background:rgba(255,255,255,.95);color:#2c2218}
@@ -250,7 +281,7 @@ body.wiz #reset{display:none}
 </head>
 <body>
 <header>
-  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#f6e3c8"/><path d="M16 6c-4 0-7 3-7 7 0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z" fill="#c4572e"/><circle cx="16" cy="13" r="2.6" fill="#fbfbf2"/></svg>
+  <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#f3e3c8"/><g stroke="#fff4e4" stroke-width="8"><path d="M70 150c10-50 70-70 110-50 30 15 30 60 5 85-30 30-120 35-115-35z" fill="#5f9b6e"/><path d="M200 96c40-24 100-10 120 28 14 28-6 62-40 66-44 6-90-30-80-94z" fill="#b8c36a"/><path d="M340 120c40-20 100 10 100 60 0 40-40 60-80 50-40-10-50-90-20-110z" fill="#e9b85c"/><path d="M66 250c40-30 110-30 130 10 18 36-10 86-60 90-50 4-100-60-70-100z" fill="#d97b3f"/><path d="M216 232c40-24 100-10 110 36 8 40-30 90-80 86-50-4-70-96-30-122z" fill="#b5472a"/><path d="M350 270c30-20 90-10 98 40 6 40-40 90-90 80-40-8-40-100-8-120z" fill="#8a2f1e"/></g><path d="M256 92c-46 0-80 34-80 78 0 60 80 144 80 144s80-84 80-144c0-44-34-78-80-78z" fill="#2c2218" stroke="#fff4e4" stroke-width="10"/><circle cx="256" cy="166" r="26" fill="#fff4e4"/></svg>
   <h1>Dimmi Dove<small>Dove vivere a <select id="city" aria-label="Città" tabindex="-1"><option value="milano">Milano</option><option value="barcellona">Barcellona</option><option value="newyork">New York</option></select></small></h1>
   <div class="best" id="best"></div>
   <label class="langw" aria-label="Lingua / Language"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="lang" aria-label="Lingua / Language"><option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option></select></label>
@@ -280,6 +311,7 @@ body.wiz #reset{display:none}
     <div class="card">
       <h2>I tuoi luoghi</h2>
       <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Per lo sport scegli il tipo (tennis, padel, palestra…): per ogni quartiere uso il centro più comodo tra quelli censiti negli open data della città. Per un posto preciso scegli “Punto sulla mappa” e tocca la mappa.</p></div></details>
+      <div class="wquick" data-noi18n><p class="wq-t" id="wqT"></p><button type="button" data-q="work"></button><button type="button" data-q="uni"></button><button type="button" data-q="sport"></button><button type="button" data-q="friends"></button></div>
       <div id="trips"></div>
       <button class="pri" id="addTrip">+ Aggiungi luogo</button>
     </div>

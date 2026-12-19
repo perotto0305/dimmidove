@@ -83,6 +83,7 @@
   // ---------- luoghi
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function renderTrips() {
+    if (document.body.classList.contains("wiz")) setTimeout(wizRender);
     const box = $("trips");
     box.innerHTML = "";
     state.trips.forEach((t, i) => {
@@ -989,29 +990,66 @@
       $("finShare").onclick = shareResult; $("finMap").onclick = toMap;
     }, 500 + steps.length * 750 + 500);
   }
+  const wizHasPlace = () => state.trips.some((t) => t.perMonth > 0);
+  const WIZ_TXT = () => [
+    [L("La tua casa", "Your home"), L("Metri quadri, budget e come ti sposti.", "Size, budget and how you get around.")],
+    [L("I tuoi luoghi", "Your places"), L("Dove vai durante il mese: lavoro, studio, sport, amici.", "Where you go each month: work, study, sport, friends.")],
+    [L("Cosa conta per te", "What matters to you"), L("Quartiere, sicurezza e stile di vita.", "Neighbourhood, safety and lifestyle.")]];
+  function wizTop() {
+    let t = $("wizTop");
+    if (t) return t;
+    t = document.createElement("div"); t.id = "wizTop"; t.setAttribute("data-noi18n", "");
+    t.innerHTML = `<div class="wt-row"><button type="button" class="wt-back" data-w="back" aria-label="‹"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="wt-bar"><i></i><i></i><i></i></div><button type="button" class="wt-skip" data-w="skip"></button></div>` +
+      `<div class="wt-head"><div class="wt-k"></div><h2></h2><p></p></div>`;
+    document.body.appendChild(t);
+    t.addEventListener("click", (e) => { const b = e.target.closest("[data-w]"); if (b) wizAct(b.dataset.w); });
+    return t;
+  }
+  function wizAct(k) {
+    if (k === "back") { if (wizStep > 0) { wizStep--; wizRender(); } }
+    else if (k === "next") { if (wizStep === 1 && !wizHasPlace()) return; if (wizStep < 2) { wizStep++; wizRender(); } else { wizFind(); } }
+    else if (k === "skip") { wizEnd(); show("v-profile"); update(); }
+    window.scrollTo(0, 0);
+  }
   function wizRender() {
-    const cards = wizCards();
-    cards.forEach((c, i) => {
+    if (!document.body.classList.contains("wiz")) return;
+    const t = wizTop(), tx = WIZ_TXT()[wizStep];
+    t.querySelectorAll(".wt-bar i").forEach((b, i) => b.classList.toggle("on", i <= wizStep));
+    t.querySelector(".wt-back").style.visibility = wizStep === 0 ? "hidden" : "visible";
+    t.querySelector(".wt-skip").textContent = L("Salta");
+    t.querySelector(".wt-k").textContent = L("Passo {n} di 3", undefined, { n: wizStep + 1 });
+    t.querySelector("h2").textContent = tx[0]; t.querySelector("p").textContent = tx[1];
+    const q = document.querySelector(".wquick");
+    if (q) {
+      $("wqT").textContent = L("Aggiungi con un tocco", "Add with one tap");
+      const QL = { work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends") };
+      q.querySelectorAll("[data-q]").forEach((b) => { b.textContent = "+ " + QL[b.dataset.q]; });
+    }
+    wizCards().forEach((c, i) => {
       c.classList.toggle("wizcur", i === wizStep);
       let n = c.querySelector(".wiznav");
       if (!n) {
         n = document.createElement("div"); n.className = "wiznav"; n.setAttribute("data-noi18n", "");
-        n.innerHTML = `<button type="button" data-w="back"></button><span class="wizlbl"></span><button type="button" class="pri" data-w="next"></button><a href="#" data-w="skip"></a>`;
+        n.innerHTML = `<p class="wn-hint"></p><button type="button" class="wn-go" data-w="next"></button>`;
         c.appendChild(n);
-        n.addEventListener("click", (e) => {
-          const k = e.target.dataset && e.target.dataset.w; if (!k) return; e.preventDefault();
-          if (k === "back") { wizStep = Math.max(0, wizStep - 1); wizRender(); }
-          else if (k === "next") { if (wizStep < 2) { wizStep++; wizRender(); } else { wizFind(); } }
-          else if (k === "skip") { wizEnd(); show("v-profile"); update(); }
-          window.scrollTo(0, 0);
-        });
+        n.addEventListener("click", (e) => { const b = e.target.closest("[data-w]"); if (b && !b.disabled) wizAct(b.dataset.w); });
       }
-      n.querySelector(".wizlbl").textContent = L("Passo {n} di 3", undefined, { n: i + 1 });
-      n.querySelector("[data-w=back]").textContent = L("Indietro"); n.querySelector("[data-w=skip]").textContent = L("Salta");
-      n.querySelector("[data-w=back]").style.visibility = i === 0 ? "hidden" : "visible";
-      n.querySelector("[data-w=next]").textContent = i === 2 ? L("Trova la mia zona") : L("Avanti");
+      const block = i === 1 && !wizHasPlace();
+      const go = n.querySelector(".wn-go");
+      go.textContent = i === 2 ? L("Trova la mia zona") : L("Avanti");
+      go.disabled = block;
+      const h = n.querySelector(".wn-hint");
+      h.textContent = block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
+      h.style.display = block ? "block" : "none";
     });
   }
+  document.querySelectorAll(".wquick [data-q]").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.q;
+    const QL = { work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends") };
+    const per = { work: 20, uni: 12, sport: 8, friends: 4 }[k];
+    state.trips.push({ label: k === "sport" ? "" : QL[k], place: k === "sport" ? { sport: "palestra" } : C.defaultPlace, perMonth: per });
+    renderTrips(); update();
+  }));
   function startWizard() {
     wizStep = 0; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
     window.scrollTo(0, 0);
@@ -1046,6 +1084,8 @@
   }
   const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"]];
   const PIN = (c) => `<svg viewBox="0 0 32 32" class="sp-pin"><path d="M16 4c-5 0-9 4-9 9 0 6.500 9 16 9 16s9-9.500 9-16c0-5-4-9-9-9z" fill="#fbf0de"/><circle cx="16" cy="13" r="3.4" fill="${c}"/></svg>`;
+  const SPL = ["it", "en", "es", "fr"];
+  const TL = (it, lg) => (lg === "it" ? it : (DD_DICT[lg] && DD_DICT[lg][it] !== undefined ? DD_DICT[lg][it] : it));
   function showSplash(done, force) {
     if (document.getElementById("splash") || document.getElementById("cpick")) return;
     let seen = false; try { seen = !!sessionStorage.getItem("dimmidove-splash"); } catch (e) { /* niente storage */ }
@@ -1054,14 +1094,20 @@
     const ov = document.createElement("div"); ov.id = "splash";
     ov.innerHTML = scenes.map((s, i) => `<div class="sc" style="background:linear-gradient(165deg,${s[2]},${s[3]})" data-i="${i}"><div class="mon">${monumentSvg(s[0])}</div></div>`).join("") +
       `<div class="sp-top">${PIN("#7d3321")}<h1>Dimmi Dove</h1><p>${esc(L("Trova il quartiere giusto in cui vivere"))}</p><div class="cn" id="spCity">&nbsp;</div></div>` +
-      `<button id="spGo">${esc(L("Inizia"))}</button>`;
+      `<button id="spGo"><span class="sw">${esc(L("Inizia"))}</span></button>`;
     document.body.appendChild(ov);
-    let i = 0, timer = null, closed = false;
+    let i = 0, li = Math.max(0, SPL.indexOf(DD_LANG)), timer = null, closed = false;
     const sc = ov.querySelectorAll(".sc"), cn = ov.querySelector("#spCity");
     const step = () => {
       const k = i; i = (i + 1) % sc.length;
       sc.forEach((e, j) => e.classList.toggle("on", j === k));
-      cn.style.opacity = 0; setTimeout(() => { cn.textContent = L(scenes[k][1]); cn.style.opacity = ".85"; }, 450);
+      const lg = SPL[li]; li = (li + 1) % SPL.length;
+      const sw = [cn, ov.querySelector(".sp-top p"), ov.querySelector("#spGo .sw")];
+      sw.forEach((e) => { e.style.opacity = 0; });
+      setTimeout(() => {
+        cn.textContent = TL(scenes[k][1], lg); sw[1].textContent = TL("Trova il quartiere giusto in cui vivere", lg); sw[2].textContent = TL("Inizia", lg);
+        sw.forEach((e) => { e.style.opacity = ""; }); cn.style.opacity = ".85";
+      }, 450);
     };
     const close = () => { if (closed) return; closed = true; clearInterval(timer); showCityPicker(done); ov.classList.add("out"); setTimeout(() => ov.remove(), 500); };
     step(); timer = setInterval(step, 2200);
@@ -1076,7 +1122,8 @@
       `<div class="cp-wrap"><button class="cp-arr" data-d="-1" aria-label="‹">‹</button><div class="cp-wheel" role="listbox" tabindex="0">` +
       SCENES.map((s) => `<button class="cp-it" role="option" data-city="${s[0]}" style="--a:${s[2]};--b:${s[3]}"><span class="cp-dot">${monumentSvg(s[0])}</span></button>`).join("") +
       `</div><button class="cp-arr" data-d="1" aria-label="›">›</button></div>` +
-      `<div class="cp-name"><b id="cpName"></b><small id="cpCountry"></small></div><button id="cpGo">${esc(L("Continua"))}</button>`;
+      `<div class="cp-name"><b id="cpName"></b><small id="cpCountry"></small></div><button id="cpGo">${esc(L("Continua"))}</button>` +
+      `<div class="sp-lang" role="group" aria-label="Lingua / Language">${DD_LANGS.map((l) => `<button type="button" data-l="${l}"${l === DD_LANG ? ' class="on"' : ""}>${l.toUpperCase()}</button>`).join("")}</div>`;
     document.body.appendChild(ov);
     const wheel = ov.querySelector(".cp-wheel"), items = [...ov.querySelectorAll(".cp-it")];
     let cur = Math.max(0, SCENES.findIndex((s) => s[0] === cityKey)), closed = false, raf = 0;
@@ -1108,6 +1155,13 @@
       ov.classList.add("out"); setTimeout(() => { ov.remove(); done(); }, 450);
     }
     ov.querySelector("#cpGo").addEventListener("click", pick);
+    ov.querySelector(".sp-lang").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-l]"); if (!b) return;
+      $("lang").value = b.dataset.l; $("lang").dispatchEvent(new Event("change"));
+      ov.querySelectorAll(".sp-lang button").forEach((x) => x.classList.toggle("on", x === b));
+      ov.querySelector(".cp-head h2").textContent = L("Scegli la città"); ov.querySelector(".cp-head p").textContent = L("Scorri e tocca la tua città");
+      ov.querySelector("#cpGo").textContent = L("Continua"); delete ov.dataset.ready; paint();
+    });
     requestAnimationFrame(() => { go(cur, false); paint(); ov.classList.add("in"); });
     addEventListener("resize", () => { if (document.body.contains(ov)) go(cur, false); });
   }

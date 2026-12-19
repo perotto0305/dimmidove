@@ -263,3 +263,15 @@ Spagna ||| Spain ||| Espagne ||| España
 Stati Uniti ||| United States ||| États-Unis ||| Estados Unidos
 Scorri e tocca la tua città ||| Swipe and tap your city ||| Faites défiler et touchez votre ville ||| Desliza y toca tu ciudad
 Continua ||| Continue ||| Continuer ||| Continuar
+# --- percorso guidato (nuovo stile, 19/12)
+La tua casa ||| Your home ||| Votre logement ||| Tu casa
+Metri quadri, budget e come ti sposti. ||| Size, budget and how you get around. ||| Surface, budget et comment vous vous déplacez. ||| Metros, presupuesto y cómo te mueves.
+Dove vai durante il mese: lavoro, studio, sport, amici. ||| Where you go each month: work, study, sport, friends. ||| Où vous allez chaque mois : travail, études, sport, amis. ||| Adónde vas cada mes: trabajo, estudios, deporte, amigos.
+Cosa conta per te ||| What matters to you ||| Ce qui compte pour vous ||| Lo que te importa
+Quartiere, sicurezza e stile di vita. ||| Neighbourhood, safety and lifestyle. ||| Quartier, sécurité et style de vie. ||| Barrio, seguridad y estilo de vida.
+Aggiungi con un tocco ||| Add with one tap ||| Ajouter en un geste ||| Añade con un toque
+Lavoro ||| Work ||| Travail ||| Trabajo
+Università ||| University ||| Université ||| Universidad
+Sport ||| Sport ||| Sport ||| Deporte
+Amici ||| Friends ||| Amis ||| Amigos
+Aggiungi almeno un luogo per continuare ||| Add at least one place to continue ||| Ajoutez au moins un lieu pour continuer ||| Añade al menos un lugar para continuar
