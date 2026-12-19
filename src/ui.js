@@ -975,9 +975,21 @@
   function wizFind() {
     const ov = document.createElement("div"); ov.id = "finder";
     const steps = [L("Leggo il tuo budget e i metri quadri"), L("Calcolo i tragitti verso i tuoi luoghi"), L("Confronto affitti, sicurezza e preferenze")];
-    ov.innerHTML = `<div class="fbox"><svg viewBox="0 0 32 32" class="fpin"><path d="M16 4c-5 0-9 4-9 9 0 6.5 9 16 9 16s9-9.500 9-16c0-5-4-9-9-9z" fill="var(--acc)"/><circle cx="16" cy="13" r="3.4" fill="#fff"/></svg>` +
+    const PEB = [["#5f9b6e", "M70 150c10-50 70-70 110-50 30 15 30 60 5 85-30 30-120 35-115-35z", 125, 145], ["#b8c36a", "M200 96c40-24 100-10 120 28 14 28-6 62-40 66-44 6-90-30-80-94z", 262, 130], ["#e9b85c", "M340 120c40-20 100 10 100 60 0 40-40 60-80 50-40-10-50-90-20-110z", 392, 178],
+      ["#d97b3f", "M66 250c40-30 110-30 130 10 18 36-10 86-60 90-50 4-100-60-70-100z", 130, 300], ["#b5472a", "M216 232c40-24 100-10 110 36 8 40-30 90-80 86-50-4-70-96-30-122z", 268, 292], ["#8a2f1e", "M350 270c30-20 90-10 98 40 6 40-40 90-90 80-40-8-40-100-8-120z", 400, 322]];
+    ov.innerHTML = `<div class="fbox"><svg viewBox="0 0 512 512" class="floader" aria-hidden="true">${PEB.map((p, i) => `<path class="pb" style="--c:${p[0]};animation-delay:${i * 0.12}s" d="${p[1]}"/>`).join("")}` +
+      `<g class="fpinm" style="transform:translate(125px,145px)"><g class="fpinj"><g transform="scale(.8)"><path d="M0 -170c-36 0-62 26-62 60 0 46 62 110 62 110s62-64 62-110c0-34-26-60-62-60z" fill="#2c2218" stroke="#fbf0de" stroke-width="10"/><circle cx="0" cy="-112" r="20" fill="#fbf0de"/></g></g></g></svg>` +
       `<h2>${L("Sto cercando la zona migliore per te…")}</h2><ul>${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
     document.body.appendChild(ov);
+    const pinM = ov.querySelector(".fpinm"), pinJ = ov.querySelector(".fpinj");
+    let pc = 0;
+    const hop = () => {
+      if (!document.body.contains(pinM)) { clearInterval(hopT); return; }
+      let n = pc; while (n === pc) n = Math.floor(Math.random() * PEB.length); pc = n;
+      pinM.style.transform = `translate(${PEB[n][2]}px,${PEB[n][3]}px)`;
+      pinJ.classList.remove("fpinj"); void pinJ.getBBox(); pinJ.classList.add("fpinj");
+    };
+    const hopT = setInterval(hop, 650);
     const lis = ov.querySelectorAll("li");
     lis.forEach((li, i) => setTimeout(() => li.classList.add("on"), 500 + i * 750));
     setTimeout(() => {
