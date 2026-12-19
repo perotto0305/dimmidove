@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Dimmi Dove · Dove vivere a Milano e Barcellona</title>
 <meta name="claude:search" content="Dimmi Dove: app per scegliere dove vivere a Milano o Barcellona: classifica i quartieri per costo mensile totale, cioè affitto, tempo di viaggio valorizzato in euro, trasporti e preferenze. Si inseriscono luoghi abituali e frequenze in un profilo, poi si esplorano una mappa colorata e una classifica delle zone con spiegazioni. Interfaccia a schede con barra di navigazione in basso, come un'app per telefono; mappa illustrata o classica.">
 <meta name="theme-color" content="#7d3321">
@@ -27,6 +27,8 @@
 @supports not (color:light-dark(#000,#fff)){:root{--bg:#f8f0e2;--card:#fffaf1;--ink:#2c2218;--mut:#6e6150;--line:#e8d9c0;--sea:#cfe6e4;--acc:#c4572e;--brown:#a8551b}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,label,summary{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:5;background:var(--bar);color:#fbf4e8;box-shadow:0 1px 0 rgba(0,0,0,.12);transition:background .4s;padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px}
 header .logo{width:34px;height:34px;flex:none;cursor:pointer;border-radius:9px;box-shadow:0 0 0 1px rgba(251,240,222,.25)}
@@ -2299,6 +2301,8 @@ if (typeof module !== "undefined") module.exports = { CITIES: CITIES };
   const PIN = (c) => `<svg viewBox="0 0 32 32" class="sp-pin"><path d="M16 4c-5 0-9 4-9 9 0 6.500 9 16 9 16s9-9.500 9-16c0-5-4-9-9-9z" fill="#fbf0de"/><circle cx="16" cy="13" r="3.4" fill="${c}"/></svg>`;
   const SCENE_LANG = { milano: "it", barcellona: "es", newyork: "en", parigi: "fr" }; // lingua delle scritte dello splash per città
   const TL = (it, lg) => (lg === "it" ? it : (DD_DICT[lg] && DD_DICT[lg][it] !== undefined ? DD_DICT[lg][it] : it));
+  // niente zoom della pagina (pizzico / doppio tocco), come nelle app vere: la mappa gestisce il suo zoom da sola
+  ["gesturestart", "gesturechange", "gestureend"].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
   function showSplash(done, force) {
     if (document.getElementById("splash") || document.getElementById("cpick")) return;
     let seen = false; try { seen = !!sessionStorage.getItem("dimmidove-splash"); } catch (e) { /* niente storage */ }
