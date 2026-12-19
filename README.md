@@ -59,3 +59,8 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - `DD_LANG` (salvato in localStorage `dimmidove-lang`, all'inizio la lingua del browser, altrimenti EN). `L(it, en, vars)` per i testi generati (segnaposto `{x}`), `DD_X(prefisso, chiave)` per sport:, place:, mode:, short:, note:, facility:.
 - Testi delle città (nome, stazione, interruttore mappa, fonti) in `C.loc[en|fr|es]` in `src/cities.js`. Spiegazioni del modello in `model.js` via `L()`; numeri e valuta formattati per lingua (fr/es: "1 225 €").
 - Se si cambia un testo italiano nel template, va cambiata anche la riga nella tabella, altrimenti resta in italiano.
+
+## Parigi (dic 2026)
+- `tools/build_paris.py <cartella download>` → `src/paris_data.js`. Fonti (export Opendatasoft): opendata.paris.fr `quartier_paris` (80 quartieri) e `logement-encadrement-des-loyers` (loyer de référence 2025, 2 pièces non meublé); data.iledefrance-mobilites.fr `emplacement-des-gares-idf` e `traces-du-reseau-ferre-idf` (metro 1-14, RER A-E, tratti stazione-stazione); equipements.sports.gouv.fr `data-es` (dipartimento 75). Le risposte arrivano compresse gzip.
+- Sicurezza, verde, vita serale, quiete: STIME per arrondissement con correzioni per quartiere (in build_paris.py).
+- Sfondo classico: `src/pwa/basemap_par.jpg` (tasselli OSM z13, x 4146-4152, y 2815-2820). Test: `node tests/test_par.js`.
