@@ -1,0 +1,250 @@
+// Configurazione delle città. Ogni città ha quartieri, luoghi, comuni vicini, centri sportivi,
+// rete di metro/treni, parametri (tariffe), confini della mappa e sfondo classico.
+
+var PLACES_BCN = {
+  "Plaça de Catalunya": { lat: 41.3870, lon: 2.1701, egressMin: 2 },
+  "Passeig de Gràcia": { lat: 41.3917, lon: 2.1649, egressMin: 2 },
+  "Sagrada Família": { lat: 41.4036, lon: 2.1744, egressMin: 2 },
+  "Sants Estació": { lat: 41.3793, lon: 2.1404, egressMin: 3 },
+  "Estació de França": { lat: 41.3843, lon: 2.1838, egressMin: 3 },
+  "Torre Glòries": { lat: 41.4034, lon: 2.1897, egressMin: 3 },
+  "22@ Poblenou": { lat: 41.4036, lon: 2.1946, egressMin: 4 },
+  "Diagonal Mar": { lat: 41.4100, lon: 2.2160, egressMin: 4 },
+  "Barceloneta": { lat: 41.3807, lon: 2.1894, egressMin: 3 },
+  "Torre Mapfre (Vila Olímpica)": { lat: 41.3878, lon: 2.1962, egressMin: 4 },
+  "Zona Universitària": { lat: 41.3846, lon: 2.1135, egressMin: 4 },
+  "Universitat Pompeu Fabra (Ciutadella)": { lat: 41.3907, lon: 2.1910, egressMin: 4 },
+  "Hospital Clínic": { lat: 41.3895, lon: 2.1520, egressMin: 3 },
+  "Camp Nou": { lat: 41.3809, lon: 2.1228, egressMin: 5 },
+  "Fira Gran Via": { lat: 41.3546, lon: 2.1281, egressMin: 4 },
+  "Aeroporto El Prat T1": { lat: 41.2889, lon: 2.0731, egressMin: 4 },
+  "Aeroporto El Prat T2": { lat: 41.3036, lon: 2.0726, egressMin: 4 }
+};
+var COMUNI_BCN = {};
+[["L'Hospitalet de Llobregat", 41.3597, 2.0997], ["Badalona", 41.4500, 2.2474], ["Sant Adrià de Besòs", 41.4306, 2.2185],
+ ["Santa Coloma de Gramenet", 41.4516, 2.2081], ["Esplugues de Llobregat", 41.3770, 2.0880], ["Cornellà de Llobregat", 41.3550, 2.0700],
+ ["Sant Joan Despí", 41.3680, 2.0570], ["Sant Just Desvern", 41.3830, 2.0750], ["El Prat de Llobregat", 41.3260, 2.0950],
+ ["Sant Cugat del Vallès", 41.4720, 2.0860], ["Montcada i Reixac", 41.4830, 2.1880], ["Molins de Rei", 41.4140, 2.0160],
+ ["Viladecans", 41.3160, 2.0140], ["Castelldefels", 41.2800, 1.9770], ["Sabadell", 41.5433, 2.1094], ["Terrassa", 41.5610, 2.0080],
+ ["Mataró", 41.5381, 2.4447], ["Sitges", 41.2370, 1.8059]
+].forEach(function (c) { COMUNI_BCN[c[0]] = { lat: c[1], lon: c[2], egressMin: 8, comune: true }; });
+Object.keys(COMUNI_BCN).forEach(function (k) { PLACES_BCN[k] = COMUNI_BCN[k]; });
+
+var CITIES = {
+  milano: {
+    key: "milano", name: "Milano", currency: "€", defaultBudget: 1500, lang: "it",
+    nils: NIL_DATA, places: PLACES, comuni: COMUNI, sports: SPORTS,
+    metro: { stations: METRO_STATIONS, min: METRO_MIN, paths: METRO_PATHS },
+    params: {}, defaultPlace: "Duomo", stationWord: "metro", metroToggle: "Mostra le linee della metro",
+    bounds: { latMin: 45.400, latMax: 45.542, lonMin: 9.060, lonMax: 9.290 },
+    base: { file: "basemap.jpg", x0: 4301, y0: 2929, nx: 7, ny: 6, z: 13 },
+    areaWord: "quartieri (NIL)",
+    notes: {
+      rent: "stime €/m²/mese per quartiere, calibrate sulla media cittadina 2026 (circa 22-23 €/m²). Da sostituire con le quotazioni OMI.",
+      areas: "79 NIL residenziali con centroidi approssimati; la mappa è una tassellazione attorno ai centroidi, non i confini ufficiali.",
+      metro: "rete reale ATM (130 stazioni, linee M1-M5, open data Comune di Milano), con fermate e cambi di linea. Il passante ferroviario non è ancora incluso.",
+      bus: "stima a distanza con velocità media 13 km/h, attesa e un cambio sui tragitti lunghi. Non usa ancora gli orari GTFS.",
+      fares: "biglietto 2,20 €, mensile 39 € (verificare su atm.it). Malpensa Express e bus Orio sono stime.",
+      safety: "stima mia (1-5): non esistono dati aperti sui reati per quartiere a Milano; costruita da cronaca e indagini sulla percezione.",
+      sports: "open data del Comune di Milano (impianti censiti e impianti comunali in concessione). Mancano molte palestre e circoli privati, soprattutto di padel."
+    }
+  },
+  barcellona: {
+    key: "barcellona", name: "Barcellona", currency: "€", defaultBudget: 1500, lang: "ca",
+    nils: BCN_DATA.barris.map(function (b) {
+      return { id: b.id, name: b.name, lat: b.lat, lon: b.lon, rentSqm: b.rentSqm, poly: b.poly, accessMin: 6, green: 3, nightlife: 3, quiet: 3 };
+    }),
+    places: PLACES_BCN, comuni: COMUNI_BCN, sports: BCN_DATA.sports,
+    metro: { stations: BCN_METRO.stations, min: BCN_METRO.min, paths: BCN_METRO.paths, colors: BCN_METRO.colors },
+    params: { ticket: 1.26, monthlyPass: 21.35, busKmh: 12 }, defaultPlace: "Plaça de Catalunya", stationWord: "stazione", metroToggle: "Mostra le linee di metro e treni",
+    bounds: { latMin: 41.314, latMax: 41.471, lonMin: 2.064, lonMax: 2.232 },
+    base: { file: "basemap_bcn.jpg", x0: 4141, y0: 3056, nx: 7, ny: 7, z: 13 },
+    areaWord: "barris",
+    notes: {
+      rent: "stima per barri: media cittadina dei contratti registrati (circa 17,5 €/m², Incasòl 2025) corretta con il reddito disponibile del barri (Open Data BCN 2023) e la distanza dal centro. Non sono ancora gli affitti medi ufficiali per barri.",
+      areas: "73 barris con i confini ufficiali (Open Data BCN).",
+      metro: "stazioni reali (Open Data BCN) collegate con le sequenze delle fermate delle mappe ufficiali: metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) e le linee Rodalies principali in città (R1, R2, R4). Il tragitto conta fermate e cambi di linea; il tram non è ancora incluso.",
+      bus: "stima a distanza con velocità media 12 km/h, attesa e un cambio sui tragitti lunghi (TMB).",
+      fares: "T-casual circa 1,26 € a viaggio e T-usual 21,35 € al mese, con lo sconto del 50% (verificare su tmb.cat).",
+      safety: "stima mia (1-5): l'Enquesta de Victimització del Comune arriva solo ai 10 distretti (Ciutat Vella ha il tasso più alto); corretta a mano per alcuni barris.",
+      sports: "centri sportivi da Open Data BCN (equipaggiamenti sportivi) più i circoli di padel di OpenStreetMap (© OpenStreetMap contributors, ODbL)."
+    }
+  }
+};
+// Punteggi verde / vita serale / quiete per i barris: stime grossolane per distretto (1-5).
+(function () {
+  var byDistrict = {
+    "Ciutat Vella": [2, 5, 1], "Eixample": [2, 4, 2], "Sants-Montjuïc": [4, 3, 3], "Les Corts": [3, 2, 4],
+    "Sarrià-Sant Gervasi": [4, 3, 4], "Gràcia": [3, 5, 2], "Horta-Guinardó": [4, 2, 4], "Nou Barris": [3, 1, 3],
+    "Sant Andreu": [3, 2, 4], "Sant Martí": [4, 3, 3]
+  };
+  // Sicurezza 1-5: STIMA. Base per distretto dall'Enquesta de Victimització 2024 (Ciutat Vella ha il tasso più alto,
+  // Les Corts e Sarrià-Sant Gervasi tra i più bassi), corretta per alcuni barris citati spesso.
+  var safeDistrict = { "Ciutat Vella": 2, "Les Corts": 4, "Sarrià-Sant Gervasi": 4 };
+  var safeBarri = { 1: 1, 3: 2, 12: 2, 21: 5, 24: 5, 25: 4, 26: 4, 53: 2, 54: 2, 55: 2, 57: 2, 58: 2, 70: 2, 73: 3, 67: 4, 69: 4 };
+  CITIES.barcellona.nils.forEach(function (n, i) {
+    var b = BCN_DATA.barris[i], s = byDistrict[b.district] || [3, 3, 3];
+    n.green = s[0]; n.nightlife = s[1]; n.quiet = s[2];
+    n.safety = safeBarri[b.id] || safeDistrict[b.district] || 3;
+  });
+})();
+
+// ---------------- New York ----------------
+var PLACES_NYC = {
+  "Times Square": { lat: 40.7580, lon: -73.9855, egressMin: 3 },
+  "Grand Central": { lat: 40.7527, lon: -73.9772, egressMin: 3 },
+  "Penn Station": { lat: 40.7506, lon: -73.9935, egressMin: 3 },
+  "Rockefeller Center": { lat: 40.7587, lon: -73.9787, egressMin: 4 },
+  "Hudson Yards": { lat: 40.7538, lon: -74.0020, egressMin: 4 },
+  "Flatiron / Union Square": { lat: 40.7395, lon: -73.9897, egressMin: 4 },
+  "Wall Street / FiDi": { lat: 40.7069, lon: -74.0113, egressMin: 3 },
+  "World Trade Center": { lat: 40.7127, lon: -74.0134, egressMin: 3 },
+  "Columbus Circle / Central Park": { lat: 40.7681, lon: -73.9819, egressMin: 3 },
+  "Columbia University": { lat: 40.8075, lon: -73.9626, egressMin: 4 },
+  "NYU (Washington Square)": { lat: 40.7295, lon: -73.9965, egressMin: 4 },
+  "Downtown Brooklyn": { lat: 40.6928, lon: -73.9903, egressMin: 4 },
+  "Williamsburg (Bedford Av)": { lat: 40.7172, lon: -73.9566, egressMin: 3 },
+  "Long Island City (Court Sq)": { lat: 40.7471, lon: -73.9456, egressMin: 3 },
+  "Jamaica Station (AirTrain)": { lat: 40.6995, lon: -73.8079, egressMin: 3 },
+  "Jackson Heights-Roosevelt Av": { lat: 40.7466, lon: -73.8913, egressMin: 3 },
+  "Aeroporto JFK": { hub: true, via: ["Jamaica Station (AirTrain)"], extraMin: 15, extraCost: 8.75, note: "AirTrain JFK (~15 min, ~$8,75; stima)" },
+  "Aeroporto LaGuardia": { hub: true, via: ["Jackson Heights-Roosevelt Av"], extraMin: 20, extraCost: 0, note: "bus Q70 LaGuardia Link (~20 min, gratis; stima)" },
+  "Aeroporto Newark (EWR)": { hub: true, via: ["Penn Station"], extraMin: 35, extraCost: 16, note: "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)" }
+};
+var COMUNI_NYC = {};
+[["Jersey City", 40.7178, -74.0431], ["Hoboken", 40.7440, -74.0324], ["Newark", 40.7357, -74.1724], ["Fort Lee", 40.8509, -73.9701],
+ ["Weehawken", 40.7696, -74.0204], ["Yonkers", 40.9312, -73.8988], ["New Rochelle", 40.9115, -73.7824], ["White Plains", 41.0340, -73.7629],
+ ["Stamford", 41.0534, -73.5387], ["Hempstead", 40.7062, -73.6187], ["Great Neck", 40.8007, -73.7285], ["Bayonne", 40.6687, -74.1143]
+].forEach(function (c) { COMUNI_NYC[c[0]] = { lat: c[1], lon: c[2], egressMin: 10, comune: true }; });
+Object.keys(COMUNI_NYC).forEach(function (k) { PLACES_NYC[k] = COMUNI_NYC[k]; });
+(function () {
+  // matrice dei minuti tra stazioni: base64 di byte (255 = non raggiungibile)
+  var m = NYC_DATA.metro, n = m.stations.length, raw;
+  if (typeof atob === "function") { var b = atob(m.minB64); raw = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) raw[i] = b.charCodeAt(i); }
+  else raw = Uint8Array.from(Buffer.from(m.minB64, "base64"));
+  m.min = [];
+  for (var r = 0; r < n; r++) { var row = new Array(n); for (var c = 0; c < n; c++) { var v = raw[r * n + c]; row[c] = v === 255 ? 999 : v; } m.min.push(row); }
+})();
+var NYC_STYLE = { // verde, vita serale, quiete per borough (1-5, stima)
+  "Manhattan": [2, 5, 1], "Brooklyn": [3, 4, 3], "Queens": [3, 2, 4], "Bronx": [3, 2, 3], "Staten Island": [4, 1, 5]
+};
+CITIES.newyork = {
+  key: "newyork", name: "New York", currency: "$", defaultBudget: 3500,
+  nils: NYC_DATA.nils.map(function (b, i) {
+    var s = NYC_STYLE[b.boro] || [3, 3, 3], nm = b.name;
+    var green = /Upper (East|West) Side|Park Slope|Prospect|Forest Hills|Riverdale|Battery Park/.test(nm) ? 4 : s[0];
+    var night = /Williamsburg|Bushwick|East Village|Lower East Side|West Village|Greenwich|Chelsea|Astoria/.test(nm) ? 5 : s[1];
+    return { id: i + 1, name: nm + " (" + b.boro + ")", lat: b.lat, lon: b.lon, rentSqm: b.rentSqm, poly: b.poly, accessMin: 6,
+             green: green, nightlife: night, quiet: night >= 5 ? Math.min(s[2], 2) : s[2], safety: b.safety };
+  }),
+  places: PLACES_NYC, comuni: COMUNI_NYC, sports: NYC_DATA.sports,
+  metro: { stations: NYC_DATA.metro.stations, min: NYC_DATA.metro.min, paths: NYC_DATA.metro.paths, colors: NYC_DATA.metro.colors },
+  params: { ticket: 3.0, monthlyPass: 136, busKmh: 12, condoPerSqm: 2.5, carPerKm: 0.45, metroWait: 4 },
+  defaultPlace: "Times Square", stationWord: "subway", metroToggle: "Mostra le linee della subway",
+  bounds: { latMin: 40.49, latMax: 40.92, lonMin: -74.26, lonMax: -73.70 },
+  base: { file: "basemap_nyc.jpg", x0: 1202, y0: 1536, nx: 9, ny: 8, z: 12 },
+  areaWord: "quartieri (NTA)",
+  notes: {
+    rent: "affitto tipico Zillow (ZORI, " + NYC_DATA.zoriMonth.slice(0, 7) + ") del codice postale in cui cade il centro del quartiere, diviso per 65 m² (alloggio tipico stimato). Dove Zillow non ha dati: mediana del borough. In dollari.",
+    areas: "197 quartieri residenziali (Neighborhood Tabulation Areas 2020, NYC Open Data) con i confini ufficiali.",
+    metro: "rete reale della subway (orari ufficiali MTA GTFS, 485 stazioni, tutte le linee incluse le express e la Staten Island Railway): tempi tra fermate dagli orari, cambi e corridoi tra stazioni. Treni regionali (LIRR, Metro-North, PATH, NJ Transit) non inclusi.",
+    bus: "stima a distanza con velocità media 12 km/h, attesa e un cambio sui tragitti lunghi.",
+    fares: "corsa $3,00 (dal 2026), abbonamento 30 giorni circa $136 (verificare su mta.info). AirTrain JFK e treni per Newark sono stime.",
+    sports: "impianti all'aperto dei parchi cittadini (NYC Parks: tennis, basket/volley, calcio, atletica). Palestre, piscine e padel privati non inclusi.",
+    safety: "dati veri: crimini violenti denunciati alla NYPD nell'anno in corso (aggressioni gravi, rapine, violenze sessuali, omicidi) per abitante del codice postale, divisi in 5 fasce. Nei codici postali con pochi residenti (es. Midtown, Long Island City) il voto risulta più basso del reale."
+  }
+};
+// Padel e palestre da OpenStreetMap: aggiunti ai centri della città, senza doppioni entro 150 m
+(function () {
+  if (typeof OSM_SPORTS === "undefined") return;
+  function near(a, b) { var dy = (a.lat - b.lat) * 110.57, dx = (a.lon - b.lon) * 111.32 * Math.cos(a.lat * Math.PI / 180); return dx * dx + dy * dy < 0.0225; }
+  Object.keys(OSM_SPORTS).forEach(function (k) {
+    var C = CITIES[k]; if (!C) return;
+    var extra = OSM_SPORTS[k].filter(function (f) { return !C.sports.some(function (g) { return g.c === f.c && near(f, g); }); });
+    C.sports = C.sports.concat(extra);
+    C.osmSports = extra.length;
+  });
+})();
+
+// Testi localizzati delle città: nome, parola per la stazione, interruttore della mappa, fonti dei dati.
+// L'italiano è in C.name / C.stationWord / C.metroToggle / C.notes; qui en, fr, es.
+const _zm = NYC_DATA.zoriMonth.slice(0, 7);
+CITIES.milano.loc = {
+  en: { name: "Milan", station: "metro station", toggle: "Show the metro lines", notes: {
+    rent: "estimated €/m²/month per neighbourhood, calibrated on the 2026 city average (about €22-23/m²). To be replaced with OMI quotations.",
+    areas: "79 residential NILs (neighbourhoods) with approximate centroids; the map is a tessellation around the centroids, not the official boundaries.",
+    metro: "the real ATM network (130 stations, lines M1-M5, City of Milan open data), with stops and line changes. The suburban rail link (Passante) is not included yet.",
+    bus: "distance-based estimate at an average 13 km/h, with waiting time and one change on long trips. It does not use GTFS timetables yet.",
+    fares: "single ticket €2.20, monthly pass €39 (check atm.it). Malpensa Express and Orio bus are estimates.",
+    safety: "my own estimate (1-5): there is no open data on crime by neighbourhood in Milan; built from news coverage and perception surveys.",
+    sports: "City of Milan open data (listed facilities and municipal facilities under concession). Many private gyms and clubs are missing, especially padel." } },
+  fr: { name: "Milan", station: "station de métro", toggle: "Afficher les lignes de métro", notes: {
+    rent: "€/m²/mois estimé par quartier, calibré sur la moyenne de la ville en 2026 (environ 22-23 €/m²). À remplacer par les cotations OMI.",
+    areas: "79 NIL résidentiels (quartiers) avec des centroïdes approximatifs ; la carte est un découpage autour des centroïdes, pas les limites officielles.",
+    metro: "le vrai réseau ATM (130 stations, lignes M1-M5, données ouvertes de la Ville de Milan), avec les arrêts et les correspondances. Le Passante (liaison ferroviaire suburbaine) n'est pas encore inclus.",
+    bus: "estimation selon la distance à 13 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets. Elle n'utilise pas encore les horaires GTFS.",
+    fares: "billet simple 2,20 €, abonnement mensuel 39 € (voir atm.it). Malpensa Express et bus d'Orio sont des estimations.",
+    safety: "ma propre estimation (1-5) : il n'existe pas de données ouvertes sur la criminalité par quartier à Milan ; construite à partir de la presse et d'enquêtes de perception.",
+    sports: "données ouvertes de la Ville de Milan (équipements recensés et équipements municipaux en concession). Beaucoup de salles et clubs privés manquent, surtout le padel." } },
+  es: { name: "Milán", station: "estación de metro", toggle: "Mostrar las líneas de metro", notes: {
+    rent: "€/m²/mes estimado por barrio, calibrado con la media de la ciudad en 2026 (unos 22-23 €/m²). Pendiente de sustituir por las cotizaciones OMI.",
+    areas: "79 NIL residenciales (barrios) con centroides aproximados; el mapa es una teselación alrededor de los centroides, no los límites oficiales.",
+    metro: "la red real de ATM (130 estaciones, líneas M1-M5, datos abiertos del Ayuntamiento de Milán), con paradas y trasbordos. El Passante (enlace ferroviario suburbano) aún no está incluido.",
+    bus: "estimación según la distancia a 13 km/h de media, con tiempo de espera y un trasbordo en trayectos largos. Aún no usa los horarios GTFS.",
+    fares: "billete sencillo 2,20 €, abono mensual 39 € (consulta atm.it). Malpensa Express y el autobús de Orio son estimaciones.",
+    safety: "estimación propia (1-5): no hay datos abiertos de criminalidad por barrio en Milán; construida a partir de la prensa y encuestas de percepción.",
+    sports: "datos abiertos del Ayuntamiento de Milán (instalaciones censadas e instalaciones municipales en concesión). Faltan muchos gimnasios y clubes privados, sobre todo de pádel." } }
+};
+CITIES.barcellona.loc = {
+  en: { name: "Barcelona", station: "station", toggle: "Show the metro and train lines", notes: {
+    rent: "estimate per barri: the city average of registered contracts (about €17.5/m², Incasòl 2025) adjusted for the barri's disposable household income (Open Data BCN 2023) and distance from the centre. These are not yet the official average rents per barri.",
+    areas: "73 barris with official boundaries (Open Data BCN).",
+    metro: "real stations (Open Data BCN) linked with the stop sequences of the official maps: metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) and the main Rodalies lines in the city (R1, R2, R4). The journey counts stops and line changes; trams are not included yet.",
+    bus: "distance-based estimate at an average 12 km/h, with waiting time and one change on long trips (TMB).",
+    fares: "T-casual about €1.26 a trip and T-usual €21.35 a month, with the 50% discount (check tmb.cat).",
+    safety: "my own estimate (1-5): the City's Enquesta de Victimització only goes down to the 10 districts (Ciutat Vella has the highest rate); adjusted by hand for some barris.",
+    sports: "sports centres from Open Data BCN (sports facilities) plus the padel clubs from OpenStreetMap (© OpenStreetMap contributors, ODbL)." } },
+  fr: { name: "Barcelone", station: "station", toggle: "Afficher les lignes de métro et de train", notes: {
+    rent: "estimation par barri : la moyenne de la ville des contrats enregistrés (environ 17,5 €/m², Incasòl 2025) ajustée selon le revenu disponible des ménages du barri (Open Data BCN 2023) et la distance au centre. Ce ne sont pas encore les loyers moyens officiels par barri.",
+    areas: "73 barris avec leurs limites officielles (Open Data BCN).",
+    metro: "stations réelles (Open Data BCN) reliées par les séquences d'arrêts des plans officiels : métro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) et les principales lignes Rodalies de la ville (R1, R2, R4). Le trajet compte les arrêts et les correspondances ; les tramways ne sont pas encore inclus.",
+    bus: "estimation selon la distance à 12 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets (TMB).",
+    fares: "T-casual environ 1,26 € le trajet et T-usual 21,35 € par mois, avec la réduction de 50 % (voir tmb.cat).",
+    safety: "ma propre estimation (1-5) : l'Enquesta de Victimització de la Ville ne descend qu'aux 10 districts (Ciutat Vella a le taux le plus élevé) ; ajustée à la main pour certains barris.",
+    sports: "centres sportifs d'Open Data BCN (équipements sportifs) et clubs de padel d'OpenStreetMap (© contributeurs OpenStreetMap, ODbL)." } },
+  es: { name: "Barcelona", station: "estación", toggle: "Mostrar las líneas de metro y tren", notes: {
+    rent: "estimación por barrio: la media de la ciudad de los contratos registrados (unos 17,5 €/m², Incasòl 2025) ajustada según la renta disponible de los hogares del barrio (Open Data BCN 2023) y la distancia al centro. Aún no son los alquileres medios oficiales por barrio.",
+    areas: "73 barrios con límites oficiales (Open Data BCN).",
+    metro: "estaciones reales (Open Data BCN) unidas con las secuencias de paradas de los planos oficiales: metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) y las principales líneas de Rodalies de la ciudad (R1, R2, R4). El trayecto cuenta paradas y trasbordos; los tranvías aún no están incluidos.",
+    bus: "estimación según la distancia a 12 km/h de media, con tiempo de espera y un trasbordo en trayectos largos (TMB).",
+    fares: "T-casual unos 1,26 € por viaje y T-usual 21,35 € al mes, con el descuento del 50 % (consulta tmb.cat).",
+    safety: "estimación propia (1-5): la Enquesta de Victimització del Ayuntamiento solo llega a los 10 distritos (Ciutat Vella tiene la tasa más alta); ajustada a mano en algunos barrios.",
+    sports: "centros deportivos de Open Data BCN (equipamientos deportivos) más los clubes de pádel de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL)." } }
+};
+CITIES.newyork.loc = {
+  en: { name: "New York", station: "subway station", toggle: "Show the subway lines", notes: {
+    rent: "typical Zillow rent (ZORI, " + _zm + ") of the ZIP code containing the neighbourhood's centre, divided by 65 m² (an assumed typical flat). Where Zillow has no data: the borough median. In dollars.",
+    areas: "197 residential neighbourhoods (2020 Neighborhood Tabulation Areas, NYC Open Data) with official boundaries.",
+    metro: "the real subway network (official MTA GTFS timetables, 485 stations, all lines including express services and the Staten Island Railway): times between stops from the timetables, plus transfers and passages between stations. Regional trains (LIRR, Metro-North, PATH, NJ Transit) are not included.",
+    bus: "distance-based estimate at an average 12 km/h, with waiting time and one change on long trips.",
+    fares: "single ride $3.00 (from 2026), 30-day pass about $136 (check mta.info). AirTrain JFK and trains to Newark are estimates.",
+    safety: "real data: violent crimes reported to the NYPD this year (felony assault, robbery, sexual offences, homicide) per resident of the ZIP code, split into 5 bands. In ZIP codes with few residents (e.g. Midtown, Long Island City) the score is lower than reality.",
+    sports: "outdoor facilities in city parks (NYC Parks: tennis, basketball/volleyball, football, athletics). Private gyms, pools and padel are not included." } },
+  fr: { name: "New York", station: "station de métro", toggle: "Afficher les lignes du subway", notes: {
+    rent: "loyer Zillow typique (ZORI, " + _zm + ") du code postal contenant le centre du quartier, divisé par 65 m² (un appartement type supposé). Sans donnée Zillow : la médiane de l'arrondissement. En dollars.",
+    areas: "197 quartiers résidentiels (Neighborhood Tabulation Areas 2020, NYC Open Data) avec leurs limites officielles.",
+    metro: "le vrai réseau du subway (horaires GTFS officiels de la MTA, 485 stations, toutes les lignes y compris les express et le Staten Island Railway) : durées entre arrêts issues des horaires, plus correspondances et passages entre stations. Les trains régionaux (LIRR, Metro-North, PATH, NJ Transit) ne sont pas inclus.",
+    bus: "estimation selon la distance à 12 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
+    fares: "trajet simple 3,00 $ (dès 2026), pass 30 jours environ 136 $ (voir mta.info). AirTrain JFK et les trains vers Newark sont des estimations.",
+    safety: "données réelles : crimes violents signalés au NYPD cette année (agressions graves, vols avec violence, infractions sexuelles, homicides) par habitant du code postal, répartis en 5 tranches. Dans les codes postaux peu peuplés (Midtown, Long Island City) la note est inférieure à la réalité.",
+    sports: "équipements de plein air des parcs de la ville (NYC Parks : tennis, basket/volley, football, athlétisme). Salles privées, piscines et padel ne sont pas inclus." } },
+  es: { name: "Nueva York", station: "estación de metro", toggle: "Mostrar las líneas del subway", notes: {
+    rent: "alquiler típico de Zillow (ZORI, " + _zm + ") del código postal que contiene el centro del barrio, dividido entre 65 m² (un piso típico supuesto). Donde Zillow no tiene datos: la mediana del distrito. En dólares.",
+    areas: "197 barrios residenciales (Neighborhood Tabulation Areas 2020, NYC Open Data) con límites oficiales.",
+    metro: "la red real del subway (horarios GTFS oficiales de la MTA, 485 estaciones, todas las líneas incluidas las exprés y el Staten Island Railway): tiempos entre paradas según los horarios, más trasbordos y pasos entre estaciones. Los trenes regionales (LIRR, Metro-North, PATH, NJ Transit) no están incluidos.",
+    bus: "estimación según la distancia a 12 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
+    fares: "viaje sencillo 3,00 $ (desde 2026), abono de 30 días unos 136 $ (consulta mta.info). AirTrain JFK y los trenes a Newark son estimaciones.",
+    safety: "datos reales: delitos violentos denunciados al NYPD este año (agresión grave, robo con violencia, delitos sexuales, homicidio) por habitante del código postal, en 5 tramos. En códigos postales con pocos residentes (Midtown, Long Island City) la nota es inferior a la realidad.",
+    sports: "instalaciones al aire libre de los parques de la ciudad (NYC Parks: tenis, baloncesto/voleibol, fútbol, atletismo). No incluye gimnasios privados, piscinas ni pádel." } }
+};
+if (typeof module !== "undefined") module.exports = { CITIES: CITIES };

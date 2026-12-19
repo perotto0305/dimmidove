@@ -1,0 +1,249 @@
+// Modello di costo mensile per quartiere.
+// costo totale = affitto + spese + tempo di viaggio valorizzato in € + costi di trasporto - bonus preferenze
+(function (root) {
+  var D = root.DEFAULTS || (typeof require !== "undefined" ? require("./data.js").DEFAULTS : {});
+  var MS = root.METRO_STATIONS || (typeof require !== "undefined" ? require("./metro.js").METRO_STATIONS : []);
+  var MM = root.METRO_MIN || (typeof require !== "undefined" ? require("./metro.js").METRO_MIN : []);
+
+  // La rete metro attiva: quella della città scelta (P.metroStations / P.metroMin) oppure Milano.
+  function net(P) {
+    return { S: (P && P.metroStations) || MS, M: (P && P.metroStations) ? P.metroMin : MM };
+  }
+  // Stazioni raggiungibili a piedi da un punto (le k più vicine entro maxKm).
+  function nearStations(pt, k, maxKm, S) {
+    var list = [];
+    for (var i = 0; i < S.length; i++) {
+      var d = haversineKm(pt, S[i]);
+      if (d <= maxKm) list.push({ i: i, d: d });
+    }
+    return list.sort(function (a, b) { return a.d - b.d; }).slice(0, k);
+  }
+  function nearestMetro(pt, P) {
+    P = P || D;
+    var S = net(P).S, n = nearStations(pt, 1, 99, S)[0];
+    return n ? { name: S[n.i].n, km: n.d, min: Math.round(n.d * 1.25 / P.walkKmh * 60) } : null;
+  }
+  // Miglior tragitto in metro: a piedi alla stazione, attesa, rete (cambi inclusi), a piedi a destinazione.
+  // Senza matrice dei tempi (es. Barcellona) il tratto in treno è stimato dalla distanza tra le stazioni.
+  function metroLeg(o, dest, P) {
+    var N = net(P), A = nearStations(o, 4, P.metroWalkKm, N.S), B = nearStations(dest, 4, P.metroWalkKm, N.S), best = null;
+    var wk = 1.25 / P.walkKmh * 60;
+    A.forEach(function (a) {
+      B.forEach(function (b) {
+        if (a.i === b.i) return;
+        var ride;
+        if (N.M) { ride = N.M[a.i][b.i]; if (ride >= 999) return; }
+        else {
+          var dd = haversineKm(N.S[a.i], N.S[b.i]);
+          ride = dd * 1.25 / (P.metroApproxKmh || 28) * 60 + (dd > 2.5 ? (P.metroTransfer || 4) : 0);
+        }
+        var walkA = a.d * wk, walkB = b.d * wk;
+        var t = walkA + P.metroWait + ride + walkB;
+        if (!best || t < best.min) best = { min: t, from: N.S[a.i].n, to: N.S[b.i].n, walk: walkA + walkB, fi: a.i, ti: b.i };
+      });
+    });
+    return best;
+  }
+
+  function haversineKm(a, b) {
+    var R = 6371, toR = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+
+  // Risolve una destinazione: nome di PLACES oppure {lat, lon, egressMin}
+  function resolvePlace(p, places) {
+    if (typeof p === "string") {
+      var pl = places[p];
+      if (!pl) throw new Error("Luogo sconosciuto: " + p);
+      return Object.assign({ name: p }, pl);
+    }
+    return Object.assign({ egressMin: 5, name: p.name || "punto sulla mappa" }, p);
+  }
+
+  // Opzioni di viaggio (sola andata) da un quartiere a un punto in città.
+  function legOptions(nil, dest, prof, P) {
+    var d = haversineKm(nil, dest);
+    var opts = [];
+    if (d < 0.6) {
+      opts.push({ mode: "piedi", min: Math.max(3, d * 1.25 / P.walkKmh * 60), eur: 0, km: d });
+      return opts;
+    }
+    var useMetro = prof.modes.metro || prof.modes.transit, useBus = prof.modes.bus || prof.modes.transit;
+    if (useMetro) {
+      var m = metroLeg(nil, dest, P);
+      if (m) opts.push({ mode: "metro (" + m.from + " → " + m.to + ")", km: d, eur: P.ticket, ticket: true, min: m.min, route: { fi: m.fi, ti: m.ti } });
+    }
+    if (useBus) {
+      opts.push({ mode: "bus/tram", km: d, eur: P.ticket, ticket: true,
+        min: P.busAccess + P.busWait + d * P.detour / P.busKmh * 60 + (d > 4 ? P.busTransfer : 0) + Math.min(dest.egressMin || 4, 4) });
+    }
+    if (prof.modes.walk) {
+      var w = d * 1.25 / P.walkKmh * 60;
+      if (w <= (prof.maxWalkMin || 30)) opts.push({ mode: "piedi", min: w, eur: 0, km: d });
+    }
+    if (prof.modes.bike) {
+      opts.push({ mode: "bici", min: d * 1.25 / P.bikeKmh * 60 + 3, eur: 0, km: d });
+    }
+    if (prof.modes.car) {
+      opts.push({ mode: "auto", km: d, min: d * P.detour / P.carKmh * 60 + P.carParkMin,
+        eur: d * P.detour * P.carPerKm + (prof.carParkingPerTrip || 0) / 2 });
+    }
+    // Se nessun mezzo scelto copre il tragitto (es. solo "a piedi" e destinazione lontana), si va a piedi comunque.
+    if (!opts.length) opts.push({ mode: "piedi", min: d * 1.25 / P.walkKmh * 60, eur: 0, km: d });
+    return opts;
+  }
+
+  // Destinazione "sport": il centro della categoria più conveniente da quel quartiere.
+  function bestSportLeg(nil, sport, prof, P, sports) {
+    var list = (sports || []).filter(function (f) { return f.c === sport; });
+    if (!list.length) return null;
+    list = list.map(function (f) { return { f: f, d: haversineKm(nil, f) }; })
+      .sort(function (a, b) { return a.d - b.d; }).slice(0, 6);
+    var vot = prof.valueOfTimeHour / 60, best = null;
+    list.forEach(function (x) {
+      var dest = { lat: x.f.lat, lon: x.f.lon, egressMin: 3 };
+      legOptions(nil, dest, prof, P).forEach(function (o) {
+        var g = o.min * vot + o.eur;
+        if (!best || g < best.g) best = Object.assign({}, o, { g: g, facility: x.f });
+      });
+    });
+    return best;
+  }
+
+  function bestLeg(nil, destName, prof, P, places, sports) {
+    if (destName && destName.sport) return bestSportLeg(nil, destName.sport, prof, P, sports);
+    var dest = resolvePlace(destName, places);
+    var vot = prof.valueOfTimeHour / 60;
+    var cands = [];
+    if (dest.hub) {
+      dest.via.forEach(function (v) {
+        legOptions(nil, resolvePlace(v, places), prof, P).forEach(function (o) {
+          cands.push(Object.assign({}, o, { min: o.min + dest.extraMin, eur: o.eur + dest.extraCost,
+            hubCost: dest.extraCost, mode: o.mode + " + " + dest.note, via: v }));
+        });
+      });
+    } else {
+      cands = legOptions(nil, dest, prof, P);
+    }
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return (a.min * vot + a.eur) - (b.min * vot + b.eur); });
+    var pick = cands[0], pt = pick.via ? resolvePlace(pick.via, places) : dest;
+    pick.destPt = { lat: pt.lat, lon: pt.lon };
+    return pick;
+  }
+
+  function evaluate(nil, prof, P, places, sports) {
+    var vot = prof.valueOfTimeHour;
+    var rent = nil.rentSqm * prof.sqm;
+    var condo = P.condoPerSqm * prof.sqm;
+    var minutes = 0, ticketLegs = 0, otherEur = 0, trips = [];
+    for (var i = 0; i < prof.trips.length; i++) {
+      var t = prof.trips[i];
+      var leg = bestLeg(nil, t.place, prof, P, places, sports);
+      if (!leg) return null;
+      var legsPerMonth = t.perMonth * 2; // andata e ritorno
+      minutes += leg.min * legsPerMonth;
+      if (leg.ticket) ticketLegs += legsPerMonth;
+      otherEur += (leg.eur - (leg.ticket ? P.ticket : 0)) * legsPerMonth;
+      trips.push({ label: t.label || (typeof t.place === "string" ? (root.placeLabel ? root.placeLabel(t.place) : t.place) : t.place.sport && root.sportLabel ? root.sportLabel(t.place.sport) : (t.place.name ? (root.placeLabel ? root.placeLabel(t.place.name) : t.place.name) : "Luogo")), place: typeof t.place === "string" ? t.place : (t.place.name || "punto"),
+        facility: leg.facility ? leg.facility.n + ", " + leg.facility.a : null, facilityRef: leg.facility || null,
+        mode: leg.mode, oneWayMin: Math.round(leg.min), perMonth: t.perMonth,
+        dest: leg.facility ? { lat: leg.facility.lat, lon: leg.facility.lon } : (leg.destPt || null), route: leg.route || null });
+    }
+    var transitEur = Math.min(ticketLegs * P.ticket, ticketLegs > 0 ? P.monthlyPass : 0);
+    var usePass = ticketLegs * P.ticket > P.monthlyPass;
+    var transport = transitEur + otherEur;
+    var hours = minutes / 60;
+    var timeCost = hours * vot;
+    var w = prof.prefs || {};
+    var prefParts = {
+      verde: (nil.green - 3) * (w.green || 0),
+      movida: (nil.nightlife - 3) * (w.nightlife || 0),
+      quiete: (nil.quiet - 3) * (w.quiet || 0),
+      sicurezza: ((nil.safety || 3) - 3) * (w.safety || 0)
+    };
+    var prefBonus = prefParts.verde + prefParts.movida + prefParts.quiete + prefParts.sicurezza;
+    // zone escluse: segnate a mano da evitare, oppure poco sicure (1-2) se si sceglie di escluderle
+    var avoided = (prof.avoid || []).indexOf(nil.id) >= 0;
+    var unsafe = !!prof.excludeUnsafe && (nil.safety || 3) <= 2;
+    var housing = rent + condo;
+    var total = housing + timeCost + transport - prefBonus;
+    return {
+      nil: nil, rent: rent, condo: condo, housing: housing, hours: hours, timeCost: timeCost,
+      transport: transport, usePass: usePass, ticketLegs: ticketLegs, prefBonus: prefBonus,
+      prefParts: prefParts, total: total, trips: trips,
+      overBudget: prof.budget ? housing > prof.budget : false,
+      excluded: avoided ? "evitata da te" : unsafe ? "poco sicura" : null
+    };
+  }
+
+  function lang() { return root.DD_LANG || "it"; }
+  function T(it, vars) {
+    if (typeof root.L === "function") return root.L(it, undefined, vars);
+    return it.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] !== undefined ? vars[k] : m; });
+  }
+  function loc() { return (root.DD_LOCALE && root.DD_LOCALE[lang()]) || "it-IT"; }
+  // importi: separatore delle migliaia sempre (anche 1.486), simbolo dopo il numero in it/fr/es, prima in inglese
+  function fmtEur(x) {
+    var cur = root.DD_CURRENCY || "€", l = lang(), v = Math.round(Math.abs(x)), sg = x < 0 ? "−" : "";
+    var sep = l === "en" ? "," : l === "fr" ? "\u202f" : ".";
+    var n = String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    if (l === "en") return sg + cur + n;
+    return sg + n + "\u00a0" + cur;
+  }
+  function fmtH(h) { return (Math.round(h * 10) / 10).toLocaleString(loc()) + " h"; }
+
+  // Spiega il compromesso di una zona rispetto a riferimenti utili (testi dal dizionario delle lingue).
+  function explain(r, ref) {
+    var lines = [];
+    var b = ref.best, cheap = ref.cheapest, near = ref.nearest;
+    if (r === b) {
+      lines.push(T("Miglior equilibrio complessivo: {h} di casa e {t} al mese in viaggio (valore {v}).",
+        { h: fmtEur(r.housing), t: fmtH(r.hours), v: fmtEur(r.timeCost) }));
+    } else {
+      var dH = r.housing - b.housing, dT = r.hours - b.hours;
+      lines.push(T("Rispetto a {z}: casa {dh}, viaggi {dt} al mese; costa {dc} in più nel complesso.",
+        { z: b.nil.name, dh: (dH >= 0 ? "+" : "") + fmtEur(dH), dt: (dT >= 0 ? "+" : "−") + fmtH(Math.abs(dT)), dc: fmtEur(r.total - b.total) }));
+    }
+    if (cheap && r !== cheap) {
+      var extra = r.housing - cheap.housing, saved = cheap.hours - r.hours;
+      if (extra > 0 && saved > 0) {
+        lines.push(T("Paghi {e} in più di casa rispetto a {z} (affitto più basso) ma recuperi {s} al mese, cioè {v} del tuo tempo.",
+          { e: fmtEur(extra), z: cheap.nil.name, s: fmtH(saved), v: fmtEur(saved * ref.vot) }));
+      }
+    }
+    if (near && r !== near && near.hours < r.hours && near.housing > r.housing) {
+      lines.push(T("La zona con meno viaggi è {z} ({t}), ma la casa costa {e} in più.",
+        { z: near.nil.name, t: fmtH(near.hours), e: fmtEur(near.housing - r.housing) }));
+    }
+    var p = r.prefParts, pref = [];
+    if (p.verde > 0) pref.push(T("verde"));
+    if (p.movida > 0) pref.push(T("vita serale"));
+    if (p.quiete > 0) pref.push(T("quiete"));
+    if (p.sicurezza > 0) pref.push(T("sicurezza"));
+    if (pref.length) lines.push(T("Punti a favore per le tue preferenze: {p} ({b}).", { p: pref.join(", "), b: fmtEur(r.prefBonus) }));
+    else if (r.prefBonus < 0) lines.push(T("Penalità preferenze: {b}.", { b: fmtEur(-r.prefBonus) }));
+    return lines;
+  }
+
+  function rank(prof, nils, P, places, sports) {
+    P = Object.assign({}, D, P || {});
+    var all = nils.map(function (n) { return evaluate(n, prof, P, places, sports); }).filter(Boolean);
+    var ok = all.filter(function (r) { return !r.overBudget && !r.excluded; });
+    ok.sort(function (a, b) { return a.total - b.total; });
+    var top = ok.slice(0, prof.topN || 5);
+    var ref = {
+      best: ok[0], vot: prof.valueOfTimeHour,
+      cheapest: ok.slice().sort(function (a, b) { return a.housing - b.housing; })[0],
+      nearest: ok.slice().sort(function (a, b) { return a.hours - b.hours; })[0]
+    };
+    top.forEach(function (r) { r.why = explain(r, ref); });
+    return { all: all, eligible: ok, top: top, ref: ref, params: P };
+  }
+
+  var api = { nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, evaluate: evaluate, rank: rank, explain: explain, fmtEur: fmtEur, fmtH: fmtH };
+  if (typeof module !== "undefined") module.exports = api; else root.OptimalModel = api;
+})(typeof window !== "undefined" ? window : globalThis);

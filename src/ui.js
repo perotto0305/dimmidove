@@ -1,0 +1,1133 @@
+{
+  const M = window.OptimalModel;
+  const $ = (id) => document.getElementById(id);
+  // città scelta (Milano / Barcellona): ognuna ha i suoi dati e il suo salvataggio
+  const CITY_KEY = "dimmidove-city";
+  let cityKey = (() => { try { return localStorage.getItem(CITY_KEY); } catch (e) { return null; } })();
+  if (!CITIES[cityKey]) cityKey = "milano";
+  let C = CITIES[cityKey];
+  const storeKey = () => cityKey === "milano" ? "optimal-milano-v1" : "dimmidove-" + cityKey + "-v1";
+  const FIELDS = ["sqm", "budget", "vot", "m_metro", "m_bus", "m_walk", "m_bike", "m_car", "p_green", "p_night", "p_quiet", "p_safe", "safe_excl",
+                  "k_ticket", "k_pass", "k_tkmh", "k_condo", "k_car", "k_park", "show_metro", "show_sport", "show_names", "map_style"];
+  let placeNames = [], comuneNames = [];
+  const EXAMPLE_TRIPS = []; // si parte senza luoghi: li aggiunge chi usa l'app
+  const state = { avoid: [], trips: JSON.parse(JSON.stringify(EXAMPLE_TRIPS)), picking: -1, result: null, view: "v-profile", selected: null, route: null, timeZone: null };
+  const defaultsHTML = {};
+
+  // ---------- salvataggio (nel browser di chi usa l'app)
+  const isCheck = (el) => el.type === "checkbox";
+  function snapshot() {
+    const f = {};
+    FIELDS.forEach((id) => { const el = $(id); f[id] = isCheck(el) ? el.checked : el.value; });
+    return { fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid };
+  }
+  function applySnapshot(s) {
+    if (!s || !s.fields) return;
+    FIELDS.forEach((id) => { const el = $(id); if (id in s.fields) { if (isCheck(el)) el.checked = !!s.fields[id]; else el.value = s.fields[id]; } });
+    if (Array.isArray(s.trips)) state.trips = s.trips.filter((t) => t && (typeof t.place === "string" ? C.places[t.place] : t.place && (t.place.sport ? SPORT_LABELS[t.place.sport] : isFinite(t.place.lat))));
+    if (s.view) state.view = s.view;
+    if (Array.isArray(s.avoid)) state.avoid = s.avoid.slice();
+    // vecchi salvataggi con un numero libero: scegli il livello più vicino
+    const vo = [...$("vot").options].map((o) => +o.value);
+    if ("vot" in s.fields && !vo.includes(+s.fields.vot)) $("vot").value = String(vo.reduce((a, b) => Math.abs(b - s.fields.vot) < Math.abs(a - s.fields.vot) ? b : a));
+    if ("m_transit" in s.fields && !("m_metro" in s.fields)) { $("m_metro").checked = $("m_bus").checked = !!s.fields.m_transit; }
+  }
+  function save() {
+    try { localStorage.setItem(storeKey(), JSON.stringify(snapshot())); } catch (e) { /* storage non disponibile */ }
+  }
+  function load() {
+    try { return JSON.parse(localStorage.getItem(storeKey()) || "null"); } catch (e) { return null; }
+  }
+
+  // ---------- navigazione a schede
+  function show(view) {
+    if (document.body.classList.contains("wiz") && view !== "v-profile") return;
+    state.view = view;
+    document.body.dataset.view = view;
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view));
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
+    if (view === "v-map") { setHdr(); drawMap(); }
+    if (view === "v-time" && typeof renderTime === "function") renderTime();
+    save();
+  }
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => { show(b.dataset.v); window.scrollTo(0, 0); }));
+
+  // nome mostrato di un luogo: quello scritto, altrimenti il luogo scelto
+  // testi della città nella lingua scelta (it = campi base, altrimenti C.loc[lingua])
+  const cloc = () => (DD_LANG !== "it" && C.loc && (C.loc[DD_LANG] || C.loc.en)) || null;
+  const cname = () => (cloc() ? cloc().name : C.name);
+  const exclText = (e) => L(e);
+  const NOTE_KEYS = ["Malpensa Express (~52 min, ~13 €; stima)", "bus da Centrale (~55 min, ~10 €; stima)", "AirTrain JFK (~15 min, ~$8,75; stima)", "bus Q70 LaGuardia Link (~20 min, gratis; stima)", "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)"];
+  const metroKey = () => (cityKey === "newyork" ? "subway" : "metro");
+  // mezzo di trasporto: testo completo (tabella) e forma breve ("a piedi", "in metro")
+  function modeText(m) {
+    if (DD_LANG === "it") return m;
+    let o = m.replace(/^(piedi|bici|auto)/, (x) => DD_X("mode", x)).replace(/^metro \(/, DD_X("mode", metroKey()) + " (");
+    NOTE_KEYS.forEach((k) => { if (o.includes(k)) o = o.replace(k, DD_X("note", k, k)); });
+    return o;
+  }
+  // nomi generati dai dati OSM (circoli senza nome)
+  function facText(f) {
+    f = String(f);
+    if (DD_LANG === "it") return f;
+    const x = (k) => DD_X("facility", k);
+    return f.replace(/Piste di padel \((\d+) campi\)/, (m, n) => x("Piste di padel") + " (" + n + ")").replace(/Pista di padel/, x("Pista di padel")).replace(/Piste di padel/, x("Piste di padel"))
+      .replace(/posizione da OpenStreetMap/, x("posizione da OpenStreetMap")).replace(/Impianto NYC Parks/, x("Impianto NYC Parks"));
+  }
+  function modeShort(m) {
+    const k = m.split(" (")[0];
+    if (DD_LANG !== "it") return DD_X("short", k === "metro" ? metroKey() : k, k);
+    return k.replace(/^(piedi)/, "a piedi").replace(/^(bici|auto|metro|bus\/tram)/, "in $1");
+  }
+  const labelOf = (t) => t.label || (typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) : placeLabel(t.place.name || "Luogo"));
+  // ---------- luoghi
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function renderTrips() {
+    const box = $("trips");
+    box.innerHTML = "";
+    state.trips.forEach((t, i) => {
+      const div = document.createElement("div");
+      div.className = "trip" + (state.picking === i ? " picking" : "");
+      const sport = typeof t.place === "object" && t.place.sport;
+      const custom = typeof t.place === "object" && !sport;
+      const opts = `<optgroup label="${L("Sport: il centro più comodo per ogni zona", "Sport: the most convenient centre for each zone")}">` +
+        Object.keys(SPORT_LABELS).map((k) => `<option value="sport:${k}"${sport === k ? " selected" : ""}>${esc(sportLabel(k))} (${C.sports.filter((f) => f.c === k).length} ${L("centri", "centres")})</option>`).join("") +
+        `</optgroup><optgroup label="${L("Luoghi", "Places")}">` +
+        placeNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(placeLabel(n))}</option>`).join("") +
+        `<option value="__map"${custom ? " selected" : ""}>${L("Punto sulla mappa", "Point on the map")}${custom ? ` (${t.place.lat.toFixed(4)}, ${t.place.lon.toFixed(4)})` : ""}</option></optgroup>` +
+        `<optgroup label="${L("Comuni fuori {c}", "Towns outside {c}", { c: cname() })}">` +
+        comuneNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
+      div.innerHTML =
+        `<div class="row"><div><label>${L("Nome", "Name")}</label><input type="text" data-k="label" placeholder="${L("Es. Lavoro, Palestra, Famiglia…", "E.g. Work, Gym, Family…")}" value="${esc(t.label)}"></div>` +
+        `<div style="flex:0 0 96px"><label>${L("Volte/mese", "Times/month")}</label><input type="number" min="0" step="1" inputmode="numeric" data-k="perMonth" value="${t.perMonth}"></div></div>` +
+        `<label>${L("Dove", "Where")}</label><select data-k="place">${opts}</select>` +
+        `<div class="foot"><span>${state.picking === i ? L("Tocca la mappa per posizionarlo…", "Tap the map to place it…") : sport ? L("andata e ritorno, al centro più comodo", "round trip, to the most convenient centre") : L("andata e ritorno", "round trip")}</span>` +
+        `<span>${custom ? '<button data-k="move">' + L("Sposta", "Move") + '</button> ' : ""}<button data-k="del">${L("Rimuovi", "Remove")}</button></span></div>`;
+      div.addEventListener("input", (e) => {
+        const k = e.target.dataset.k;
+        if (k === "label") t.label = e.target.value;
+        if (k === "perMonth") t.perMonth = +e.target.value || 0;
+        if (k !== "place") update();
+      });
+      div.addEventListener("change", (e) => {
+        if (e.target.dataset.k !== "place") return;
+        if (e.target.value === "__map") { startPick(i); return; }
+        if (e.target.value.startsWith("sport:")) {
+          const k = e.target.value.slice(6);
+          t.place = { sport: k, name: SPORT_LABELS[k] }; state.picking = -1; renderTrips(); update(); return;
+        }
+        t.place = e.target.value; state.picking = -1; renderTrips(); update();
+      });
+      div.querySelector('[data-k="del"]').onclick = () => { state.trips.splice(i, 1); state.picking = -1; renderTrips(); update(); };
+      const mv = div.querySelector('[data-k="move"]');
+      if (mv) mv.onclick = () => startPick(i);
+      box.appendChild(div);
+    });
+  }
+  function startPick(i) {
+    state.picking = i;
+    renderTrips();
+    $("banner").textContent = L("Tocca la mappa per posizionare {p}", "Tap the map to place {p}", { p: "“" + labelOf(state.trips[i]) + "”" });
+    $("banner").style.display = "block";
+    if (!matchMedia("(min-width:1100px)").matches) show("v-map");
+  }
+  $("addTrip").onclick = () => {
+    state.trips.push({ label: "", place: C.defaultPlace, perMonth: 4 });
+    renderTrips(); update();
+  };
+  $("reset").onclick = () => {
+    FIELDS.forEach((id) => { const el = $(id); if (isCheck(el)) el.checked = defaultsHTML[id]; else el.value = defaultsHTML[id]; });
+    cityDefaults();
+    state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.picking = -1; state.route = null; state.selected = null;
+    renderTrips(); update();
+    if (typeof startWizard === "function") startWizard();
+  };
+
+  function readProfile() {
+    return {
+      sqm: +$("sqm").value || 50, budget: +$("budget").value || 0, valueOfTimeHour: +$("vot").value || 0, topN: 5,
+      modes: { metro: $("m_metro").checked, bus: $("m_bus").checked, walk: $("m_walk").checked, bike: $("m_bike").checked, car: $("m_car").checked },
+      carParkingPerTrip: +$("k_park").value || 0,
+      trips: state.trips.filter((t) => t.perMonth > 0),
+      prefs: { green: +$("p_green").value || 0, nightlife: +$("p_night").value || 0, quiet: +$("p_quiet").value || 0,
+               safety: +$("p_safe").value || 0 },
+      excludeUnsafe: $("safe_excl").checked, avoid: state.avoid
+    };
+  }
+  function readParams() {
+    return Object.assign({}, C.params, { ticket: +$("k_ticket").value, monthlyPass: +$("k_pass").value, busKmh: +$("k_tkmh").value || 13,
+             condoPerSqm: +$("k_condo").value, carPerKm: +$("k_car").value, metroStations: C.metro.stations, metroMin: C.metro.min });
+  }
+
+  // ---------- mappa (vettoriale: celle di Voronoi attorno ai centroidi, smussate)
+  const cv = $("map"), ctx = cv.getContext("2d");
+  let LAT0 = 0, LON0 = 0, KX = 1, EXT = { w: 1, h: 1 }, MID = { lat: 0, lon: 0 };
+  const KY = 110.57;
+  const toKm = (lat, lon) => [(lon - LON0) * KX, (LAT0 - lat) * KY];
+  const fromKm = (x, y) => ({ lat: LAT0 - y / KY, lon: LON0 + x / KX });
+  const R_CELL = 1.45; // km: raggio massimo di una cella dal suo centro (quartieri senza confini)
+
+  function clipHalf(poly, a, b, c) { // tiene i punti con a*x + b*y <= c
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i], q = poly[(i + 1) % poly.length];
+      const fp = a * p[0] + b * p[1] - c, fq = a * q[0] + b * q[1] - c;
+      if (fp <= 0) out.push(p);
+      if ((fp < 0 && fq > 0) || (fp > 0 && fq < 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    }
+    return out;
+  }
+  function chaikin(poly, it) {
+    for (let k = 0; k < it; k++) {
+      const out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length];
+        out.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]);
+      }
+      poly = out;
+    }
+    return poly;
+  }
+  let SITES = [], CELLS = [], RAD = [];
+  // geometria della città: confini ufficiali se ci sono (Barcellona), altrimenti celle attorno ai centroidi (Milano)
+  function setupCity() {
+    const B = C.bounds;
+    LAT0 = B.latMax; LON0 = B.lonMin; MID = { lat: (B.latMin + B.latMax) / 2, lon: (B.lonMin + B.lonMax) / 2 };
+    KX = Math.cos(MID.lat * Math.PI / 180) * 111.32;
+    EXT = { w: (B.lonMax - LON0) * KX, h: (LAT0 - B.latMin) * KY };
+    SITES = C.nils.map((n) => toKm(n.lat, n.lon));
+    CELLS = SITES.map((s, i) => {
+      const n = C.nils[i];
+      if (n.poly && n.poly.length > 2) return n.poly.map((q) => toKm(q[0], q[1])); // confini ufficiali: niente smussatura, così combaciano
+      let poly = [];
+      for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2; poly.push([s[0] + Math.cos(a) * R_CELL, s[1] + Math.sin(a) * R_CELL]); }
+      SITES.forEach((o, j) => {
+        if (j === i || poly.length < 3) return;
+        const a = o[0] - s[0], b = o[1] - s[1];
+        poly = clipHalf(poly, a, b, (o[0] * o[0] + o[1] * o[1] - s[0] * s[0] - s[1] * s[1]) / 2);
+      });
+      return chaikin(poly, 3);
+    });
+    RAD = CELLS.map((c, i) => Math.max(R_CELL, ...c.map((q) => Math.hypot(q[0] - SITES[i][0], q[1] - SITES[i][1]))));
+    BASE = C.base; baseImg = null; baseReady = false;
+    placeNames = Object.keys(C.places).filter((k) => !C.places[k].comune);
+    comuneNames = Object.keys(C.comuni).sort((x, y) => x.localeCompare(y, "it"));
+    W = 0; // forza il ricalcolo della scala
+  }
+
+  let W = 0, H = 0, S = 1, OX = 0, OY = 0, hover = null;
+  const proj = (lat, lon) => { const k = toKm(lat, lon); return [OX + k[0] * S, OY + k[1] * S]; };
+  const unproj = (x, y) => fromKm((x - OX) / S, (y - OY) / S);
+  function mapFull() { return !matchMedia("(min-width:1100px)").matches && state.view === "v-map"; }
+  function resize() {
+    const w = Math.round(cv.clientWidth || cv.parentNode.clientWidth || 600);
+    if (!w) return false;
+    const full = mapFull() && cv.parentNode.clientHeight > 100;
+    const h = full ? Math.round(cv.parentNode.clientHeight) : Math.round(w * 0.82), dpr = window.devicePixelRatio || 1;
+    if (w !== W || h !== H || cv.width !== Math.round(w * dpr)) {
+      W = w; H = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + "px";
+      fitView();
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
+  // ---------- zoom e spostamento (rotella, pizzico con due dita, trascinamento, pulsanti)
+  let S0 = 1;
+  function fitView() {
+    const pad = Math.max(10, W * 0.02);
+    S0 = S = Math.min((W - 2 * pad) / EXT.w, (H - 2 * pad) / EXT.h);
+    OX = (W - EXT.w * S) / 2; OY = (H - EXT.h * S) / 2;
+  }
+  function zoomAt(mx, my, f) {
+    const ns = Math.max(S0, Math.min(S0 * 10, S * f)); f = ns / S; S = ns;
+    OX = mx - (mx - OX) * f; OY = my - (my - OY) * f;
+    if (S <= S0 * 1.001) fitView();
+    drawMap();
+  }
+  $("zin").onclick = () => zoomAt(W / 2, H / 2, 1.6);
+  $("zout").onclick = () => zoomAt(W / 2, H / 2, 1 / 1.6);
+  $("zreset").onclick = () => { fitView(); drawMap(); };
+  cv.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
+  }, { passive: false });
+  const ptrs = new Map(); let dragged = false, pinch0 = null;
+  cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); dragged = false; pinch0 = null; });
+  cv.addEventListener("pointermove", (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId), cur = [e.clientX, e.clientY];
+    ptrs.set(e.pointerId, cur);
+    if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = cv.getBoundingClientRect();
+      if (pinch0) zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / pinch0);
+      pinch0 = d; dragged = true; return;
+    }
+    const dx = cur[0] - prev[0], dy = cur[1] - prev[1];
+    if (!dragged && Math.hypot(dx, dy) < 3) return;
+    dragged = true;
+    if (S > S0 * 1.001) { OX += dx; OY += dy; cv.classList.add("drag"); drawMap(); }
+  });
+  const endPtr = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; cv.classList.remove("drag"); };
+  cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+
+  new ResizeObserver(() => { if (state.view === "v-map" || matchMedia("(min-width:1100px)").matches) drawMap(); }).observe(cv);
+
+  const ACC = () => { const p = document.createElement("i"); p.style.color = "var(--acc)"; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c || "#c4572e"; };
+  function ramp(t) {
+    const stops = [[63, 125, 99], [160, 185, 110], [236, 200, 110], [222, 134, 74], [176, 52, 48]];
+    t = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+    const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i, a = stops[i], b = stops[i + 1];
+    return "rgb(" + [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * f)).join(",") + ")";
+  }
+  const byNil = (id) => state.result && state.result.all.find((q) => q.nil.id === id);
+  const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+
+  function pathCell(i) {
+    const c = CELLS[i]; if (c.length < 3) return false;
+    ctx.beginPath(); ctx.moveTo(OX + c[0][0] * S, OY + c[0][1] * S);
+    for (let k = 1; k < c.length; k++) ctx.lineTo(OX + c[k][0] * S, OY + c[k][1] * S);
+    ctx.closePath(); return true;
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  // un luogo fuori dalla mappa viene disegnato sul bordo, nella sua direzione
+  function edgeClamp(p) {
+    const m = 26;
+    return [Math.min(W - m, Math.max(m, p[0])), Math.min(H - 6, Math.max(m + 24, p[1]))];
+  }
+  function arrow(raw) {
+    const a = Math.atan2(raw[1] - H / 2, raw[0] - W / 2), i = Math.round(a / (Math.PI / 4)) & 7;
+    return ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][i];
+  }
+  function pin(x, y, color) {
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x - 4, y - 8, x - 10, y - 12, x - 10, y - 19); ctx.arc(x, y - 19, 10, Math.PI, 0); ctx.bezierCurveTo(x + 10, y - 12, x + 4, y - 8, x, y);
+    ctx.fillStyle = color; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(x, y - 19, 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
+  }
+
+  // sfondo "classico": tasselli OpenStreetMap z13 uniti in un'unica immagine (Web Mercator)
+  let BASE = null;
+  const tileLat = (y) => { const n = Math.PI - 2 * Math.PI * y / 2 ** BASE.z; return 180 / Math.PI * Math.atan(Math.sinh(n)); };
+  const tileLon = (x) => x / 2 ** BASE.z * 360 - 180;
+  let baseImg = null, baseReady = false;
+  function loadBase() {
+    if (baseImg) return;
+    baseImg = new Image();
+    baseImg.onload = () => { baseReady = true; drawMap(); };
+    baseImg.src = BASE.file;
+  }
+  function drawBase() {
+    const strips = 30, ih = baseImg.naturalHeight, iw = baseImg.naturalWidth;
+    const xL = proj(MID.lat, tileLon(BASE.x0))[0], xR = proj(MID.lat, tileLon(BASE.x0 + BASE.nx))[0];
+    for (let k = 0; k < strips; k++) {
+      const ty0 = BASE.y0 + BASE.ny * k / strips, ty1 = BASE.y0 + BASE.ny * (k + 1) / strips;
+      const yT = proj(tileLat(ty0), MID.lon)[1], yB = proj(tileLat(ty1), MID.lon)[1];
+      ctx.drawImage(baseImg, 0, ih * k / strips, iw, ih / strips, xL, yT, xR - xL, yB - yT + 0.5);
+    }
+  }
+
+  function drawMap() {
+    const r = state.result;
+    if (!r || !resize()) return;
+    const dark = isDark(), bg = dark ? "#1f3a3d" : "#cfe6e4", gap = dark ? "#1b1612" : "#f8f0e2";
+    const sorted = r.eligible.map((x) => x.total).sort((a, b) => a - b);
+    const pct = (v) => { let lo = 0, hi = sorted.length; while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < v) lo = m + 1; else hi = m; } return sorted.length > 1 ? lo / (sorted.length - 1) : 0; };
+    ctx.clearRect(0, 0, W, H);
+    const classic = $("map_style").value === "classica";
+    if (classic) loadBase();
+    ctx.fillStyle = classic ? "#f2efe9" : bg; ctx.fillRect(0, 0, W, H);
+    if (classic && baseReady) drawBase();
+    // sagoma della città con ombra morbida (solo nello stile illustrato)
+    if (!classic) { ctx.save(); ctx.shadowColor = "rgba(19,36,46,.28)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4; ctx.fillStyle = gap;
+    CELLS.forEach((_, i) => { if (pathCell(i)) { ctx.fill(); } });
+    ctx.restore(); }
+    // quartieri
+    const gw = Math.max(1.5, W / 420);
+    C.nils.forEach((n, i) => {
+      const x = byNil(n.id); if (!pathCell(i)) return;
+      const dim = state.selected != null && n.id !== state.selected; // con una zona scelta, le altre restano neutre
+      ctx.fillStyle = dim ? (dark ? "#2e2820" : "#ebe1cd") : !x ? "#999" : (x.overBudget || x.excluded) ? (dark ? "#3b4c55" : "#c9cdc8") : ramp(pct(x.total));
+      ctx.globalAlpha = classic ? (dim ? 0.3 : 0.42) : 1; ctx.fill(); ctx.globalAlpha = 1;
+      if (!dim && x && (x.overBudget || x.excluded)) { // tratteggio leggero per "fuori budget"
+        ctx.save(); ctx.clip(); ctx.strokeStyle = dark ? "rgba(255,255,255,.08)" : "rgba(19,36,46,.08)"; ctx.lineWidth = 1;
+        const c = proj(n.lat, n.lon), R = RAD[i] * S;
+        for (let d = -R * 2; d < R * 2; d += 6) { ctx.beginPath(); ctx.moveTo(c[0] + d - R, c[1] - R); ctx.lineTo(c[0] + d + R, c[1] + R); ctx.stroke(); }
+        ctx.restore(); pathCell(i);
+      }
+      ctx.lineJoin = "round"; ctx.lineWidth = classic ? 1 : gw; ctx.strokeStyle = classic ? "rgba(19,36,46,.35)" : gap; ctx.stroke();
+    });
+    // evidenziazioni
+    [[hover, "rgba(19,36,46,.55)", 2], [state.selected, ACC(), 3.5]].forEach(([id, col, lw]) => {
+      if (id == null) return;
+      const i = C.nils.findIndex((n) => n.id === id); if (i < 0 || !pathCell(i)) return;
+      ctx.lineJoin = "round"; ctx.lineWidth = lw; ctx.strokeStyle = dark && col.startsWith("rgba") ? "rgba(255,255,255,.7)" : col; ctx.stroke();
+    });
+    const fs = W < 500 ? 12 : 13;
+    // linee metro (reali, ATM) con i colori ufficiali
+    const LC = C.metro.colors || { "1": "#e2231a", "2": "#00a650", "3": "#fcbe00", "4": "#0072bc", "5": "#9b8ac4" };
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    const MSt = C.metro.stations, MP = C.metro.paths;
+    if ($("show_metro").checked && MP) [["casing"], ["color"]].forEach(([pass]) => Object.keys(MP).forEach((ln) => MP[ln].forEach((path) => {
+      ctx.beginPath();
+      path.forEach((i, k) => { const p = proj(MSt[i].lat, MSt[i].lon); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+      ctx.lineWidth = pass === "casing" ? (W < 500 ? 4.5 : 6) : (W < 500 ? 2.5 : 3.5);
+      ctx.strokeStyle = pass === "casing" ? "rgba(255,255,255,.9)" : LC[ln] || "#13242e"; ctx.stroke();
+    })));
+    if ($("show_metro").checked) MSt.forEach((m) => {
+      const p = proj(m.lat, m.lon), z = (W < 500 ? 2 : 2.6) * (MP ? 1 : 1.3);
+      ctx.beginPath(); ctx.arc(p[0], p[1], z, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.lineWidth = MP ? 1.2 : 2;
+      ctx.strokeStyle = m.l ? (m.l.length > 1 && cityKey !== "newyork" ? "#13242e" : LC[m.l[0]] || "#13242e") : m.k === "treno" ? "#6b4fa0" : "#e2231a"; ctx.stroke();
+    });
+    // centri sportivi degli sport scelti
+    const chosen = [...new Set(state.trips.filter((t) => t.place && t.place.sport && t.perMonth > 0).map((t) => t.place.sport))];
+    const sel = state.selected != null && byNil(state.selected);
+    const used = new Set(sel ? sel.trips.filter((t) => t.facilityRef).map((t) => t.facilityRef) : []);
+    if (!routeData() && ($("show_sport").checked || used.size)) chosen.forEach((k) => C.sports.forEach((f) => {
+      if (!$("show_sport").checked && !used.has(f)) return;
+      if (f.c !== k) return;
+      const p = proj(f.lat, f.lon), big = used.has(f), rr = big ? 6 : (W < 500 ? 2.6 : 3.2);
+      ctx.beginPath(); ctx.arc(p[0], p[1], rr, 0, 7); ctx.fillStyle = SPORT_COLORS[k]; ctx.fill();
+      ctx.lineWidth = big ? 2.5 : 1; ctx.strokeStyle = "#fff"; ctx.stroke();
+    }));
+    // luoghi (nascosti quando si mostra un tragitto)
+    if (!routeData()) state.trips.forEach((t) => {
+      const pl = typeof t.place === "string" ? C.places[t.place] : t.place;
+      if (!pl || pl.hub) return;
+      const p = edgeClamp(proj(pl.lat, pl.lon));
+      pin(p[0], p[1], ACC());
+    });
+    drawRoute();
+    // classifica: numero + nome
+    ctx.textBaseline = "middle";
+    const topList = routeData() ? [] : r.top;
+    const placed = topList.map((x) => { const p = proj(x.nil.lat, x.nil.lon), rad = W < 500 ? 10 : 12; return [p[0] - rad, p[1] - rad, rad * 2, rad * 2]; });
+    topList.forEach((x, i) => {
+      const p = proj(x.nil.lat, x.nil.lon), rad = W < 500 ? 10 : 12;
+      ctx.font = `600 ${fs}px Overpass, system-ui`;
+      const compact = !$("show_names").checked; // nomi delle zone vincenti solo se richiesti
+      const label = x.nil.name.split(" - ")[0], tw = ctx.measureText(label).width, bw = tw + 14, bh = fs * 1.7;
+      // posizione dell'etichetta: destra, sinistra, sopra, sotto; la prima che non si sovrappone
+      const cand = [[p[0] + rad + 4, p[1] - bh / 2], [p[0] - rad - 4 - bw, p[1] - bh / 2],
+                    [p[0] - bw / 2, p[1] - rad - 4 - bh], [p[0] - bw / 2, p[1] + rad + 4]];
+      const hit = (q) => placed.some((o) => q[0] < o[0] + o[2] && q[0] + bw > o[0] && q[1] < o[1] + o[3] && q[1] + bh > o[1]);
+      const inside = (q) => q[0] >= 2 && q[0] + bw <= W - 2 && q[1] >= 2 && q[1] + bh <= H - 2;
+      const pos = cand.find((q) => inside(q) && !hit(q)) || cand.find(inside) || cand[0];
+      placed.push([pos[0], pos[1], bw, bh], [p[0] - rad, p[1] - rad, rad * 2, rad * 2]);
+      if (!compact) { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+      roundRect(pos[0], pos[1], bw, bh, bh / 2); ctx.fillStyle = dark ? "#262019" : "#fffaf1"; ctx.fill(); ctx.restore();
+      ctx.fillStyle = dark ? "#e8efe9" : "#13242e"; ctx.textAlign = "left"; ctx.fillText(label, pos[0] + 7, pos[1] + bh / 2 + 1); }
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.restore();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center"; ctx.fillText(String(i + 1), p[0], p[1] + 1);
+    });
+    // nomi dei luoghi (sopra a tutto)
+    state.trips.forEach((t) => {
+      const pl = typeof t.place === "string" ? C.places[t.place] : t.place;
+      if (!pl || pl.hub) return;
+      const raw = proj(pl.lat, pl.lon), p = edgeClamp(raw), out = p[0] !== raw[0] || p[1] !== raw[1];
+      ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = p[0] < 60 ? "left" : p[0] > W - 60 ? "right" : "center";
+      ctx.lineWidth = 4; ctx.strokeStyle = dark ? "#1b1612" : "#fffaf1"; ctx.lineJoin = "round";
+      const lab = out ? labelOf(t) + " " + arrow(raw) : labelOf(t), ly = p[1] < 50 ? p[1] + 16 : p[1] - 38;
+      const lx = ctx.textAlign === "left" ? p[0] - 8 : ctx.textAlign === "right" ? p[0] + 8 : p[0];
+      ctx.strokeText(lab, lx, ly); ctx.fillStyle = ACC(); ctx.fillText(lab, lx, ly);
+    });
+    attribution();
+  }
+
+  function attribution() {
+    if ($("map_style").value !== "classica") return;
+    ctx.font = "11px system-ui"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+    const tx = "© OpenStreetMap contributors", tw = ctx.measureText(tx).width;
+    ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(W - tw - 10, H - 18, tw + 10, 18);
+    ctx.fillStyle = "#13242e"; ctx.fillText(tx, W - 5, H - 3);
+  }
+  function canvasXY(e) {
+    const rect = cv.getBoundingClientRect();
+    return [e.clientX - rect.left, e.clientY - rect.top, rect];
+  }
+  function inPoly(pt, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+    return inside;
+  }
+  function nilAt(x, y) {
+    const k = [(x - OX) / S, (y - OY) / S];
+    const hit = C.nils.findIndex((n, i) => n.poly && CELLS[i].length > 2 && inPoly(k, CELLS[i]));
+    if (hit >= 0) return C.nils[hit];
+    let best = -1, bd = 1e9;
+    SITES.forEach((s, i) => { if (C.nils[i].poly) return; const d = Math.hypot(s[0] - k[0], s[1] - k[1]); if (d < bd) { bd = d; best = i; } });
+    return bd <= R_CELL ? C.nils[best] : null;
+  }
+  cv.addEventListener("click", (e) => {
+    if (dragged) { dragged = false; return; } // era uno spostamento, non un tocco
+    const xy = canvasXY(e);
+    if (state.picking >= 0) {
+      const p = unproj(xy[0], xy[1]), t = state.trips[state.picking];
+      t.place = { name: t.label || "Punto sulla mappa", lat: p.lat, lon: p.lon, egressMin: 5 };
+      state.picking = -1; $("banner").style.display = "none";
+      renderTrips(); update();
+      return;
+    }
+    const n = nilAt(xy[0], xy[1]);
+    state.selected = n ? n.id : null;
+    renderSheet();
+    // sul telefono il pannello copre la metà bassa: la zona scelta si sposta in alto
+    if (n && mapFull()) { const p = proj(n.lat, n.lon); if (p[1] > H * 0.36) OY -= p[1] - H * 0.28; }
+    drawMap();
+  });
+  cv.addEventListener("mousemove", (e) => {
+    const xy = canvasXY(e), tip = $("tip"), n = nilAt(xy[0], xy[1]), x = n && byNil(n.id);
+    const h = n ? n.id : null;
+    if (h !== hover) { hover = h; drawMap(); }
+    if (!x) { tip.style.display = "none"; return; }
+    tip.innerHTML = `<b>${esc(x.nil.name)}</b><br>${L("Totale", "Total")} ${M.fmtEur(x.total)}${L("/mese", "/month")}${x.excluded ? ` · <span class='est'>${L("esclusa", "excluded")} (${exclText(x.excluded)})</span>` : x.overBudget ? ` · <span class='est'>${L("fuori budget", "over budget")}</span>` : ""}`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(xy[0] + 14, xy[2].width - 210) + "px";
+    tip.style.top = (xy[1] + 14) + "px";
+  });
+  cv.addEventListener("mouseleave", () => { $("tip").style.display = "none"; if (hover != null) { hover = null; drawMap(); } });
+
+  // ---------- schede zona
+  // indicatore sicurezza: 5 tacche colorate (rosso basso, ocra medio, verde alto)
+  function safetyHTML(n) {
+    const s = n.safety || 3, col = s <= 2 ? "#b03430" : s === 3 ? "#d99a2b" : "#2f6f5e";
+    return `<span class="sbar" role="img" aria-label="${s}/5">${[1, 2, 3, 4, 5].map((k) => `<i${k <= s ? ` style="background:${col}"` : ""}></i>`).join("")}</span>`;
+  }
+  function zoneHTML(x, rank, maxT, compact) {
+    const w = (v) => Math.max(0, v / maxT * 100).toFixed(1) + "%";
+    const why = x.why || M.explain(x, state.result.ref);
+    const src = cityKey === "newyork" ? L("dati NYPD", "NYPD data") : L("stima", "estimate");
+    const head = `<div class="zhead">${rank ? `<span class="n">${rank}</span>` : ""}<h3>${esc(x.nil.name)}</h3><div class="ztot"><b>${M.fmtEur(x.total)}</b><span>${L("/mese", "/month")}</span></div></div>` +
+      `<div class="stack" title="${L("casa · tempo · trasporti", "housing · time · transport")}"><span style="width:${w(x.housing)};background:#2f6f5e"></span>` +
+      `<span style="width:${w(x.timeCost)};background:#e0a43a"></span><span style="width:${w(x.transport)};background:#3f8fa8"></span></div>` +
+      `<div class="zmeta"><span>${L("Casa", "Housing")} <b>${M.fmtEur(x.housing)}</b></span><span>${L("Tempo", "Time")} <b>${M.fmtH(x.hours)}</b></span><span>${L("Sicurezza", "Safety")} ${safetyHTML(x.nil)}</span></div>` +
+      (x.overBudget ? `<p class="est">${L("Fuori budget: la casa costa", "Over budget: housing costs")} ${M.fmtEur(x.housing)}.</p>` : "") +
+      (x.excluded ? `<p class="est">${L("Esclusa dalla classifica", "Excluded from the ranking")}: ${exclText(x.excluded)}.</p>` : "");
+    const body =
+      `<div class="kv"><span><i class="dot" style="background:#2f6f5e"></i>${L("Casa", "Housing")} <b>${M.fmtEur(x.housing)}</b></span>` +
+      `<span><i class="dot" style="background:#e0a43a"></i>${L("Tempo", "Time")} <b>${M.fmtH(x.hours)}</b> = <b>${M.fmtEur(x.timeCost)}</b></span>` +
+      `<span><i class="dot" style="background:#3f8fa8"></i>${L("Trasporti", "Transport")} <b>${M.fmtEur(x.transport)}</b>${x.usePass ? L(" (abb.)", " (pass)") : ""}</span>` +
+      `<span>${L("Preferenze", "Preferences")} <b>${M.fmtEur(-x.prefBonus)}</b></span>` +
+      `<span>${L("Sicurezza", "Safety")} ${safetyHTML(x.nil)} <span class="small">${src}</span></span></div>` +
+      `<p class="small" style="margin:8px 0 0">${L("Affitto stimato", "Estimated rent")} ${(+x.nil.rentSqm).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 })} ${C.currency}/m² · ${(() => { const m = M.nearestMetro(x.nil, state.result.params); return m ? L("{w} {name} a ~{min} min a piedi", undefined, { w: cloc() ? cloc().station : C.stationWord, name: esc(m.name), min: m.min }) : ""; })()}</p>` +
+      (x.trips.some((t) => t.facility) ? `<div class="sportbox">${x.trips.filter((t) => t.facility).map((t) =>
+        `<div><b>${esc(t.label)}</b>: ${esc(facText(t.facility))} <span class="small">· ${t.oneWayMin} min ${esc(modeShort(t.mode))}</span></div>`).join("")}</div>` : "") +
+      `<ul class="why">${why.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` +
+      (x.trips.length ? `<details class="trips"${state.route && state.route.z === x.nil.id ? " open" : ""}><summary>${L("Tragitti", "Trips")}</summary><table><tr><th>${L("Luogo", "Place")}</th><th>${L("Mezzo", "Mode")}</th><th>${L("Andata", "One way")}</th><th>${L("Volte", "Times")}</th></tr>` +
+      x.trips.map((t, ti) => `<tr><td>${esc(t.label)}${t.facility ? `<br><span class="small">${esc(facText(t.facility))}</span>` : ""}</td><td>${esc(modeText(t.mode))}${t.dest ? `<br><button class="routebtn${state.route && state.route.z === x.nil.id && state.route.t === ti ? " on" : ""}" data-route="${x.nil.id}:${ti}">${L("Mostra tragitto")}</button>` : ""}</td><td>${t.oneWayMin} min</td><td>${t.perMonth}</td></tr>`).join("") +
+      `</table></details>` : "") +
+      `<p style="margin:10px 0 0"><button class="avoid ghost" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più questa zona", "Stop avoiding this zone") : L("Evita questa zona", "Avoid this zone")}</button></p>`;
+    if (!compact) return head + body;
+    const open = state.route && state.route.z === x.nil.id;
+    return head + `<details class="more"${open ? " open" : ""}><summary>${L("Dettagli")}</summary>${body}</details>`;
+  }
+  function maxTotal() { const r = state.result; return r.top.length ? Math.max(...r.top.map((x) => x.housing + x.timeCost + x.transport)) : 1; }
+
+  // ---------- tragitto sulla mappa
+  const routeCache = {};
+  function lineName(ln) { return cityKey === "milano" ? "M" + ln : ln; }
+  // percorso in metro tra due stazioni: Dijkstra su (stazione, linea) con cambi
+  function metroPath(fi, ti) {
+    const key = cityKey + fi + ">" + ti; if (routeCache[key] !== undefined) return routeCache[key];
+    const MSt = C.metro.stations, MP = C.metro.paths, MM = C.metro.min; if (!MP) return (routeCache[key] = null);
+    const adj = {}, add = (a, b, w) => { (adj[a] = adj[a] || []).push([b, w]); };
+    const byStation = {};
+    Object.keys(MP).forEach((ln) => MP[ln].forEach((path) => path.forEach((s, k) => {
+      (byStation[s] = byStation[s] || new Set()).add(ln);
+      if (k) { const a = path[k - 1], b = s, d = M.haversineKm(MSt[a], MSt[b]), w = Math.max(1, (MM && MM[a][b] < 99 ? MM[a][b] : d / 0.5 * 60 / 60 * 2)); add(a + "|" + ln, b + "|" + ln, w); add(b + "|" + ln, a + "|" + ln, w); }
+    })));
+    const ids = Object.keys(byStation).map(Number);
+    ids.forEach((s) => { const ls = [...byStation[s]]; ls.forEach((l1) => ls.forEach((l2) => { if (l1 !== l2) add(s + "|" + l1, s + "|" + l2, 4); })); });
+    // stazioni vicine con nomi/indici diversi (complessi): cambio a piedi
+    ids.forEach((s) => ids.forEach((t) => { if (s < t && M.haversineKm(MSt[s], MSt[t]) < 0.3) { byStation[s].forEach((l1) => byStation[t].forEach((l2) => { add(s + "|" + l1, t + "|" + l2, 5); add(t + "|" + l2, s + "|" + l1, 5); })); } }));
+    const dist = {}, prev = {}, todo = new Set();
+    (byStation[fi] || []).forEach((l) => { dist[fi + "|" + l] = 0; todo.add(fi + "|" + l); });
+    let endNode = null;
+    while (todo.size) {
+      let u0 = null; todo.forEach((n) => { if (u0 === null || dist[n] < dist[u0]) u0 = n; }); todo.delete(u0);
+      if (+u0.split("|")[0] === ti) { endNode = u0; break; }
+      (adj[u0] || []).forEach(([v, w]) => { if (dist[v] === undefined || dist[u0] + w < dist[v]) { dist[v] = dist[u0] + w; prev[v] = u0; todo.add(v); } });
+    }
+    if (!endNode) return (routeCache[key] = null);
+    const nodes = []; for (let n = endNode; n; n = prev[n]) nodes.unshift(n);
+    const segs = [];
+    nodes.forEach((n) => {
+      const [s, l] = n.split("|"), last = segs[segs.length - 1];
+      if (last && last.ln === l) last.st.push(+s); else segs.push({ ln: l, st: [+s] });
+    });
+    // segmenti senza fermate (solo cambio dentro la stessa stazione) vengono uniti
+    const out = segs.filter((sg, i) => sg.st.length > 1 || i === 0 || i === segs.length - 1);
+    return (routeCache[key] = out);
+  }
+  function routeData() {
+    const rt = state.route; if (!rt || !state.result || rt.city !== cityKey) return null;
+    const x = byNil(rt.z), t = x && x.trips[rt.t]; if (!t || !t.dest) return null;
+    return { x, t };
+  }
+  function drawRoute() {
+    const d = routeData(); if (!d) return;
+    const { x, t } = d, MSt = C.metro.stations, LC = C.metro.colors || { "1": "#e2231a", "2": "#00a650", "3": "#fcbe00", "4": "#0072bc", "5": "#9b8ac4" };
+    const o = proj(x.nil.lat, x.nil.lon), de = proj(t.dest.lat, t.dest.lon);
+    const dash = (a, b, col, w, pat) => { ctx.save(); ctx.setLineDash(pat); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore(); };
+    const tag = (p, text, col) => {
+      ctx.save(); ctx.font = "700 12px Overpass, system-ui"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      const w = ctx.measureText(text).width + 12, bx = Math.min(W - w - 4, Math.max(4, p[0] + 8)), by = Math.min(H - 20, Math.max(4, p[1] - 11));
+      roundRect(bx, by, w, 20, 10); ctx.fillStyle = col || "#2c2218"; ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(text, bx + 6, by + 10.5); ctx.restore();
+    };
+    const dot = (p, col) => { ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = col; ctx.stroke(); };
+    const metro = t.route && metroPath(t.route.fi, t.route.ti);
+    if (metro && /^metro/.test(t.mode)) {
+      const s0 = proj(MSt[t.route.fi].lat, MSt[t.route.fi].lon), s1 = proj(MSt[t.route.ti].lat, MSt[t.route.ti].lon);
+      dash(o, s0, "#2c2218", 3, [2, 6]); dash(s1, de, "#2c2218", 3, [2, 6]);
+      metro.forEach((sg) => {
+        ctx.lineJoin = "round"; ctx.lineCap = "round";
+        [["rgba(255,255,255,.95)", 9], [LC[sg.ln] || "#2c2218", 5.5]].forEach(([c, w]) => {
+          ctx.beginPath(); sg.st.forEach((s, k) => { const p = proj(MSt[s].lat, MSt[s].lon); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+          ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke();
+        });
+      });
+      metro.forEach((sg, i) => {
+        const a = proj(MSt[sg.st[0]].lat, MSt[sg.st[0]].lon);
+        dot(a, LC[sg.ln] || "#2c2218");
+        if (i > 0) tag(a, "↔ " + MSt[sg.st[0]].n);
+      });
+      dot(s1, "#2c2218");
+    } else {
+      const col = /^bus/.test(t.mode) ? "#e0a43a" : /^bici/.test(t.mode) ? "#2f6f5e" : /^auto/.test(t.mode) ? "#6e6150" : "#2c2218";
+      dash(o, de, col, 5, /^piedi/.test(t.mode) ? [2, 7] : /^bus/.test(t.mode) ? [14, 8] : [1, 0]);
+      const mid = [(o[0] + de[0]) / 2, (o[1] + de[1]) / 2];
+      tag(mid, modeShort(t.mode) + " · " + t.oneWayMin + " min", col);
+    }
+    dot(o, ACC());
+    ctx.beginPath(); ctx.arc(de[0], de[1], 8, 0, 7); ctx.fillStyle = "#2c2218"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(de[0], de[1], 3, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
+    tag(o, x.nil.name.split(" - ")[0], ACC()); tag(de, t.label, "#2c2218");
+  }
+  function routeText() {
+    const d = routeData(); if (!d) return "";
+    const { x, t } = d, MSt = C.metro.stations;
+    const head = `${esc(x.nil.name)} → <b>${esc(t.label)}</b> · ${t.oneWayMin} min`;
+    const metro = t.route && /^metro/.test(t.mode) && metroPath(t.route.fi, t.route.ti);
+    if (!metro) return head + ` · ${esc(modeShort(t.mode))}`;
+    const steps = metro.map((sg, i) => `<span class="rl" style="background:${(C.metro.colors || {})[sg.ln] || "#2c2218"}">${esc(lineName(sg.ln))}</span> ${esc(MSt[sg.st[0]].n)} → ${esc(MSt[sg.st[sg.st.length - 1]].n)} <span class="small">(${sg.st.length === 2 ? L("1 fermata") : L("{n} fermate", undefined, { n: sg.st.length - 1 })})</span>`);
+    return head + `<br>${L("A piedi fino a {s}", undefined, { s: esc(MSt[t.route.fi].n) })} → ` + steps.join(` → ${L("cambio")} → `) + ` → ${L("a piedi fino a destinazione")}`;
+  }
+  function renderRouteInfo() {
+    const box = $("routeInfo"); if (!box) return;
+    const html = routeText();
+    box.style.display = html ? "block" : "none";
+    box.innerHTML = html ? `<div>${html}</div><button id="routeOff">${L("Nascondi tragitto")}</button>` : "";
+    const b = $("routeOff"); if (b) b.onclick = () => { state.route = null; renderRouteInfo(); drawMap(); renderResults(); renderSheet(); };
+    syncSheet();
+  }
+  function fitRoute() {
+    const d = routeData(); if (!d) return;
+    const MSt = C.metro.stations, pts = [[d.x.nil.lat, d.x.nil.lon], [d.t.dest.lat, d.t.dest.lon]];
+    if (d.t.route) { pts.push([MSt[d.t.route.fi].lat, MSt[d.t.route.fi].lon], [MSt[d.t.route.ti].lat, MSt[d.t.route.ti].lon]); }
+    fitView();
+    const ps = pts.map((p) => proj(p[0], p[1])), xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
+    const bw = Math.max(40, Math.max(...xs) - Math.min(...xs)), bh = Math.max(40, Math.max(...ys) - Math.min(...ys)), pad = 70;
+    const Hv = mapFull() ? H * 0.42 : H, Cy = mapFull() ? H * 0.24 : H / 2; // sul telefono resta sopra il pannello
+    const f = Math.max(1, Math.min(8, Math.min((W - 2 * pad) / bw, (Hv - pad) / bh)));
+    const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const k0 = (cx - OX) / S, k1 = (cy - OY) / S; S *= f; OX = W / 2 - k0 * S; OY = Cy - k1 * S;
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-route]"); if (!b) return;
+    const [z, ti] = b.dataset.route.split(":").map(Number);
+    state.route = { z: z, t: ti, city: cityKey }; state.selected = z;
+    show("v-map"); renderRouteInfo(); renderSheet(); renderResults();
+    resize(); fitRoute(); drawMap(); window.scrollTo(0, 0);
+  });
+  // ---------- tab "Tempo": ore al mese per mezzo, con corsie animate
+  const ACT_SVG = {
+    walk: '<svg viewBox="0 0 40 44"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="20" cy="7" r="5" fill="currentColor" stroke="none"/><path d="M20 13v14"/><path class="armA" d="M20 15v11"/><path class="armB" d="M20 15v11"/><path class="legA" d="M20 26v15"/><path class="legB" d="M20 26v15"/></g></svg>',
+    bike: '<svg viewBox="0 0 60 44"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><g class="wh" style="transform-origin:12px 33px"><circle cx="12" cy="33" r="9"/><path d="M12 24v18M3 33h18" stroke-width="1.2"/></g><g class="wh" style="transform-origin:48px 33px"><circle cx="48" cy="33" r="9"/><path d="M48 24v18M39 33h18" stroke-width="1.2"/></g><path d="M12 33l14-12h14l8 12M26 21l6 12h-6M38 21l-2-7"/><circle cx="31" cy="6" r="4.5" fill="currentColor" stroke="none"/><path d="M31 11l-6 11M30 14l10 2"/><path class="ped" d="M26 22l4 11"/></g></svg>',
+    metro: '<svg viewBox="0 0 170 44"><g><rect x="2" y="8" width="52" height="28" rx="7" fill="var(--acc)"/><rect x="58" y="8" width="52" height="28" rx="3" fill="var(--acc)"/><rect x="114" y="8" width="54" height="28" rx="7" fill="var(--acc)"/><g fill="#fbf0de"><rect x="9" y="14" width="10" height="9" rx="2"/><rect x="23" y="14" width="10" height="9" rx="2"/><rect x="37" y="14" width="10" height="9" rx="2"/><rect x="64" y="14" width="10" height="9" rx="2"/><rect x="78" y="14" width="10" height="9" rx="2"/><rect x="92" y="14" width="10" height="9" rx="2"/><rect x="120" y="14" width="10" height="9" rx="2"/><rect x="134" y="14" width="10" height="9" rx="2"/><rect x="150" y="14" width="12" height="9" rx="2"/></g><rect x="2" y="29" width="166" height="3" fill="rgba(0,0,0,.18)"/><g fill="var(--ink)"><circle cx="16" cy="38" r="3.5"/><circle cx="42" cy="38" r="3.5"/><circle cx="72" cy="38" r="3.5"/><circle cx="98" cy="38" r="3.5"/><circle cx="128" cy="38" r="3.5"/><circle cx="154" cy="38" r="3.5"/></g></g></svg>',
+    bus: '<svg viewBox="0 0 84 44"><rect x="2" y="6" width="80" height="30" rx="7" fill="#e0a43a"/><g fill="#fbf0de"><rect x="8" y="12" width="12" height="10" rx="2"/><rect x="24" y="12" width="12" height="10" rx="2"/><rect x="40" y="12" width="12" height="10" rx="2"/><rect x="56" y="12" width="12" height="10" rx="2"/><rect x="71" y="12" width="9" height="16" rx="2"/></g><g fill="var(--ink)"><circle cx="20" cy="37" r="4.5"/><circle cx="64" cy="37" r="4.5"/></g></svg>',
+    car: '<svg viewBox="0 0 64 44"><path d="M3 32v-8l8-2 8-9h22l9 9 8 2v8z" fill="#6e6150"/><path d="M21 15h9v8H15zM33 15h8l6 8H33z" fill="#fbf0de"/><g fill="var(--ink)"><circle cx="17" cy="33" r="5"/><circle cx="48" cy="33" r="5"/></g></svg>'
+  };
+  const MODE_META = { metro: ["Metro", "var(--acc)"], bus: ["Bus/tram", "#e0a43a"], walk: ["A piedi", "#2f6f5e"], bike: ["Bici", "#3f8fa8"], car: ["Auto", "#6e6150"] };
+  const modeCat = (m) => (/^piedi/.test(m) ? "walk" : /^bici/.test(m) ? "bike" : /^auto/.test(m) ? "car" : /^metro/.test(m) ? "metro" : "bus");
+  function fmtDur(min) {
+    min = Math.round(min); const h = Math.floor(min / 60), m = min % 60;
+    return h ? h + " h" + (m ? " " + m + " min" : "") : m + " min";
+  }
+  function renderTime() {
+    const box = $("timeBox"); if (!box || !state.result) return;
+    const r = state.result, cand = r.top.slice();
+    const selZ = state.selected != null ? byNil(state.selected) : null;
+    if (selZ && !cand.includes(selZ)) cand.unshift(selZ);
+    const tz = state.timeZone != null && cand.find((q) => q.nil.id === state.timeZone) ? state.timeZone : (selZ ? selZ.nil.id : (cand[0] && cand[0].nil.id));
+    const x = cand.find((q) => q.nil.id === tz);
+    if (!x) { box.innerHTML = "<p class=\"small\">" + L("Nessuna zona nel budget") + "</p>"; return; }
+    const agg = {}; let total = 0;
+    x.trips.forEach((t) => { if (!(t.perMonth > 0)) return; const c = modeCat(t.mode), min = t.oneWayMin * t.perMonth * 2; const a = (agg[c] = agg[c] || { min: 0, n: 0 }); a.min += min; a.n += t.perMonth * 2; total += min; });
+    const opts = cand.map((q) => `<option value="${q.nil.id}"${q.nil.id === tz ? " selected" : ""}>${esc(q.nil.name)}</option>`).join("");
+    const head = `<label>${L("Zona")}</label><select id="timeZone">${opts}</select>`;
+    const demo = false;
+    if (!total) { // senza luoghi: niente numeri, solo l'invito ad aggiungerli
+      box.classList.remove("demo");
+      box.innerHTML = `<div class="adnote" style="text-align:center;padding:18px 12px"><p style="margin:0 0 12px">${L("Aggiungi dei luoghi nel Profilo per vedere quanto tempo passi in viaggio.")}</p><button class="pri" id="timeAdd">${L("Aggiungi un luogo")}</button></div>`;
+      $("timeAdd").onclick = () => { show("v-profile"); window.scrollTo(0, 0); };
+      return;
+    }
+    const cats = Object.keys(agg).sort((a, b) => agg[b].min - agg[a].min);
+    const days = total / 60 / 8, dtxt = days.toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 });
+    box.classList.toggle("demo", demo);
+    box.innerHTML = (demo ? `<p class="est" style="font-size:14px;margin:0 0 8px"><b>${L("Esempio")}</b>: ${L("Aggiungi dei luoghi nel Profilo per vedere quanto tempo passi in viaggio.")}</p>` : head) +
+      `<div class="tt" style="margin-top:12px"><b>${esc(fmtDur(total))}</b><span>${L("al mese in viaggio")} · ${L("≈ {d} giornate di lavoro", undefined, { d: dtxt })} · ${L("vale")} ${M.fmtEur(demo ? total / 60 * 15 : x.timeCost)}</span></div>` +
+      `<div class="tseg">${cats.map((c) => `<span style="width:${(agg[c].min / total * 100).toFixed(1)}%;background:${MODE_META[c][1]}"></span>`).join("")}</div>` +
+      cats.map((c) => { const a = agg[c], per = Math.round(a.min / a.n);
+        return `<div class="lane"><div><div class="scene"><div class="act a-${c}">${ACT_SVG[c]}</div></div><div class="lbar" style="width:${Math.max(4, a.min / total * 100).toFixed(0)}%;background:${MODE_META[c][1]}"></div></div>` +
+          `<div class="linfo"><b>${esc(fmtDur(a.min))}</b><span>${esc(L(MODE_META[c][0]))}</span><small>${L("{n} viaggi · {m} min ciascuno", undefined, { n: a.n, m: per })}</small></div></div>`; }).join("") +
+      `<p class="small" style="margin-top:10px">${L("Conta andata e ritorno, per tutte le volte al mese che hai indicato.")}</p>`;
+    const tzs = $("timeZone"); if (tzs) tzs.onchange = (e) => { state.timeZone = +e.target.value; renderTime(); };
+  }
+  // ---------- tab "Annuncio": quanto un annuncio si adatta al tuo profilo
+  const noAcc = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const nilCore = (n) => noAcc(n.name.split(" - ")[0].replace(/\s*\(.*\)\s*$/, "").trim());
+  function fillAdZones() {
+    const sel = $("ad_zone"), cur = sel.value;
+    sel.innerHTML = '<option value="">—</option>' + C.nils.slice().sort((a, b) => a.name.localeCompare(b.name)).map((n) => `<option value="${n.id}">${esc(n.name)}</option>`).join("");
+    if (cur && C.nils.some((n) => String(n.id) === cur)) sel.value = cur;
+  }
+  function parseAd(text) {
+    const out = {}, s = String(text);
+    const pm = s.match(/(?:€|eur(?:o)?\.?)\s*(\d{1,3}(?:[.\s]\d{3})+|\d{3,5})(?:,\d{1,2})?/i) || s.match(/(\d{1,3}(?:[.\s]\d{3})+|\d{3,5})(?:,\d{1,2})?\s*(?:€|eur(?:o)?\b|\$|usd)/i) || s.match(/\$\s*(\d{1,3}(?:,\d{3})+|\d{3,5})/);
+    if (pm) out.rent = +pm[1].replace(/[.,\s]/g, "");
+    const sm = s.match(/(\d{2,3})(?:[.,]\d+)?\s*(?:m²|m2|mq|sqm|sq\.?\s?m|metri)/i);
+    if (sm) out.sqm = +sm[1];
+    const ft = s.match(/(\d{3,4})(?:[.,]\d+)?\s*(?:sq\.?\s?ft|sqft|ft²|square feet)/i);
+    if (!out.sqm && ft) out.sqm = Math.round(+ft[1] * 0.0929);
+    // zona: confronto per parole significative del nome (senza accenti, articoli e parole generiche)
+    const words = new Set(noAcc(s).split(/[^a-z0-9]+/).filter(Boolean)), STOP = new Set(["de", "del", "della", "dei", "di", "la", "el", "les", "los", "las", "i", "il", "lo", "en", "d", "l", "the", "and", "park", "north", "south", "east", "west", "nord", "sud", "est", "ovest", "ciutat", "vila", "sant", "san", "santa", "porta", "nuova", "nova", "new", "heights"]);
+    let best = null;
+    C.nils.forEach((n) => {
+      const toks = nilCore(n).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)); if (!toks.length) return;
+      const hit = toks.filter((w) => words.has(w)); if (!hit.length) return;
+      const sc = hit.join("").length / toks.join("").length + hit.join("").length / 100;
+      if (!best || sc > best.sc) best = { sc: sc, id: n.id };
+    });
+    if (best && best.sc >= 0.4) out.zone = best.id;
+    return out;
+  }
+  function evalAd() {
+    const out = $("adOut"); if (!state.result) return;
+    const rent = +$("ad_rent").value, zid = $("ad_zone").value === "" ? NaN : +$("ad_zone").value, nil = C.nils.find((n) => n.id === zid);
+    if (!rent || !nil) {
+      const miss = [!nil ? L("il quartiere") : null, !rent ? L("l'affitto") : null].filter(Boolean).join(" " + L("e") + " ");
+      if (!rent && !nil && !$("ad_text").value) { out.style.display = "none"; return; }
+      out.style.display = "block";
+      out.innerHTML = `<div class="adnote">${L("Per valutare l'annuncio manca")}: <b>${esc(miss)}</b>. ${L("Compilalo qui sopra.")}</div>`;
+      return;
+    }
+    const prof = readProfile(), sqm = +$("ad_sqm").value || prof.sqm, P = state.result.params;
+    prof.sqm = sqm; prof.budget = 0;
+    const ranked = M.rank(prof, C.nils, readParams(), C.places, C.sports);
+    const nil2 = Object.assign({}, nil, { rentSqm: rent / sqm - 0 });
+    const me = M.evaluate(nil2, prof, P, C.places, C.sports);
+    const base = ranked.all.find((q) => q.nil.id === nil.id);
+    if (!me || !base) { out.style.display = "none"; return; }
+    // l'affitto indicato include già le spese? si assume di sì: si toglie la quota condominiale stimata dal confronto
+    me.housing = rent; me.total = rent + me.timeCost + me.transport - me.prefBonus;
+    const pool = ranked.all.filter((q) => !q.excluded), tot = pool.map((q) => q.total);
+    const better = tot.filter((v) => v > me.total).length, pct = Math.round(better / Math.max(1, tot.length) * 100);
+    const best = ranked.eligible[0] || pool.slice().sort((a, b) => a.total - b.total)[0];
+    const typical = base.housing, dRent = Math.round((rent - typical) / typical * 100);
+    const flags = [];
+    if (me.excluded || base.excluded) flags.push(L(base.excluded === "poco sicura" ? "Zona poco sicura: l'hai esclusa dal profilo." : "Zona che hai chiesto di evitare."));
+    if (prof.budgetOrig && rent > prof.budgetOrig) flags.push(L("Sopra il tuo budget casa."));
+    const bud = +$("budget").value; if (bud && rent > bud) flags.push(L("Sopra il tuo budget casa."));
+    let verdict = pct >= 85 ? "Ottimo fit" : pct >= 65 ? "Buon fit" : pct >= 40 ? "Nella media" : "Poco adatto";
+    if (base.excluded) verdict = "Poco adatto";
+    const col = pct >= 65 ? "#2f6f5e" : pct >= 40 ? "#e0a43a" : "#b03430";
+    const dBest = best ? Math.round(me.total - best.total) : 0;
+    const rentTxt = dRent === 0 ? L("in linea con il prezzo tipico della zona") : (dRent > 0 ? L("{p}% sopra il prezzo tipico della zona", undefined, { p: dRent }) : L("{p}% sotto il prezzo tipico della zona", undefined, { p: -dRent }));
+    out.style.display = "block";
+    out.innerHTML = `<div class="fit"><div class="ring" style="--p:${Math.max(4, pct)};--c:${col}"><b>${pct}</b></div><div><h3>${esc(L(verdict))}</h3><p>${L("Meglio del {p}% delle zone per il tuo profilo", undefined, { p: pct })}</p></div></div>` +
+      (prof.trips.length ? "" : `<div class="adnote">${L("Non hai ancora aggiunto luoghi: il fit guarda solo affitto e preferenze.")}</div>`) +
+      flags.map((f) => `<div class="adnote warn">${esc(f)}</div>`).join("") +
+      `<div class="adkv"><span>${L("Costo reale al mese")}</span><span>${M.fmtEur(me.total)}</span>` +
+      `<span>${L("Casa")}</span><span>${M.fmtEur(me.housing)}</span>` +
+      `<span>${L("Tempo")} (${M.fmtH(me.hours)})</span><span>${M.fmtEur(me.timeCost)}</span>` +
+      `<span>${L("Trasporti")}</span><span>${M.fmtEur(me.transport)}</span>` +
+      `<span>${L("Preferenze")}</span><span>${M.fmtEur(-me.prefBonus)}</span></div>` +
+      `<p style="margin:6px 0">${L("L'affitto è")} <b>${esc(rentTxt)}</b> (${L("tipico")} ${M.fmtEur(typical)}).</p>` +
+      (best ? `<p style="margin:6px 0">${dBest > 0 ? L("Costa {d} al mese più della zona migliore per te ({z}).", undefined, { d: M.fmtEur(dBest), z: esc(best.nil.name) }) : L("È al livello della zona migliore per te ({z}).", undefined, { z: esc(best.nil.name) })}</p>` : "") +
+      `<p style="margin:6px 0" class="small">${L("Sicurezza")} ${safetyHTML(nil)} · ${cityKey === "newyork" ? L("dati NYPD") : L("stima")}</p>` +
+      `<p style="margin:10px 0 0"><button class="pri" id="adMap">${L("Vedi la zona sulla mappa")}</button></p>`;
+    $("adMap").onclick = () => { state.selected = nil.id; show("v-map"); renderSheet(); drawMap(); window.scrollTo(0, 0); };
+  }
+  ["ad_zone", "ad_rent", "ad_sqm"].forEach((id) => ["input", "change"].forEach((ev) => $(id).addEventListener(ev, evalAd)));
+  $("ad_read").onclick = () => {
+    const r = parseAd($("ad_text").value), got = [];
+    if (r.zone != null) { $("ad_zone").value = r.zone; got.push(C.nils.find((n) => n.id === r.zone).name); }
+    if (r.rent) { $("ad_rent").value = r.rent; got.push(M.fmtEur(r.rent)); }
+    if (r.sqm) { $("ad_sqm").value = r.sqm; got.push(r.sqm + " m²"); }
+    $("adRead").textContent = got.length ? L("Letto") + ": " + got.join(" · ") + (r.zone == null ? " — " + L("zona non riconosciuta: scegli il quartiere.") : "") : L("Non ho trovato né prezzo né zona: compila i campi a mano.");
+    evalAd();
+    const o = $("adOut"); if (o.style.display !== "none") o.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  // ---------- mappa a tutto schermo sul telefono: pannello dal basso e livelli
+  function syncSheet() {
+    const ms = $("msheet"); if (!ms) return;
+    const on = !!$("sheet").innerHTML.trim() || $("routeInfo").style.display === "block";
+    ms.classList.toggle("on", on); if (on) ms.scrollTop = 0;
+  }
+  $("sheetX").onclick = () => { state.selected = null; state.route = null; renderSheet(); renderRouteInfo(); renderResults(); drawMap(); };
+  $("layersBtn").onclick = (e) => { e.stopPropagation(); $("layers").classList.toggle("open"); };
+  cv.addEventListener("pointerdown", () => $("layers").classList.remove("open"));
+  function setHdr() { document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px"); }
+  window.addEventListener("resize", () => { setHdr(); if (state.view === "v-map") drawMap(); });
+  // ---------- menu a scelta come pulsanti (i <select> restano nascosti e tengono il valore)
+  function syncSegs() {
+    document.querySelectorAll("select.seg").forEach((s) => {
+      let box = s.nextElementSibling;
+      if (!box || !box.classList.contains("segctl")) {
+        box = document.createElement("div"); box.className = "segctl" + (s.classList.contains("seg-list") ? " list" : "");
+        box.setAttribute("data-noi18n", ""); box.setAttribute("role", "radiogroup"); s.after(box);
+        box.addEventListener("click", (e) => {
+          const b = e.target.closest("button"); if (!b || s.value === b.dataset.v) return;
+          s.value = b.dataset.v; s.dispatchEvent(new Event("change", { bubbles: true })); syncSegs();
+        });
+      }
+      box.innerHTML = [...s.options].map((o) => `<button type="button" role="radio" aria-checked="${o.value === s.value}"${o.value === s.value ? ' class="on"' : ""} data-v="${o.value}">${esc(o.text)}</button>`).join("");
+    });
+  }
+  function renderResults() {
+    const r = state.result, box = $("results");
+    const hint = state.trips.some((t) => t.perMonth > 0) ? "" :
+      `<p class="est" style="font-size:14px;margin:0 0 10px">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo l'affitto. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).", "You haven't added any places yet: the ranking only looks at rent. Add in Profile where you usually go (work, sport, family…).")}</p>`;
+    if (!r.top.length) { box.innerHTML = "<p>" + L("Nessuna zona rientra nel budget. Prova ad alzarlo o a ridurre i metri quadri.", "No zone fits the budget. Try raising it or reducing the square metres.") + "</p>"; return; }
+    const mt = maxTotal();
+    box.innerHTML = hint + r.top.map((x, i) => `<div class="res" data-id="${x.nil.id}">${zoneHTML(x, i + 1, mt, true)}</div>`).join("") +
+      `<p class="small">${L("{n} zone su {m} rientrano nel budget. Barra: verde casa, arancio tempo, blu trasporti.", undefined, { n: r.eligible.length, m: r.all.length })}</p>` +
+      `<p style="margin:12px 0 0"><button class="pri" id="shareBtn">${L("Condividi il risultato")}</button> <button id="wizAgain">${L("Rifai il percorso guidato")}</button></p>`;
+    // (i pulsanti sono gestiti dal listener delegato qui sotto: la lista si ridisegna quando un campo perde il focus)
+  }
+  // se un campo perde il focus la lista si ridisegna tra pressione e rilascio: il click andrebbe perso, quindi si gestisce anche pointerup
+  let pendBtn = null;
+  const runBtn = (id) => { if (id === "shareBtn") shareResult(); else startWizard(); };
+  const btnOf = (e) => e.target.closest && e.target.closest("#shareBtn,#wizAgain");
+  document.addEventListener("pointerdown", (e) => { const t = btnOf(e); pendBtn = t ? t.id : null; });
+  document.addEventListener("pointerup", () => { if (pendBtn) setTimeout(() => { if (pendBtn) { const id = pendBtn; pendBtn = null; runBtn(id); } }, 80); });
+  document.addEventListener("click", (e) => { const t = btnOf(e); if (!t) return; pendBtn = null; runBtn(t.id); });
+  // immagine (PNG) con le 3 zone migliori, condivisa dal telefono o scaricata
+  function buildShare() {
+    const top = state.result.top.slice(0, 3); if (!top.length) return null;
+    const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d"), F = "system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+    g.fillStyle = "#f8f0e2"; g.fillRect(0, 0, W, H);
+    g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
+    g.fillStyle = "#fff"; g.font = "bold 64px " + F; g.fillText("Dimmi Dove", 70, 105);
+    g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText(L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }), 70, 180);
+    const mt = Math.max.apply(null, top.map((x) => x.total)), bx = 70, bw = W - 140;
+    top.forEach((x, i) => {
+      const y = 290 + i * 330;
+      g.fillStyle = "#fff"; g.beginPath(); g.roundRect(50, y - 30, W - 100, 300, 28); g.fill();
+      g.fillStyle = ACC(); g.font = "bold 70px " + F; g.fillText(String(i + 1), bx, y + 62);
+      g.fillStyle = "#0f2a2e"; g.font = "bold 52px " + F;
+      let nm = x.nil.name; while (g.measureText(nm).width > bw - 110 && nm.length > 4) nm = nm.slice(0, -2);
+      g.fillText(nm === x.nil.name ? nm : nm + "…", bx + 70, y + 60);
+      g.font = "bold 46px " + F; g.fillText(M.fmtEur(x.total) + " " + L("al mese"), bx, y + 135);
+      const tot = x.housing + x.timeCost + x.transport || 1, sc = (bw * x.total / mt) / tot;
+      let cx = bx; [[x.housing, "#2f6f5e"], [x.timeCost, "#e0a43a"], [x.transport, "#3f8fa8"]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
+      g.fillStyle = "#555"; g.font = "30px " + F;
+      g.fillText(L("Casa", "Housing") + " " + M.fmtEur(x.housing) + "  ·  " + L("Tempo", "Time") + " " + M.fmtH(x.hours) + "  ·  " + L("Trasporti", "Transport") + " " + M.fmtEur(x.transport), bx, y + 238);
+    });
+    g.fillStyle = "#777"; g.font = "28px " + F; g.fillText(L("Stime: casa + tempo sui mezzi + trasporti, al mese", "Estimates: housing + time on transit + transport, per month"), 70, H - 50);
+    const text = L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }) + ": " + top.map((x, i) => (i + 1) + ". " + x.nil.name + " (" + M.fmtEur(x.total) + ")").join(" · ");
+    return { cv: cv, text: text };
+  }
+  function shareResult() {
+    const sh = buildShare(); if (!sh) return;
+    const cv = sh.cv, text = sh.text;
+    cv.toBlob((blob) => {
+      const file = new File([blob], "dimmi-dove.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: text }).catch(() => {}); return; }
+      // dove non si può condividere/scaricare (pagina incorporata): anteprima da salvare con tasto destro o pressione lunga + testo da copiare
+      const url = URL.createObjectURL(blob), ov = document.createElement("div");
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(15,42,46,.88);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px";
+      ov.innerHTML = `<img src="${url}" alt="" style="max-width:100%;max-height:68vh;border-radius:12px"><p style="color:#fff;margin:0;text-align:center;font-size:14px">${L("Tieni premuta l'immagine (o clic destro) per salvarla.")}</p><div><button class="pri" id="shCopy">${L("Copia il testo")}</button> <button id="shClose">${L("Chiudi")}</button></div>`;
+      document.body.appendChild(ov);
+      ov.querySelector("#shClose").onclick = () => ov.remove();
+      ov.querySelector("#shCopy").onclick = (e) => { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { e.target.textContent = "✓"; }).catch(() => { e.target.textContent = text; }); };
+    }, "image/png");
+  }
+  function renderSheet() {
+    const box = $("sheet"), x = state.selected != null && byNil(state.selected);
+    if (!x) { box.innerHTML = ""; syncSheet(); return; }
+    const rank = state.result.top.indexOf(x) + 1;
+    const pos = state.result.eligible.indexOf(x) + 1;
+    box.innerHTML = zoneHTML(x, rank || 0, Math.max(maxTotal(), x.housing + x.timeCost + x.transport)) +
+      (pos > 5 ? `<p class="small">${L("{pos}ª su {n} zone nel budget.", undefined, { pos: pos, n: state.result.eligible.length })}</p>` : "");
+    syncSheet();
+  }
+  function renderBest() {
+    const b = state.result.top[0];
+    $("best").innerHTML = b ? `${L("Migliore per te", "Best for you")}<b>${esc(b.nil.name)}</b>${M.fmtEur(b.total)}${L("/mese", "/month")}` : L("Nessuna zona nel budget", "No zone within budget");
+  }
+
+  function renderAvoid() {
+    const names = state.avoid.map((id) => (C.nils.find((n) => n.id === id) || {}).name).filter(Boolean);
+    $("avoidInfo").innerHTML = names.length ? `${L("Zone che hai escluso", "Zones you excluded")}: ${names.map(esc).join(", ")}. <button id="avoidClear">${L("Rimetti tutte", "Put all back")}</button>` : "";
+    const b = $("avoidClear"); if (b) b.onclick = () => { state.avoid = []; update(); };
+  }
+  // pulsante "Evita questa zona" nelle schede (classifica e mappa)
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-avoid]"); if (!b) return;
+    const id = +b.dataset.avoid, k = state.avoid.indexOf(id);
+    if (k >= 0) state.avoid.splice(k, 1); else state.avoid.push(id);
+    update();
+  });
+  function update() {
+    const prof = readProfile();
+    if (!Object.values(prof.modes).some(Boolean)) { $("m_metro").checked = true; $("m_bus").checked = true; prof.modes.metro = prof.modes.bus = true; }
+    state.result = M.rank(prof, C.nils, readParams(), C.places, C.sports);
+    renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); renderTime(); evalAd(); syncSegs(); drawMap(); save();
+    window.claude?.hot?.snapshot?.(snapshot);
+  }
+  // se il campo perde il focus perché si sta premendo un pulsante, il ridisegno aspetta il rilascio (altrimenti il click si perde)
+  let ptrDown = false, updLater = false;
+  document.addEventListener("pointerdown", () => { ptrDown = true; }, true);
+  document.addEventListener("pointerup", () => { ptrDown = false; if (updLater) setTimeout(() => { if (updLater) { updLater = false; update(); } }, 150); }, true);
+  document.addEventListener("pointercancel", () => { ptrDown = false; }, true);
+  ["input", "change"].forEach((ev) => document.querySelector("main").addEventListener(ev, (e) => {
+    if (!FIELDS.includes(e.target.id)) return;
+    if (ptrDown && ev === "change") { updLater = true; return; }
+    update();
+  }));
+
+  // ---------- avvio e cambio città
+  function cityDefaults() {
+    const P = Object.assign({}, DEFAULTS, C.params);
+    $("k_ticket").value = P.ticket; $("k_pass").value = P.monthlyPass;
+    $("k_tkmh").value = P.busKmh; $("k_condo").value = P.condoPerSqm; $("k_car").value = P.carPerKm;
+    $("budget").value = C.defaultBudget || 1500;
+  }
+  function renderCity() {
+    $("city").value = cityKey;
+    fillAdZones();
+    document.documentElement.dataset.city = cityKey;
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = { milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b" }[cityKey] || "#7d3321";
+    window.DD_CURRENCY = C.currency || "€";
+    document.querySelectorAll(".cur").forEach((e) => { e.textContent = C.currency || "€"; });
+    document.title = "Dimmi Dove · " + L("Dove vivere a", "Where to live in") + " " + cname();
+    $("metroLabel").textContent = (cloc() ? cloc().toggle : C.metroToggle);
+    const N = cloc() ? cloc().notes : C.notes;
+    $("sources").innerHTML = [[L("Affitti", "Rents"), N.rent], [L("Quartieri", "Neighbourhoods"), N.areas], [L("Metro e treni", "Metro and trains"), N.metro], ["Bus", N.bus], [L("Tariffe", "Fares"), N.fares],
+      [L("Sicurezza", "Safety"), N.safety], [L("Centri sportivi", "Sports centres"), N.sports], [L("Mappa classica", "Classic map"), "© OpenStreetMap contributors (ODbL)."], [L("Preferenze", "Preferences"), L("punteggi 1-5 soggettivi per verde, vita serale e quiete.", "subjective 1-5 scores for green space, nightlife and quiet.")]]
+      .filter((r) => r[1]).map((r) => `<li><b>${r[0]}</b>: ${esc(r[1])}</li>`).join("");
+  }
+  function enterCity(saved) {
+    setupCity(); renderCity();
+    FIELDS.forEach((id) => { const el = $(id); if (isCheck(el)) el.checked = defaultsHTML[id]; else el.value = defaultsHTML[id]; });
+    cityDefaults();
+    state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.picking = -1; state.selected = null; hover = null;
+    $("banner").style.display = "none";
+    applySnapshot(saved);
+    renderTrips(); update();
+  }
+  $("city").addEventListener("change", () => {
+    save();
+    cityKey = $("city").value; C = CITIES[cityKey];
+    try { localStorage.setItem(CITY_KEY, cityKey); } catch (e) { /* storage non disponibile */ }
+    const keepView = state.view;
+    enterCity(load());
+    show(keepView);
+  });
+  // cambio lingua (IT / EN): ritraduce la pagina e ridisegna le parti generate
+  function applyLang() {
+    ddTranslateDom(); renderCity(); renderTrips(); update();
+    if (document.body.classList.contains("wiz")) wizRender();
+    $("lang").value = DD_LANG;
+  }
+  $("lang").addEventListener("change", () => {
+    DD_LANG = $("lang").value;
+    try { localStorage.setItem("dimmidove-lang", DD_LANG); } catch (e) { /* storage non disponibile */ }
+    applyLang();
+  });
+  cityDefaults();
+  $("p_green").value = "20"; $("p_night").value = "0"; $("p_quiet").value = "10";
+  FIELDS.forEach((id) => { const el = $(id); defaultsHTML[id] = isCheck(el) ? el.checked : el.value; });
+
+  // ---------- percorso guidato (prima visita): una card alla volta, poi "ricerca" e mappa
+  const WIZ_KEY = "dimmidove-wiz";
+  let wizStep = 0;
+  const wizCards = () => Array.prototype.slice.call(document.querySelectorAll("#v-profile > .card"), 0, 3);
+  function wizEnd() {
+    document.body.classList.remove("wiz");
+    try { localStorage.setItem(WIZ_KEY, "1"); } catch (e) { /* storage non disponibile */ }
+    wizCards().forEach((c) => c.classList.remove("wizcur"));
+  }
+  function wizFind() {
+    const ov = document.createElement("div"); ov.id = "finder";
+    const steps = [L("Leggo il tuo budget e i metri quadri"), L("Calcolo i tragitti verso i tuoi luoghi"), L("Confronto affitti, sicurezza e preferenze")];
+    ov.innerHTML = `<div class="fbox"><svg viewBox="0 0 32 32" class="fpin"><path d="M16 4c-5 0-9 4-9 9 0 6.5 9 16 9 16s9-9.500 9-16c0-5-4-9-9-9z" fill="var(--acc)"/><circle cx="16" cy="13" r="3.4" fill="#fff"/></svg>` +
+      `<h2>${L("Sto cercando la zona migliore per te…")}</h2><ul>${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
+    document.body.appendChild(ov);
+    const lis = ov.querySelectorAll("li");
+    lis.forEach((li, i) => setTimeout(() => li.classList.add("on"), 500 + i * 750));
+    setTimeout(() => {
+      wizEnd(); update();
+      const sh = buildShare();
+      const toMap = () => { ov.classList.add("out"); show("v-map"); window.scrollTo(0, 0); setTimeout(() => ov.remove(), 450); };
+      if (!sh) { toMap(); return; }
+      ov.classList.add("res");
+      ov.innerHTML = `<div class="fbox"><img src="${sh.cv.toDataURL("image/png")}" alt="" class="fimg"><div class="fbtns"><button class="pri" id="finShare">${L("Condividi il risultato")}</button><button id="finMap">${L("Vai alla mappa")}</button></div></div>`;
+      $("finShare").onclick = shareResult; $("finMap").onclick = toMap;
+    }, 500 + steps.length * 750 + 500);
+  }
+  function wizRender() {
+    const cards = wizCards();
+    cards.forEach((c, i) => {
+      c.classList.toggle("wizcur", i === wizStep);
+      let n = c.querySelector(".wiznav");
+      if (!n) {
+        n = document.createElement("div"); n.className = "wiznav"; n.setAttribute("data-noi18n", "");
+        n.innerHTML = `<button type="button" data-w="back"></button><span class="wizlbl"></span><button type="button" class="pri" data-w="next"></button><a href="#" data-w="skip"></a>`;
+        c.appendChild(n);
+        n.addEventListener("click", (e) => {
+          const k = e.target.dataset && e.target.dataset.w; if (!k) return; e.preventDefault();
+          if (k === "back") { wizStep = Math.max(0, wizStep - 1); wizRender(); }
+          else if (k === "next") { if (wizStep < 2) { wizStep++; wizRender(); } else { wizFind(); } }
+          else if (k === "skip") { wizEnd(); show("v-profile"); update(); }
+          window.scrollTo(0, 0);
+        });
+      }
+      n.querySelector(".wizlbl").textContent = L("Passo {n} di 3", undefined, { n: i + 1 });
+      n.querySelector("[data-w=back]").textContent = L("Indietro"); n.querySelector("[data-w=skip]").textContent = L("Salta");
+      n.querySelector("[data-w=back]").style.visibility = i === 0 ? "hidden" : "visible";
+      n.querySelector("[data-w=next]").textContent = i === 2 ? L("Trova la mia zona") : L("Avanti");
+    });
+  }
+  function startWizard() {
+    wizStep = 0; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- schermata iniziale: titolo + monumenti stilizzati delle città
+  function monumentSvg(city) {
+    const F = "#fbf0de", D = "rgba(60,30,10,.22)", g = [];
+    const R = (x, y, w, h, f) => g.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f || F}"/>`);
+    const P = (pts, f) => g.push(`<polygon points="${pts}" fill="${f || F}"/>`);
+    if (city === "milano") { // Duomo: facciata a guglie
+      R(56, 92, 188, 58); P("56,92 150,56 244,92");
+      for (let x = 68; x <= 232; x += 16) { const h = 18 + ((x / 16) % 3) * 6; R(x - 2, 92 - h - 6, 4, h + 6); P(`${x - 4},${92 - h - 6} ${x},${92 - h - 20} ${x + 4},${92 - h - 6}`); }
+      R(148, 24, 4, 40); P("143,26 150,6 157,26"); g.push(`<circle cx="150" cy="4" r="2.6" fill="${F}"/>`);
+      for (let x = 70; x <= 230; x += 20) R(x - 2, 104, 4, 30, D);
+      R(144, 116, 12, 34, D); R(40, 148, 220, 4);
+    } else if (city === "barcellona") { // Sagrada Família: torri slanciate
+      const hs = [70, 92, 108, 124, 136, 124, 108, 92, 70], x0 = 62, dx = 22;
+      R(52, 118, 196, 32);
+      hs.forEach((h, i) => { const cx = x0 + i * dx, t = 150 - h;
+        P(`${cx - 8},150 ${cx - 5},${t} ${cx + 5},${t} ${cx + 8},150`);
+        g.push(`<ellipse cx="${cx}" cy="${t - 3}" rx="6" ry="9" fill="${F}"/>`); g.push(`<circle cx="${cx}" cy="${t - 14}" r="2.2" fill="${F}"/>`);
+        for (let y = t + 12; y < 140; y += 16) R(cx - 6, y, 12, 2.5, D); });
+      R(138, 124, 24, 26, D); R(38, 148, 224, 4);
+    } else { // New York: Empire State e skyline
+      [[34, 104, 30], [64, 84, 28], [92, 112, 26], [176, 96, 28], [204, 118, 26], [230, 100, 30]].forEach(([x, y, w]) => { R(x, y, w, 150 - y); for (let k = y + 8; k < 140; k += 10) R(x + 5, k, w - 10, 2, D); });
+      R(126, 72, 48, 78); R(134, 48, 32, 24); R(142, 30, 16, 18); R(147, 16, 6, 14); R(149, 2, 2, 14);
+      for (let k = 80; k < 142; k += 9) R(133, k, 34, 2, D);
+      R(30, 148, 240, 4);
+    }
+    return `<svg viewBox="0 0 300 160" aria-hidden="true">${g.join("")}</svg>`;
+  }
+  const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"]];
+  const PIN = (c) => `<svg viewBox="0 0 32 32" class="sp-pin"><path d="M16 4c-5 0-9 4-9 9 0 6.500 9 16 9 16s9-9.500 9-16c0-5-4-9-9-9z" fill="#fbf0de"/><circle cx="16" cy="13" r="3.4" fill="${c}"/></svg>`;
+  function showSplash(done, force) {
+    if (document.getElementById("splash") || document.getElementById("cpick")) return;
+    let seen = false; try { seen = !!sessionStorage.getItem("dimmidove-splash"); } catch (e) { /* niente storage */ }
+    if (seen && !force) { done(); return; }
+    const scenes = SCENES;
+    const ov = document.createElement("div"); ov.id = "splash";
+    ov.innerHTML = scenes.map((s, i) => `<div class="sc" style="background:linear-gradient(165deg,${s[2]},${s[3]})" data-i="${i}"><div class="mon">${monumentSvg(s[0])}</div></div>`).join("") +
+      `<div class="sp-top">${PIN("#7d3321")}<h1>Dimmi Dove</h1><p>${esc(L("Trova il quartiere giusto in cui vivere"))}</p><div class="cn" id="spCity">&nbsp;</div></div>` +
+      `<button id="spGo">${esc(L("Inizia"))}</button>`;
+    document.body.appendChild(ov);
+    let i = 0, timer = null, closed = false;
+    const sc = ov.querySelectorAll(".sc"), cn = ov.querySelector("#spCity");
+    const step = () => {
+      const k = i; i = (i + 1) % sc.length;
+      sc.forEach((e, j) => e.classList.toggle("on", j === k));
+      cn.style.opacity = 0; setTimeout(() => { cn.textContent = L(scenes[k][1]); cn.style.opacity = ".85"; }, 450);
+    };
+    const close = () => { if (closed) return; closed = true; clearInterval(timer); showCityPicker(done); ov.classList.add("out"); setTimeout(() => ov.remove(), 500); };
+    step(); timer = setInterval(step, 2200);
+    setTimeout(() => ov.classList.add("btn"), 1200);
+    ov.addEventListener("click", close);
+  }
+
+  // scelta della città: rotella orizzontale di tondini con il monumento (scorre, si centra, scala a tante città)
+  function showCityPicker(done) {
+    const ov = document.createElement("div"); ov.id = "cpick"; ov.setAttribute("data-noi18n", "");
+    ov.innerHTML = `<div class="cp-head">${PIN("#7d3321")}<h2>${esc(L("Scegli la città"))}</h2><p>${esc(L("Scorri e tocca la tua città"))}</p></div>` +
+      `<div class="cp-wrap"><button class="cp-arr" data-d="-1" aria-label="‹">‹</button><div class="cp-wheel" role="listbox" tabindex="0">` +
+      SCENES.map((s) => `<button class="cp-it" role="option" data-city="${s[0]}" style="--a:${s[2]};--b:${s[3]}"><span class="cp-dot">${monumentSvg(s[0])}</span></button>`).join("") +
+      `</div><button class="cp-arr" data-d="1" aria-label="›">›</button></div>` +
+      `<div class="cp-name"><b id="cpName"></b><small id="cpCountry"></small></div><button id="cpGo">${esc(L("Continua"))}</button>`;
+    document.body.appendChild(ov);
+    const wheel = ov.querySelector(".cp-wheel"), items = [...ov.querySelectorAll(".cp-it")];
+    let cur = Math.max(0, SCENES.findIndex((s) => s[0] === cityKey)), closed = false, raf = 0;
+    const paint = () => {
+      raf = 0;
+      const mid = wheel.scrollLeft + wheel.clientWidth / 2; let best = 0, bd = 1e9;
+      items.forEach((it, j) => {
+        const c = it.offsetLeft + it.offsetWidth / 2, d = (c - mid) / it.offsetWidth, ad = Math.min(Math.abs(d), 2.5);
+        if (Math.abs(d) < bd) { bd = Math.abs(d); best = j; }
+        it.style.transform = `translateY(${ad * ad * 9}px) scale(${1 - ad * 0.2})`; it.style.opacity = 1 - ad * 0.28;
+      });
+      if (best !== cur || !ov.dataset.ready) {
+        cur = best; ov.dataset.ready = 1; const s = SCENES[cur];
+        items.forEach((it, j) => { it.classList.toggle("on", j === cur); it.setAttribute("aria-selected", j === cur); });
+        ov.style.setProperty("--a", s[2]); ov.style.setProperty("--b", s[3]);
+        ov.querySelector("#cpName").textContent = L(s[1]); ov.querySelector("#cpCountry").textContent = L(s[4]);
+      }
+    };
+    const go = (j, smooth) => { j = Math.max(0, Math.min(items.length - 1, j)); const it = items[j]; wheel.scrollTo({ left: it.offsetLeft + it.offsetWidth / 2 - wheel.clientWidth / 2, behavior: smooth ? "smooth" : "auto" }); };
+    wheel.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    items.forEach((it, j) => it.addEventListener("click", () => { if (j === cur) pick(); else go(j, true); }));
+    ov.querySelectorAll(".cp-arr").forEach((b) => b.addEventListener("click", () => go(cur + +b.dataset.d, true)));
+    wheel.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(cur + 1, true); else if (e.key === "ArrowLeft") go(cur - 1, true); else if (e.key === "Enter") pick(); });
+    function pick() {
+      if (closed) return; closed = true;
+      try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
+      const city = SCENES[cur][0];
+      if (city !== cityKey) { $("city").value = city; $("city").dispatchEvent(new Event("change")); if (document.body.classList.contains("wiz")) wizRender(); }
+      ov.classList.add("out"); setTimeout(() => { ov.remove(); done(); }, 450);
+    }
+    ov.querySelector("#cpGo").addEventListener("click", pick);
+    requestAnimationFrame(() => { go(cur, false); paint(); ov.classList.add("in"); });
+    addEventListener("resize", () => { if (document.body.contains(ov)) go(cur, false); });
+  }
+
+  function start(hotData) {
+    if (hotData && hotData.city && CITIES[hotData.city]) { cityKey = hotData.city; C = CITIES[cityKey]; }
+    enterCity(hotData && hotData.fields ? hotData : load());
+    $("lang").value = DD_LANG; ddTranslateDom(); renderCity(); renderTrips(); update();
+    show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
+    let seen = true; try { seen = !!localStorage.getItem(WIZ_KEY); } catch (e) { /* niente storage */ }
+    if (!seen) startWizard();
+    showSplash(() => {});
+    const home = document.querySelector("header .logo"), ttl = document.querySelector("header h1");
+    [home, ttl && ttl.firstChild].forEach((el) => { if (el && el.parentNode) el.parentNode.style.cursor = "pointer"; });
+    [home, document.querySelector("header h1")].forEach((el) => { if (el) { el.addEventListener("click", (e) => { if (e.target.closest("select")) return; if (document.getElementById("splash") || document.getElementById("cpick")) return; $("reset").onclick(); showSplash(() => {}, true); }); el.setAttribute("role", "button"); } });
+  }
+  if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+
+  // installabile come app quando è ospitata su un sito proprio (https)
+  if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}

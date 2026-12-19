@@ -1,0 +1,61 @@
+# Dimmi Dove · prototipo Milano
+
+Classifica i quartieri (NIL) di Milano per **costo mensile totale**:
+
+    totale = affitto + spese condominiali
+           + ore di viaggio al mese × valore del tuo tempo (€/h)
+           + costi di trasporto (biglietti o abbonamento, il più conveniente; Malpensa Express/bus a parte; auto €/km + parcheggio)
+           − bonus preferenze (verde, vita serale, quiete: €/punto sopra o sotto la media 3)
+
+Le zone con casa oltre il budget sono escluse (grigie sulla mappa). Per le prime 5 il prototipo spiega il compromesso
+rispetto alla zona migliore, a quella con l'affitto più basso e a quella con meno ore di viaggio.
+
+## Come usarlo
+- È un'app a schede (Profilo, Mappa, Zone) con barra in basso su telefono e tre colonne su computer. Salva i dati inseriti nel browser.
+- Apri `dist/index.html` in un browser (file unico, funziona offline).
+- Per installarla sul telefono come app vera (icona, schermo intero, offline): pubblica la cartella `dist/` su un hosting https (es. GitHub Pages, Netlify) e usa "Aggiungi a schermata Home". `manifest.webmanifest`, icone e `sw.js` sono già pronti.
+- Modifica il codice in `src/`, poi `python3 build.py` per rigenerare `dist/index.html`.
+- Test del modello: `node tests/test_model.js`.
+
+## File
+- `src/sports.js`: 567 centri sportivi reali (open data Comune di Milano), rigenerabile con `python3 tools/fetch_sports.py`.
+- `src/data.js`: quartieri (centroidi, affitto €/m², minuti a piedi alla metro, punteggi), luoghi predefiniti, tariffe.
+- `src/model.js`: calcolo del costo e testo delle spiegazioni (funziona anche in Node).
+- `src/ui.js`, `src/index.template.html`: interfaccia e mappa (canvas, nessuna libreria esterna).
+- `src/pwa/`: manifest, icone e service worker per l'installazione come app.
+
+## Cosa è stimato (importante)
+Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, ATM, OpenStreetMap) non erano raggiungibili, quindi:
+- **Affitti**: stime €/m²/mese per NIL calibrate sulla media cittadina 2026 (~22-23 €/m², idealista). Non sono quotazioni OMI.
+- **Quartieri**: 79 NIL residenziali su 88 (esclusi i NIL solo parco/agricoli), centroidi approssimati a mano; la mappa è una tassellazione attorno ai centroidi, non i confini ufficiali.
+- **Tempi**: modello a distanza (linea d'aria × 1,3, mezzi 20 km/h effettivi, attesa 5 min, accesso alla metro stimato per NIL). Non usa ancora gli orari GTFS.
+- **Tariffe**: biglietto 2,20 €, mensile 39 €, Malpensa Express ~13 €, bus Orio ~10 € (da verificare).
+- **Preferenze**: punteggi 1-5 soggettivi.
+- **Centri sportivi**: dati reali del Comune (ds34 impianti sportivi, ds2941 impianti in concessione), ma mancano molte palestre e circoli privati, soprattutto di padel (solo 17 censiti).
+
+## Sostituire le stime con dati reali (prossimo passo)
+1. **Confini NIL**: dataset ds964 "NIL vigenti PGT 2030" su dati.comune.milano.it (GeoJSON, ora raggiungibile da qui) → centroidi veri e poligoni sulla mappa.
+2. **Affitti**: quotazioni OMI semestrali (Agenzia Entrate, zone OMI → NIL per sovrapposizione geografica), canone di locazione min/max.
+3. **Tempi**: fermate metro ds535 (Comune) per l'accesso a piedi reale; poi GTFS ATM (+ Trenord) con un router (es. OpenTripPlanner o r5py) per calcolare matrici origine-destinazione nell'ora di punta.
+4. **Verde / vita serale**: OpenStreetMap (parchi, bar/ristoranti per km²) invece dei punteggi manuali.
+
+## Barcellona (dic 2026)
+- Selettore città nell'intestazione; ogni città ha il suo salvataggio (localStorage) e le sue tariffe.
+- `tools/build_bcn.py` → `src/bcn_data.js` da Open Data BCN tramite API CKAN `datastore_search` (i link `/download` danno 403): 73 barris con confini ufficiali, reddito 2023, 212 stazioni metro/FGC/Rodalies, 910 centri sportivi.
+- `src/cities.js`: configurazione per città (quartieri, luoghi, comuni, sport, rete, tariffe, confini mappa, sfondo, note sulle fonti).
+- Affitti per barri STIMATI (media ~17,5 €/m² corretta per reddito e distanza dal centro).
+- Rete: `tools/build_bcn_metro.py` → `src/bcn_metro.js`. Sequenze delle fermate scritte a mano (metro L1-L5, L9, L10, L11; FGC L6, L7, L8, L12; Rodalies R1, R2, R4), matrice dei minuti con cambi. Tram escluso.
+- Sfondo classico: `src/pwa/basemap_bcn.jpg` (tasselli OSM z13, x 4141-4147, y 3056-3062).
+- Test: `node tests/test_bcn.js`.
+
+## New York (dic 2026)
+- `tools/build_nyc.py <cartella download>` → `src/nyc_data.js`. Fonti: NYC Open Data (NTA 2020 9nt8-h7nd, MODZCTA pri4-ifjk, NYPD 5uac-w243, NYC Parks enfh-gkve + qnem-b8re), Zillow ZORI per ZIP, MTA GTFS subway (rrgtfsfeeds.s3.amazonaws.com).
+- Affitti: ZORI del ZIP / 65 m² (stima). Sicurezza: crimini violenti NYPD per abitante del ZIP, quintili 1-5 (dato reale, ma ZIP con pochi residenti penalizzati).
+- Subway: matrice minuti dagli orari reali (base64 di byte in nyc_data.js, decodificata in cities.js). Valuta in $ (`window.DD_CURRENCY`).
+- Sfondo classico: `src/pwa/basemap_nyc.jpg` (tasselli OSM z12, x 1202-1210, y 1536-1543). Test: `node tests/test_nyc.js`.
+
+## Lingue: IT, EN, FR, ES (dic 2026)
+- Tutte le traduzioni stanno in `tools/i18n_table.txt` (righe `IT ||| EN ||| FR ||| ES`, chiave = testo italiano). `python3 tools/build_i18n.py` genera `src/i18n.js` (NON modificarlo a mano), poi `python3 build.py`.
+- `DD_LANG` (salvato in localStorage `dimmidove-lang`, all'inizio la lingua del browser, altrimenti EN). `L(it, en, vars)` per i testi generati (segnaposto `{x}`), `DD_X(prefisso, chiave)` per sport:, place:, mode:, short:, note:, facility:.
+- Testi delle città (nome, stazione, interruttore mappa, fonti) in `C.loc[en|fr|es]` in `src/cities.js`. Spiegazioni del modello in `model.js` via `L()`; numeri e valuta formattati per lingua (fr/es: "1 225 €").
+- Se si cambia un testo italiano nel template, va cambiata anche la riga nella tabella, altrimenti resta in italiano.
