@@ -217,6 +217,74 @@ CITIES.parigi = {
   }
 };
 
+// ---------------- Londra ----------------
+var PLACES_LON = {
+  "Charing Cross / Trafalgar Square": { lat: 51.5080, lon: -0.1247, egressMin: 3 },
+  "Oxford Circus": { lat: 51.5152, lon: -0.1419, egressMin: 3 },
+  "Bank / City of London": { lat: 51.5133, lon: -0.0890, egressMin: 3 },
+  "Canary Wharf": { lat: 51.5054, lon: -0.0235, egressMin: 4 },
+  "King's Cross St Pancras": { lat: 51.5308, lon: -0.1238, egressMin: 3 },
+  "Liverpool Street": { lat: 51.5178, lon: -0.0823, egressMin: 3 },
+  "Paddington": { lat: 51.5154, lon: -0.1755, egressMin: 3 },
+  "Waterloo": { lat: 51.5031, lon: -0.1132, egressMin: 3 },
+  "London Bridge": { lat: 51.5045, lon: -0.0865, egressMin: 3 },
+  "Victoria": { lat: 51.4965, lon: -0.1447, egressMin: 3 },
+  "Shoreditch (Old Street)": { lat: 51.5257, lon: -0.0875, egressMin: 4 },
+  "Westminster": { lat: 51.5010, lon: -0.1254, egressMin: 3 },
+  "Imperial College (South Kensington)": { lat: 51.4988, lon: -0.1749, egressMin: 5 },
+  "UCL (Bloomsbury)": { lat: 51.5246, lon: -0.1340, egressMin: 4 },
+  "LSE (Holborn)": { lat: 51.5144, lon: -0.1165, egressMin: 4 },
+  "King's College (Strand)": { lat: 51.5115, lon: -0.1160, egressMin: 4 },
+  "Queen Mary (Mile End)": { lat: 51.5240, lon: -0.0400, egressMin: 4 },
+  "Stratford (Westfield)": { lat: 51.5419, lon: -0.0034, egressMin: 4 },
+  "Hammersmith": { lat: 51.4927, lon: -0.2240, egressMin: 3 },
+  "Camden Town": { lat: 51.5392, lon: -0.1426, egressMin: 3 },
+  "Brixton": { lat: 51.4627, lon: -0.1145, egressMin: 3 },
+  "White City": { lat: 51.5120, lon: -0.2240, egressMin: 4 },
+  "Wembley Stadium": { lat: 51.5560, lon: -0.2796, egressMin: 6 },
+  "Aeroporto Heathrow": { lat: 51.4713, lon: -0.4524, egressMin: 6 },
+  "Aeroporto London City": { lat: 51.5036, lon: 0.0488, egressMin: 4 },
+  "Aeroporto Gatwick": { hub: true, via: ["Victoria"], extraMin: 32, extraCost: 22, note: "Gatwick Express da Victoria (~32 min, ~£22; stima)" },
+  "Aeroporto Stansted": { hub: true, via: ["Liverpool Street"], extraMin: 50, extraCost: 24, note: "Stansted Express da Liverpool Street (~50 min, ~£24; stima)" }
+};
+var COMUNI_LON = {};
+[["Croydon", 51.3762, -0.0982], ["Kingston upon Thames", 51.4123, -0.3007], ["Richmond", 51.4613, -0.3037], ["Ealing", 51.5130, -0.3089],
+ ["Harrow", 51.5806, -0.3420], ["Wembley", 51.5524, -0.2963], ["Barnet", 51.6503, -0.2003], ["Enfield", 51.6522, -0.0808],
+ ["Walthamstow", 51.5830, -0.0200], ["Ilford", 51.5590, 0.0741], ["Romford", 51.5754, 0.1834], ["Bromley", 51.4060, 0.0137],
+ ["Sutton", 51.3618, -0.1945], ["Uxbridge", 51.5462, -0.4774], ["Watford", 51.6565, -0.3903]
+].forEach(function (c) { COMUNI_LON[c[0]] = { lat: c[1], lon: c[2], egressMin: 10, comune: true }; });
+Object.keys(COMUNI_LON).forEach(function (k) { PLACES_LON[k] = COMUNI_LON[k]; });
+(function () { // matrice dei minuti tra stazioni: base64 di byte (255 = non raggiungibile)
+  var m = LONDON_DATA.metro, n = m.stations.length, raw;
+  if (typeof atob === "function") { var b = atob(m.minB64); raw = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) raw[i] = b.charCodeAt(i); }
+  else raw = Uint8Array.from(Buffer.from(m.minB64, "base64"));
+  m.min = [];
+  for (var r = 0; r < n; r++) { var row = new Array(n); for (var c = 0; c < n; c++) { var v = raw[r * n + c]; row[c] = v === 255 ? 999 : v; } m.min.push(row); }
+})();
+CITIES.londra = {
+  key: "londra", name: "Londra", currency: "£", defaultBudget: 2000,
+  nils: LONDON_DATA.nils.map(function (b) {
+    return { id: b.id, name: b.name, lat: b.lat, lon: b.lon, rentSqm: b.rentSqm, poly: b.poly, accessMin: 6,
+             green: b.green, nightlife: b.nightlife, quiet: b.quiet, safety: b.safety };
+  }),
+  places: PLACES_LON, comuni: COMUNI_LON, sports: LONDON_DATA.sports,
+  metro: { stations: LONDON_DATA.metro.stations, min: LONDON_DATA.metro.min, paths: LONDON_DATA.metro.paths, colors: LONDON_DATA.metro.colors },
+  params: { ticket: 3.6, monthlyPass: 171.7, busKmh: 11, condoPerSqm: 2.5 },
+  defaultPlace: "Charing Cross / Trafalgar Square", stationWord: "stazione", metroToggle: "Mostra le linee di Tube, DLR, Overground ed Elizabeth line",
+  bounds: { latMin: 51.385, latMax: 51.63, lonMin: -0.33, lonMax: 0.08 },
+  base: { file: "basemap_lon.jpg", x0: 4088, y0: 2719, nx: 10, ny: 10, z: 13 },
+  areaWord: "quartieri (MSOA)",
+  notes: {
+    rent: "stima: mediana VOA degli affitti di un bilocale (2 camere) per borough, aggiornata al 2026 con l'affitto medio ONS di Londra (£2.350 a ottobre 2026), divisa per 62 m² e variata tra i quartieri dello stesso borough secondo i prezzi delle case (Land Registry). In sterline. Council tax stimata a parte (2,5 £/m²).",
+    areas: "552 quartieri (MSOA 2021) entro 13 km da Charing Cross, con i confini ufficiali (London Datastore) e i nomi della House of Commons Library.",
+    metro: "Tube (11 linee), DLR, London Overground ed Elizabeth line: tracciati da dati TfL e OpenStreetMap (raccolti da Oliver O'Brien). Tempi stimati dalla lunghezza dei binari e dalle soste, più 4 minuti a ogni cambio. Treni nazionali e tram non inclusi.",
+    bus: "stima a distanza con velocità media 11 km/h, attesa e un cambio sui tragitti lunghi.",
+    fares: "corsa Tube zone 1-2 £3,60 (ora di punta, marzo 2026), Travelcard mensile zone 1-2 £171,70 (tfl.gov.uk). Gatwick e Stansted Express sono stime.",
+    safety: "dati veri: reati violenti (violenza alla persona, rapine, reati sessuali) denunciati alla Metropolitan Police negli ultimi 12 mesi, per abitante del quartiere, divisi in 5 fasce su tutta Londra. Nelle zone con pochi residenti e molti visitatori (West End, City, Canary Wharf) il voto risulta più basso del reale.",
+    sports: "a Londra i centri sportivi non sono ancora inclusi."
+  }
+};
+
 // Padel e palestre da OpenStreetMap: aggiunti ai centri della città, senza doppioni entro 150 m
 (function () {
   if (typeof OSM_SPORTS === "undefined") return;
@@ -335,5 +403,31 @@ CITIES.parigi.loc = {
     fares: "billete metro-tren-RER 2,55 €, Navigo mensual 90,80 € (tarifas 2026, iledefrance-mobilites.fr). Billete a los aeropuertos 14 €.",
     safety: "estimación propia (1-5) por arrondissement, corregida a mano en algunos quartiers (Goutte-d'Or, La Chapelle, Les Halles…): no hay datos abiertos de criminalidad por barrio en París.",
     sports: "censo nacional de instalaciones deportivas Data ES (Ministerio de Deportes), departamento 75: incluye también gimnasios y clubes privados." } }
+};
+CITIES.londra.loc = {
+  en: { name: "London", station: "station", toggle: "Show the Tube, DLR, Overground and Elizabeth line", notes: {
+    rent: "estimate: VOA median rent of a two-bedroom flat per borough, updated to 2026 with the ONS London average rent (£2,350 in October 2026), divided by 62 m² and varied between neighbourhoods of the same borough using house prices (Land Registry). In pounds. Council tax estimated separately (£2.5/m²).",
+    areas: "552 neighbourhoods (2021 MSOAs) within 13 km of Charing Cross, with official boundaries (London Datastore) and House of Commons Library names.",
+    metro: "Tube (11 lines), DLR, London Overground and Elizabeth line: tracks from TfL and OpenStreetMap data (compiled by Oliver O'Brien). Times estimated from track length and stops, plus 4 minutes per change. National Rail and trams not included.",
+    bus: "distance-based estimate at an average 11 km/h, with waiting time and one change on long trips.",
+    fares: "Tube single zones 1-2 £3.60 (peak, March 2026), monthly Travelcard zones 1-2 £171.70 (tfl.gov.uk). Gatwick and Stansted Express are estimates.",
+    safety: "real data: violent crimes (violence against the person, robbery, sexual offences) reported to the Metropolitan Police in the last 12 months, per resident, in 5 bands across London. In areas with few residents and many visitors (West End, City, Canary Wharf) the score is lower than reality.",
+    sports: "sports centres are not included in London yet." } },
+  fr: { name: "Londres", station: "station", toggle: "Afficher le Tube, le DLR, l'Overground et l'Elizabeth line", notes: {
+    rent: "estimation : loyer médian VOA d'un deux-chambres par borough, actualisé en 2026 avec le loyer moyen ONS de Londres (2 350 £ en octobre 2026), divisé par 62 m² et modulé entre quartiers d'un même borough selon les prix immobiliers (Land Registry). En livres. Council tax estimée à part (2,5 £/m²).",
+    areas: "552 quartiers (MSOA 2021) à moins de 13 km de Charing Cross, avec les limites officielles (London Datastore) et les noms de la House of Commons Library.",
+    metro: "Tube (11 lignes), DLR, London Overground et Elizabeth line : tracés issus des données TfL et OpenStreetMap (compilés par Oliver O'Brien). Temps estimés selon la longueur des voies et les arrêts, plus 4 minutes par correspondance. Trains nationaux et tram non inclus.",
+    bus: "estimation selon la distance à 11 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
+    fares: "trajet Tube zones 1-2 3,60 £ (heure de pointe, mars 2026), Travelcard mensuelle zones 1-2 171,70 £ (tfl.gov.uk). Gatwick et Stansted Express sont des estimations.",
+    safety: "données réelles : crimes violents (atteintes aux personnes, vols avec violence, infractions sexuelles) signalés à la Metropolitan Police sur les 12 derniers mois, par habitant, en 5 tranches sur tout Londres. Dans les zones avec peu d'habitants et beaucoup de visiteurs (West End, City, Canary Wharf) la note est inférieure à la réalité.",
+    sports: "les équipements sportifs ne sont pas encore inclus à Londres." } },
+  es: { name: "Londres", station: "estación", toggle: "Mostrar el Tube, el DLR, el Overground y la Elizabeth line", notes: {
+    rent: "estimación: alquiler mediano VOA de un piso de dos dormitorios por borough, actualizado a 2026 con el alquiler medio ONS de Londres (2.350 £ en octubre de 2026), dividido entre 62 m² y ajustado entre barrios del mismo borough según los precios de la vivienda (Land Registry). En libras. Council tax estimada aparte (2,5 £/m²).",
+    areas: "552 barrios (MSOA 2021) a menos de 13 km de Charing Cross, con límites oficiales (London Datastore) y nombres de la House of Commons Library.",
+    metro: "Tube (11 líneas), DLR, London Overground y Elizabeth line: trazados de datos de TfL y OpenStreetMap (recopilados por Oliver O'Brien). Tiempos estimados por la longitud de las vías y las paradas, más 4 minutos por trasbordo. Trenes nacionales y tranvía no incluidos.",
+    bus: "estimación según la distancia a 11 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
+    fares: "viaje Tube zonas 1-2 3,60 £ (hora punta, marzo de 2026), Travelcard mensual zonas 1-2 171,70 £ (tfl.gov.uk). Gatwick y Stansted Express son estimaciones.",
+    safety: "datos reales: delitos violentos (violencia contra las personas, robos con violencia, delitos sexuales) denunciados a la Metropolitan Police en los últimos 12 meses, por habitante, en 5 tramos en todo Londres. En zonas con pocos residentes y muchos visitantes (West End, City, Canary Wharf) la nota es inferior a la realidad.",
+    sports: "las instalaciones deportivas aún no están incluidas en Londres." } }
 };
 if (typeof module !== "undefined") module.exports = { CITIES: CITIES };

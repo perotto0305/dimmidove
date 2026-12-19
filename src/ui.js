@@ -59,7 +59,7 @@
   const cloc = () => (DD_LANG !== "it" && C.loc && (C.loc[DD_LANG] || C.loc.en)) || null;
   const cname = () => (cloc() ? cloc().name : C.name);
   const exclText = (e) => L(e);
-  const NOTE_KEYS = ["Malpensa Express (~52 min, ~13 €; stima)", "bus da Centrale (~55 min, ~10 €; stima)", "AirTrain JFK (~15 min, ~$8,75; stima)", "bus Q70 LaGuardia Link (~20 min, gratis; stima)", "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)", "RER B Charles de Gaulle (~35 min, ~14 €; stima)", "metro 14 Orly (~25 min, ~14 €; stima)"];
+  const NOTE_KEYS = ["Malpensa Express (~52 min, ~13 €; stima)", "bus da Centrale (~55 min, ~10 €; stima)", "AirTrain JFK (~15 min, ~$8,75; stima)", "bus Q70 LaGuardia Link (~20 min, gratis; stima)", "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)", "RER B Charles de Gaulle (~35 min, ~14 €; stima)", "metro 14 Orly (~25 min, ~14 €; stima)", "Gatwick Express da Victoria (~32 min, ~£22; stima)", "Stansted Express da Liverpool Street (~50 min, ~£24; stima)"];
   const metroKey = () => (cityKey === "newyork" ? "subway" : "metro");
   // mezzo di trasporto: testo completo (tabella) e forma breve ("a piedi", "in metro")
   function modeText(m) {
@@ -509,6 +509,12 @@
 
   // ---------- tragitto sulla mappa
   const routeCache = {};
+  // testo scuro sulle linee chiare (Circle gialla, H&C rosa…), bianco sulle altre
+  function inkFor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "#fff";
+    const v = parseInt(m[1], 16), r = v >> 16, g = (v >> 8) & 255, b = v & 255;
+    return 0.299 * r + 0.587 * g + 0.114 * b > 165 ? "#1d1a16" : "#fff";
+  }
   function lineName(ln) { return cityKey === "milano" ? "M" + ln : ln; }
   // percorso in metro tra due stazioni: Dijkstra su (stazione, linea) con cambi
   function metroPath(fi, ti) {
@@ -593,7 +599,7 @@
     const head = `${esc(x.nil.name)} → <b>${esc(t.label)}</b> · ${t.oneWayMin} min`;
     const metro = t.route && /^metro/.test(t.mode) && metroPath(t.route.fi, t.route.ti);
     if (!metro) return head + ` · ${esc(modeShort(t.mode))}`;
-    const steps = metro.map((sg, i) => `<span class="rl" style="background:${(C.metro.colors || {})[sg.ln] || "#2c2218"}">${esc(lineName(sg.ln))}</span> ${esc(MSt[sg.st[0]].n)} → ${esc(MSt[sg.st[sg.st.length - 1]].n)} <span class="small">(${sg.st.length === 2 ? L("1 fermata") : L("{n} fermate", undefined, { n: sg.st.length - 1 })})</span>`);
+    const steps = metro.map((sg, i) => `<span class="rl" style="background:${(C.metro.colors || {})[sg.ln] || "#2c2218"};color:${inkFor((C.metro.colors || {})[sg.ln])}">${esc(lineName(sg.ln))}</span> ${esc(MSt[sg.st[0]].n)} → ${esc(MSt[sg.st[sg.st.length - 1]].n)} <span class="small">(${sg.st.length === 2 ? L("1 fermata") : L("{n} fermate", undefined, { n: sg.st.length - 1 })})</span>`);
     return head + `<br>${L("A piedi fino a {s}", undefined, { s: esc(MSt[t.route.fi].n) })} → ` + steps.join(` → ${L("cambio")} → `) + ` → ${L("a piedi fino a destinazione")}`;
   }
   function renderRouteInfo() {
@@ -740,7 +746,7 @@
       `<span>${L("Preferenze")}</span><span>${M.fmtEur(-me.prefBonus)}</span></div>` +
       `<p style="margin:6px 0">${L("L'affitto è")} <b>${esc(rentTxt)}</b> (${L("tipico")} ${M.fmtEur(typical)}).</p>` +
       (best ? `<p style="margin:6px 0">${dBest > 0 ? L("Costa {d} al mese più della zona migliore per te ({z}).", undefined, { d: M.fmtEur(dBest), z: esc(best.nil.name) }) : L("È al livello della zona migliore per te ({z}).", undefined, { z: esc(best.nil.name) })}</p>` : "") +
-      `<p style="margin:6px 0" class="small">${L("Sicurezza")} ${safetyHTML(nil)} · ${cityKey === "newyork" ? L("dati NYPD") : L("stima")}</p>` +
+      `<p style="margin:6px 0" class="small">${L("Sicurezza")} ${safetyHTML(nil)} · ${cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : L("stima")}</p>` +
       `<p style="margin:10px 0 0"><button class="pri" id="adMap">${L("Vedi la zona sulla mappa")}</button></p>`;
     $("adMap").onclick = () => { state.selected = nil.id; show("v-map"); renderSheet(); drawMap(); window.scrollTo(0, 0); };
   }
@@ -793,7 +799,7 @@
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const g = cv.getContext("2d"), F = "system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
     g.fillStyle = "#f8f0e2"; g.fillRect(0, 0, W, H);
-    g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
+    g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
     g.fillStyle = "#fff"; g.font = "bold 64px " + F; g.fillText("Dimmi Dove", 70, 105);
     g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText(L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }), 70, 180);
     const mt = Math.max.apply(null, top.map((x) => x.total)), bx = 70, bw = W - 140;
@@ -899,12 +905,12 @@
   function zoneDetailHTML(x) {
     const r = state.result, pos = r.eligible.indexOf(x) + 1, why = x.why || M.explain(x, r.ref);
     const kick = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª di {n} zone nel budget", undefined, { pos: pos, n: r.eligible.length });
-    const src = cityKey === "newyork" ? L("dati NYPD") : L("stima");
+    const src = cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : L("stima");
     const MSt = C.metro.stations;
     const trips = x.trips.map((t, ti) => {
       if (!(t.perMonth > 0)) return "";
       const c = modeCat(t.mode), mp = t.route && c === "metro" && metroPath(t.route.fi, t.route.ti);
-      let sub = mp ? mp.map((sg) => `<span class="lnc" style="background:${lineCol(sg.ln)}">${esc(lineName(sg.ln))}</span>`).join("") + "→ " + esc(MSt[t.route.ti].n) : esc(modeShort(t.mode));
+      let sub = mp ? mp.map((sg) => `<span class="lnc" style="background:${lineCol(sg.ln)};color:${inkFor(lineCol(sg.ln))}">${esc(lineName(sg.ln))}</span>`).join("") + "→ " + esc(MSt[t.route.ti].n) : esc(modeShort(t.mode));
       if (t.facility) sub = esc(facText(t.facility)) + " · " + sub;
       sub += " · " + L("{n} volte", undefined, { n: t.perMonth });
       const tag = t.dest ? `button class="trow" data-route="${x.nil.id}:${ti}"` : `div class="trow"`;
@@ -1060,7 +1066,7 @@
     $("city").value = cityKey;
     fillAdZones();
     document.documentElement.dataset.city = cityKey;
-    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = { milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a" }[cityKey] || "#7d3321";
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = { milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447" }[cityKey] || "#7d3321";
     window.DD_CURRENCY = C.currency || "€";
     document.querySelectorAll(".cur").forEach((e) => { e.textContent = C.currency || "€"; });
     document.title = "Dimmi Dove · " + L("Dove vivere a", "Where to live in") + " " + cname();
@@ -1174,7 +1180,7 @@
     if (q) {
       $("wqT").textContent = L("Aggiungi con un tocco", "Add with one tap");
       const QL = { work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends") };
-      q.querySelectorAll("[data-q]").forEach((b) => { b.textContent = "+ " + QL[b.dataset.q]; });
+      q.querySelectorAll("[data-q]").forEach((b) => { b.textContent = "+ " + QL[b.dataset.q]; b.hidden = b.dataset.q === "sport" && !quickSport(); });
     }
     wizCards().forEach((c, i) => {
       c.classList.toggle("wizcur", i === wizStep);
@@ -1198,9 +1204,12 @@
     const k = b.dataset.q;
     const QL = { work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends") };
     const per = { work: 20, uni: 12, sport: 8, friends: 4 }[k];
-    state.trips.push({ label: k === "sport" ? "" : QL[k], place: k === "sport" ? { sport: "palestra" } : C.defaultPlace, perMonth: per });
+    if (k === "sport" && !quickSport()) return;
+    state.trips.push({ label: k === "sport" ? "" : QL[k], place: k === "sport" ? { sport: quickSport() } : C.defaultPlace, perMonth: per });
     renderTrips(); update();
   }));
+  // sport della scorciatoia: il primo che ha centri in questa città (palestra, poi tennis…); null se la città non ne ha
+  function quickSport() { return ["palestra", "tennis", "calcio", "nuoto", "padel"].find((k) => C.sports.some((f) => f.c === k)) || null; }
   function startWizard() {
     wizStep = 0; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
     window.scrollTo(0, 0);
@@ -1232,6 +1241,18 @@
       for (const [y, w] of [[68, 20], [80, 26]]) R(150 - w / 2, y, w, 2, D);
       R(147, 30, 6, 2, D); R(146, 42, 8, 2, D);
       R(40, 148, 220, 4);
+    } else if (city === "londra") { // Big Ben e Palazzo di Westminster
+      R(40, 114, 90, 36); R(170, 120, 90, 30);
+      for (let x = 46; x <= 124; x += 13) { R(x - 2, 104, 4, 10); P(`${x - 3},104 ${x},96 ${x + 3},104`); }
+      for (let x = 176; x <= 254; x += 13) { R(x - 2, 110, 4, 10); P(`${x - 3},110 ${x},102 ${x + 3},110`); }
+      for (let x = 48; x <= 122; x += 13) R(x, 122, 5, 18, D);
+      for (let x = 178; x <= 252; x += 13) R(x, 127, 5, 14, D);
+      R(134, 66, 32, 84); R(130, 40, 40, 27); R(133, 31, 34, 9); P("131,31 150,4 169,31");
+      R(149.2, 0, 1.6, 7); R(128, 66, 6, 3); R(166, 66, 6, 3);
+      g.push(`<circle cx="150" cy="53.5" r="10.5" fill="none" stroke="${D}" stroke-width="2.4"/>`);
+      R(149, 46, 2, 8, D); R(150, 52.5, 6, 2, D);
+      for (let k = 74; k < 144; k += 10) R(139, k, 22, 2, D);
+      R(30, 148, 240, 4);
     } else { // New York: Empire State e skyline
       [[34, 104, 30], [64, 84, 28], [92, 112, 26], [176, 96, 28], [204, 118, 26], [230, 100, 30]].forEach(([x, y, w]) => { R(x, y, w, 150 - y); for (let k = y + 8; k < 140; k += 10) R(x + 5, k, w - 10, 2, D); });
       R(126, 72, 48, 78); R(134, 48, 32, 24); R(142, 30, 16, 18); R(147, 16, 6, 14); R(149, 2, 2, 14);
@@ -1240,9 +1261,9 @@
     }
     return `<svg viewBox="0 0 300 160" aria-hidden="true">${g.join("")}</svg>`;
   }
-  const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"], ["parigi", "Parigi", "#24524a", "#4a8a7a", "Francia"]];
+  const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"], ["parigi", "Parigi", "#24524a", "#4a8a7a", "Francia"], ["londra", "Londra", "#2b3447", "#55658a", "Regno Unito"]];
   const PIN = (c) => `<svg viewBox="0 0 32 32" class="sp-pin"><path d="M16 4c-5 0-9 4-9 9 0 6.500 9 16 9 16s9-9.500 9-16c0-5-4-9-9-9z" fill="#fbf0de"/><circle cx="16" cy="13" r="3.4" fill="${c}"/></svg>`;
-  const SCENE_LANG = { milano: "it", barcellona: "es", newyork: "en", parigi: "fr" }; // lingua delle scritte dello splash per città
+  const SCENE_LANG = { milano: "it", barcellona: "es", newyork: "en", parigi: "fr", londra: "en" }; // lingua delle scritte dello splash per città
   const TL = (it, lg) => (lg === "it" ? it : (DD_DICT[lg] && DD_DICT[lg][it] !== undefined ? DD_DICT[lg][it] : it));
   // niente zoom della pagina (pizzico / doppio tocco), come nelle app vere: la mappa gestisce il suo zoom da sola
   ["gesturestart", "gesturechange", "gestureend"].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));

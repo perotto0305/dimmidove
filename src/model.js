@@ -143,6 +143,7 @@
     for (var i = 0; i < prof.trips.length; i++) {
       var t = prof.trips[i];
       var leg = bestLeg(nil, t.place, prof, P, places, sports);
+      if (!leg && t.place && t.place.sport) continue; // nessun centro di quello sport in città: il viaggio non conta
       if (!leg) return null;
       var legsPerMonth = t.perMonth * 2; // andata e ritorno
       minutes += leg.min * legsPerMonth;
