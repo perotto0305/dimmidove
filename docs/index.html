@@ -2303,6 +2303,13 @@ if (typeof module !== "undefined") module.exports = { CITIES: CITIES };
   const TL = (it, lg) => (lg === "it" ? it : (DD_DICT[lg] && DD_DICT[lg][it] !== undefined ? DD_DICT[lg][it] : it));
   // niente zoom della pagina (pizzico / doppio tocco), come nelle app vere: la mappa gestisce il suo zoom da sola
   ["gesturestart", "gesturechange", "gestureend"].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener("touchmove", (e) => { if (e.touches.length > 1 && !(e.target.closest && e.target.closest("#map"))) e.preventDefault(); }, { passive: false });
+  let lastTap = 0;
+  document.addEventListener("touchend", (e) => {
+    const now = Date.now();
+    if (now - lastTap < 320 && !(e.target.closest && e.target.closest("#map,input,select,textarea,button,a,label,summary,.cp-it"))) e.preventDefault();
+    lastTap = now;
+  }, { passive: false });
   function showSplash(done, force) {
     if (document.getElementById("splash") || document.getElementById("cpick")) return;
     let seen = false; try { seen = !!sessionStorage.getItem("dimmidove-splash"); } catch (e) { /* niente storage */ }
