@@ -59,7 +59,7 @@
   const cloc = () => (DD_LANG !== "it" && C.loc && (C.loc[DD_LANG] || C.loc.en)) || null;
   const cname = () => (cloc() ? cloc().name : C.name);
   const exclText = (e) => L(e);
-  const NOTE_KEYS = ["Malpensa Express (~52 min, ~13 €; stima)", "bus da Centrale (~55 min, ~10 €; stima)", "AirTrain JFK (~15 min, ~$8,75; stima)", "bus Q70 LaGuardia Link (~20 min, gratis; stima)", "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)"];
+  const NOTE_KEYS = ["Malpensa Express (~52 min, ~13 €; stima)", "bus da Centrale (~55 min, ~10 €; stima)", "AirTrain JFK (~15 min, ~$8,75; stima)", "bus Q70 LaGuardia Link (~20 min, gratis; stima)", "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)", "RER B Charles de Gaulle (~35 min, ~14 €; stima)", "metro 14 Orly (~25 min, ~14 €; stima)"];
   const metroKey = () => (cityKey === "newyork" ? "subway" : "metro");
   // mezzo di trasporto: testo completo (tabella) e forma breve ("a piedi", "in metro")
   function modeText(m) {
@@ -793,7 +793,7 @@
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const g = cv.getContext("2d"), F = "system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
     g.fillStyle = "#f8f0e2"; g.fillRect(0, 0, W, H);
-    g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
+    g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
     g.fillStyle = "#fff"; g.font = "bold 64px " + F; g.fillText("Dimmi Dove", 70, 105);
     g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText(L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }), 70, 180);
     const mt = Math.max.apply(null, top.map((x) => x.total)), bx = 70, bw = W - 140;
@@ -1060,7 +1060,7 @@
     $("city").value = cityKey;
     fillAdZones();
     document.documentElement.dataset.city = cityKey;
-    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = { milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b" }[cityKey] || "#7d3321";
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = { milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a" }[cityKey] || "#7d3321";
     window.DD_CURRENCY = C.currency || "€";
     document.querySelectorAll(".cur").forEach((e) => { e.textContent = C.currency || "€"; });
     document.title = "Dimmi Dove · " + L("Dove vivere a", "Where to live in") + " " + cname();
@@ -1225,6 +1225,13 @@
         g.push(`<ellipse cx="${cx}" cy="${t - 3}" rx="6" ry="9" fill="${F}"/>`); g.push(`<circle cx="${cx}" cy="${t - 14}" r="2.2" fill="${F}"/>`);
         for (let y = t + 12; y < 140; y += 16) R(cx - 6, y, 12, 2.5, D); });
       R(138, 124, 24, 26, D); R(38, 148, 224, 4);
+    } else if (city === "parigi") { // Tour Eiffel: base ad arco, due piattaforme, guglia
+      g.push(`<path fill-rule="evenodd" d="M98 150 L131 99 L169 99 L202 150 L186 150 Q150 104 114 150 Z" fill="${F}"/>`);
+      R(122, 93, 56, 7); P("133,93 142,58 158,58 167,93"); R(137, 53, 26, 6); P("144,53 148,20 152,20 156,53"); R(146.5, 13, 7, 8); R(149.2, 2, 1.6, 12);
+      for (const [y, w] of [[108, 52], [122, 66], [136, 80]]) R(150 - w / 2, y, w, 2.2, D);
+      for (const [y, w] of [[68, 20], [80, 26]]) R(150 - w / 2, y, w, 2, D);
+      R(147, 30, 6, 2, D); R(146, 42, 8, 2, D);
+      R(40, 148, 220, 4);
     } else { // New York: Empire State e skyline
       [[34, 104, 30], [64, 84, 28], [92, 112, 26], [176, 96, 28], [204, 118, 26], [230, 100, 30]].forEach(([x, y, w]) => { R(x, y, w, 150 - y); for (let k = y + 8; k < 140; k += 10) R(x + 5, k, w - 10, 2, D); });
       R(126, 72, 48, 78); R(134, 48, 32, 24); R(142, 30, 16, 18); R(147, 16, 6, 14); R(149, 2, 2, 14);
@@ -1233,7 +1240,7 @@
     }
     return `<svg viewBox="0 0 300 160" aria-hidden="true">${g.join("")}</svg>`;
   }
-  const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"]];
+  const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"], ["parigi", "Parigi", "#24524a", "#4a8a7a", "Francia"]];
   const PIN = (c) => `<svg viewBox="0 0 32 32" class="sp-pin"><path d="M16 4c-5 0-9 4-9 9 0 6.500 9 16 9 16s9-9.500 9-16c0-5-4-9-9-9z" fill="#fbf0de"/><circle cx="16" cy="13" r="3.4" fill="${c}"/></svg>`;
   const SCENE_LANG = { milano: "it", barcellona: "es", newyork: "en", parigi: "fr" }; // lingua delle scritte dello splash per città
   const TL = (it, lg) => (lg === "it" ? it : (DD_DICT[lg] && DD_DICT[lg][it] !== undefined ? DD_DICT[lg][it] : it));

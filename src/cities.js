@@ -154,6 +154,69 @@ CITIES.newyork = {
     safety: "dati veri: crimini violenti denunciati alla NYPD nell'anno in corso (aggressioni gravi, rapine, violenze sessuali, omicidi) per abitante del codice postale, divisi in 5 fasce. Nei codici postali con pochi residenti (es. Midtown, Long Island City) il voto risulta più basso del reale."
   }
 };
+// ---------------- Parigi ----------------
+var PLACES_PAR = {
+  "Châtelet-Les Halles": { lat: 48.8620, lon: 2.3470, egressMin: 4 },
+  "Opéra": { lat: 48.8710, lon: 2.3316, egressMin: 3 },
+  "Champs-Élysées": { lat: 48.8698, lon: 2.3076, egressMin: 3 },
+  "La Défense": { lat: 48.8920, lon: 2.2380, egressMin: 4 },
+  "Gare du Nord": { lat: 48.8809, lon: 2.3553, egressMin: 3 },
+  "Gare de l'Est": { lat: 48.8768, lon: 2.3592, egressMin: 3 },
+  "Gare de Lyon": { lat: 48.8443, lon: 2.3740, egressMin: 3 },
+  "Gare Montparnasse": { lat: 48.8414, lon: 2.3207, egressMin: 3 },
+  "Gare Saint-Lazare": { lat: 48.8763, lon: 2.3253, egressMin: 3 },
+  "République": { lat: 48.8675, lon: 2.3637, egressMin: 3 },
+  "Bastille": { lat: 48.8530, lon: 2.3691, egressMin: 3 },
+  "Sorbonne (Quartier Latin)": { lat: 48.8487, lon: 2.3431, egressMin: 4 },
+  "Sciences Po (Saint-Germain)": { lat: 48.8541, lon: 2.3283, egressMin: 4 },
+  "Station F": { lat: 48.8341, lon: 2.3707, egressMin: 4 },
+  "Montmartre (Abbesses)": { lat: 48.8844, lon: 2.3387, egressMin: 4 },
+  "Bercy": { lat: 48.8382, lon: 2.3828, egressMin: 3 },
+  "Tour Eiffel": { lat: 48.8584, lon: 2.2945, egressMin: 5 },
+  "Hôpital Pitié-Salpêtrière": { lat: 48.8389, lon: 2.3644, egressMin: 4 },
+  "Cité Universitaire": { lat: 48.8200, lon: 2.3380, egressMin: 4 },
+  "Stade de France (Saint-Denis)": { lat: 48.9245, lon: 2.3601, egressMin: 5 },
+  "Aeroporto Charles de Gaulle": { hub: true, via: ["Gare du Nord"], extraMin: 35, extraCost: 14, note: "RER B Charles de Gaulle (~35 min, ~14 €; stima)" },
+  "Aeroporto Orly": { hub: true, via: ["Châtelet-Les Halles"], extraMin: 25, extraCost: 14, note: "metro 14 Orly (~25 min, ~14 €; stima)" }
+};
+var COMUNI_PAR = {};
+[["Boulogne-Billancourt", 48.8352, 2.2410], ["Neuilly-sur-Seine", 48.8846, 2.2697], ["Levallois-Perret", 48.8950, 2.2875], ["Issy-les-Moulineaux", 48.8245, 2.2700],
+ ["Courbevoie", 48.8974, 2.2530], ["Nanterre", 48.8924, 2.2069], ["Clichy", 48.9045, 2.3060], ["Saint-Ouen", 48.9119, 2.3339], ["Saint-Denis", 48.9362, 2.3574],
+ ["Pantin", 48.8944, 2.4093], ["Montreuil", 48.8638, 2.4485], ["Vincennes", 48.8475, 2.4390], ["Ivry-sur-Seine", 48.8157, 2.3849], ["Montrouge", 48.8163, 2.3163],
+ ["Versailles", 48.8049, 2.1204]
+].forEach(function (c) { COMUNI_PAR[c[0]] = { lat: c[1], lon: c[2], egressMin: 10, comune: true }; });
+Object.keys(COMUNI_PAR).forEach(function (k) { PLACES_PAR[k] = COMUNI_PAR[k]; });
+(function () { // matrice dei minuti tra stazioni: base64 di byte (255 = non raggiungibile)
+  var m = PARIS_DATA.metro, n = m.stations.length, raw;
+  if (typeof atob === "function") { var b = atob(m.minB64); raw = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) raw[i] = b.charCodeAt(i); }
+  else raw = Uint8Array.from(Buffer.from(m.minB64, "base64"));
+  m.min = [];
+  for (var r = 0; r < n; r++) { var row = new Array(n); for (var c = 0; c < n; c++) { var v = raw[r * n + c]; row[c] = v === 255 ? 999 : v; } m.min.push(row); }
+})();
+CITIES.parigi = {
+  key: "parigi", name: "Parigi", currency: "€", defaultBudget: 1500,
+  nils: PARIS_DATA.nils.map(function (b) {
+    return { id: b.id, name: b.name, lat: b.lat, lon: b.lon, rentSqm: b.rentSqm, poly: b.poly, accessMin: 5,
+             green: b.green, nightlife: b.nightlife, quiet: b.quiet, safety: b.safety };
+  }),
+  places: PLACES_PAR, comuni: COMUNI_PAR, sports: PARIS_DATA.sports,
+  metro: { stations: PARIS_DATA.metro.stations, min: PARIS_DATA.metro.min, paths: PARIS_DATA.metro.paths, colors: PARIS_DATA.metro.colors },
+  params: { ticket: 2.55, monthlyPass: 90.8, busKmh: 11, condoPerSqm: 2.5 },
+  defaultPlace: "Châtelet-Les Halles", stationWord: "stazione", metroToggle: "Mostra le linee di metro e RER",
+  bounds: { latMin: 48.79, latMax: 48.935, lonMin: 2.20, lonMax: 2.50 },
+  base: { file: "basemap_par.jpg", x0: 4146, y0: 2815, nx: 7, ny: 6, z: 13 },
+  areaWord: "quartieri",
+  notes: {
+    rent: "loyer de référence 2025 della Ville de Paris per quartiere (2 locali, non arredato, media delle epoche di costruzione): è il riferimento ufficiale dell'encadrement des loyers, calcolato sugli affitti osservati. Spese stimate a parte (2,5 €/m²).",
+    areas: "80 quartieri amministrativi con i confini ufficiali (opendata.paris.fr).",
+    metro: "stazioni e tracciati ufficiali di Île-de-France Mobilités: metro 1-14 (con 3bis e 7bis) e RER A-E nella prima cintura. Tempi stimati dalla lunghezza dei binari e dalle soste, più 4 minuti a ogni cambio. Tram e Transilien non inclusi.",
+    bus: "stima a distanza con velocità media 11 km/h, attesa e un cambio sui tragitti lunghi.",
+    fares: "biglietto metro-treno-RER 2,55 €, Navigo mensile 90,80 € (tariffe 2026, iledefrance-mobilites.fr). Biglietto per gli aeroporti 14 €.",
+    safety: "stima mia (1-5) per arrondissement, corretta a mano per alcuni quartieri (Goutte-d'Or, La Chapelle, Les Halles…): non esistono dati aperti sui reati per quartiere a Parigi.",
+    sports: "censimento nazionale degli impianti sportivi Data ES (Ministero dello Sport), dipartimento 75: comprende anche palestre e circoli privati."
+  }
+};
+
 // Padel e palestre da OpenStreetMap: aggiunti ai centri della città, senza doppioni entro 150 m
 (function () {
   if (typeof OSM_SPORTS === "undefined") return;
@@ -246,5 +309,31 @@ CITIES.newyork.loc = {
     fares: "viaje sencillo 3,00 $ (desde 2026), abono de 30 días unos 136 $ (consulta mta.info). AirTrain JFK y los trenes a Newark son estimaciones.",
     safety: "datos reales: delitos violentos denunciados al NYPD este año (agresión grave, robo con violencia, delitos sexuales, homicidio) por habitante del código postal, en 5 tramos. En códigos postales con pocos residentes (Midtown, Long Island City) la nota es inferior a la realidad.",
     sports: "instalaciones al aire libre de los parques de la ciudad (NYC Parks: tenis, baloncesto/voleibol, fútbol, atletismo). No incluye gimnasios privados, piscinas ni pádel." } }
+};
+CITIES.parigi.loc = {
+  en: { name: "Paris", station: "station", toggle: "Show the metro and RER lines", notes: {
+    rent: "Ville de Paris 2025 reference rent per quartier (2 rooms, unfurnished, average over construction periods): the official benchmark of the rent cap, computed from observed rents. Service charges estimated separately (€2.5/m²).",
+    areas: "80 administrative quartiers with official boundaries (opendata.paris.fr).",
+    metro: "official Île-de-France Mobilités stations and tracks: metro 1-14 (with 3bis and 7bis) and RER A-E in the inner ring. Times estimated from track length and stops, plus 4 minutes per change. Tram and Transilien not included.",
+    bus: "distance-based estimate at an average 11 km/h, with waiting time and one change on long trips.",
+    fares: "metro-train-RER ticket €2.55, monthly Navigo €90.80 (2026 fares, iledefrance-mobilites.fr). Airport ticket €14.",
+    safety: "my own estimate (1-5) per arrondissement, adjusted by hand for some quartiers (Goutte-d'Or, La Chapelle, Les Halles…): there is no open crime data by neighbourhood in Paris.",
+    sports: "national sports facilities census Data ES (Ministry of Sport), département 75: it includes private gyms and clubs." } },
+  fr: { name: "Paris", station: "station", toggle: "Afficher les lignes de métro et de RER", notes: {
+    rent: "loyer de référence 2025 de la Ville de Paris par quartier (2 pièces, non meublé, moyenne des époques de construction) : la référence officielle de l'encadrement des loyers, calculée à partir des loyers observés. Charges estimées à part (2,5 €/m²).",
+    areas: "80 quartiers administratifs avec leurs limites officielles (opendata.paris.fr).",
+    metro: "gares et tracés officiels d'Île-de-France Mobilités : métro 1-14 (avec 3bis et 7bis) et RER A-E en petite couronne. Temps estimés selon la longueur des voies et les arrêts, plus 4 minutes par correspondance. Tram et Transilien non inclus.",
+    bus: "estimation selon la distance à 11 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
+    fares: "ticket métro-train-RER 2,55 €, Navigo mensuel 90,80 € (tarifs 2026, iledefrance-mobilites.fr). Billet aéroports 14 €.",
+    safety: "ma propre estimation (1-5) par arrondissement, corrigée à la main pour certains quartiers (Goutte-d'Or, La Chapelle, Les Halles…) : il n'existe pas de données ouvertes sur la délinquance par quartier à Paris.",
+    sports: "recensement national des équipements sportifs Data ES (ministère des Sports), département 75 : il comprend aussi les salles et clubs privés." } },
+  es: { name: "París", station: "estación", toggle: "Mostrar las líneas de metro y RER", notes: {
+    rent: "alquiler de referencia 2025 de la Ville de Paris por quartier (2 piezas, sin amueblar, media de las épocas de construcción): la referencia oficial del tope de alquileres, calculada con alquileres observados. Gastos estimados aparte (2,5 €/m²).",
+    areas: "80 quartiers administrativos con sus límites oficiales (opendata.paris.fr).",
+    metro: "estaciones y trazados oficiales de Île-de-France Mobilités: metro 1-14 (con 3bis y 7bis) y RER A-E en la primera corona. Tiempos estimados por la longitud de las vías y las paradas, más 4 minutos por trasbordo. Tranvía y Transilien no incluidos.",
+    bus: "estimación según la distancia a 11 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
+    fares: "billete metro-tren-RER 2,55 €, Navigo mensual 90,80 € (tarifas 2026, iledefrance-mobilites.fr). Billete a los aeropuertos 14 €.",
+    safety: "estimación propia (1-5) por arrondissement, corregida a mano en algunos quartiers (Goutte-d'Or, La Chapelle, Les Halles…): no hay datos abiertos de criminalidad por barrio en París.",
+    sports: "censo nacional de instalaciones deportivas Data ES (Ministerio de Deportes), departamento 75: incluye también gimnasios y clubes privados." } }
 };
 if (typeof module !== "undefined") module.exports = { CITIES: CITIES };
