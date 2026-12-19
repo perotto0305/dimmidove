@@ -284,7 +284,7 @@
     return "rgb(" + [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * f)).join(",") + ")";
   }
   const byNil = (id) => state.result && state.result.all.find((q) => q.nil.id === id);
-  const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+  const isDark = () => document.documentElement.dataset.theme === "dark"; // tema chiaro fisso (come le schermate), scuro solo se richiesto
 
   function pathCell(i) {
     const c = CELLS[i]; if (c.length < 3) return false;
