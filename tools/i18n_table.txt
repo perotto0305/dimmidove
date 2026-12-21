@@ -476,3 +476,14 @@ Link copiato. ||| Link copied. ||| Lien copié. ||| Enlace copiado.
 Copia questo link: ||| Copy this link: ||| Copie ce lien : ||| Copia este enlace:
 Non riesco a creare l’immagine. ||| The image could not be created. ||| Impossible de créer l’image. ||| No se puede crear la imagen.
 Questo link non è completo: chiedi di inviarlo di nuovo. ||| This link is incomplete: ask for it to be sent again. ||| Ce lien est incomplet : demande qu’on te le renvoie. ||| Este enlace está incompleto: pide que te lo envíen de nuevo.
+Condividi il video ||| Share the video ||| Partager la vidéo ||| Compartir el vídeo
+Creo il video… ||| Creating the video… ||| Création de la vidéo… ||| Creando el vídeo…
+Tieni aperta questa pagina. Il video si crea qui, senza inviare i tuoi dati. ||| Keep this page open. The video is made here, without sending your data. ||| Garde cette page ouverte. La vidéo est créée ici, sans envoyer tes données. ||| Mantén abierta esta página. El vídeo se crea aquí, sin enviar tus datos.
+Il video è pronto ||| The video is ready ||| La vidéo est prête ||| El vídeo está listo
+Invia il video ||| Send the video ||| Envoyer la vidéo ||| Enviar el vídeo
+Salva il video ||| Save the video ||| Enregistrer la vidéo ||| Guardar el vídeo
+Invio non riuscito: salva il video e mandalo dalla chat. ||| Sending failed: save the video and send it from your chat. ||| Échec de l’envoi : enregistre la vidéo et envoie-la depuis ta messagerie. ||| No se ha podido enviar: guarda el vídeo y mándalo desde el chat.
+Il video si è interrotto ||| The video was interrupted ||| La vidéo a été interrompue ||| El vídeo se ha interrumpido
+Chiudi e riprova, tenendo aperta la pagina. ||| Close and try again, keeping the page open. ||| Ferme et réessaie en gardant la page ouverte. ||| Cierra e inténtalo de nuevo, con la página abierta.
+Questo browser non riesce a creare il video: prova con il link. ||| This browser cannot make the video: try the link. ||| Ce navigateur ne peut pas créer la vidéo : essaie avec le lien. ||| Este navegador no puede crear el vídeo: prueba con el enlace.
+Non riesco a creare il video. ||| The video could not be created. ||| Impossible de créer la vidéo. ||| No se puede crear el vídeo.

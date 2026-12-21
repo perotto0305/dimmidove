@@ -1317,7 +1317,8 @@
       if (navigator.share) navigator.share({ title: "Dimmi Dove", text: text, url: url }).catch((e) => { if (e.name !== "AbortError") copy(); }); else copy();
       return;
     }
-    const u = dayUnpack(code), d = u && dayShared(u); if (!d) { msg(L("Non riesco a creare l’immagine.")); return; }
+    const u = dayUnpack(code), d = u && dayShared(u); if (!d) { msg(what === "video" ? L("Non riesco a creare il video.") : L("Non riesco a creare l’immagine.")); return; }
+    if (what === "video") { DayStory.video(d, box, msg); return; }
     DayStory.card(d, getComputedStyle(document.documentElement).getPropertyValue("--bar").trim() || "#7d3321").toBlob((b) => shareImage(b, "dimmi-dove-giornata.png", text), "image/png");
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-day]"); if (b) openDay(+b.dataset.day);

@@ -219,15 +219,16 @@ var DayStory = (function () {
     box.innerHTML = '<div class="dshc" tabindex="-1"><h2>' + T("Condividi la giornata") + "</h2><p>" + T("Chi la riceve vede:") + '</p><div class="dshl"><div><b>' + T("Zona di casa") + "</b><span>" + esc(D.zone) + "</span></div>" +
       (D.main ? '<div class="dshh"><b>' + T("Orari") + "</b><span>" + clock(P.start) + " · " + P.hours + " h</span></div>" : "") +
       trips.map(function (t) { return '<label><input type="checkbox" checked value="' + t.i + '"><b>' + esc(t.label) + "</b><span>" + esc(t.pin ? T("Punto esatto scelto sulla mappa") : t.kind === "sport" && t.fac ? t.fac : t.at) + "</span></label>"; }).join("") +
-      '</div><p class="dshn">' + T("Togli la spunta ai luoghi che non vuoi mostrare. Budget e affitto non vengono inviati. Chi ha il link può inoltrarlo.") + '</p><p class="dshm" role="status"></p><button class="dshk">' + T("Condividi il link") + '</button><button class="dshi">' + T("Condividi l’immagine") + '</button><button class="dshx">' + T("Chiudi") + "</button></div>";
+      '</div><p class="dshn">' + T("Togli la spunta ai luoghi che non vuoi mostrare. Budget e affitto non vengono inviati. Chi ha il link può inoltrarlo.") + '</p><p class="dshm" role="status"></p><button class="dshv">' + T("Condividi il video") + '</button><button class="dshk">' + T("Condividi il link") + '</button><button class="dshi">' + T("Condividi l’immagine") + '</button><button class="dshx">' + T("Chiudi") + "</button></div>";
     ov.firstChild.appendChild(box); box.firstChild.focus({ preventScroll: true });
     var ids = function () { return [].map.call(box.querySelectorAll("input:checked"), function (i) { return +i.value; }); };
     var msg = function (s) { box.querySelector(".dshm").textContent = s; };
     box.addEventListener("change", function () {
       var a = ids(); msg(a.length ? "" : T("Scegli almeno un luogo."));
-      box.querySelector(".dshk").disabled = box.querySelector(".dshi").disabled = !a.length;
+      box.querySelectorAll(".dshv,.dshk,.dshi").forEach(function (b) { b.disabled = !a.length; });
       if (D.main) box.querySelector(".dshh").hidden = a.indexOf(D.main.i) < 0;
     });
+    box.querySelector(".dshv").onclick = function () { D.onShare("video", ids(), P, msg, box); };
     box.querySelector(".dshk").onclick = function () { D.onShare("link", ids(), P, msg, box); };
     box.querySelector(".dshi").onclick = function () { D.onShare("image", ids(), P, msg, box); };
     box.querySelector(".dshx").onclick = closeSheet;
@@ -268,6 +269,46 @@ var DayStory = (function () {
     } finally { D = keep; }
   }
 
+  // ---- video: la stessa storia gira su un palco nascosto grande come un telefono, un fotogramma alla volta
+  function stageFor(data) {
+    var w = document.createElement("div"), S = null, at = -1, HOLD = 3.5, end = [];
+    w.style.cssText = "position:absolute;left:-9999px;top:0;width:405px;height:720px;--safe-t:0px;--safe-b:0px"; w.setAttribute("aria-hidden", "true");
+    w.innerHTML = '<div class="dbox" style="left:0;top:0;right:auto;bottom:auto;width:405px;height:720px;transform:none;border-radius:0"><div class="dbody"></div><div class="dtop" style="right:20px;min-height:44px"><span class="dtl"></span><b>Dimmi Dove</b></div></div>';
+    ov.appendChild(w);
+    var inside = function (fn) { var k = [ov, D]; ov = w; D = data; try { return fn(); } finally { ov = k[0]; D = k[1]; } };
+    inside(function () { S = build(); });
+    S.reduce(function (a, s, i) { return (end[i] = a + (s.last ? HOLD : s.sec)); }, 0);
+    return { el: w, total: Math.round(end[end.length - 1] * DayVideo.FPS), next: function (i) {
+      var t = i / DayVideo.FPS, n = end.findIndex(function (e) { return t < e - 1e-6; }); if (n < 0) return null;
+      var from = n ? end[n - 1] : 0, f = (t - from) / (end[n] - from), fresh = n !== at; at = n;
+      inside(function () { if (fresh) S[n].enter(); S[n].draw(f); if (fresh) w.querySelector(".dtop b").hidden = !!S[n].last; });
+      return { time: t - from, same: S[n].last && !fresh, bars: S.map(function (s, k) { return k < n || s.last && k === n ? 1 : k > n ? 0 : f; }) };
+    } };
+  }
+  function video(data, box, msg) {
+    DayVideo.supported().then(function (cfg) {
+      if (!document.contains(box)) return;
+      if (!cfg) { msg(T("Questo browser non riesce a creare il video: prova con il link.")); return; }
+      var c = box.firstChild, st = stageFor(data), lock = null, url = null;
+      var stopped = function () { return !document.contains(c) || !c.querySelector(".dvp"); };
+      c.innerHTML = "<h2>" + T("Creo il video…") + '</h2><canvas class="dvc" width="270" height="480"></canvas><progress class="dvp" max="1" value="0" aria-label="' + T("Creo il video…") + '"></progress><p class="dshn">' + T("Tieni aperta questa pagina. Il video si crea qui, senza inviare i tuoi dati.") + '</p><button class="dshx">' + T("Annulla") + "</button>";
+      c.scrollTop = 0; c.querySelector(".dshx").onclick = closeSheet; c.focus({ preventScroll: true });
+      try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { lock = l; if (stopped()) l.release(); }, function () {}); } catch (e) { /* lo schermo può spegnersi */ }
+      var g = c.querySelector(".dvc").getContext("2d");
+      DayVideo.make(cfg, st.el.firstChild, st.next, st.total, function (f, cv) { if (stopped()) return; c.querySelector(".dvp").value = f; g.drawImage(cv, 0, 0, 270, 480); }, stopped).then(function (blob) {
+        if (!blob || stopped()) return;
+        var file = new File([blob], "dimmi-dove-giornata.mp4", { type: "video/mp4" }), can = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+        url = URL.createObjectURL(blob);
+        c.innerHTML = "<h2>" + T("Il video è pronto") + '</h2><video class="dvc" src="' + url + '" controls playsinline muted autoplay loop></video><p class="dshm" role="status"></p>' + (can ? '<button class="dshk">' + T("Invia il video") + "</button>" : "") +
+          '<a class="dshd' + (can ? "" : " pri") + '" href="' + url + '" download="dimmi-dove-giornata.mp4">' + T("Salva il video") + '</a><button class="dshx">' + T("Chiudi") + "</button>";
+        c.querySelector(".dshx").onclick = closeSheet; c.focus({ preventScroll: true });
+        if (can) c.querySelector(".dshk").onclick = function () { navigator.share({ files: [file] }).catch(function (e) { if (e.name !== "AbortError") c.querySelector(".dshm").textContent = T("Invio non riuscito: salva il video e mandalo dalla chat."); }); };
+      }).catch(function () {
+        if (!stopped()) { c.innerHTML = "<h2>" + T("Il video si è interrotto") + "</h2><p>" + T("Chiudi e riprova, tenendo aperta la pagina.") + '</p><button class="dshx">' + T("Chiudi") + "</button>"; c.querySelector(".dshx").onclick = closeSheet; }
+      }).then(function () { st.el.remove(); if (lock) lock.release(); });
+    });
+  }
+
   // ---- motore
   function bars() { ov.querySelectorAll(".dbars i").forEach(function (b, i) { b.style.setProperty("--f", (i < cur ? 100 : i > cur ? 0 : scenes[cur].last ? 100 : Math.min(100, el / scenes[cur].sec * 100)) + "%"); }); }
   function enter() { var s = scenes[cur]; s.enter(); s.draw(run || !still() ? el / s.sec : 1); bars(); ov.firstChild.classList.toggle("end", !!s.last); if (s.last) setRun(false); }
@@ -292,7 +333,7 @@ var DayStory = (function () {
     else if (e.key === "ArrowRight") go(cur + 1);
     else if (e.key === "ArrowLeft") go(cur - 1);
     else if (e.key === " " && !(e.target.closest && e.target.closest("button")) && !scenes[cur].last) { e.preventDefault(); setRun(!run); }
-    else if (e.key === "Tab") { var f = [].slice.call((sh || ov).querySelectorAll(sh ? "button:not(:disabled),input" : "button")).filter(function (b) { return b.offsetParent; }), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+    else if (e.key === "Tab") { var f = [].slice.call((sh || ov).querySelectorAll(sh ? "button:not(:disabled),input,a[href]" : "button")).filter(function (b) { return b.offsetParent; }), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
   }
   function open(data) {
     if (ov) close();
@@ -315,5 +356,5 @@ var DayStory = (function () {
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
     if (D.onClose) D.onClose();
   }
-  return { open: open, close: close, card: card, _go: function (i, f) { setRun(false); cur = i; el = scenes[i].sec * f; enter(); scenes[i].draw(f); bars(); }, _n: function () { return scenes.length; } };
+  return { open: open, close: close, card: card, video: video, _go: function (i, f) { setRun(false); cur = i; el = scenes[i].sec * f; enter(); scenes[i].draw(f); bars(); }, _n: function () { return scenes.length; } };
 })();
