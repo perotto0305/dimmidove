@@ -36,15 +36,18 @@ METRO = {"50": RING + GEIN, "51": RING + EAST[::-1],
          "54": EAST + GEIN}
 TYPO = {"Station Sloterdijjk": "Station Sloterdijk", "Cemtrumeiland": "Centrumeiland"}
 SPORT = {"Tennis": "tennis", "Voetbal": "calcio", "Atletiek": "atletica", "Basketbal": "basket_volley", "Beach volleybal": "basket_volley"}
+DAM = (52.3731, 4.8926)
 METRO_COL = {"50": "#00854a", "51": "#f39200", "52": "#009fe3", "53": "#e2231a", "54": "#ffd100"}
 TRAM_COL = ["#7d5ba6", "#c2578a", "#3f7f93", "#8a7a2f", "#5a78c2", "#a8613a", "#4d8f5b", "#94517a"]
 
 def km(a, b):
     return math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 111.32 * math.cos(math.radians(52.37)))
 
-def tram_min(d):
-    """Minuti tra due fermate: in centro (fermate vicine) 16 km/h, sulle tratte lunghe in sede propria (es. IJburg) fino a 28."""
-    return d / (16 + 12 * max(0, min(1, (d - 0.4) / 0.4))) * 60 + DWELL["tram"]
+def tram_min(d, a, b):
+    """Minuti tra due fermate, tarati su orari veri di 5 linee (dic 2026): in centro, tra vie strette e pedoni, circa 11 km/h;
+    fuori 22, fino a 30 sulle tratte lunghe in sede propria (es. IJburg)."""
+    centre = max(km(a, DAM), km(b, DAM)) < 1.4
+    return d / (11 if centre else 22 + 8 * max(0, min(1, (d - 0.5) / 0.5))) * 60 + DWELL["tram"]
 
 def feats(n): return json.load(open(SRC / f"{n}.json", encoding="utf-8"))["features"]
 
@@ -211,7 +214,7 @@ def build_net():
                 other = at[u] - {i} if u in at else set()
                 if other:
                     for j in other:
-                        link(l, i, j, tram_min(max(d, km(stops[i]["tram"], stops[j]["tram"]))))
+                        link(l, i, j, tram_min(max(d, km(stops[i]["tram"], stops[j]["tram"])), stops[i]["tram"], stops[j]["tram"]))
                     continue
                 for v, w in g[u]:
                     if v not in best: heapq.heappush(pq, (d + w, v))
@@ -225,7 +228,7 @@ def build_net():
             d, a, b = min((km(stops[a]["tram"], stops[b]["tram"]), a, b) for a in seen for b in rest)
             print(f"  linea {l}: unite {stops[a]['n']} e {stops[b]['n']} ({d:.2f} km)")
             if d > 1.5: print("    troppo lontane, lasciate staccate"); break
-            link(l, a, b, tram_min(d * 1.1))
+            link(l, a, b, tram_min(d * 1.1, stops[a]["tram"], stops[b]["tram"]))
     # treni NS: coincidono con la stazione di metro/tram entro 350 m, altrimenti stazione nuova
     ns = {}
     for f in feats("stations"):

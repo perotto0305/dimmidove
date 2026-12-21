@@ -345,7 +345,7 @@ CITIES.amsterdam = {
   notes: {
     rent: "stima: affitto medio di mercato ad Amsterdam (28,56 €/m², Pararius, terzo trimestre 2026) variato tra i quartieri secondo i prezzi di vendita al m² della mappa del Comune (Woningwaarde 2025). Vale per il mercato libero, non per le case popolari. Spese stimate a parte (1,5 €/m²).",
     areas: "101 quartieri (wijken) con i confini ufficiali del Comune. Fuori Weesp, Driemond e la campagna di Waterland, lontani dal centro, e le zone portuali quasi senza abitanti.",
-    metro: "tram e metro (5 linee) dalle mappe 2026 del Comune, più i treni NS tra le stazioni della città. Tempi stimati dalla lunghezza dei tracciati e dalle soste, più 4 minuti a ogni cambio.",
+    metro: "tram e metro (5 linee) dalle mappe 2026 del Comune, più i treni NS tra le stazioni della città. Tempi stimati dalla lunghezza dei tracciati e tarati sugli orari veri di alcune linee, più 4 minuti a ogni cambio.",
     bus: "stima a distanza con velocità media 16 km/h, attesa e un cambio sui tragitti lunghi.",
     fares: "corsa media 2,40 € (1,16 € di base più 0,217 € al km), abbonamento mensile GVB 129 € (tariffe 2026). I treni per Schiphol, Utrecht, Haarlem e Almere sono stime. A piedi e in bici, per passare l'IJ si contano 9 minuti di traghetto gratuito.",
     safety: "dati veri: reati registrati dalla polizia per 1.000 abitanti (media degli ultimi 3 anni) e voto dei residenti alla sicurezza la sera (2025), dal Comune (BBGA). Le due classifiche pesano uguale e danno 5 fasce. In centro i molti visitatori alzano i reati per abitante.",
@@ -503,7 +503,7 @@ CITIES.amsterdam.loc = {
   en: { name: "Amsterdam", station: "stop", toggle: "Show tram, metro and train lines", notes: {
     rent: "estimate: average market rent in Amsterdam (€28.56/m², Pararius, third quarter 2026) varied between neighbourhoods using sale prices per m² from the city's map (Woningwaarde 2025). It applies to the free market, not to social housing. Service charges estimated separately (€1.5/m²).",
     areas: "101 neighbourhoods (wijken) with the city's official boundaries. Weesp, Driemond and rural Waterland, far from the centre, and port areas with almost no residents are left out.",
-    metro: "trams and metro (5 lines) from the city's 2026 maps, plus NS trains between stations within the city. Times estimated from track length and stops, plus 4 minutes per change.",
+    metro: "trams and metro (5 lines) from the city's 2026 maps, plus NS trains between stations within the city. Times estimated from track length and calibrated on the real timetables of some lines, plus 4 minutes per change.",
     bus: "distance-based estimate at an average 16 km/h, with waiting time and one change on long trips.",
     fares: "average ride €2.40 (€1.16 base plus €0.217 per km), GVB monthly pass €129 (2026 fares). Trains to Schiphol, Utrecht, Haarlem and Almere are estimates. On foot and by bike, crossing the IJ counts 9 minutes for the free ferry.",
     safety: "real data: crimes recorded by the police per 1,000 residents (average of the last 3 years) and residents' own rating of evening safety (2025), from the city (BBGA). Both rankings weigh the same and give 5 bands. In the centre, the many visitors push up crime per resident.",
@@ -512,7 +512,7 @@ CITIES.amsterdam.loc = {
   fr: { name: "Amsterdam", station: "arrêt", toggle: "Afficher les lignes de tram, de métro et de train", notes: {
     rent: "estimation : loyer moyen du marché à Amsterdam (28,56 €/m², Pararius, troisième trimestre 2026) modulé entre quartiers selon les prix de vente au m² de la carte de la Ville (Woningwaarde 2025). Vaut pour le marché libre, pas pour le logement social. Charges estimées à part (1,5 €/m²).",
     areas: "101 quartiers (wijken) avec les limites officielles de la Ville. Sans Weesp, Driemond et la campagne de Waterland, loin du centre, ni les zones portuaires presque sans habitants.",
-    metro: "tram et métro (5 lignes) d'après les cartes 2026 de la Ville, plus les trains NS entre les gares de la ville. Temps estimés selon la longueur des voies et les arrêts, plus 4 minutes par correspondance.",
+    metro: "tram et métro (5 lignes) d'après les cartes 2026 de la Ville, plus les trains NS entre les gares de la ville. Temps estimés selon la longueur des voies et calés sur les horaires réels de quelques lignes, plus 4 minutes par correspondance.",
     bus: "estimation selon la distance à 16 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
     fares: "trajet moyen 2,40 € (1,16 € de base plus 0,217 € par km), abonnement mensuel GVB 129 € (tarifs 2026). Les trains pour Schiphol, Utrecht, Haarlem et Almere sont des estimations. À pied et à vélo, la traversée de l'IJ compte 9 minutes de ferry gratuit.",
     safety: "données réelles : délits enregistrés par la police pour 1 000 habitants (moyenne des 3 dernières années) et note des habitants sur la sécurité le soir (2025), fournis par la Ville (BBGA). Les deux classements pèsent autant et donnent 5 tranches. Dans le centre, les nombreux visiteurs font monter les délits par habitant.",
@@ -521,7 +521,7 @@ CITIES.amsterdam.loc = {
   es: { name: "Ámsterdam", station: "parada", toggle: "Mostrar las líneas de tranvía, metro y tren", notes: {
     rent: "estimación: alquiler medio de mercado en Ámsterdam (28,56 €/m², Pararius, tercer trimestre de 2026) ajustado entre barrios según los precios de venta por m² del mapa del Ayuntamiento (Woningwaarde 2025). Vale para el mercado libre, no para la vivienda social. Gastos estimados aparte (1,5 €/m²).",
     areas: "101 barrios (wijken) con los límites oficiales del Ayuntamiento. Quedan fuera Weesp, Driemond y la zona rural de Waterland, lejos del centro, y las zonas portuarias casi sin habitantes.",
-    metro: "tranvía y metro (5 líneas) de los mapas de 2026 del Ayuntamiento, más los trenes NS entre estaciones de la ciudad. Tiempos estimados por la longitud de las vías y las paradas, más 4 minutos por trasbordo.",
+    metro: "tranvía y metro (5 líneas) de los mapas de 2026 del Ayuntamiento, más los trenes NS entre estaciones de la ciudad. Tiempos estimados por la longitud de las vías y ajustados a los horarios reales de algunas líneas, más 4 minutos por trasbordo.",
     bus: "estimación según la distancia a 16 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
     fares: "viaje medio 2,40 € (1,16 € de base más 0,217 € por km), abono mensual GVB 129 € (tarifas 2026). Los trenes a Schiphol, Utrecht, Haarlem y Almere son estimaciones. A pie y en bici, cruzar el IJ cuenta 9 minutos de ferry gratuito.",
     safety: "datos reales: delitos registrados por la policía por cada 1.000 habitantes (media de los últimos 3 años) y nota de los residentes a la seguridad por la noche (2025), del Ayuntamiento (BBGA). Las dos clasificaciones pesan igual y dan 5 tramos. En el centro, los muchos visitantes elevan los delitos por habitante.",
