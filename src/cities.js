@@ -285,6 +285,75 @@ CITIES.londra = {
   }
 };
 
+// ---------------- Amsterdam ----------------
+var PLACES_AMS = {
+  "Dam (centro)": { lat: 52.3731, lon: 4.8926, egressMin: 3 },
+  "Amsterdam Centraal": { lat: 52.3789, lon: 4.9005, egressMin: 3 },
+  "Zuidas (Amsterdam Zuid)": { lat: 52.3389, lon: 4.8730, egressMin: 4 },
+  "Leidseplein": { lat: 52.3643, lon: 4.8828, egressMin: 3 },
+  "Rembrandtplein": { lat: 52.3660, lon: 4.8966, egressMin: 3 },
+  "Museumplein": { lat: 52.3579, lon: 4.8817, egressMin: 4 },
+  "De Pijp (Albert Cuyp)": { lat: 52.3558, lon: 4.8916, egressMin: 3 },
+  "Jordaan (Westermarkt)": { lat: 52.3744, lon: 4.8836, egressMin: 3 },
+  "Oosterdok (Booking.com)": { lat: 52.3766, lon: 4.9085, egressMin: 4 },
+  "Sloterdijk": { lat: 52.3889, lon: 4.8374, egressMin: 4 },
+  "Lelylaan": { lat: 52.3578, lon: 4.8340, egressMin: 3 },
+  "Amstel": { lat: 52.3464, lon: 4.9177, egressMin: 3 },
+  "Bijlmer ArenA": { lat: 52.3120, lon: 4.9470, egressMin: 4 },
+  "RAI": { lat: 52.3412, lon: 4.8885, egressMin: 4 },
+  "UvA Roeterseiland": { lat: 52.3633, lon: 4.9119, egressMin: 4 },
+  "UvA Science Park": { lat: 52.3556, lon: 4.9540, egressMin: 5 },
+  "Vrije Universiteit (VU)": { lat: 52.3341, lon: 4.8655, egressMin: 4 },
+  "HvA Amstelcampus": { lat: 52.3596, lon: 4.9087, egressMin: 3 },
+  "Amsterdam UMC (AMC)": { lat: 52.2947, lon: 4.9580, egressMin: 5 },
+  "Amsterdam UMC (VUmc)": { lat: 52.3345, lon: 4.8600, egressMin: 4 },
+  "NDSM": { lat: 52.4010, lon: 4.8925, egressMin: 4 },
+  "Vondelpark": { lat: 52.3580, lon: 4.8686, egressMin: 5 },
+  "Aeroporto Schiphol": { hub: true, via: ["Zuidas (Amsterdam Zuid)", "Lelylaan", "Sloterdijk"], extraMin: 11, extraCost: 5, note: "treno NS per Schiphol (~11 min, ~5 €; stima)" },
+  "Utrecht (stazione)": { hub: true, via: ["Amsterdam Centraal", "Zuidas (Amsterdam Zuid)", "Amstel"], extraMin: 27, extraCost: 10, note: "treno NS per Utrecht (~27 min, ~10 €; stima)" },
+  "Haarlem (stazione)": { hub: true, via: ["Amsterdam Centraal", "Sloterdijk"], extraMin: 14, extraCost: 6, note: "treno NS per Haarlem (~14 min, ~6 €; stima)" },
+  "Almere (stazione)": { hub: true, via: ["Amsterdam Centraal", "Zuidas (Amsterdam Zuid)"], extraMin: 22, extraCost: 7, note: "treno NS per Almere (~22 min, ~7 €; stima)" }
+};
+var COMUNI_AMS = {};
+[["Amstelveen", 52.3030, 4.8580], ["Diemen", 52.3400, 4.9600], ["Duivendrecht", 52.3310, 4.9370], ["Ouderkerk aan de Amstel", 52.2950, 4.9130],
+ ["Badhoevedorp", 52.3370, 4.7850], ["Hoofddorp", 52.3030, 4.6910], ["Zaandam", 52.4390, 4.8140], ["Weesp", 52.3070, 5.0420]
+].forEach(function (c) { COMUNI_AMS[c[0]] = { lat: c[1], lon: c[2], egressMin: 10, comune: true }; });
+Object.keys(COMUNI_AMS).forEach(function (k) { PLACES_AMS[k] = COMUNI_AMS[k]; });
+(function () { // matrice dei minuti tra fermate: base64 di byte (255 = non raggiungibile)
+  var m = AMSTERDAM_DATA.metro, n = m.stations.length, raw;
+  if (typeof atob === "function") { var b = atob(m.minB64); raw = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) raw[i] = b.charCodeAt(i); }
+  else raw = Uint8Array.from(Buffer.from(m.minB64, "base64"));
+  m.min = [];
+  for (var r = 0; r < n; r++) { var row = new Array(n); for (var c = 0; c < n; c++) { var v = raw[r * n + c]; row[c] = v === 255 ? 999 : v; } m.min.push(row); }
+})();
+CITIES.amsterdam = {
+  key: "amsterdam", name: "Amsterdam", currency: "€", defaultBudget: 1800,
+  nils: AMSTERDAM_DATA.nils.map(function (b) {
+    return { id: b.id, name: b.name, lat: b.lat, lon: b.lon, rentSqm: b.rentSqm, poly: b.poly, accessMin: 5,
+             green: b.green, nightlife: b.nightlife, quiet: b.quiet, safety: b.safety };
+  }),
+  places: PLACES_AMS, comuni: COMUNI_AMS, sports: AMSTERDAM_DATA.sports,
+  metro: { stations: AMSTERDAM_DATA.metro.stations, min: AMSTERDAM_DATA.metro.min, paths: AMSTERDAM_DATA.metro.paths, colors: AMSTERDAM_DATA.metro.colors },
+  tramNet: true, bikeDefault: true, // rete a orari = tram + metro; la bici è accesa in partenza
+  params: { ticket: 2.4, monthlyPass: 129, busKmh: 16, condoPerSqm: 1.5, metroWalkKm: 1.2, metroWait: 4,
+            // l'IJ divide Noord dal resto: a piedi e in bici si passa con il traghetto gratuito
+            ferry: { min: 9, line: [[52.4260, 4.8000], [52.4140, 4.8500], [52.4030, 4.8780], [52.3960, 4.8900], [52.3870, 4.8935], [52.3822, 4.9010], [52.3805, 4.9100], [52.3818, 4.9250], [52.3805, 4.9450], [52.3815, 4.9600]] } },
+  defaultPlace: "Dam (centro)", stationWord: "fermata", metroToggle: "Mostra le linee di tram, metro e treno",
+  bounds: { latMin: 52.283, latMax: 52.430, lonMin: 4.735, lonMax: 5.025 },
+  base: { file: "basemap_ams.jpg", x0: 4203, y0: 2689, nx: 8, ny: 7, z: 13 },
+  areaWord: "quartieri",
+  notes: {
+    rent: "stima: affitto medio di mercato ad Amsterdam (28,56 €/m², Pararius, terzo trimestre 2026) variato tra i quartieri secondo i prezzi di vendita al m² della mappa del Comune (Woningwaarde 2025). Vale per il mercato libero, non per le case popolari. Spese stimate a parte (1,5 €/m²).",
+    areas: "101 quartieri (wijken) con i confini ufficiali del Comune. Fuori Weesp, Driemond e la campagna di Waterland, lontani dal centro, e le zone portuali quasi senza abitanti.",
+    metro: "tram e metro (5 linee) dalle mappe 2026 del Comune, più i treni NS tra le stazioni della città. Tempi stimati dalla lunghezza dei tracciati e dalle soste, più 4 minuti a ogni cambio.",
+    bus: "stima a distanza con velocità media 16 km/h, attesa e un cambio sui tragitti lunghi.",
+    fares: "corsa media 2,40 € (1,16 € di base più 0,217 € al km), abbonamento mensile GVB 129 € (tariffe 2026). I treni per Schiphol, Utrecht, Haarlem e Almere sono stime. A piedi e in bici, per passare l'IJ si contano 9 minuti di traghetto gratuito.",
+    safety: "dati veri: reati registrati dalla polizia per 1.000 abitanti (media degli ultimi 3 anni) e voto dei residenti alla sicurezza la sera (2025), dal Comune (BBGA). Le due classifiche pesano uguale e danno 5 fasce. In centro i molti visitatori alzano i reati per abitante.",
+    prefs: "voti 1-5 da dati del Comune (BBGA): verde = giudizio dei residenti, distanza da un parco e superficie verde; vita serale = bar, ristoranti e hotel per km²; quiete = rumore del traffico, dei locali e del vicinato secondo i residenti.",
+    sports: "impianti comunali (tennis, calcio, atletica, palazzetti, piscine). Palestre private e padel non sono ancora inclusi."
+  }
+};
+
 // Padel e palestre da OpenStreetMap: aggiunti ai centri della città, senza doppioni entro 150 m
 (function () {
   if (typeof OSM_SPORTS === "undefined") return;
@@ -429,5 +498,34 @@ CITIES.londra.loc = {
     fares: "viaje Tube zonas 1-2 3,60 £ (hora punta, marzo de 2026), Travelcard mensual zonas 1-2 171,70 £ (tfl.gov.uk). Gatwick y Stansted Express son estimaciones.",
     safety: "datos reales: delitos violentos (violencia contra las personas, robos con violencia, delitos sexuales) denunciados a la Metropolitan Police en los últimos 12 meses, por habitante, en 5 tramos en todo Londres. En zonas con pocos residentes y muchos visitantes (West End, City, Canary Wharf) la nota es inferior a la realidad.",
     sports: "las instalaciones deportivas aún no están incluidas en Londres." } }
+};
+CITIES.amsterdam.loc = {
+  en: { name: "Amsterdam", station: "stop", toggle: "Show tram, metro and train lines", notes: {
+    rent: "estimate: average market rent in Amsterdam (€28.56/m², Pararius, third quarter 2026) varied between neighbourhoods using sale prices per m² from the city's map (Woningwaarde 2025). It applies to the free market, not to social housing. Service charges estimated separately (€1.5/m²).",
+    areas: "101 neighbourhoods (wijken) with the city's official boundaries. Weesp, Driemond and rural Waterland, far from the centre, and port areas with almost no residents are left out.",
+    metro: "trams and metro (5 lines) from the city's 2026 maps, plus NS trains between stations within the city. Times estimated from track length and stops, plus 4 minutes per change.",
+    bus: "distance-based estimate at an average 16 km/h, with waiting time and one change on long trips.",
+    fares: "average ride €2.40 (€1.16 base plus €0.217 per km), GVB monthly pass €129 (2026 fares). Trains to Schiphol, Utrecht, Haarlem and Almere are estimates. On foot and by bike, crossing the IJ counts 9 minutes for the free ferry.",
+    safety: "real data: crimes recorded by the police per 1,000 residents (average of the last 3 years) and residents' own rating of evening safety (2025), from the city (BBGA). Both rankings weigh the same and give 5 bands. In the centre, the many visitors push up crime per resident.",
+    prefs: "1-5 scores from city data (BBGA): green = residents' rating, distance to a park and green surface; nightlife = bars, restaurants and hotels per km²; quiet = noise from traffic, venues and the neighbourhood according to residents.",
+    sports: "municipal facilities (tennis, football, athletics, sports halls, pools). Private gyms and padel are not included yet." } },
+  fr: { name: "Amsterdam", station: "arrêt", toggle: "Afficher les lignes de tram, de métro et de train", notes: {
+    rent: "estimation : loyer moyen du marché à Amsterdam (28,56 €/m², Pararius, troisième trimestre 2026) modulé entre quartiers selon les prix de vente au m² de la carte de la Ville (Woningwaarde 2025). Vaut pour le marché libre, pas pour le logement social. Charges estimées à part (1,5 €/m²).",
+    areas: "101 quartiers (wijken) avec les limites officielles de la Ville. Sans Weesp, Driemond et la campagne de Waterland, loin du centre, ni les zones portuaires presque sans habitants.",
+    metro: "tram et métro (5 lignes) d'après les cartes 2026 de la Ville, plus les trains NS entre les gares de la ville. Temps estimés selon la longueur des voies et les arrêts, plus 4 minutes par correspondance.",
+    bus: "estimation selon la distance à 16 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
+    fares: "trajet moyen 2,40 € (1,16 € de base plus 0,217 € par km), abonnement mensuel GVB 129 € (tarifs 2026). Les trains pour Schiphol, Utrecht, Haarlem et Almere sont des estimations. À pied et à vélo, la traversée de l'IJ compte 9 minutes de ferry gratuit.",
+    safety: "données réelles : délits enregistrés par la police pour 1 000 habitants (moyenne des 3 dernières années) et note des habitants sur la sécurité le soir (2025), fournis par la Ville (BBGA). Les deux classements pèsent autant et donnent 5 tranches. Dans le centre, les nombreux visiteurs font monter les délits par habitant.",
+    prefs: "notes de 1 à 5 issues des données de la Ville (BBGA) : espaces verts = avis des habitants, distance d'un parc et surface verte ; vie nocturne = bars, restaurants et hôtels par km² ; calme = bruit de la circulation, des établissements et du voisinage selon les habitants.",
+    sports: "équipements municipaux (tennis, football, athlétisme, gymnases, piscines). Les salles privées et le padel ne sont pas encore inclus." } },
+  es: { name: "Ámsterdam", station: "parada", toggle: "Mostrar las líneas de tranvía, metro y tren", notes: {
+    rent: "estimación: alquiler medio de mercado en Ámsterdam (28,56 €/m², Pararius, tercer trimestre de 2026) ajustado entre barrios según los precios de venta por m² del mapa del Ayuntamiento (Woningwaarde 2025). Vale para el mercado libre, no para la vivienda social. Gastos estimados aparte (1,5 €/m²).",
+    areas: "101 barrios (wijken) con los límites oficiales del Ayuntamiento. Quedan fuera Weesp, Driemond y la zona rural de Waterland, lejos del centro, y las zonas portuarias casi sin habitantes.",
+    metro: "tranvía y metro (5 líneas) de los mapas de 2026 del Ayuntamiento, más los trenes NS entre estaciones de la ciudad. Tiempos estimados por la longitud de las vías y las paradas, más 4 minutos por trasbordo.",
+    bus: "estimación según la distancia a 16 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
+    fares: "viaje medio 2,40 € (1,16 € de base más 0,217 € por km), abono mensual GVB 129 € (tarifas 2026). Los trenes a Schiphol, Utrecht, Haarlem y Almere son estimaciones. A pie y en bici, cruzar el IJ cuenta 9 minutos de ferry gratuito.",
+    safety: "datos reales: delitos registrados por la policía por cada 1.000 habitantes (media de los últimos 3 años) y nota de los residentes a la seguridad por la noche (2025), del Ayuntamiento (BBGA). Las dos clasificaciones pesan igual y dan 5 tramos. En el centro, los muchos visitantes elevan los delitos por habitante.",
+    prefs: "notas de 1 a 5 con datos del Ayuntamiento (BBGA): zonas verdes = opinión de los residentes, distancia a un parque y superficie verde; vida nocturna = bares, restaurantes y hoteles por km²; tranquilidad = ruido del tráfico, de los locales y del vecindario según los residentes.",
+    sports: "instalaciones municipales (tenis, fútbol, atletismo, pabellones, piscinas). Los gimnasios privados y el pádel aún no están incluidos." } }
 };
 if (typeof module !== "undefined") module.exports = { CITIES: CITIES };

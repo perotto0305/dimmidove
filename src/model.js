@@ -13,6 +13,19 @@
   function net(P) {
     return { S: (P && P.metroStations) || MS, M: (P && P.metroStations) ? P.metroMin : MM };
   }
+  // Traghetto: minuti in più a piedi e in bici se il tragitto attraversa l'acqua (es. l'IJ ad Amsterdam).
+  // P.ferry = { line: [[lat, lon], ...], min: minuti di attesa e traversata }
+  function ferryMin(a, b, P) {
+    if (!P || !P.ferry) return 0;
+    var L = P.ferry.line, p = [a.lat, a.lon], q = [b.lat, b.lon];
+    function side(o, u, v) { return (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0]); }
+    var cross = 0;
+    for (var i = 1; i < L.length; i++) {
+      var c = L[i - 1], d = L[i];
+      if (side(p, q, c) > 0 !== side(p, q, d) > 0 && side(c, d, p) > 0 !== side(c, d, q) > 0) cross++;
+    }
+    return cross % 2 ? P.ferry.min : 0;
+  }
   // Stazioni raggiungibili a piedi da un punto (le k più vicine entro maxKm).
   function nearStations(pt, k, maxKm, S) {
     var list = [];
@@ -31,7 +44,9 @@
   // Senza matrice dei tempi (es. Barcellona) il tratto in treno è stimato dalla distanza tra le stazioni.
   function metroLeg(o, dest, P) {
     var N = net(P), A = nearStations(o, 4, P.metroWalkKm, N.S), B = nearStations(dest, 4, P.metroWalkKm, N.S), best = null;
-    var wk = 1.25 / P.walkKmh * 60;
+    var wk = 1.25 / P.walkKmh * 60, fA = {}, fB = {};
+    A.forEach(function (a) { fA[a.i] = ferryMin(o, N.S[a.i], P); });
+    B.forEach(function (b) { fB[b.i] = ferryMin(dest, N.S[b.i], P); });
     A.forEach(function (a) {
       B.forEach(function (b) {
         if (a.i === b.i) return;
@@ -41,7 +56,7 @@
           var dd = haversineKm(N.S[a.i], N.S[b.i]);
           ride = dd * 1.25 / (P.metroApproxKmh || 28) * 60 + (dd > 2.5 ? (P.metroTransfer || 4) : 0);
         }
-        var walkA = a.d * wk, walkB = b.d * wk;
+        var walkA = a.d * wk + fA[a.i], walkB = b.d * wk + fB[b.i];
         var t = walkA + P.metroWait + ride + walkB;
         if (!best || t < best.min) best = { min: t, from: N.S[a.i].n, to: N.S[b.i].n, walk: walkA + walkB, fi: a.i, ti: b.i };
       });
@@ -69,10 +84,10 @@
 
   // Opzioni di viaggio (sola andata) da un quartiere a un punto in città.
   function legOptions(nil, dest, prof, P) {
-    var d = haversineKm(nil, dest);
+    var d = haversineKm(nil, dest), ferry = ferryMin(nil, dest, P);
     var opts = [];
     if (d < 0.6) {
-      opts.push({ mode: "piedi", min: Math.max(3, d * 1.25 / P.walkKmh * 60), eur: 0, km: d });
+      opts.push({ mode: "piedi", min: Math.max(3, d * 1.25 / P.walkKmh * 60) + ferry, eur: 0, km: d });
       return opts;
     }
     var useMetro = prof.modes.metro || prof.modes.transit, useBus = prof.modes.bus || prof.modes.transit;
@@ -85,11 +100,11 @@
         min: P.busAccess + P.busWait + d * P.detour / P.busKmh * 60 + (d > 4 ? P.busTransfer : 0) + Math.min(dest.egressMin || 4, 4) });
     }
     if (prof.modes.walk) {
-      var w = d * 1.25 / P.walkKmh * 60;
+      var w = d * 1.25 / P.walkKmh * 60 + ferry;
       if (w <= (prof.maxWalkMin || 30)) opts.push({ mode: "piedi", min: w, eur: 0, km: d });
     }
     if (prof.modes.bike) {
-      opts.push({ mode: "bici", min: d * 1.25 / P.bikeKmh * 60 + 3, eur: 0, km: d });
+      opts.push({ mode: "bici", min: d * 1.25 / P.bikeKmh * 60 + 3 + ferry, eur: 0, km: d });
     }
     if (prof.modes.car) {
       opts.push({ mode: "auto", km: d, min: d * P.detour / P.carKmh * 60 + P.carParkMin,

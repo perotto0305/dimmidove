@@ -77,3 +77,13 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 
 ## Aree di New York (dic 2026)
 - 197 NTA raggruppate nelle 59 Community District Tabulation Areas ufficiali (il codice CDTA è l'inizio del codice NTA). Nomi brevi e riferimenti in `tools/nyc_areas.txt`, `tools/build_nyc_areas.py` genera `src/nyc_areas.js`.
+
+## Amsterdam (dic 2026)
+- `tools/build_amsterdam.py <cartella download>` → `src/amsterdam_data.js`. File da scaricare (tutti pubblici, senza chiave):
+  - `https://maps.amsterdam.nl/open_geodata/geojson_lnglat.php?KAARTLAAG=<livello>&THEMA=<tema>`: `wijk.json` (INDELING_WIJK, gebiedsindeling), `buurt.json` (INDELING_BUURT, gebiedsindeling), `woz.json` (WONINGWAARDE_2025, woningwaarde), `lijnen.json` e `punten.json` (TRAMMETRO_LIJNEN_2026 / TRAMMETRO_PUNTEN_2026, trammetro). Se un nome cambia anno: elenco su `maps.amsterdam.nl/open_geodata/`.
+  - `kc/<indicatore>.csv` da BBGA: `https://api.data.amsterdam.nl/v1/bbga/kerncijfers?_format=csv&_pageSize=20000&indicatorDefinitieId=<indicatore>&jaar[gte]=2022` per BEVTOTAAL, VMISDRIJF_1000INW, VVEILIGAVOND_R, ORGROEN_R, ORGAFSPARK_M, ORGROEN_P, BHLOCVKPHORECA, VKVERKEERSLAWAAI_R, LHORECAOVERLAST_R, VGELUID_P.
+  - Sport, WFS `https://api.data.amsterdam.nl/v1/wfs/sport/v2` (GeoJSON, EPSG:4326): `velden.json` (velden), `binnen.json` (binnenlocaties); `zwem.json` da `.../sport/v1` (zwembad). `stations.json`: WFS PDOK `prorail/spoorwegen`, livello `station`.
+- 101 wijken su 110: esclusi Weesp, Driemond, Waterland e le zone sotto i 1.000 abitanti o senza prezzi. Nessuna macroarea: sono poche, il distretto è nel nome.
+- Affitti STIMATI: 28,56 €/m² (Pararius Q3 2026) × (prezzo di vendita al m² della zona / media)^0,6. Sicurezza, verde, vita serale e quiete sono quintili di dati veri (vedi le note in `cities.js`).
+- Rete: tram sui tracciati ufficiali, metro in sequenza, treni NS tra le stazioni in città. `C.tramNet` cambia i nomi dei mezzi ("Tram e metro", "Bus"); `C.bikeDefault` accende la bici in partenza; `params.ferry` aggiunge i minuti del traghetto a piedi e in bici quando si attraversa l'IJ.
+- Palestre private e padel mancano (Overpass non risponde). Sfondo classico: `src/pwa/basemap_ams.jpg` (OSM z13, x 4203-4210, y 2689-2695). Test: `node tests/test_ams.js`.
