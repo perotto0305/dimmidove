@@ -36,9 +36,11 @@ button,a,label,summary{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 #p_green,#p_night,#p_quiet{padding-left:8px;padding-right:20px;font-size:15px}
 main{display:grid;gap:14px;padding:14px 14px calc(90px + var(--safe-b));max-width:1500px;margin:0 auto}
+.cols{display:contents}
 .view{display:none}.view.on{display:block}
 @media(min-width:1100px){
-  main{grid-template-columns:360px minmax(0,1fr) 420px;align-items:start;padding-bottom:24px}
+  main{grid-template-columns:minmax(0,1fr);padding-bottom:24px}
+  .cols{display:grid;grid-template-columns:360px minmax(0,1fr) 420px;gap:14px;align-items:start}
   .view{display:block}
   #v-profile,#v-zones{max-height:calc(100vh - 80px);overflow:auto;position:sticky;top:66px}
 }
@@ -126,7 +128,6 @@ nav.tabs button.on{color:var(--acc);font-weight:600}
 #cpick .cp-head,#cpick .cp-wrap,#cpick .cp-name,#cpick #cpGo{opacity:0;transform:translateY(12px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}
 #cpick.in .cp-head,#cpick.in .cp-wrap,#cpick.in .cp-name,#cpick.in #cpGo{opacity:1;transform:none}
 #cpick.in .cp-wrap{transition-delay:.1s}#cpick.in .cp-name{transition-delay:.2s}#cpick.in #cpGo{transition-delay:.3s}
-#v-time{grid-column:1/-1}
 .tt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 8px}.tt b{font-size:34px;line-height:1}.tt span{color:var(--mut);font-size:14px}
 .tseg{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0 14px;background:var(--line)}
 .lane{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:center;margin:10px 0}
@@ -151,8 +152,7 @@ nav.tabs button.on{color:var(--acc);font-weight:600}
 .lbar{height:4px;border-radius:2px;margin-top:5px}
 @media(max-width:480px){.lane{grid-template-columns:minmax(0,1fr) 104px;gap:8px}.linfo b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.act,.act svg,.legA,.legB,.armA,.armB,.wh,.ped{animation:none !important}.act{left:10px}}
-#v-ad{grid-column:1/-1}
-@media(min-width:1100px){#v-ad{max-width:760px}#v-profile{grid-column:1;grid-row:1}#v-map{grid-column:2;grid-row:1}#v-zones{grid-column:3;grid-row:1}#v-time{grid-row:2}#v-ad{grid-row:3}}
+@media(min-width:1100px){#v-ad{max-width:760px}}
 textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:color-mix(in srgb,var(--sea) 20%,var(--card));color:var(--ink);resize:vertical}
 .fit{display:flex;gap:16px;align-items:center;margin-bottom:10px}
 .ring{--p:50;--c:var(--acc);flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
@@ -231,7 +231,8 @@ details.trips>summary{list-style:none;font-size:15px}
 @media(max-width:1099px){header .best{display:none !important}}
 body.wiz{background:linear-gradient(165deg,var(--bar),var(--bar2)) fixed;min-height:100vh}
 body.wiz header{display:none}
-body.wiz main{display:block;max-width:560px;margin:0 auto;padding:calc(168px + var(--safe-t)) 16px calc(120px + var(--safe-b))}
+body.wiz main{display:block;max-width:560px;margin:0 auto;padding:calc(var(--wt,190px) + 14px) 16px calc(var(--wn,110px) + 8px)}
+body.wiz .cols{display:contents}
 body.wiz .view:not(#v-profile),body.wiz nav.tabs{display:none !important}
 body.wiz #v-profile>*:not(.wizcur){display:none}
 #wizTop{display:none}
@@ -256,8 +257,8 @@ body.wiz .wquick{display:flex}
 @media(hover:hover){.wquick button:hover{border-color:var(--acc);color:var(--acc)}}
 .wq-t{width:100%;font-size:13px;font-weight:700;color:#6e6150;margin:0 0 2px}
 .wiznav{display:none}
-body.wiz .wiznav{display:block;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:28px 20px calc(18px + var(--safe-b));background:linear-gradient(0deg,var(--bar2) 65%,rgba(0,0,0,0))}
-body.wiz .wiznav .wn-go{display:block;width:100%;max-width:520px;margin:0 auto;background:#fbf0de;color:var(--bar);border:0;border-radius:999px;padding:15px;min-height:0;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(10,4,2,.25);cursor:pointer}
+body.wiz .wiznav{display:block;pointer-events:none;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:28px 20px calc(18px + var(--safe-b));background:linear-gradient(0deg,var(--bar2) 65%,rgba(0,0,0,0))}
+body.wiz .wiznav .wn-go{display:block;pointer-events:auto;width:100%;max-width:520px;margin:0 auto;background:#fbf0de;color:var(--bar);border:0;border-radius:999px;padding:15px;min-height:0;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(10,4,2,.25);cursor:pointer}
 body.wiz .wiznav .wn-go:disabled{opacity:.45;cursor:default}
 body.wiz .wiznav .wn-hint{text-align:center;color:#fbf0de;font-size:13px;margin:0 0 10px;opacity:.9}
 body.wiz .wizcur{animation:wizin .35s ease-out}@keyframes wizin{from{opacity:0;transform:translateY(14px)}}
@@ -469,6 +470,56 @@ nav.tabs button.on{color:light-dark(var(--bar),#fbf0de);font-weight:700}
 @media(prefers-reduced-motion:reduce){#day,#day .dart *{animation:none!important}}
 #finder .fday{flex:1 0 100%;border-radius:999px;min-height:50px;background:#fbf0de!important;color:var(--bar)!important;font-weight:800;border:0}
 .dayrow{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 16px;border:0;border-radius:18px;background:var(--bar);color:#fbf0de;text-align:left;font-weight:800;font-size:16px}.dayrow small{display:block;font-weight:400;font-size:13px;opacity:.85}.dayrow svg{flex:none}.dayrow span{flex:1}
+/* revisione posizioni e testi */
+select{text-overflow:ellipsis}
+button.pri{border-radius:999px}
+.segctl.list{border:0;border-radius:0;overflow:visible;margin-bottom:0}
+.segctl:not(.list) button{flex:1 0 auto}
+.trip .foot>span:last-child{flex:none;display:flex;gap:8px}
+body.wiz .trip input[type=number]{font-size:16px;font-weight:400;height:auto}
+details.help>summary::before{content:"";position:absolute;inset:-7px;border-radius:50%}
+.hero .price{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}.hero .price small{margin-left:0;line-height:1.3}
+.cleg b{white-space:nowrap}
+.zsub .sbar{background:#fbf0de;padding:4px 5px;border-radius:6px}
+#ttoast{left:12px;right:12px;transform:none;margin:0 auto;width:fit-content}
+#psheet .phd .pi{margin-left:auto;margin-right:8px;width:38px;padding:0;display:grid;place-items:center;background:var(--card);color:var(--mut);border:1px solid var(--line)}#psheet .phd .pi.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#psheet .phd b{padding-right:8px;line-height:1.2}#psheet .phd button{flex:none}
+#psheet .card details.help>summary{display:none}
+#banner{align-items:center;gap:10px;padding:6px 6px 6px 14px}#banner span{flex:1;overflow-wrap:anywhere}#banner button{flex:none;width:36px;min-height:36px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff}
+.msearch:has(.msres:not(:empty)){z-index:6}.msres{max-height:min(330px,46vh);overflow:auto;overscroll-behavior:contain}
+body[data-view=v-map] #layers{z-index:7}
+@media(min-width:1100px){#banner{right:54px}}
+body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.picking nav.tabs{display:none}
+@media(max-width:1099px){body.picking[data-view=v-map] #v-map{bottom:0}body.picking[data-view=v-map] .zoom{top:70px}}
+#finder{overflow:auto;place-items:safe center}#finder .fimg{width:auto;max-width:100%;margin:0 auto}#finder .fbtns button{flex:1 1 auto;border-radius:999px}
+.sp-lang button{padding:9px 10px}
+#wizTop .wt-skip{padding:10px 4px;margin-right:-4px}
+@media(max-width:400px){.ttab .tthd,.trw{grid-template-columns:108px 1fr}.trw{grid-template-columns:108px 1fr auto 8px}}
+@media(max-width:374px){
+  .cleg{grid-template-columns:1fr}
+  .ttab .tthd{display:none}
+  .trw{grid-template-columns:1fr auto 8px;gap:4px 10px}.trw .tif{grid-column:1/-1}
+  .segctl button{font-size:12.5px;padding:0 3px}
+  #cpick{padding-top:calc(66px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:700px) and (max-width:1099px){
+  body[data-view=v-map] .zoom{gap:4px}body[data-view=v-map] .zoom button{width:40px;height:40px}
+  body[data-view=v-map] .msheet{max-height:54%}
+}
+@media(max-height:640px){
+  #wizTop .wt-head{margin-top:10px}#wizTop h2{font-size:25px}#wizTop p{display:none}
+  #splash .mon{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  #finder .fimg{max-height:58vh}
+}
+@media(max-height:480px){
+  .sp-pin{display:none}#splash .sp-top{top:18px}#splash h1{font-size:38px}#splash .cn{margin-top:6px}#splash .mon{width:min(46vw,250px);bottom:84px}#splash #spGo{bottom:18px}
+  #cpick{gap:4px;padding-top:12px;padding-bottom:12px}#cpick .cp-head p{display:none}#cpick h2{font-size:26px;margin:0}#cpick .cp-wheel{padding-top:8px;padding-bottom:22px}#cpick #cpGo{padding:8px 34px}
+  body[data-view=v-map] .hk{display:none}
+}
+@media(max-height:480px) and (max-width:1099px){
+  body[data-view=v-map] .zoom{flex-direction:row}.msearch{right:200px}body[data-view=v-map] .mapwrap .legend{display:none}
+  body[data-view=v-map] #layers{top:58px;right:12px;max-height:calc(100% - 66px);overflow:auto}
+}
 </style>
 </head>
 <body>
@@ -481,6 +532,7 @@ nav.tabs button.on{color:light-dark(var(--bar),#fbf0de);font-weight:700}
 </header>
 
 <main>
+  <div class="cols">
   <section class="view" id="v-profile" aria-label="Profilo">
     <div id="psum" data-noi18n></div>
     <div class="card">
@@ -539,7 +591,7 @@ nav.tabs button.on{color:light-dark(var(--bar),#fbf0de);font-weight:700}
   </section>
 
   <section class="view" id="v-map" aria-label="Mappa">
-    <div class="mapwrap"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Ingrandisci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Riduci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="zreset" aria-label="Vista intera" title="Vista intera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="layersBtn" aria-label="Livelli della mappa" title="Livelli della mappa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button></div><div class="msearch" data-noi18n><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="msq" autocomplete="off" enterkeyhint="search"><div class="msres" id="msres"></div></div><div id="banner"></div><div id="tip"></div>
+    <div class="mapwrap"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Ingrandisci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Riduci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="zreset" aria-label="Vista intera" title="Vista intera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="layersBtn" aria-label="Livelli della mappa" title="Livelli della mappa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button></div><div class="msearch" data-noi18n><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="msq" autocomplete="off" enterkeyhint="search"><div class="msres" id="msres"></div></div><div id="banner"><span></span><button type="button" id="pickX" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="tip"></div>
       <div class="legend"><span>meno caro</span><span class="ramp"></span><span>più caro</span></div>
       <div id="layers">
         <label for="map_style">Stile della mappa</label><select id="map_style"><option value="illustrata">Illustrata</option><option value="classica">Classica (OpenStreetMap)</option></select>
@@ -554,6 +606,15 @@ nav.tabs button.on{color:light-dark(var(--bar),#fbf0de);font-weight:700}
     </div>
     <p class="legend-note small">· grigio = fuori budget o esclusa · pin = i tuoi luoghi · tocca una zona per i dettagli</p>
   </section>
+
+  <section class="view" id="v-zones" aria-label="Zone">
+    <div id="results"></div>
+    <div class="card">
+      <h2>Da dove vengono i numeri</h2>
+      <ul class="small sources" id="sources"></ul>
+    </div>
+  </section>
+  </div>
 
   <section class="view" id="v-time" aria-label="Tempo">
     <div class="card"><h2>Il tuo mese in viaggio</h2><div id="timeBox"></div></div>
@@ -576,14 +637,6 @@ nav.tabs button.on{color:light-dark(var(--bar),#fbf0de);font-weight:700}
       </div>
     </div>
     <div class="card" id="adOut" style="display:none"></div>
-  </section>
-
-  <section class="view" id="v-zones" aria-label="Zone">
-    <div id="results"></div>
-    <div class="card">
-      <h2>Da dove vengono i numeri</h2>
-      <ul class="small sources" id="sources"></ul>
-    </div>
   </section>
 </main>
 

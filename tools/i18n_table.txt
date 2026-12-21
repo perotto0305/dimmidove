@@ -406,9 +406,9 @@ note:treno NS per Utrecht (~27 min, ~10 €; stima) ||| NS train to Utrecht (~27
 note:treno NS per Haarlem (~14 min, ~6 €; stima) ||| NS train to Haarlem (~14 min, ~€6; estimate) ||| train NS pour Haarlem (~14 min, ~6 € ; estimation) ||| tren NS a Haarlem (~14 min, ~6 €; estimación)
 note:treno NS per Almere (~22 min, ~7 €; stima) ||| NS train to Almere (~22 min, ~€7; estimate) ||| train NS pour Almere (~22 min, ~7 € ; estimation) ||| tren NS a Almere (~22 min, ~7 €; estimación)
 # --- Giornata tipo (src/day.js)
-Guarda la tua giornata ||| See your day ||| Voir ta journée ||| Mira tu día
-Dalla sveglia al rientro, con i tuoi tragitti ||| From alarm to home, with your own trips ||| Du réveil au retour, avec tes trajets ||| Del despertador a la vuelta, con tus trayectos
-La tua giornata ||| Your day ||| Ta journée ||| Tu día
+Guarda la tua giornata ||| See your day ||| Voir votre journée ||| Mira tu día
+Dalla sveglia al rientro, con i tuoi tragitti ||| From alarm to home, with your own trips ||| Du réveil au retour, avec vos trajets ||| Del despertador a la vuelta, con tus trayectos
+La tua giornata ||| Your day ||| Votre journée ||| Tu día
 Verso casa ||| Heading home ||| Retour à la maison ||| De vuelta a casa
 Verso {p} ||| To {p} ||| Vers {p} ||| Hacia {p}
 A piedi fino a casa ||| Walk home ||| À pied jusqu'à la maison ||| A pie hasta casa
@@ -439,7 +439,7 @@ Sonno ||| Sleep ||| Sommeil ||| Sueño
 Prepararsi ||| Getting ready ||| Se préparer ||| Prepararse
 Vivere a {z} ||| Living in {z} ||| Vivre à {z} ||| Vivir en {z}
 {t} libere, {v} in viaggio ||| {t} free, {v} travelling ||| {t} libres, {v} en trajet ||| {t} libres, {v} en trayecto
-Inizi alle ||| You start at ||| Tu commences à ||| Empiezas a las
+Inizi alle ||| You start at ||| Vous commencez à ||| Empiezas a las
 Prima ||| Earlier ||| Plus tôt ||| Antes
 Dopo ||| Later ||| Plus tard ||| Después
 Ore di lavoro ||| Working hours ||| Heures de travail ||| Horas de trabajo
@@ -452,10 +452,10 @@ Rivedi ||| Watch again ||| Revoir ||| Ver otra vez
 Pausa ||| Pause ||| Pause ||| Pausa
 Riprendi ||| Resume ||| Reprendre ||| Reanudar
 traghetto compreso ||| ferry included ||| ferry compris ||| ferri incluido
-Con i mezzi scelti qui si arriva solo a piedi: prova ad aggiungerne un altro nel profilo. ||| With the transport you chose, this trip is only possible on foot: try adding another option in your profile. ||| Avec les transports choisis, ce trajet n’est possible qu’à pied : essaie d’en ajouter un autre dans ton profil. ||| Con los medios elegidos, este trayecto solo se puede hacer a pie: prueba a añadir otro en tu perfil.
+Con i mezzi scelti qui si arriva solo a piedi: prova ad aggiungerne un altro nel profilo. ||| With the transport you chose, this trip is only possible on foot: try adding another option in your profile. ||| Avec les transports choisis, ce trajet n’est possible qu’à pied : essayez d’en ajouter un autre dans votre profil. ||| Con los medios elegidos, este trayecto solo se puede hacer a pie: prueba a añadir otro en tu perfil.
 Tappe sulla linea diretta: la strada vera può cambiare. ||| Stops along the straight line: the real route may differ. ||| Étapes sur la ligne directe : le vrai chemin peut changer. ||| Paradas en línea recta: el camino real puede variar.
 {v} in viaggio: non ci sta in 24 ore ||| {v} travelling: it doesn’t fit in 24 hours ||| {v} en trajet : ça ne tient pas en 24 heures ||| {v} en trayecto: no cabe en 24 horas
-Aggiungi un luogo, come il lavoro, per vederla ||| Add a place, such as work, to see it ||| Ajoute un lieu, comme le travail, pour la voir ||| Añade un lugar, como el trabajo, para verlo
+Aggiungi un luogo, come il lavoro, per vederla ||| Add a place, such as work, to see it ||| Ajoutez un lieu, comme le travail, pour la voir ||| Añade un lugar, como el trabajo, para verlo
 Vivendo a {z} ||| Living in {z} ||| En vivant à {z} ||| Viviendo en {z}
 Condividi la giornata ||| Share the day ||| Partager la journée ||| Compartir el día
 Crea la tua ||| Make your own ||| Crée la tienne ||| Crea el tuyo
@@ -463,10 +463,10 @@ Chi la riceve vede: ||| The person who gets it sees: ||| La personne qui la reç
 Zona di casa ||| Home area ||| Quartier du logement ||| Zona de casa
 Orari ||| Hours ||| Horaires ||| Horarios
 Punto esatto scelto sulla mappa ||| Exact point picked on the map ||| Point exact choisi sur la carte ||| Punto exacto elegido en el mapa
-Togli la spunta ai luoghi che non vuoi mostrare. Budget e affitto non vengono inviati. Chi ha il link può inoltrarlo. ||| Untick the places you don't want to show. Budget and rent are not sent. Anyone with the link can forward it. ||| Décoche les lieux que tu ne veux pas montrer. Le budget et le loyer ne sont pas envoyés. Toute personne qui a le lien peut le transférer. ||| Desmarca los lugares que no quieras mostrar. El presupuesto y el alquiler no se envían. Quien tenga el enlace puede reenviarlo.
+Togli la spunta ai luoghi che non vuoi mostrare. Budget e affitto non vengono inviati. Chi ha il link può inoltrarlo. ||| Untick the places you don't want to show. Budget and rent are not sent. Anyone with the link can forward it. ||| Décochez les lieux que vous ne voulez pas montrer. Le budget et le loyer ne sont pas envoyés. Toute personne qui a le lien peut le transférer. ||| Desmarca los lugares que no quieras mostrar. El presupuesto y el alquiler no se envían. Quien tenga el enlace puede reenviarlo.
 Condividi il link ||| Share the link ||| Partager le lien ||| Compartir el enlace
 Condividi l’immagine ||| Share the image ||| Partager l’image ||| Compartir la imagen
-Scegli almeno un luogo. ||| Choose at least one place. ||| Choisis au moins un lieu. ||| Elige al menos un lugar.
+Scegli almeno un luogo. ||| Choose at least one place. ||| Choisissez au moins un lieu. ||| Elige al menos un lugar.
 Esci di casa ||| Leave home ||| Départ de la maison ||| Sales de casa
 A casa ||| Back home ||| À la maison ||| En casa
 Una giornata a {z} ||| A day in {z} ||| Une journée à {z} ||| Un día en {z}
@@ -475,15 +475,15 @@ Come sarebbe una mia giornata a {z} ||| What a day of mine in {z} would look lik
 Link copiato. ||| Link copied. ||| Lien copié. ||| Enlace copiado.
 Copia questo link: ||| Copy this link: ||| Copie ce lien : ||| Copia este enlace:
 Non riesco a creare l’immagine. ||| The image could not be created. ||| Impossible de créer l’image. ||| No se puede crear la imagen.
-Questo link non è completo: chiedi di inviarlo di nuovo. ||| This link is incomplete: ask for it to be sent again. ||| Ce lien est incomplet : demande qu’on te le renvoie. ||| Este enlace está incompleto: pide que te lo envíen de nuevo.
+Questo link non è completo: chiedi di inviarlo di nuovo. ||| This link is incomplete: ask for it to be sent again. ||| Ce lien est incomplet : demandez qu’on vous le renvoie. ||| Este enlace está incompleto: pide que te lo envíen de nuevo.
 Condividi il video ||| Share the video ||| Partager la vidéo ||| Compartir el vídeo
 Creo il video… ||| Creating the video… ||| Création de la vidéo… ||| Creando el vídeo…
-Tieni aperta questa pagina. Il video si crea qui, senza inviare i tuoi dati. ||| Keep this page open. The video is made here, without sending your data. ||| Garde cette page ouverte. La vidéo est créée ici, sans envoyer tes données. ||| Mantén abierta esta página. El vídeo se crea aquí, sin enviar tus datos.
+Tieni aperta questa pagina. Il video si crea qui, senza inviare i tuoi dati. ||| Keep this page open. The video is made here, without sending your data. ||| Gardez cette page ouverte. La vidéo est créée ici, sans envoyer vos données. ||| Mantén abierta esta página. El vídeo se crea aquí, sin enviar tus datos.
 Il video è pronto ||| The video is ready ||| La vidéo est prête ||| El vídeo está listo
 Invia il video ||| Send the video ||| Envoyer la vidéo ||| Enviar el vídeo
 Salva il video ||| Save the video ||| Enregistrer la vidéo ||| Guardar el vídeo
-Invio non riuscito: salva il video e mandalo dalla chat. ||| Sending failed: save the video and send it from your chat. ||| Échec de l’envoi : enregistre la vidéo et envoie-la depuis ta messagerie. ||| No se ha podido enviar: guarda el vídeo y mándalo desde el chat.
+Invio non riuscito: salva il video e mandalo dalla chat. ||| Sending failed: save the video and send it from your chat. ||| Échec de l’envoi : enregistrez la vidéo et envoyez-la depuis votre messagerie. ||| No se ha podido enviar: guarda el vídeo y mándalo desde el chat.
 Il video si è interrotto ||| The video was interrupted ||| La vidéo a été interrompue ||| El vídeo se ha interrumpido
-Chiudi e riprova, tenendo aperta la pagina. ||| Close and try again, keeping the page open. ||| Ferme et réessaie en gardant la page ouverte. ||| Cierra e inténtalo de nuevo, con la página abierta.
+Chiudi e riprova, tenendo aperta la pagina. ||| Close and try again, keeping the page open. ||| Fermez et réessayez en gardant la page ouverte. ||| Cierra e inténtalo de nuevo, con la página abierta.
 Questo browser non riesce a creare il video: prova con il link. ||| This browser cannot make the video: try the link. ||| Ce navigateur ne peut pas créer la vidéo : essaie avec le lien. ||| Este navegador no puede crear el vídeo: prueba con el enlace.
 Non riesco a creare il video. ||| The video could not be created. ||| Impossible de créer la vidéo. ||| No se puede crear el vídeo.

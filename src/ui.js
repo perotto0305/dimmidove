@@ -91,13 +91,15 @@
     if (document.body.classList.contains("wiz")) setTimeout(wizRender);
     const box = $("trips");
     box.innerHTML = "";
+    document.body.classList.toggle("picking", state.picking >= 0);
+    $("banner").style.display = state.picking >= 0 ? "flex" : "none";
     state.trips.forEach((t, i) => {
       const div = document.createElement("div");
       div.className = "trip" + (state.picking === i ? " picking" : "");
       const sport = typeof t.place === "object" && t.place.sport;
       const custom = typeof t.place === "object" && !sport;
       const opts = `<optgroup label="${L("Sport: il centro più comodo per ogni zona", "Sport: the most convenient centre for each zone")}">` +
-        Object.keys(SPORT_LABELS).map((k) => `<option value="sport:${k}"${sport === k ? " selected" : ""}>${esc(sportLabel(k))} (${C.sports.filter((f) => f.c === k).length} ${L("centri", "centres")})</option>`).join("") +
+        Object.keys(SPORT_LABELS).filter((k) => k === sport || C.sports.some((f) => f.c === k)).map((k) => `<option value="sport:${k}"${sport === k ? " selected" : ""}>${esc(sportLabel(k))} (${C.sports.filter((f) => f.c === k).length} ${L("centri", "centres")})</option>`).join("") +
         `</optgroup><optgroup label="${L("Luoghi", "Places")}">` +
         placeNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(placeLabel(n))}</option>`).join("") +
         `<option value="__map"${custom ? " selected" : ""}>${L("Punto sulla mappa", "Point on the map")}${custom ? ` (${t.place.lat.toFixed(4)}, ${t.place.lon.toFixed(4)})` : ""}</option></optgroup>` +
@@ -131,12 +133,23 @@
     });
   }
   function startPick(i) {
-    state.picking = i;
+    // dal percorso guidato si passa alla mappa e poi si torna allo stesso passo
+    if (document.body.classList.contains("wiz")) { wizPick = true; document.body.classList.remove("wiz"); }
+    state.picking = i; state.route = null; state.selected = null; renderRouteInfo(); renderSheet();
     renderTrips();
-    $("banner").textContent = L("Tocca la mappa per posizionare {p}", "Tap the map to place {p}", { p: "“" + labelOf(state.trips[i]) + "”" });
-    $("banner").style.display = "block";
+    $("pickX").setAttribute("aria-label", L("Chiudi"));
+    $("banner").firstElementChild.textContent = L("Tocca la mappa per posizionare {p}", "Tap the map to place {p}", { p: "“" + labelOf(state.trips[i]) + "”" });
     if (!matchMedia("(min-width:1100px)").matches) show("v-map");
+    window.scrollTo(0, 0);
   }
+  let wizPick = false;
+  function endPick() {
+    const i = state.picking; state.picking = -1;
+    if (wizPick) { wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); }
+    renderTrips(); update();
+    const el = document.body.classList.contains("wiz") && $("trips").children[i]; if (el) el.scrollIntoView({ block: "center" });
+  }
+  $("pickX").onclick = endPick;
   $("addTrip").onclick = () => {
     state.trips.push({ label: "", place: C.defaultPlace, perMonth: 4 });
     renderTrips(); update();
@@ -504,24 +517,48 @@
       ctx.fillStyle = "#fff"; ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center"; ctx.fillText(String(i + 1), p[0], p[1] + 1);
     });
     // nomi dei luoghi (sopra a tutto)
-    state.trips.forEach((t) => {
-      const pl = typeof t.place === "string" ? C.places[t.place] : t.place;
-      if (!pl || pl.hub) return;
-      const raw = proj(pl.lat, pl.lon), p = edgeClamp(raw), out = p[0] !== raw[0] || p[1] !== raw[1];
-      if (out && act) return;
-      ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = p[0] < 60 ? "left" : p[0] > W - 60 ? "right" : "center";
+    placeTags().forEach((g) => {
+      ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center";
       ctx.lineWidth = 4; ctx.strokeStyle = dark ? "#1b1612" : "#fffaf1"; ctx.lineJoin = "round";
-      const lab = out ? labelOf(t) + " " + arrow(raw) : labelOf(t), ly = p[1] < 50 ? p[1] + 16 : p[1] - 38;
-      const lx = ctx.textAlign === "left" ? p[0] - 8 : ctx.textAlign === "right" ? p[0] + 8 : p[0];
-      ctx.strokeText(lab, lx, ly); ctx.fillStyle = ACC(); ctx.fillText(lab, lx, ly);
+      ctx.strokeText(g.lab, g.x, g.y); ctx.fillStyle = ACC(); ctx.fillText(g.lab, g.x, g.y);
     });
     attribution();
+  }
+
+  // nomi dei luoghi: uno solo per punto, accorciati se lunghi, senza coprirsi né uscire dalla mappa
+  const cutText = (s, w) => { if (ctx.measureText(s).width <= w) return s; while (s.length > 3 && ctx.measureText(s + "…").width > w) s = s.slice(0, -1); return s.trimEnd() + "…"; };
+  const hits = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+  function placeTags() {
+    if (routeData()) return [];
+    const act = AREAS && state.area != null, fs = W < 500 ? 12 : 13, by = new Map();
+    state.trips.forEach((t) => {
+      const pl = typeof t.place === "string" ? C.places[t.place] : t.place; if (!pl || pl.hub) return;
+      const raw = proj(pl.lat, pl.lon), p = edgeClamp(raw), out = p[0] !== raw[0] || p[1] !== raw[1]; if (out && act) return;
+      const k = Math.round(p[0] / 6) + ":" + Math.round(p[1] / 6), g = by.get(k) || { p: p, names: [], arr: out ? " " + arrow(raw) : "" };
+      if (!g.names.includes(labelOf(t))) g.names.push(labelOf(t)); by.set(k, g);
+    });
+    const list = [...by.values()], boxes = list.map((g) => [g.p[0] - 11, g.p[1] - 30, 22, 32]), right = W - (mapFull() ? 62 : 6);
+    // i nomi non coprono i numeri della classifica
+    (AREAS ? (act ? [] : AREAS.ok.slice(0, 5).map((g) => g.a)) : state.result.top.map((x) => x.nil)).forEach((n) => { const p = proj(n.lat, n.lon); boxes.push([p[0] - 12, p[1] - 12, 24, 24]); });
+    ctx.save(); ctx.font = `800 ${fs}px Overpass, system-ui`;
+    list.forEach((g) => {
+      g.lab = cutText(g.names.join(" · "), Math.min(170, W * 0.42)) + g.arr;
+      const w = ctx.measureText(g.lab).width, h = fs * 1.4;
+      const at = [[0, -38], [0, 13], [w / 2 + 15, -16], [-w / 2 - 15, -16], [0, -54], [0, 29]].map((d) => {
+        const x = Math.max(w / 2 + 6, Math.min(Math.max(right - w / 2, w / 2 + 6), g.p[0] + d[0])), y = Math.max(h, Math.min(H - h, g.p[1] + d[1]));
+        return { x: x, y: y, box: [x - w / 2 - 2, y - h / 2, w + 4, h] };
+      });
+      const c = at.find((q) => !boxes.some((b) => hits(q.box, b))) || at[0];
+      g.x = c.x; g.y = c.y; g.box = c.box; boxes.push(c.box);
+    });
+    ctx.restore();
+    return list;
   }
 
   // numeri e nomi delle aree; dentro un'area aperta, quelli delle sue zone
   function drawAreaLabels(act, fs) {
     const boxes = [], RADIUS = W < 500 ? 11 : 12, B = `800 ${fs}px Overpass, system-ui`, R = `600 ${fs - 1}px Overpass, system-ui`;
-    state.trips.forEach((t) => { const pl = typeof t.place === "string" ? C.places[t.place] : t.place; if (!pl || pl.hub) return; const p = edgeClamp(proj(pl.lat, pl.lon)); ctx.font = B; const w = ctx.measureText(labelOf(t)).width; boxes.push([p[0] - 11, p[1] - 30, 22, 32], [p[0] - w / 2, p[1] - 47, w, 18]); });
+    placeTags().forEach((g) => boxes.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
     const disc = (p, n) => {
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.arc(p[0], p[1], RADIUS, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.restore();
       ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = B; ctx.textAlign = "center"; ctx.fillText(String(n), p[0], p[1] + 1);
@@ -589,8 +626,7 @@
     if (state.picking >= 0) {
       const p = unproj(xy[0], xy[1]), t = state.trips[state.picking];
       t.place = { name: t.label || "Punto sulla mappa", lat: p.lat, lon: p.lon, egressMin: 5 };
-      state.picking = -1; $("banner").style.display = "none";
-      renderTrips(); update();
+      endPick();
       return;
     }
     const n = nilAt(xy[0], xy[1]);
@@ -677,10 +713,18 @@
     const { x, t } = d, MSt = C.metro.stations, LC = C.metro.colors || { "1": "#e2231a", "2": "#00a650", "3": "#fcbe00", "4": "#0072bc", "5": "#9b8ac4" };
     const o = proj(x.nil.lat, x.nil.lon), de = proj(t.dest.lat, t.dest.lon);
     const dash = (a, b, col, w, pat) => { ctx.save(); ctx.setLineDash(pat); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore(); };
-    const tag = (p, text, col) => {
+    const tags = [], tag = (p, text, col, must) => tags.push({ p: p, text: text, col: col || "#2c2218", must: must });
+    const drawTags = () => {
+      const right = W - (mapFull() ? 62 : 4), boxes = [];
       ctx.save(); ctx.font = "700 12px Overpass, system-ui"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-      const w = ctx.measureText(text).width + 12, bx = Math.min(W - w - 4, Math.max(4, p[0] + 8)), by = Math.min(H - 20, Math.max(4, p[1] - 11));
-      roundRect(bx, by, w, 20, 10); ctx.fillStyle = col || "#2c2218"; ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(text, bx + 6, by + 10.5); ctx.restore();
+      tags.sort((a, b) => (b.must ? 1 : 0) - (a.must ? 1 : 0)).forEach((g) => {
+        const s = cutText(g.text, Math.min(180, W * 0.5)), w = ctx.measureText(s).width + 12;
+        const at = [[10, -10], [-w - 10, -10], [-w / 2, -32], [-w / 2, 12], [10, 12], [10, -32]].map((d) => [Math.max(4, Math.min(right - w, g.p[0] + d[0])), Math.max(4, Math.min(H - 24, g.p[1] + d[1])), w, 20]);
+        const own = (q) => g.p[0] > q[0] - 5 && g.p[0] < q[0] + w + 5 && g.p[1] > q[1] - 5 && g.p[1] < q[1] + 25; // non coprire il proprio punto
+        const q = at.find((c) => !own(c) && !boxes.some((b) => hits(c, b))) || (g.must && at[0]); if (!q) return;
+        boxes.push(q); roundRect(q[0], q[1], w, 20, 10); ctx.fillStyle = g.col; ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(s, q[0] + 6, q[1] + 10.5);
+      });
+      ctx.restore();
     };
     const dot = (p, col) => { ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = col; ctx.stroke(); };
     const metro = t.route && metroPath(t.route.fi, t.route.ti);
@@ -709,7 +753,8 @@
     dot(o, ACC());
     ctx.beginPath(); ctx.arc(de[0], de[1], 8, 0, 7); ctx.fillStyle = "#2c2218"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
     ctx.beginPath(); ctx.arc(de[0], de[1], 3, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
-    tag(o, x.nil.name.split(" - ")[0], ACC()); tag(de, t.label, "#2c2218");
+    tag(o, x.nil.name.split(" - ")[0], ACC(), true); tag(de, labelOf(t), "#2c2218", true);
+    drawTags();
   }
   function routeText() {
     const d = routeData(); if (!d) return "";
@@ -717,7 +762,7 @@
     const head = `${esc(x.nil.name)} → <b>${esc(t.label)}</b> · ${t.oneWayMin} min`;
     const metro = t.route && /^metro/.test(t.mode) && metroPath(t.route.fi, t.route.ti);
     if (!metro) return head + ` · ${esc(modeShort(t.mode))}`;
-    const steps = metro.map((sg, i) => `<span class="rl" style="background:${(C.metro.colors || {})[sg.ln] || "#2c2218"};color:${inkFor((C.metro.colors || {})[sg.ln])}">${esc(lineName(sg.ln))}</span> ${esc(MSt[sg.st[0]].n)} → ${esc(MSt[sg.st[sg.st.length - 1]].n)} <span class="small">(${sg.st.length === 2 ? L("1 fermata") : L("{n} fermate", undefined, { n: sg.st.length - 1 })})</span>`);
+    const steps = metro.map((sg, i) => `<span class="rl" style="background:${lineCol(sg.ln)};color:${inkFor(lineCol(sg.ln))}">${esc(lineName(sg.ln))}</span> ${esc(MSt[sg.st[0]].n)} → ${esc(MSt[sg.st[sg.st.length - 1]].n)} <span class="small">(${sg.st.length === 2 ? L("1 fermata") : L("{n} fermate", undefined, { n: sg.st.length - 1 })})</span>`);
     return head + `<br>${L("A piedi fino a {s}", undefined, { s: esc(MSt[t.route.fi].n) })} → ` + steps.join(` → ${L("cambio")} → `) + ` → ${L("a piedi fino a destinazione")}`;
   }
   function renderRouteInfo() {
@@ -1400,10 +1445,13 @@
     const card = wizCards()[k]; if (!card) return;
     const ph = document.createComment("psheet"); card.before(ph);
     const ov = document.createElement("div"); ov.id = "psheet";
-    ov.innerHTML = `<div class="pin"><span class="grab"></span><div class="phd" data-noi18n><b>${esc(card.querySelector("h2").textContent)}</b><button type="button" id="psDone">${L("Fatto")}</button></div></div>`;
+    ov.innerHTML = `<div class="pin"><span class="grab"></span><div class="phd" data-noi18n><b>${esc(card.querySelector("h2").textContent)}</b><button type="button" class="pi" aria-label="Info">i</button><button type="button" id="psDone">${L("Fatto")}</button></div></div>`;
     ov.querySelector(".pin").appendChild(card);
     document.body.appendChild(ov);
     psh = { card: card, ph: ph, ov: ov };
+    const help = card.querySelector("details.help"), pi = ov.querySelector(".pi");
+    help.open = false; pi.innerHTML = help.querySelector("summary").innerHTML;
+    pi.onclick = () => { help.open = !help.open; pi.classList.toggle("on", help.open); if (help.open) ov.querySelector(".pin").scrollTop = 0; };
     ov.addEventListener("click", (e) => { if (e.target === ov || e.target.id === "psDone") closePsheet(); });
     if (add) { $("addTrip").click(); setTimeout(() => { const ins = card.querySelectorAll('#trips input[data-k="label"]'); if (ins.length) ins[ins.length - 1].scrollIntoView({ block: "center" }); }, 50); }
   }
@@ -1479,7 +1527,6 @@
     if (C.bikeDefault) $("m_bike").checked = true;
     cityDefaults();
     state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.picking = -1; state.selected = null; state.area = null; hover = null;
-    $("banner").style.display = "none";
     applySnapshot(saved);
     renderTrips(); update();
   }
@@ -1581,23 +1628,28 @@
       const QL = { work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends") };
       q.querySelectorAll("[data-q]").forEach((b) => { b.textContent = "+ " + QL[b.dataset.q]; b.hidden = b.dataset.q === "sport" && !quickSport(); });
     }
-    wizCards().forEach((c, i) => {
-      c.classList.toggle("wizcur", i === wizStep);
-      let n = c.querySelector(".wiznav");
-      if (!n) {
-        n = document.createElement("div"); n.className = "wiznav"; n.setAttribute("data-noi18n", "");
-        n.innerHTML = `<p class="wn-hint"></p><button type="button" class="wn-go" data-w="next"></button>`;
-        c.appendChild(n);
-        n.addEventListener("click", (e) => { const b = e.target.closest("[data-w]"); if (b && !b.disabled) wizAct(b.dataset.w); });
-      }
-      const block = i === 1 && !wizHasPlace();
-      const go = n.querySelector(".wn-go");
-      go.textContent = i === 2 ? L("Trova la mia zona") : L("Avanti");
-      go.disabled = block;
-      const h = n.querySelector(".wn-hint");
-      h.textContent = block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
-      h.style.display = block ? "block" : "none";
-    });
+    wizCards().forEach((c, i) => c.classList.toggle("wizcur", i === wizStep));
+    const n = wizNav(), block = wizStep === 1 && !wizHasPlace(), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
+    go.textContent = wizStep === 2 ? L("Trova la mia zona") : L("Avanti");
+    go.disabled = block;
+    hint.textContent = block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
+    hint.style.display = block ? "block" : "none";
+    wizFit();
+  }
+  function wizNav() {
+    let n = document.querySelector(".wiznav"); if (n) return n;
+    n = document.createElement("div"); n.className = "wiznav"; n.setAttribute("data-noi18n", "");
+    n.innerHTML = `<p class="wn-hint"></p><button type="button" class="wn-go" data-w="next"></button>`;
+    document.body.appendChild(n);
+    n.addEventListener("click", (e) => { const b = e.target.closest("[data-w]"); if (b && !b.disabled) wizAct(b.dataset.w); });
+    const ro = new ResizeObserver(wizFit); ro.observe(n); ro.observe(wizTop());
+    return n;
+  }
+  // il riquadro parte sempre sotto la testata e finisce sopra il pulsante, qualunque sia la lunghezza dei testi
+  function wizFit() {
+    if (!document.body.classList.contains("wiz")) return;
+    const s = document.documentElement.style;
+    s.setProperty("--wt", wizTop().offsetHeight + "px"); s.setProperty("--wn", document.querySelector(".wiznav").offsetHeight + "px");
   }
   document.querySelectorAll(".wquick [data-q]").forEach((b) => b.addEventListener("click", () => {
     const k = b.dataset.q;
@@ -1610,7 +1662,7 @@
   // sport della scorciatoia: il primo che ha centri in questa città (palestra, poi tennis…); null se la città non ne ha
   function quickSport() { return ["palestra", "tennis", "calcio", "nuoto", "padel"].find((k) => C.sports.some((f) => f.c === k)) || null; }
   function startWizard() {
-    wizStep = 0; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
+    wizStep = 0; wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
     window.scrollTo(0, 0);
   }
 
