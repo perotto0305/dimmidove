@@ -1,0 +1,90 @@
+# Aree di Londra: nomi (separati da /) | parte | riferimento IT | EN | FR | ES | id degli MSOA (vedi src/london_data.js)
+Soho/Mayfair/Covent Garden|centro|teatri, negozi e uffici del West End|West End theatres, shops and offices|théâtres, boutiques et bureaux du West End|teatros, tiendas y oficinas del West End|541 546
+Westminster/Pimlico|centro|tra il Parlamento e Victoria|between Parliament and Victoria|entre le Parlement et Victoria|entre el Parlamento y Victoria|548-552
+Bloomsbury/Holborn|centro|British Museum e università|British Museum and universities|British Museum et universités|Museo Británico y universidades|78-80
+King's Cross/Euston|centro|le grandi stazioni a nord del centro|the big stations north of the centre|les grandes gares au nord du centre|las grandes estaciones al norte del centro|76 77 81
+City/Barbican|centro|il quartiere delle banche|the banking district|le quartier des banques|el barrio de los bancos|82
+Clerkenwell/Old Street|centro|tra la City e Islington|between the City and Islington|entre la City et Islington|entre la City e Islington|251 252
+Marylebone|centro|tra Oxford Street e Regent's Park|between Oxford Street and Regent's Park|entre Oxford Street et Regent's Park|entre Oxford Street y Regent's Park|536 537 539 540
+Paddington/Bayswater|centro|a nord di Hyde Park|north of Hyde Park|au nord de Hyde Park|al norte de Hyde Park|538 542-545
+South Bank/London Bridge|centro|la riva sud, di fronte alla City|the south bank, facing the City|la rive sud, face à la City|la orilla sur, frente a la City|308 405 407 436
+Chelsea/Knightsbridge|ovest|a sud di Hyde Park, tra Harrods e il fiume|south of Hyde Park, between Harrods and the river|au sud de Hyde Park, entre Harrods et le fleuve|al sur de Hyde Park, entre Harrods y el río|264 266 270-273 547
+Kensington/Earl's Court|ovest|i grandi musei e Holland Park|the big museums and Holland Park|les grands musées et Holland Park|los grandes museos y Holland Park|261-263 265 267-269
+Notting Hill|ovest|Portobello Road e dintorni|around Portobello Road|autour de Portobello Road|alrededor de Portobello Road|253-260
+Maida Vale/St John's Wood|nord-ovest|tra Regent's Park e i canali di Little Venice|between Regent's Park and the Little Venice canals|entre Regent's Park et les canaux de Little Venice|entre Regent's Park y los canales de Little Venice|529-535
+Camden Town/Primrose Hill|nord|mercati e locali, accanto a Regent's Park|markets and nightlife, next to Regent's Park|marchés et bars, à côté de Regent's Park|mercados y bares, junto a Regent's Park|66 72 73 75
+Kentish Town/Tufnell Park|nord|tra Camden e Highgate|between Camden and Highgate|entre Camden et Highgate|entre Camden y Highgate|57 60 61 63 69 237 239
+Hampstead|nord-ovest|accanto al grande parco di Hampstead Heath|next to the large park of Hampstead Heath|à côté du grand parc de Hampstead Heath|junto al gran parque de Hampstead Heath|56 58 62 65 68 70 71
+Kilburn/West Hampstead|nord-ovest|a ovest di Hampstead|west of Hampstead|à l'ouest de Hampstead|al oeste de Hampstead|35 40 44 46 59 64 67 74
+Harlesden/Kensal Green|nord-ovest|tra Notting Hill e Wembley|between Notting Hill and Wembley|entre Notting Hill et Wembley|entre Notting Hill y Wembley|36 37 39 42 43 45
+Cricklewood/Willesden|nord-ovest|tra Kilburn e Wembley|between Kilburn and Wembley|entre Kilburn et Wembley|entre Kilburn y Wembley|19 27 29-31 34
+Wembley|nord-ovest|attorno allo stadio|around the stadium|autour du stade|alrededor del estadio|23-26 28 32 33 38 41 47 48
+Golders Green|nord-ovest|a nord di Hampstead|north of Hampstead|au nord de Hampstead|al norte de Hampstead|12 14 16-18 20
+Hendon/Colindale|nord-ovest|sulla Northern line, oltre Golders Green|on the Northern line, past Golders Green|sur la Northern line, après Golders Green|en la Northern line, pasado Golders Green|6 10 11 13 15 21 22
+Finchley|nord|a nord di Highgate|north of Highgate|au nord de Highgate|al norte de Highgate|1-5 7-9
+Highgate/Archway|nord|a est di Hampstead Heath|east of Hampstead Heath|à l'est de Hampstead Heath|al este de Hampstead Heath|55 216 221 230 231 233
+Muswell Hill|nord|Alexandra Palace e il suo parco|Alexandra Palace and its park|Alexandra Palace et son parc|Alexandra Palace y su parque|195 200 203 207
+Crouch End/Hornsey|nord|tra Finsbury Park e Alexandra Palace|between Finsbury Park and Alexandra Palace|entre Finsbury Park et Alexandra Palace|entre Finsbury Park y Alexandra Palace|206 208 214 219 220
+Finsbury Park/Harringay|nord|a nord di Islington|north of Islington|au nord d'Islington|al norte de Islington|134 138 209 213 217 218 222 232 234
+Wood Green|nord|accanto ad Alexandra Palace|next to Alexandra Palace|à côté d'Alexandra Palace|junto a Alexandra Palace|188 190 193 194 196 202
+Palmers Green/Arnos Grove|nord|a nord di Wood Green|north of Wood Green|au nord de Wood Green|al norte de Wood Green|110 111 113 115 116
+Holloway|nord|tra Camden e Finsbury Park|between Camden and Finsbury Park|entre Camden et Finsbury Park|entre Camden y Finsbury Park|236 240 244
+Highbury|nord|attorno allo stadio dell'Arsenal|around Arsenal's stadium|autour du stade d'Arsenal|alrededor del estadio del Arsenal|235 238 241-243
+Islington/Angel|nord|ristoranti e teatri di Upper Street|restaurants and theatres on Upper Street|restaurants et théâtres d'Upper Street|restaurantes y teatros de Upper Street|245-250
+Tottenham|nord-est|attorno allo stadio degli Spurs|around the Spurs stadium|autour du stade des Spurs|alrededor del estadio de los Spurs|189 191 192 197-199 201 204 205 210-212 215 223
+Edmonton|nord-est|a nord di Tottenham|north of Tottenham|au nord de Tottenham|al norte de Tottenham|112 114 117
+Stoke Newington|nord-est|tra Highbury e Clapton|between Highbury and Clapton|entre Highbury et Clapton|entre Highbury y Clapton|133 135-137 139 140 143 145
+Hackney|est|London Fields, Homerton e Clapton|London Fields, Homerton and Clapton|London Fields, Homerton et Clapton|London Fields, Homerton y Clapton|141 142 144 146-148 150 152 153 157 158
+Dalston/Haggerston|est|tra Shoreditch e Stoke Newington|between Shoreditch and Stoke Newington|entre Shoreditch et Stoke Newington|entre Shoreditch y Stoke Newington|151 154 155 159 160
+Shoreditch/Hoxton|est|locali e startup, accanto alla City|bars and startups, next to the City|bars et start-up, à côté de la City|bares y startups, junto a la City|156 161 162 443 446
+Walthamstow|nord-est|in fondo alla Victoria line|at the end of the Victoria line|au bout de la Victoria line|al final de la Victoria line|472-480
+Leyton|nord-est|tra Stratford e Walthamstow|between Stratford and Walthamstow|entre Stratford et Walthamstow|entre Stratford y Walthamstow|482 484 485 487 488
+Leytonstone|nord-est|a nord-est di Stratford|north-east of Stratford|au nord-est de Stratford|al noreste de Stratford|481 483 486 489 490
+Bethnal Green|est|tra Shoreditch e Victoria Park|between Shoreditch and Victoria Park|entre Shoreditch et Victoria Park|entre Shoreditch y Victoria Park|439 442 444 448 450
+Whitechapel/Spitalfields|est|Brick Lane, accanto alla City|Brick Lane, next to the City|Brick Lane, à côté de la City|Brick Lane, junto a la City|452 454 458 459
+Wapping/Stepney/Limehouse|est|tra la City e Canary Wharf|between the City and Canary Wharf|entre la City et Canary Wharf|entre la City y Canary Wharf|453 456 460 462-464
+Bow/Mile End|est|tra Bethnal Green e Stratford|between Bethnal Green and Stratford|entre Bethnal Green et Stratford|entre Bethnal Green y Stratford|438 440 441 445 447 449 451
+Canary Wharf/Isle of Dogs|est|i grattacieli degli uffici|the office skyscrapers|les gratte-ciel de bureaux|los rascacielos de oficinas|465-468 471
+Poplar|est|subito a nord di Canary Wharf|just north of Canary Wharf|juste au nord de Canary Wharf|justo al norte de Canary Wharf|455 457 461 469 470
+Stratford/Hackney Wick|est|il parco olimpico|the Olympic park|le parc olympique|el parque olímpico|149 368 370 376 391-393
+Forest Gate|est|a est di Stratford|east of Stratford|à l'est de Stratford|al este de Stratford|364-367 396
+Plaistow/West Ham|est|a sud-est di Stratford|south-east of Stratford|au sud-est de Stratford|al sureste de Stratford|372 377 378 381 383
+East Ham/Upton Park|est|a est di West Ham|east of West Ham|à l'est de West Ham|al este de West Ham|369 371 373-375 379 380 384
+Canning Town/Royal Docks|est|accanto al London City Airport|next to London City Airport|à côté du London City Airport|junto al London City Airport|382 385-390 394 395
+Bermondsey|sud-est|tra London Bridge e Canada Water|between London Bridge and Canada Water|entre London Bridge et Canada Water|entre London Bridge y Canada Water|406 411 412 414 437
+Canada Water/Rotherhithe|sud-est|nell'ansa del fiume, di fronte a Canary Wharf|in the bend of the river, facing Canary Wharf|dans la boucle du fleuve, face à Canary Wharf|en el meandro del río, frente a Canary Wharf|404 408 409
+Greenwich|sud-est|il meridiano, il parco e la O2|the meridian, the park and The O2|le méridien, le parc et l'O2|el meridiano, el parque y el O2|121 127-131
+New Cross/Deptford|sud-est|tra Greenwich e Peckham|between Greenwich and Peckham|entre Greenwich et Peckham|entre Greenwich y Peckham|309-313 341
+Charlton/Woolwich|sud-est|a est di Greenwich|east of Greenwich|à l'est de Greenwich|al este de Greenwich|118-120 122 132
+Blackheath/Kidbrooke|sud-est|a sud-est del parco di Greenwich|south-east of Greenwich Park|au sud-est du parc de Greenwich|al sureste del parque de Greenwich|123-126 314 316
+Lewisham|sud-est|a sud di Greenwich|south of Greenwich|au sud de Greenwich|al sur de Greenwich|319 322 323 342 343
+Brockley|sud-est|tra New Cross e Forest Hill|between New Cross and Forest Hill|entre New Cross et Forest Hill|entre New Cross y Forest Hill|315 317 318 320 321 325
+Catford/Downham|sud-est|a sud di Lewisham|south of Lewisham|au sud de Lewisham|al sur de Lewisham|324 326 328 329 331 332 335 336 338 340
+Forest Hill/Sydenham|sud-est|tra Dulwich e Catford|between Dulwich and Catford|entre Dulwich et Catford|entre Dulwich y Catford|327 330 333 334 337 339
+Crystal Palace/Penge|sud-est|attorno al Crystal Palace Park|around Crystal Palace Park|autour de Crystal Palace Park|alrededor de Crystal Palace Park|49-54 83 84 305
+Peckham|sud-est|tra Camberwell e New Cross|between Camberwell and New Cross|entre Camberwell et New Cross|entre Camberwell y New Cross|419 420 423 424 426 427 429 430
+Camberwell|sud-est|tra Elephant & Castle e Peckham|between Elephant & Castle and Peckham|entre Elephant & Castle et Peckham|entre Elephant & Castle y Peckham|421 422 425
+Elephant & Castle/Walworth|sud-est|a sud di London Bridge|south of London Bridge|au sud de London Bridge|al sur de London Bridge|410 413 415-418 435
+Kennington/Vauxhall|sud|di fronte a Westminster, oltre il fiume|across the river from Westminster|face à Westminster, de l'autre côté du fleuve|frente a Westminster, al otro lado del río|274-277
+Stockwell|sud|tra Vauxhall e Brixton|between Vauxhall and Brixton|entre Vauxhall et Brixton|entre Vauxhall y Brixton|278-280 282
+Brixton|sud|in fondo alla Victoria line, mercato e concerti|at the end of the Victoria line, market and live music|au bout de la Victoria line, marché et concerts|al final de la Victoria line, mercado y conciertos|281 283 287 288 290 292 293
+Clapham|sud|attorno al parco di Clapham Common|around the Clapham Common park|autour du parc de Clapham Common|alrededor del parque de Clapham Common|284 285 289 291 295 498
+Dulwich/Herne Hill|sud|tra Brixton e Forest Hill|between Brixton and Forest Hill|entre Brixton et Forest Hill|entre Brixton y Forest Hill|286 428 431-434
+Tulse Hill/West Norwood|sud|a sud di Brixton|south of Brixton|au sud de Brixton|al sur de Brixton|296 297 300 302 303
+Streatham|sud|tra Brixton e Croydon|between Brixton and Croydon|entre Brixton et Croydon|entre Brixton y Croydon|294 298 299 301 304 306 307
+South Norwood/Thornton Heath|sud|subito a nord di Croydon|just north of Croydon|juste au nord de Croydon|justo al norte de Croydon|85-93
+Balham|sud|tra Clapham e Tooting|between Clapham and Tooting|entre Clapham et Tooting|entre Clapham y Tooting|506 510 515
+Tooting|sud|a sud di Balham|south of Balham|au sud de Balham|al sur de Balham|516 518-526
+Mitcham/Colliers Wood|sud|a sud di Tooting|south of Tooting|au sud de Tooting|al sur de Tooting|348 350 351 355-357 359-363
+Battersea|sud-ovest|la vecchia centrale elettrica e il parco sul fiume|the old power station and the riverside park|l'ancienne centrale électrique et le parc au bord du fleuve|la antigua central eléctrica y el parque junto al río|491-494 496 497 501 527 528
+Wandsworth/Earlsfield|sud-ovest|tra Battersea e Wimbledon|between Battersea and Wimbledon|entre Battersea et Wimbledon|entre Battersea y Wimbledon|504 507-509 511 513 514 517
+Putney/Roehampton|sud-ovest|sul fiume, di fronte a Fulham|on the river, facing Fulham|au bord du fleuve, face à Fulham|junto al río, frente a Fulham|495 499 500 502 503 505 512
+Wimbledon|sud-ovest|il tennis e un grande parco|the tennis and a large park|le tennis et un grand parc|el tenis y un gran parque|344-347 349 352-354 358
+Fulham|ovest|tra Chelsea e Putney|between Chelsea and Putney|entre Chelsea et Putney|entre Chelsea y Putney|177-179 181-187
+Hammersmith|ovest|sul fiume, a ovest di Kensington|on the river, west of Kensington|au bord du fleuve, à l'ouest de Kensington|junto al río, al oeste de Kensington|170-176 180
+Shepherd's Bush/White City|ovest|il centro commerciale Westfield|the Westfield shopping centre|le centre commercial Westfield|el centro comercial Westfield|163-169
+Acton|ovest|tra Shepherd's Bush ed Ealing|between Shepherd's Bush and Ealing|entre Shepherd's Bush et Ealing|entre Shepherd's Bush y Ealing|96 98-100 104
+Ealing|ovest|verso Heathrow, oltre Acton|towards Heathrow, past Acton|vers Heathrow, après Acton|hacia Heathrow, pasado Acton|94 95 97 101-103 106 108 109
+Chiswick|ovest|sul fiume, oltre Hammersmith|on the river, past Hammersmith|au bord du fleuve, après Hammersmith|junto al río, pasado Hammersmith|105 107 224-227
+Kew/Brentford|ovest|i giardini botanici di Kew|Kew's botanic gardens|les jardins botaniques de Kew|los jardines botánicos de Kew|228 229 398
+Richmond/Barnes|sud-ovest|il fiume e Richmond Park|the river and Richmond Park|le fleuve et Richmond Park|el río y Richmond Park|397 399-403

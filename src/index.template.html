@@ -356,6 +356,12 @@ button.li:active,button.trow:active,button.prow:active{transform:none;background
   #zdet .zwrap{max-width:560px;margin:0 auto;background:var(--bg);border-radius:24px;overflow:hidden}
   #zdet .zband{padding-top:16px}
 }
+/* aree (città con molte zone) */
+.loc{display:flex;gap:14px;align-items:center;margin:12px 0 2px;padding:10px 12px;border-radius:16px;background:var(--bg)}.loc svg{flex:none;width:104px;height:70px}.loc b{display:block;font-size:15px;line-height:1.25}.loc span{display:block;font-size:13.5px;color:var(--mut);line-height:1.35;margin-top:3px}
+.price .da{font-size:18px;font-weight:700;color:var(--mut);letter-spacing:0}.chips label[hidden]{display:none}.li .pr .da,.peek .pr .da,.pchip .da{font-size:12.5px;font-weight:600;color:var(--mut)}
+.inh{font-size:13px;font-weight:800;color:var(--mut);margin:16px 0 0}.inl{margin:6px -18px -4px}.inl .li{padding-left:18px;padding-right:18px;min-height:52px}.inl .li:last-child{border-bottom:0}
+.inarea{margin:0;font-weight:700}.msres small{display:block;font-size:12.5px;color:var(--mut);font-weight:400}.msres p{margin:0;padding:12px 14px;font-size:14px;color:var(--mut)}
+@media(max-width:1099px){body[data-view=v-map] .msheet .inl{margin:4px -16px 0}}
 /* compromessi */
 .tsh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.tsh small{font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--mut);opacity:.85}
 .t-budget{--tc:#2f6f5e}.t-time{--tc:#3f6fa8}.t-closer{--tc:#b0612b}.t-vot{--tc:#7a4fa0}.t-lower{--tc:#5d6b3a}
@@ -521,7 +527,9 @@ nav.tabs button.on{color:light-dark(var(--bar),#fbf0de);font-weight:700}
       <label for="ad_text">Incolla il testo dell'annuncio (facoltativo)</label>
       <textarea id="ad_text" rows="3" placeholder="Es. Bilocale in zona Navigli, 55 m², 1.200 €/mese…"></textarea>
       <p style="margin:6px 0 10px"><button id="ad_read">Compila dal testo</button> <span class="small" id="adRead"></span></p>
-      <label for="ad_zone">Quartiere</label>
+      <div id="adAreaBox" hidden><label for="ad_area">Quartiere</label>
+      <select id="ad_area"></select></div>
+      <label for="ad_zone" id="adZoneLab">Quartiere</label>
       <select id="ad_zone"></select>
       <div class="row">
         <div><label for="ad_rent">Affitto <span class="cur">€</span>/mese</label><input type="number" id="ad_rent" step="50" inputmode="numeric" placeholder="1200"></div>
@@ -574,6 +582,9 @@ nav.tabs button.on{color:light-dark(var(--bar),#fbf0de);font-weight:700}
 </script>
 <script>
 /*__LONDON__*/
+</script>
+<script>
+/*__LONDONAREAS__*/
 </script>
 <script>
 /*__OSM__*/

@@ -363,3 +363,26 @@ Poco ||| Not much ||| Peu ||| Poco
 zona ||| area ||| zone ||| zona
 zone ||| areas ||| zones ||| zonas
 a tragitto ||| per trip ||| par trajet ||| por trayecto
+# --- aree (città con molte zone, es. Londra)
+La tua area migliore ||| Your best area ||| Votre meilleur secteur ||| Tu mejor área
+1ª di {n} aree nel budget ||| #1 of {n} areas within budget ||| 1er sur {n} secteurs dans le budget ||| 1.ª de {n} áreas dentro del presupuesto
+da ||| from ||| dès ||| desde
+Le zone migliori qui dentro ||| Best spots inside it ||| Les meilleures zones à l'intérieur ||| Las mejores zonas dentro
+Le altre aree ||| Other areas ||| Les autres secteurs ||| Otras áreas
+{n} aree su {m} hanno zone nel budget. ||| {n} of {m} areas have spots within budget. ||| {n} secteurs sur {m} ont des zones dans le budget. ||| {n} de {m} áreas tienen zonas dentro del presupuesto.
+{m} min dal centro ||| {m} min from the centre ||| {m} min du centre ||| {m} min del centro
+In {a} ||| In {a} ||| Secteur : {a} ||| En {a}
+Sblocchi zone a {z} ||| You unlock spots in {z} ||| Débloque des zones à {z} ||| Desbloqueas zonas en {z}
+Qui nessuna zona rientra nel tuo budget. ||| Nothing here fits your budget. ||| Ici, aucune zone n'entre dans votre budget. ||| Aquí ninguna zona entra en tu presupuesto.
+Nessun quartiere trovato ||| No neighbourhood found ||| Aucun quartier trouvé ||| No se encontró ningún barrio
+Zona precisa (facoltativa) ||| Exact spot (optional) ||| Zone précise (facultatif) ||| Zona exacta (opcional)
+Non la so: usa una zona tipica ||| Not sure: use a typical spot ||| Je ne sais pas : zone typique ||| No la sé: usar una zona típica
+Centro ||| Central ||| Centre ||| Centro
+Nord ||| North ||| Nord ||| Norte
+Nord-est ||| North-east ||| Nord-est ||| Noreste
+Est ||| East ||| Est ||| Este
+Sud-est ||| South-east ||| Sud-est ||| Sureste
+Sud ||| South ||| Sud ||| Sur
+Sud-ovest ||| South-west ||| Sud-ouest ||| Suroeste
+Ovest ||| West ||| Ouest ||| Oeste
+Nord-ovest ||| North-west ||| Nord-ouest ||| Noroeste

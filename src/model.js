@@ -5,6 +5,10 @@
   var MS = root.METRO_STATIONS || (typeof require !== "undefined" ? require("./metro.js").METRO_STATIONS : []);
   var MM = root.METRO_MIN || (typeof require !== "undefined" ? require("./metro.js").METRO_MIN : []);
 
+  // Nome di una zona nelle spiegazioni: la pagina può cambiarlo (es. aggiungere l'area a Londra).
+  var zoneName = function (n) { return n.name; };
+  function setZoneName(f) { zoneName = f; }
+
   // La rete metro attiva: quella della città scelta (P.metroStations / P.metroMin) oppure Milano.
   function net(P) {
     return { S: (P && P.metroStations) || MS, M: (P && P.metroStations) ? P.metroMin : MM };
@@ -207,18 +211,18 @@
     } else {
       var dH = r.housing - b.housing, dT = r.hours - b.hours;
       lines.push(T("Rispetto a {z}: casa {dh}, viaggi {dt} al mese; costa {dc} in più nel complesso.",
-        { z: b.nil.name, dh: (dH >= 0 ? "+" : "") + fmtEur(dH), dt: (dT >= 0 ? "+" : "−") + fmtH(Math.abs(dT)), dc: fmtEur(r.total - b.total) }));
+        { z: zoneName(b.nil), dh: (dH >= 0 ? "+" : "") + fmtEur(dH), dt: (dT >= 0 ? "+" : "−") + fmtH(Math.abs(dT)), dc: fmtEur(r.total - b.total) }));
     }
     if (cheap && r !== cheap) {
       var extra = r.housing - cheap.housing, saved = cheap.hours - r.hours;
       if (extra > 0 && saved > 0) {
         lines.push(T("Paghi {e} in più di casa rispetto a {z} (affitto più basso) ma recuperi {s} al mese, cioè {v} del tuo tempo.",
-          { e: fmtEur(extra), z: cheap.nil.name, s: fmtH(saved), v: fmtEur(saved * ref.vot) }));
+          { e: fmtEur(extra), z: zoneName(cheap.nil), s: fmtH(saved), v: fmtEur(saved * ref.vot) }));
       }
     }
     if (near && r !== near && near.hours < r.hours && near.housing > r.housing) {
       lines.push(T("La zona con meno viaggi è {z} ({t}), ma la casa costa {e} in più.",
-        { z: near.nil.name, t: fmtH(near.hours), e: fmtEur(near.housing - r.housing) }));
+        { z: zoneName(near.nil), t: fmtH(near.hours), e: fmtEur(near.housing - r.housing) }));
     }
     var p = r.prefParts, pref = [];
     if (p.verde > 0) pref.push(T("verde"));
@@ -318,6 +322,6 @@
     return { all: all, eligible: ok, top: top, ref: ref, params: P };
   }
 
-  var api = { nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
+  var api = { setZoneName: setZoneName, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
   if (typeof module !== "undefined") module.exports = api; else root.OptimalModel = api;
 })(typeof window !== "undefined" ? window : globalThis);

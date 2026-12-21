@@ -273,10 +273,10 @@ CITIES.londra = {
   defaultPlace: "Charing Cross / Trafalgar Square", stationWord: "stazione", metroToggle: "Mostra le linee di Tube, DLR, Overground ed Elizabeth line",
   bounds: { latMin: 51.385, latMax: 51.63, lonMin: -0.33, lonMax: 0.08 },
   base: { file: "basemap_lon.jpg", x0: 4088, y0: 2719, nx: 10, ny: 10, z: 13 },
-  areaWord: "quartieri (MSOA)",
+  areaWord: "quartieri (MSOA)", areas: LONDON_AREAS,
   notes: {
     rent: "stima: mediana VOA degli affitti di un bilocale (2 camere) per borough, aggiornata al 2026 con l'affitto medio ONS di Londra (£2.350 a ottobre 2026), divisa per 62 m² e variata tra i quartieri dello stesso borough secondo i prezzi delle case (Land Registry). In sterline. Council tax stimata a parte (2,5 £/m²).",
-    areas: "552 quartieri (MSOA 2021) entro 13 km da Charing Cross, con i confini ufficiali (London Datastore) e i nomi della House of Commons Library.",
+    areas: "552 quartieri (MSOA 2021) entro 13 km da Charing Cross, con i confini ufficiali (London Datastore) e i nomi della House of Commons Library. Li raggruppiamo in 89 aree più riconoscibili: sono una nostra scelta, non un confine ufficiale; l'area vale quanto la sua zona migliore nel budget.",
     metro: "Tube (11 linee), DLR, London Overground ed Elizabeth line: tracciati da dati TfL e OpenStreetMap (raccolti da Oliver O'Brien). Tempi stimati dalla lunghezza dei binari e dalle soste, più 4 minuti a ogni cambio. Treni nazionali e tram non inclusi.",
     bus: "stima a distanza con velocità media 11 km/h, attesa e un cambio sui tragitti lunghi.",
     fares: "corsa Tube zone 1-2 £3,60 (ora di punta, marzo 2026), Travelcard mensile zone 1-2 £171,70 (tfl.gov.uk). Gatwick e Stansted Express sono stime.",
@@ -407,7 +407,7 @@ CITIES.parigi.loc = {
 CITIES.londra.loc = {
   en: { name: "London", station: "station", toggle: "Show the Tube, DLR, Overground and Elizabeth line", notes: {
     rent: "estimate: VOA median rent of a two-bedroom flat per borough, updated to 2026 with the ONS London average rent (£2,350 in October 2026), divided by 62 m² and varied between neighbourhoods of the same borough using house prices (Land Registry). In pounds. Council tax estimated separately (£2.5/m²).",
-    areas: "552 neighbourhoods (2021 MSOAs) within 13 km of Charing Cross, with official boundaries (London Datastore) and House of Commons Library names.",
+    areas: "552 neighbourhoods (2021 MSOAs) within 13 km of Charing Cross, with official boundaries (London Datastore) and House of Commons Library names. We group them into 89 more recognisable areas: this is our own choice, not an official boundary; an area scores as its best zone within budget.",
     metro: "Tube (11 lines), DLR, London Overground and Elizabeth line: tracks from TfL and OpenStreetMap data (compiled by Oliver O'Brien). Times estimated from track length and stops, plus 4 minutes per change. National Rail and trams not included.",
     bus: "distance-based estimate at an average 11 km/h, with waiting time and one change on long trips.",
     fares: "Tube single zones 1-2 £3.60 (peak, March 2026), monthly Travelcard zones 1-2 £171.70 (tfl.gov.uk). Gatwick and Stansted Express are estimates.",
@@ -415,7 +415,7 @@ CITIES.londra.loc = {
     sports: "sports centres are not included in London yet." } },
   fr: { name: "Londres", station: "station", toggle: "Afficher le Tube, le DLR, l'Overground et l'Elizabeth line", notes: {
     rent: "estimation : loyer médian VOA d'un deux-chambres par borough, actualisé en 2026 avec le loyer moyen ONS de Londres (2 350 £ en octobre 2026), divisé par 62 m² et modulé entre quartiers d'un même borough selon les prix immobiliers (Land Registry). En livres. Council tax estimée à part (2,5 £/m²).",
-    areas: "552 quartiers (MSOA 2021) à moins de 13 km de Charing Cross, avec les limites officielles (London Datastore) et les noms de la House of Commons Library.",
+    areas: "552 quartiers (MSOA 2021) à moins de 13 km de Charing Cross, avec les limites officielles (London Datastore) et les noms de la House of Commons Library. Nous les regroupons en 89 secteurs plus reconnaissables : c'est notre choix, pas une limite officielle ; un secteur vaut autant que sa meilleure zone dans le budget.",
     metro: "Tube (11 lignes), DLR, London Overground et Elizabeth line : tracés issus des données TfL et OpenStreetMap (compilés par Oliver O'Brien). Temps estimés selon la longueur des voies et les arrêts, plus 4 minutes par correspondance. Trains nationaux et tram non inclus.",
     bus: "estimation selon la distance à 11 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
     fares: "trajet Tube zones 1-2 3,60 £ (heure de pointe, mars 2026), Travelcard mensuelle zones 1-2 171,70 £ (tfl.gov.uk). Gatwick et Stansted Express sont des estimations.",
@@ -423,7 +423,7 @@ CITIES.londra.loc = {
     sports: "les équipements sportifs ne sont pas encore inclus à Londres." } },
   es: { name: "Londres", station: "estación", toggle: "Mostrar el Tube, el DLR, el Overground y la Elizabeth line", notes: {
     rent: "estimación: alquiler mediano VOA de un piso de dos dormitorios por borough, actualizado a 2026 con el alquiler medio ONS de Londres (2.350 £ en octubre de 2026), dividido entre 62 m² y ajustado entre barrios del mismo borough según los precios de la vivienda (Land Registry). En libras. Council tax estimada aparte (2,5 £/m²).",
-    areas: "552 barrios (MSOA 2021) a menos de 13 km de Charing Cross, con límites oficiales (London Datastore) y nombres de la House of Commons Library.",
+    areas: "552 barrios (MSOA 2021) a menos de 13 km de Charing Cross, con límites oficiales (London Datastore) y nombres de la House of Commons Library. Los agrupamos en 89 áreas más reconocibles: es una elección nuestra, no un límite oficial; un área vale lo que su mejor zona dentro del presupuesto.",
     metro: "Tube (11 líneas), DLR, London Overground y Elizabeth line: trazados de datos de TfL y OpenStreetMap (recopilados por Oliver O'Brien). Tiempos estimados por la longitud de las vías y las paradas, más 4 minutos por trasbordo. Trenes nacionales y tranvía no incluidos.",
     bus: "estimación según la distancia a 11 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
     fares: "viaje Tube zonas 1-2 3,60 £ (hora punta, marzo de 2026), Travelcard mensual zonas 1-2 171,70 £ (tfl.gov.uk). Gatwick y Stansted Express son estimaciones.",
