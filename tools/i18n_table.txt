@@ -457,3 +457,22 @@ Tappe sulla linea diretta: la strada vera può cambiare. ||| Stops along the str
 {v} in viaggio: non ci sta in 24 ore ||| {v} travelling: it doesn’t fit in 24 hours ||| {v} en trajet : ça ne tient pas en 24 heures ||| {v} en trayecto: no cabe en 24 horas
 Aggiungi un luogo, come il lavoro, per vederla ||| Add a place, such as work, to see it ||| Ajoute un lieu, comme le travail, pour la voir ||| Añade un lugar, como el trabajo, para verlo
 Vivendo a {z} ||| Living in {z} ||| En vivant à {z} ||| Viviendo en {z}
+Condividi la giornata ||| Share the day ||| Partager la journée ||| Compartir el día
+Crea la tua ||| Make your own ||| Crée la tienne ||| Crea el tuyo
+Chi la riceve vede: ||| The person who gets it sees: ||| La personne qui la reçoit voit : ||| Quien lo recibe ve:
+Zona di casa ||| Home area ||| Quartier du logement ||| Zona de casa
+Orari ||| Hours ||| Horaires ||| Horarios
+Punto esatto scelto sulla mappa ||| Exact point picked on the map ||| Point exact choisi sur la carte ||| Punto exacto elegido en el mapa
+Togli la spunta ai luoghi che non vuoi mostrare. Budget e affitto non vengono inviati. Chi ha il link può inoltrarlo. ||| Untick the places you don't want to show. Budget and rent are not sent. Anyone with the link can forward it. ||| Décoche les lieux que tu ne veux pas montrer. Le budget et le loyer ne sont pas envoyés. Toute personne qui a le lien peut le transférer. ||| Desmarca los lugares que no quieras mostrar. El presupuesto y el alquiler no se envían. Quien tenga el enlace puede reenviarlo.
+Condividi il link ||| Share the link ||| Partager le lien ||| Compartir el enlace
+Condividi l’immagine ||| Share the image ||| Partager l’image ||| Compartir la imagen
+Scegli almeno un luogo. ||| Choose at least one place. ||| Choisis au moins un lieu. ||| Elige al menos un lugar.
+Esci di casa ||| Leave home ||| Départ de la maison ||| Sales de casa
+A casa ||| Back home ||| À la maison ||| En casa
+Una giornata a {z} ||| A day in {z} ||| Une journée à {z} ||| Un día en {z}
+Tempi di viaggio stimati, senza ritardi ||| Estimated travel times, without delays ||| Temps de trajet estimés, sans retards ||| Tiempos de viaje estimados, sin retrasos
+Come sarebbe una mia giornata a {z} ||| What a day of mine in {z} would look like ||| À quoi ressemblerait une de mes journées à {z} ||| Cómo sería un día mío en {z}
+Link copiato. ||| Link copied. ||| Lien copié. ||| Enlace copiado.
+Copia questo link: ||| Copy this link: ||| Copie ce lien : ||| Copia este enlace:
+Non riesco a creare l’immagine. ||| The image could not be created. ||| Impossible de créer l’image. ||| No se puede crear la imagen.
+Questo link non è completo: chiedi di inviarlo di nuovo. ||| This link is incomplete: ask for it to be sent again. ||| Ce lien est incomplet : demande qu’on te le renvoie. ||| Este enlace está incompleto: pide que te lo envíen de nuevo.

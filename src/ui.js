@@ -975,8 +975,14 @@
     const sh = buildShare(); if (!sh) return;
     const cv = sh.cv, text = sh.text;
     cv.toBlob((blob) => {
-      const file = new File([blob], "dimmi-dove.png", { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: text }).catch(() => {}); return; }
+      shareImage(blob, "dimmi-dove.png", text);
+    }, "image/png");
+  }
+  function shareImage(blob, name, text) {
+    const file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: text }).catch((e) => { if (e.name !== "AbortError") preview(); }); return; }
+    preview();
+    function preview() {
       // dove non si può condividere/scaricare (pagina incorporata): anteprima da salvare con tasto destro o pressione lunga + testo da copiare
       const url = URL.createObjectURL(blob), ov = document.createElement("div");
       ov.style.cssText = "position:fixed;inset:0;background:rgba(15,42,46,.88);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px";
@@ -984,7 +990,7 @@
       document.body.appendChild(ov);
       ov.querySelector("#shClose").onclick = () => ov.remove();
       ov.querySelector("#shCopy").onclick = (e) => { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { e.target.textContent = "✓"; }).catch(() => { e.target.textContent = text; }); };
-    }, "image/png");
+    }
   }
   // ---------- testata a fascia: titolo per scheda
   const nPlaces = () => state.trips.filter((t) => t.perMonth > 0).length;
@@ -1209,7 +1215,7 @@
     const P = state.result.params, m = modeCat(t.mode), S = C.metro.stations, MM = C.metro.min;
     const kind = t.facilityRef ? "sport" : DAY_WORK.test(t.label) ? "work" : DAY_STUDY.test(t.label) ? "study" : DAY_FRIENDS.test(t.label) ? "friends" : "other";
     const fac = t.facility ? facText(t.facility).replace(/,\s*$/, "") : "", pl = t.place && t.place !== "punto" ? placeLabel(t.place) : t.label;
-    const o = { label: t.label, kind: kind, sport: t.facilityRef ? t.facilityRef.c : null, per: t.perMonth, min: t.oneWayMin, mode: m, modeText: modeShort(t.mode), at: t.facilityRef ? facText(t.facilityRef.n) : pl.split(" (")[0], fac: fac };
+    const o = { label: t.label, kind: kind, sport: t.facilityRef ? t.facilityRef.c : null, per: t.perMonth, min: t.oneWayMin, mode: m, modeText: modeShort(t.mode), at: t.facilityRef ? facText(t.facilityRef.n) : pl.split(" (")[0], fac: fac, pin: !t.facilityRef && !C.places[t.place] };
     // i tratti con una sola stazione sono cambi a piedi tra stazioni vicine, non corse
     const path = m === "metro" && t.route && (metroPath(t.route.fi, t.route.ti) || []).filter((s) => s.st.length > 1);
     if (m === "metro" && t.route && !(path && path.length)) {
@@ -1258,7 +1264,62 @@
     const ok = !!dayData(x), sub = !ok ? L("Aggiungi un luogo, come il lavoro, per vederla") : inZone ? L("Vivendo a {z}", undefined, { z: x.nil.name }) : L("Dalla sveglia al rientro, con i tuoi tragitti");
     return `<button class="dayrow" ${ok ? `data-day="${x.nil.id}"` : "data-dayadd"}>${DAY_ICO}<span>${L("Guarda la tua giornata")}<small>${esc(sub)}</small></span></button>`;
   }
-  function openDay(id) { const x = byNil(id), d = x && dayData(x); if (d) DayStory.open(d); }
+  function openDay(id) { const x = byNil(id), d = x && dayData(x); if (d) { d.onShare = (what, ids, P, msg, box) => shareDay(x, what, ids, P, msg, box); DayStory.open(d); } }
+  // ---- giornata condivisa: il link contiene solo zona, orari e luoghi scelti (dopo il #, quindi non arriva al server)
+  const APP_URL = "https://perotto0305.github.io/dimmidove/";
+  const DAY_MODES = ["metro", "bus", "walk", "bike", "car"];
+  function dayPack(x, ids, P) {
+    const r4 = (v) => Math.round(v * 1e4) / 1e4;
+    const ts = ids.map((i) => x.trips[i]).map((t) => [Math.max(0, DAY_MODES.indexOf(modeCat(t.mode))), t.perMonth, t.label,
+      t.facilityRef ? [t.facilityRef.c] : C.places[t.place] ? t.place : [r4(t.dest.lat), r4(t.dest.lon)]]);
+    const s = JSON.stringify([1, cityKey, x.nil.id, P.start, P.hours, state.result.params.busKmh, ts]);
+    return btoa(String.fromCharCode.apply(null, new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  // legge e controlla un link: null se è rovinato o cita zone e luoghi che non esistono
+  function dayUnpack(code) {
+    try {
+      const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
+      const num = (v, lo, hi) => typeof v === "number" && v >= lo && v <= hi, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+      if (a[0] !== 1 || typeof a[1] !== "string" || !own(CITIES, a[1]) || !num(a[3], 300, 840) || !num(a[4], 2, 12) || !num(a[5], 1, 100)) return null;
+      const c = CITIES[a[1]], nil = c.nils.find((n) => n.id === a[2]);
+      if (!nil || !Array.isArray(a[6]) || !a[6].length || a[6].length > 4) return null;
+      const trips = a[6].map((t) => {
+        const p = t[3], place = typeof p === "string" ? own(c.places, p) && !c.places[p].hub && p : p.length === 1 ? own(SPORT_LABELS, p[0]) && { sport: p[0] }
+          : num(p[0], c.bounds.latMin - 1, c.bounds.latMax + 1) && num(p[1], c.bounds.lonMin - 1, c.bounds.lonMax + 1) && { lat: p[0], lon: p[1] };
+        if (!place || !DAY_MODES[t[0]] || !num(t[1], 0.1, 200) || typeof t[2] !== "string") throw 0;
+        return { mode: DAY_MODES[t[0]], trip: { label: t[2].slice(0, 60), place: place, perMonth: t[1] } };
+      });
+      return { city: a[1], nil: nil, fix: { start: a[3], hours: a[4] }, busKmh: a[5], trips: trips };
+    } catch (e) { return null; }
+  }
+  // ricalcola la giornata con il modello, un tragitto alla volta e con il mezzo già scelto; C deve essere la città del link
+  function dayShared(u) {
+    const keep = state.result, P = Object.assign({}, C.params, { busKmh: u.busKmh, metroStations: C.metro.stations, metroMin: C.metro.min });
+    try {
+      let x = null;
+      u.trips.forEach((q) => {
+        const r = M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: { [q.mode]: true }, trips: [q.trip], prefs: {}, avoid: [] }, [u.nil], P, C.places, C.sports), y = r.all[0];
+        if (!x) { x = y; state.result = r; } else x.trips = x.trips.concat(y.trips);
+      });
+      const d = x && dayData(x); if (d) { d.fix = u.fix; d.compare = []; }
+      return d;
+    } catch (e) { return null; } finally { state.result = keep; }
+  }
+  function shareDay(x, what, ids, P, msg, box) {
+    const code = dayPack(x, ids, P), text = L("Come sarebbe una mia giornata a {z}", undefined, { z: x.nil.name });
+    if (what === "link") {
+      const url = (location.hostname === "localhost" ? location.href.split("#")[0] : APP_URL) + "#g=" + code;
+      const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => msg(L("Link copiato."))).catch(() => {
+        msg(L("Copia questo link:")); let i = box.querySelector(".dshu");
+        if (!i) { i = document.createElement("input"); i.className = "dshu"; i.readOnly = true; i.setAttribute("aria-label", "Link"); box.querySelector(".dshm").after(i); }
+        i.value = url; i.focus(); i.select();
+      });
+      if (navigator.share) navigator.share({ title: "Dimmi Dove", text: text, url: url }).catch((e) => { if (e.name !== "AbortError") copy(); }); else copy();
+      return;
+    }
+    const u = dayUnpack(code), d = u && dayShared(u); if (!d) { msg(L("Non riesco a creare l’immagine.")); return; }
+    DayStory.card(d, getComputedStyle(document.documentElement).getPropertyValue("--bar").trim() || "#7d3321").toBlob((b) => shareImage(b, "dimmi-dove-giornata.png", text), "image/png");
+  }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-day]"); if (b) openDay(+b.dataset.day);
     if (e.target.closest && e.target.closest("[data-dayadd]")) { closeZone(); show("v-profile"); window.scrollTo(0, 0); } });
   const DAY_ICO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5l2.5-2M20 5l-2.5-2"/></svg>';
@@ -1704,14 +1765,26 @@
     addEventListener("resize", () => { if (document.body.contains(ov)) go(cur, false); });
   }
 
+  function dayBad() {
+    const el = document.createElement("div"); el.id = "ttoast"; el.style.zIndex = 101; el.setAttribute("role", "status"); el.setAttribute("data-noi18n", "");
+    el.innerHTML = `<span>${esc(L("Questo link non è completo: chiedi di inviarlo di nuovo."))}</span>`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 7000);
+  }
   function start(hotData) {
     if (hotData && hotData.city && CITIES[hotData.city]) { cityKey = hotData.city; C = CITIES[cityKey]; }
+    // link "giornata condivisa": si calcola con la città del link, poi si torna a quella di chi apre, senza toccare i suoi dati
+    const code = (/^#g=([\w-]+)$/.exec(location.hash) || [])[1], got = code && dayUnpack(code);
+    let shared = null;
+    if (got) { const k = cityKey; cityKey = got.city; C = CITIES[cityKey]; setupCity(); shared = dayShared(got); cityKey = k; C = CITIES[k]; }
     enterCity(hotData && hotData.fields ? hotData : load());
     $("lang").value = DD_LANG; ddTranslateDom(); renderCity(); renderTrips(); update();
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
     let seen = true; try { seen = !!localStorage.getItem(WIZ_KEY); } catch (e) { /* niente storage */ }
-    if (!seen) startWizard();
-    showSplash(() => {});
+    const intro = () => { if (!seen) startWizard(); showSplash(() => {}); };
+    const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
+    if (shared) { shared.onClose = () => { clean(); intro(); }; DayStory.open(shared); }
+    else { intro(); if (location.hash.startsWith("#g=")) { clean(); dayBad(); } }
+    addEventListener("hashchange", () => { if (location.hash.startsWith("#g=")) location.reload(); });
     const home = document.querySelector("header .logo");
     home.setAttribute("role", "button"); home.setAttribute("aria-label", "Dimmi Dove");
     home.addEventListener("click", () => { if (document.getElementById("splash") || document.getElementById("cpick")) return; $("reset").onclick(); showSplash(() => {}, true); });
