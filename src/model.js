@@ -230,6 +230,84 @@
     return lines;
   }
 
+
+  // ---------- compromessi: cosa cambia se sposti un po' il budget o accetti più tempo sui mezzi.
+  // Tutti i numeri vengono dal modello (stesse valutazioni della classifica), arrotondati; si propongono
+  // solo i compromessi con un effetto reale. Il budget non entra nel costo di una zona, quindi per il budget
+  // basta rifiltrare le valutazioni; per tempi e importi si confrontano zone già nel budget.
+  function round10(x) { return Math.round(x / 10) * 10; }
+  function legsOf(prof) { return (prof.trips || []).reduce(function (s, t) { return s + (t.perMonth > 0 ? t.perMonth * 2 : 0); }, 0); }
+  function tripMin(r, legs) { return legs ? r.hours * 60 / legs : 0; } // minuti medi a tragitto (sola andata)
+  var VOT_STEPS = [8, 15, 25, 40]; // le 4 risposte a "Quanto ti pesa passare tempo sui mezzi?"
+  function tradeoffs(prof, res, ctx) {
+    var out = [], best = res.top[0], legs = legsOf(prof);
+    var unit = (prof.budget || 0) >= 3000 ? 100 : 50, steps = [1, 2, 3, 4, 6, 8, 10].map(function (k) { return k * unit; });
+    var free = res.all.filter(function (r) { return !r.excluded; });
+    // 1) più budget: zone che entrerebbero tra le prime 5 (o diventerebbero la 1ª)
+    if (prof.budget) {
+      var last = res.top[res.top.length - 1];
+      for (var i = 0; i < steps.length; i++) {
+        var s = steps[i], nb = prof.budget + s;
+        var gain = free.filter(function (r) { return r.overBudget && r.housing <= nb && (!last || res.top.length < (prof.topN || 5) || r.total < last.total); })
+          .sort(function (a, b) { return a.total - b.total; });
+        if (!gain.length) continue;
+        var newBest = !best || gain[0].total < best.total;
+        out.push({ kind: "budget", delta: s, budget: nb, zones: gain.slice(0, 3), more: Math.max(0, gain.length - 3),
+          newBest: newBest ? gain[0] : null, saveTotal: newBest && best ? round10(best.total - gain[0].total) : 0,
+          saveMin: newBest && best && legs ? Math.round(tripMin(best, legs) - tripMin(gain[0], legs)) : 0 });
+        break;
+      }
+    }
+    if (!best) return out;
+    var bm = tripMin(best, legs), ok = res.eligible;
+    // 2) più tempo sui mezzi: la zona più economica con al massimo +N minuti a tragitto
+    if (legs) {
+      var minSave = unit;
+      for (var j = 0; j < 4; j++) {
+        var lim = [5, 10, 15, 20][j];
+        var c = ok.filter(function (r) { return r !== best && tripMin(r, legs) <= bm + lim; })
+          .sort(function (a, b) { return a.housing - b.housing; })[0];
+        if (c && best.housing - c.housing >= minSave) {
+          var dm = Math.max(1, Math.round(tripMin(c, legs) - bm));
+          out.push({ kind: "time", delta: dm, zone: c, save: round10(best.housing - c.housing), extraTotal: round10(c.total - best.total),
+            extraHours: Math.round((c.hours - best.hours) * 10) / 10 });
+          break;
+        }
+      }
+      // 3) più casa per meno tempo: la zona più vicina per un affitto un po' più alto (entro il budget)
+      for (var k = 0; k < 4; k++) {
+        var cap = steps[k + 1];
+        var d = ok.filter(function (r) { return r !== best && r.housing > best.housing && r.housing <= best.housing + cap; })
+          .sort(function (a, b) { return a.hours - b.hours; })[0];
+        if (d && bm - tripMin(d, legs) >= 5) {
+          out.push({ kind: "closer", delta: round10(d.housing - best.housing), zone: d, saveMin: Math.round(bm - tripMin(d, legs)),
+            saveHours: Math.round((best.hours - d.hours) * 10) / 10 });
+          break;
+        }
+      }
+    }
+    // 4) ricalcolo con un peso del tempo diverso: se cambia la 1ª, lo si dice (ctx = {nils, P, places, sports})
+    if (ctx && legs) {
+      var vi = VOT_STEPS.indexOf(prof.valueOfTimeHour);
+      [vi + 1, vi - 1].forEach(function (ix) {
+        if (vi < 0 || ix < 0 || ix >= VOT_STEPS.length) return;
+        var p2 = Object.assign({}, prof, { valueOfTimeHour: VOT_STEPS[ix], topN: 1 });
+        var b2 = rank(p2, ctx.nils, ctx.P, ctx.places, ctx.sports).top[0];
+        if (!b2 || b2.nil.id === best.nil.id) return;
+        var mine = res.all.filter(function (r) { return r.nil.id === b2.nil.id; })[0] || b2;
+        var dMin = Math.round(tripMin(mine, legs) - bm), dH = round10(mine.housing - best.housing);
+        if (Math.abs(dMin) < 2 && Math.abs(dH) < 20) return;
+        out.push({ kind: "vot", vot: VOT_STEPS[ix], more: ix > vi, zone: mine, dMin: dMin, dHousing: dH });
+      });
+    }
+    // 5) meno budget: quanto puoi scendere senza cambiare la 1ª (solo se il margine è ampio)
+    if (prof.budget) {
+      var room = Math.floor((prof.budget - best.housing) / unit) * unit;
+      if (room >= 2 * unit) out.push({ kind: "lower", delta: room, budget: prof.budget - room, zone: best });
+    }
+    return out;
+  }
+
   function rank(prof, nils, P, places, sports) {
     P = Object.assign({}, D, P || {});
     var all = nils.map(function (n) { return evaluate(n, prof, P, places, sports); }).filter(Boolean);
@@ -245,6 +323,6 @@
     return { all: all, eligible: ok, top: top, ref: ref, params: P };
   }
 
-  var api = { nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, evaluate: evaluate, rank: rank, explain: explain, fmtEur: fmtEur, fmtH: fmtH };
+  var api = { nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
   if (typeof module !== "undefined") module.exports = api; else root.OptimalModel = api;
 })(typeof window !== "undefined" ? window : globalThis);

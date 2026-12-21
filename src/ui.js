@@ -888,19 +888,116 @@
   function renderResults() {
     const r = state.result, box = $("results");
     const noPlaces = !nPlaces();
-    if (!r.top.length) { box.innerHTML = `<div class="hero"><span class="badge off">${L("Nessuna zona nel budget")}</span><p style="margin:12px 0 0">${L("Nessuna zona rientra nel budget. Prova ad alzarlo o a ridurre i metri quadri.")}</p></div>`; return; }
+    if (!r.top.length) { box.innerHTML = `<div class="hero"><span class="badge off">${L("Nessuna zona nel budget")}</span><p style="margin:12px 0 0">${L("Nessuna zona rientra nel budget. Prova ad alzarlo o a ridurre i metri quadri.")}</p></div>` + tradeHTML(); whatIfUpdate(); return; }
     const b = r.top[0];
     box.innerHTML = `<div class="hero"><span class="badge">★ ${L("1ª di {n} zone nel budget", undefined, { n: r.eligible.length })}</span>` +
       `<div class="zn">${esc(b.nil.name)}</div><div class="price">${M.fmtEur(b.total)}<small>${L("al mese, tutto compreso")}</small></div>` +
       costHTML(b) + factsHTML(b) +
       (noPlaces ? `<p class="hint">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo l'affitto. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).")}</p>` : "") +
       `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-zmap="${b.nil.id}">${L("Sulla mappa")}</button></div></div>` +
+      tradeHTML() +
       (r.top.length > 1 ? `<div class="sh">${L("Le alternative")}</div><div class="list">` + r.top.slice(1).map((x, i) =>
         `<button class="li" data-zdet="${x.nil.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(x.nil.name)}<small>${L("Casa")} ${M.fmtEur(x.housing)}${x.hours > 0 ? " · " + M.fmtH(x.hours) : ""}</small></span>` +
         `<span class="pr">${M.fmtEur(x.total)}<small>+${M.fmtEur(Math.max(0, x.total - b.total))}</small></span><i class="chev"></i></button>`).join("") + `</div>` : "") +
       `<p class="small zfoot">${L("{n} zone su {m} rientrano nel budget.", undefined, { n: r.eligible.length, m: r.all.length })}</p>` +
       `<div class="zactions"><button class="pri" id="shareBtn">${L("Condividi il risultato")}</button><button id="wizAgain">${L("Rifai il percorso guidato")}</button></div>`;
+    whatIfUpdate();
   }
+
+  // ---------- compromessi (scheda Zone): calcolati da M.tradeoffs con il modello vero
+  const TV = (() => { const q = new URLSearchParams(location.search).get("tv"); if (q) { try { localStorage.setItem("dimmidove-tv", q); } catch (e) {} return q; } try { return localStorage.getItem("dimmidove-tv") || "a"; } catch (e) { return "a"; } })();
+  const T_ICO = {
+    budget: '<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4 1 4"/><circle cx="16.5" cy="14" r="1.4"/>',
+    time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    closer: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+    vot: '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+    lower: '<path d="M12 4v14M6 12l6 6 6-6"/>'
+  };
+  const tIco = (k) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${T_ICO[k]}</svg>`;
+  const VOT_NAME = { 8: "Poco", 15: "Normale", 25: "Abbastanza", 40: "Molto" };
+  const zlist = (zs, more) => { const n = zs.map((z) => z.nil.name); return more ? L("{z} e altre {n}", undefined, { z: n.join(", "), n: more }) : n.length > 1 ? L("{a} e {b}", undefined, { a: n.slice(0, -1).join(", "), b: n[n.length - 1] }) : n[0]; };
+  const sgn = (x, f) => (x > 0 ? "+" : x < 0 ? "−" : "") + f(Math.abs(x));
+  // testo di un compromesso: se (condizione), ottieni (effetto), dettaglio, cifra chiave, azione
+  function tradeText(t) {
+    const mm = (m) => L("{m} min", undefined, { m: m });
+    if (t.kind === "budget") return { k: "budget", ifs: L("+{d} di budget", undefined, { d: M.fmtEur(t.delta) }), get: L("Sblocchi {z}", undefined, { z: zlist(t.zones, t.more) }),
+      sub: t.newBest ? (t.saveTotal > 0 ? L("{z} diventa la 1ª: {s} in meno al mese, tutto compreso", undefined, { z: t.newBest.nil.name, s: M.fmtEur(t.saveTotal) }) : L("{z} diventa la 1ª", undefined, { z: t.newBest.nil.name })) : L("Entrano tra le prime 5"),
+      big: "+" + (t.zones.length + t.more), bigS: (t.zones.length + t.more) === 1 ? L("zona") : L("zone"), good: true, act: L("Prova"), data: `data-tbud="${t.budget}"` };
+    if (t.kind === "time") return { k: "time", ifs: L("+{m} min a tragitto", undefined, { m: t.delta }), get: L("Risparmi {s} al mese di casa", undefined, { s: M.fmtEur(t.save) }),
+      sub: L("con {z}", undefined, { z: t.zone.nil.name }) + " · " + L("{h} al mese sui mezzi", undefined, { h: sgn(t.extraHours, M.fmtH) }),
+      big: "−" + M.fmtEur(t.save), bigS: L("/mese"), good: true, act: L("Vedi zona"), data: `data-zdet="${t.zone.nil.id}"` };
+    if (t.kind === "closer") return { k: "closer", ifs: L("+{d} di casa", undefined, { d: M.fmtEur(t.delta) }), get: L("{m} min in meno a tragitto", undefined, { m: t.saveMin }),
+      sub: L("con {z}", undefined, { z: t.zone.nil.name }) + " · " + L("{h} in meno al mese sui mezzi", undefined, { h: M.fmtH(t.saveHours) }),
+      big: "−" + mm(t.saveMin), bigS: L("a tragitto"), good: true, act: L("Vedi zona"), data: `data-zdet="${t.zone.nil.id}"` };
+    if (t.kind === "vot") return { k: "vot", ifs: t.more ? L("Se il tempo sui mezzi ti pesa di più") : L("Se il tempo sui mezzi ti pesa di meno"),
+      get: L("La 1ª diventa {z}", undefined, { z: t.zone.nil.name }), sub: L("Casa {h}, {m} a tragitto", undefined, { h: sgn(t.dHousing, M.fmtEur), m: sgn(t.dMin, mm) }),
+      big: sgn(t.dHousing, M.fmtEur), bigS: L("di casa"), good: t.dHousing < 0, act: L("Prova"), data: `data-tvot="${t.vot}"` };
+    return { k: "lower", ifs: L("Budget a {b}", undefined, { b: M.fmtEur(t.budget) }), get: L("La 1ª resta {z}", undefined, { z: t.zone.nil.name }),
+      sub: L("Il budget non ti limita: hai {d} di margine", undefined, { d: M.fmtEur(t.delta) }), big: "−" + M.fmtEur(t.delta), bigS: L("di budget"), good: true, act: L("Prova"), data: `data-tbud="${t.budget}"` };
+  }
+  function tradeCtx() { return { nils: C.nils, P: readParams(), places: C.places, sports: C.sports }; }
+  function tradeHTML() {
+    const r = state.result, prof = readProfile();
+    const list = M.tradeoffs(prof, r, tradeCtx()).slice(0, 4);
+    state.trade = list;
+    if (TV === "b") return whatIfHTML(prof, r, list);
+    if (!list.length) return "";
+    const tx = list.map(tradeText);
+    const head = `<div class="sh tsh">${L("Compromessi possibili")}<small>${L("Calcolati sui tuoi dati")}</small></div>`;
+    if (TV === "c") return head + `<div class="list ttab"><div class="tthd"><span>${L("Se…")}</span><span>${L("Ottieni")}</span></div>` + tx.map((t) =>
+      `<button class="trw" ${t.data}><span class="tif t-${t.k}">${tIco(t.k)}<b>${esc(t.ifs)}</b></span><span class="tget"><b>${esc(t.get)}</b><small>${esc(t.sub)}</small></span><span class="tbig${t.good ? " ok" : ""}">${esc(t.big)}<small>${esc(t.bigS)}</small></span><i class="chev"></i></button>`).join("") + `</div>`;
+    return head + `<div class="tcards">` + tx.map((t) =>
+      `<div class="tcard t-${t.k}"><div class="tchip">${tIco(t.k)}${esc(t.ifs)}</div><div class="tarrow">↓</div><div class="tget2">${esc(t.get)}</div><div class="tsub">${esc(t.sub)}</div><button class="tbtn" ${t.data}>${esc(t.act)}</button></div>`).join("") + `</div>`;
+  }
+  // variante B: cursori "E se…?" con anteprima dal vivo
+  function whatIfHTML(prof, r, list) {
+    const unit = (prof.budget || 0) >= 3000 ? 100 : 50, legs = M.legsOf(prof);
+    return `<div class="sh tsh">${L("E se…?")}<small>${L("Muovi i cursori: ricalcolo dal vivo")}</small></div><div class="hero twi">` +
+      `<div class="twr"><label for="twB">${tIco("budget")}${L("Budget casa")}</label><output id="twBo"></output></div><input type="range" id="twB" min="${-4 * unit}" max="${10 * unit}" step="${unit}" value="0">` +
+      `<div class="twres" id="twBr"></div>` +
+      (legs && r.top[0] ? `<div class="twr" style="margin-top:16px"><label for="twT">${tIco("time")}${L("Minuti in più che accetti a tragitto")}</label><output id="twTo"></output></div><input type="range" id="twT" min="0" max="20" step="5" value="0"><div class="twres" id="twTr"></div>` : "") +
+      `<div class="btns"><button class="btn1" id="twApply" disabled>${L("Applica al profilo")}</button></div></div>`;
+  }
+  function whatIfUpdate() {
+    const bI = $("twB"); if (!bI) return;
+    const r = state.result, prof = readProfile(), d = +bI.value, nb = (prof.budget || 0) + d, best = r.top[0], legs = M.legsOf(prof);
+    $("twBo").textContent = (d > 0 ? "+" : d < 0 ? "−" : "") + M.fmtEur(Math.abs(d)) + " → " + M.fmtEur(nb);
+    const ok = r.all.filter((x) => !x.excluded && x.housing <= nb).sort((a, b) => a.total - b.total);
+    const nbst = ok[0], gained = ok.filter((x) => x.overBudget).length, lost = r.eligible.filter((x) => x.housing > nb).length;
+    let h = "";
+    if (!d) h = `<span class="mut">${L("Sposta il cursore per vedere cosa cambia.")}</span>`;
+    else if (!nbst) h = L("Nessuna zona nel budget");
+    else {
+      h = nbst === best ? `<div class="twz"><span class="rk one">1</span><b>${L("La 1ª resta {z}", undefined, { z: esc(nbst.nil.name) })}</b></div>` : `<div class="twz"><span class="rk one">1</span><b>${esc(nbst.nil.name)}</b><span>${M.fmtEur(nbst.total)}${L("/mese")}</span></div>`;
+      h += `<div class="twm">${gained ? `<span class="ok">${L("+{n} zone sbloccate", undefined, { n: gained })}</span>` : ""}${lost ? `<span class="ko">${L("−{n} zone escluse", undefined, { n: lost })}</span>` : ""}` +
+        (best && nbst !== best ? `<span>${L("Totale {s} al mese", undefined, { s: sgn(Math.round((nbst.total - best.total) / 10) * 10, M.fmtEur) })}</span>` : "") + `</div>`;
+    }
+    $("twBr").innerHTML = h;
+    $("twApply").disabled = !d; $("twApply").dataset.tbud = d ? nb : "";
+    const tI = $("twT");
+    if (tI && best) {
+      const m = +tI.value, bm = M.tripMin(best, legs);
+      $("twTo").textContent = "+" + L("{m} min", undefined, { m: m });
+      const c = r.eligible.filter((x) => x !== best && M.tripMin(x, legs) <= bm + m).sort((a, b) => a.housing - b.housing)[0];
+      $("twTr").innerHTML = !m ? `<span class="mut">${L("Più tempo sui mezzi di solito vuol dire casa più economica.")}</span>` :
+        c && c.housing < best.housing - 5 ? `<div class="twz"><b>${esc(c.nil.name)}</b><span class="ok">−${M.fmtEur(Math.round((best.housing - c.housing) / 10) * 10)} ${L("di casa al mese")}</span></div><div class="twm"><span>${L("{m} min a tragitto", undefined, { m: "+" + Math.max(0, Math.round(M.tripMin(c, legs) - bm)) })}</span><button class="tlink" data-zdet="${c.nil.id}">${L("Vedi zona")}</button></div>` :
+        `<span class="mut">${L("Con questo margine non trovi case più economiche della 1ª.")}</span>`;
+    }
+  }
+  document.addEventListener("input", (e) => { if (e.target.id === "twB" || e.target.id === "twT") whatIfUpdate(); });
+  // azioni: "Prova" cambia budget o peso del tempo nel profilo, con Annulla
+  function tToast(msg, undo) {
+    let el = $("ttoast"); if (el) el.remove();
+    el = document.createElement("div"); el.id = "ttoast"; el.setAttribute("data-noi18n", "");
+    el.innerHTML = `<span>${esc(msg)}</span><button type="button">${L("Annulla")}</button>`;
+    el.querySelector("button").onclick = () => { undo(); el.remove(); };
+    document.body.appendChild(el); clearTimeout(tToast.t); tToast.t = setTimeout(() => el.remove(), 6000);
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-tbud],[data-tvot]"); if (!t) return;
+    if (t.dataset.tbud) { const old = $("budget").value; $("budget").value = t.dataset.tbud; update(); tToast(L("Budget portato a {b}", undefined, { b: M.fmtEur(+t.dataset.tbud) }), () => { $("budget").value = old; update(); }); }
+    else if (t.dataset.tvot) { const old = $("vot").value; $("vot").value = t.dataset.tvot; update(); tToast(L("Tempo sui mezzi: {v}", undefined, { v: L(VOT_NAME[t.dataset.tvot]) }), () => { $("vot").value = old; update(); }); }
+  });
   // ---------- pagina di una zona
   function zoneDetailHTML(x) {
     const r = state.result, pos = r.eligible.indexOf(x) + 1, why = x.why || M.explain(x, r.ref);
