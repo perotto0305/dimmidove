@@ -1181,6 +1181,30 @@
   // ---------- "La tua giornata": prepara i tragitti veri della zona per le card di src/day.js
   const cleanSt = (n) => (cityKey === "milano" ? n.replace(/ Fieramilanocity$| M[1-5]$/, "").replace(/\bF([sn])$/, (m, c) => "F" + c.toUpperCase()).replace(/^Qt8$/, "QT8") : cityKey === "newyork" ? n.replace(/ \([^)]*\)$/, "") : n.replace(/ \((Rail|DLR|Rodalies)\)$/, ""));
   const DAY_WORK = /lavor|uffici|work|office|job|travail|bureau|trabaj|oficina/i, DAY_STUDY = /univers|scuol|studi|school|study|campus|écol|étud|escuela|politecnic|bocconi/i, DAY_FRIENDS = /amic|friend|\bamis?\b|amig|famigl|family|famill|genitor|parent|padres|fidanzat|ragazz[ao]/i;
+  // Zone e luoghi noti sulla linea retta casa-meta (bici, piedi, bus, auto: l'app non conosce le strade vere).
+  // Restituisce [{ n: nome, f: frazione del tragitto }], partenza e arrivo compresi, al massimo 6 tappe in mezzo.
+  function dayVia(x, t) {
+    const a = toKm(x.nil.lat, x.nil.lon), b = toKm(t.dest.lat, t.dest.lon), len = Math.hypot(b[0] - a[0], b[1] - a[1]), N = Math.max(2, Math.min(300, Math.ceil(len / 0.08)));
+    const name = (n) => {
+      if (AREAS) { const q = AREA_OF[n.id].names, s = q.join(" / "); return s.length <= 20 ? s : q[0]; }
+      return n.name.split(" - ")[0].replace(cityKey === "amsterdam" ? / \([^)]*\)$/ : /$^/, "").replace(/ e\.o\.$/, "");
+    };
+    const at = (k) => { let h = -1, bd = 1e9; for (let i = 0; i < C.nils.length; i++) { const d = Math.hypot(SITES[i][0] - k[0], SITES[i][1] - k[1]); if (d < RAD[i] && d < bd && CELLS[i].length > 2 && inPoly(k, CELLS[i])) { bd = d; h = i; } } return h < 0 ? null : name(C.nils[h]); };
+    const home = name(x.nil), end = at(b), runs = []; let last = null;
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, n = at([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+      if (n && last && last.n === n) last.e = f; else { last = n ? { n: n, s: f, e: f } : null; if (last) runs.push(last); }
+    }
+    const c = runs.filter((r) => r.n !== home && r.n !== end).map((r) => ({ n: r.n, f: (r.s + r.e) / 2, w: (r.e - r.s) * len })).filter((r) => r.w >= 0.25);
+    placeNames.forEach((k) => { // luoghi noti a meno di 300 m dalla linea
+      const p = C.places[k]; if (p.hub || !len || p.comune) return;
+      const q = toKm(p.lat, p.lon), f = ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (len * len);
+      if (f > 0.05 && f < 0.95 && Math.hypot(a[0] + (b[0] - a[0]) * f - q[0], a[1] + (b[1] - a[1]) * f - q[1]) < 0.3 && Math.hypot(q[0] - b[0], q[1] - b[1]) > 0.4) c.push({ n: placeLabel(k).split(" (")[0].split(" / ")[0], f: f, w: 9 });
+    });
+    const pick = [], seen = new Set([noAcc(home), noAcc(t.label)]);
+    c.sort((p, q) => q.w - p.w).forEach((r) => { const k = noAcc(r.n); if (pick.length < 6 && !seen.has(k) && r.f > 0.04 && r.f < 0.96 && pick.every((q) => Math.abs(q.f - r.f) > 0.05)) { seen.add(k); pick.push(r); } });
+    return [{ n: home, f: 0 }].concat(pick.sort((p, q) => p.f - q.f).map((r) => ({ n: r.n, f: r.f })), [{ n: "", f: 1 }]);
+  }
   function dayTrip(x, t) {
     const P = state.result.params, m = modeCat(t.mode), S = C.metro.stations, MM = C.metro.min;
     const kind = t.facilityRef ? "sport" : DAY_WORK.test(t.label) ? "work" : DAY_STUDY.test(t.label) ? "study" : DAY_FRIENDS.test(t.label) ? "friends" : "other";
@@ -1188,6 +1212,17 @@
     const o = { label: t.label, kind: kind, sport: t.facilityRef ? t.facilityRef.c : null, per: t.perMonth, min: t.oneWayMin, mode: m, modeText: modeShort(t.mode), at: t.facilityRef ? facText(t.facilityRef.n) : pl.split(" (")[0], fac: fac };
     // i tratti con una sola stazione sono cambi a piedi tra stazioni vicine, non corse
     const path = m === "metro" && t.route && (metroPath(t.route.fi, t.route.ti) || []).filter((s) => s.st.length > 1);
+    if (m === "metro" && t.route && !(path && path.length)) {
+      // la rete disegnata non collega le due stazioni (es. tram 29 ad Amsterdam): si mostrano partenza e arrivo, senza fermate
+      const a = S[t.route.fi], b = S[t.route.ti], wait = Math.round(P.metroWait), wk = 1.25 / P.walkKmh * 60;
+      const down = Math.round(M.haversineKm(t.dest, b) * wk), up = Math.round(M.haversineKm(x.nil, a) * wk), ride = t.oneWayMin - wait - down - up;
+      if (ride > 0) o.legs = [{ t: "walk", min: up }, { t: "wait", min: wait }, { t: "ride", min: ride, direct: true, name: modeShort(t.mode), col: "#c4572e", ink: "#fff", st: [cleanSt(a.n), cleanSt(b.n)], ids: [a.n, b.n] }, { t: "walk", min: down }];
+    }
+    if (m !== "metro" || !o.legs && !(path && path.length)) {
+      if (m === "metro") o.mode = "bus"; // solo il disegno: il testo resta quello del mezzo vero
+      o.via = dayVia(x, t);
+      if ((m === "walk" || m === "bike") && M.ferryMin(x.nil, t.dest, P)) o.modeText += ", " + L("traghetto compreso");
+    }
     if (path && path.length) {
       // minuti: quelli del modello; il tratto in treno è diviso tra le linee in proporzione alla distanza
       const wk = 1.25 / P.walkKmh * 60, wait = Math.round(P.metroWait), CH = 4, nCh = path.length - 1;
@@ -1205,6 +1240,7 @@
       });
       o.legs.push({ t: "walk", min: down });
     }
+    if (o.via) o.via[o.via.length - 1].n = o.at;
     return o;
   }
   // il luogo "di giorno": lavoro o studio; senza etichetta, quello dove si va almeno 12 volte al mese

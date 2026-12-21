@@ -32,7 +32,7 @@ var DayStory = (function () {
   // ---- passi di un tragitto: [{k, min, ti, su, leg}]
   function steps(t, back) {
     if (!t.legs) {
-      return [{ k: t.mode, min: t.min, ti: esc(back ? T("Verso casa") : T("Verso {p}", { p: t.at })), su: esc(t.modeText) + " · " + t.min + " min" }];
+      return [{ k: t.mode, min: t.min, via: back ? t.via.map(function (v) { return { n: v.n, f: 1 - v.f }; }).reverse() : t.via, ti: esc(back ? T("Verso casa") : T("Verso {p}", { p: t.at })), su: esc(t.modeText) + " · " + dur(t.min) }];
     }
     var ls = t.legs.map(function (l) { return Object.assign({}, l, l.st ? { st: l.st.slice(), ids: l.ids.slice() } : {}); });
     if (back) {
@@ -44,7 +44,7 @@ var DayStory = (function () {
       var nx = ls.slice(i + 1).find(function (r) { return r.t === "ride"; });
       if (!(l.min > 0)) return;
       if (l.t === "ride") out.push({ k: "ride", min: l.min, leg: l, ti: badge(l) + esc(l.st[0]) + " → " + esc(l.st[l.st.length - 1]),
-        su: (l.st.length === 2 ? T("1 fermata") : T("{n} fermate", { n: l.st.length - 1 })) + " · " + l.min + " min" });
+        su: l.direct ? l.min + " min" : (l.st.length === 2 ? T("1 fermata") : T("{n} fermate", { n: l.st.length - 1 })) + " · " + l.min + " min" });
       else if (l.t === "walk") out.push({ k: "walk", min: l.min, ti: esc(nx ? T("A piedi fino a {s}", { s: nx.st[0] }) : back ? T("A piedi fino a casa") : T("A piedi fino a {s}", { s: t.at })), su: l.min + " min" });
       else if (l.t === "change") out.push({ k: "change", min: l.min, ti: esc(T("Cambio a {s}", { s: nx.st[0] })), su: badge(nx) + l.min + " min" });
       else out.push({ k: "wait", min: l.min, ti: esc(T("Aspetti alla fermata")), su: T("Circa {m} min", { m: l.min }) });
@@ -74,7 +74,11 @@ var DayStory = (function () {
       if (D.city === "londra") { var z = r.leg.st.length - 1; h = crowd(r.leg.ids[z], e, r.leg.st[z]); }
     }
     if (!h && first && D.city === "milano" && t === D.main && !back) h = '<div class="dcw">' + T("Metro di Milano nel 2025: <b>99,7%</b> delle corse con meno di 3 minuti di ritardo al capolinea. Nelle ore di punta, nel tratto più carico, è occupato il <b>38%</b> dei posti.") + "<br><small>" + T("Fonte: ATM, media di M1, M2 e M3.") + "</small></div>";
-    return h || '<div class="dcw">' + T("Andata e ritorno: <b>{d}</b> al giorno.", { d: dur(t.min * 2) }) + "</div>";
+    if (h) return h;
+    var via = st[0].via, x = T("Andata e ritorno: <b>{d}</b> al giorno.", { d: dur(t.min * 2) });
+    if (t.mode === "walk" && t.min > 60) x += " " + T("Con i mezzi scelti qui si arriva solo a piedi: prova ad aggiungerne un altro nel profilo.");
+    if (via && via.length > 2) x += "<br><small>" + T("Tappe sulla linea diretta: la strada vera può cambiare.") + "</small>";
+    return '<div class="dcw">' + x + "</div>";
   }
 
   // ---- disegni
@@ -112,8 +116,8 @@ var DayStory = (function () {
       H += '<rect x="' + x + '" y="' + (236 - h) + '" width="72" height="' + h + '" fill="' + ["#2b5963", "#345f73", "#3b4f66", "#2f6f5e"][i % 4] + '" opacity=".75"/>' + [0, 1, 2, 3].map(function (k) { return '<rect x="' + (x + 12 + k % 2 * 30) + '" y="' + (250 - h + (k >> 1) * 28) + '" width="16" height="14" rx="2" fill="#ffd98a" opacity=".7"/>'; }).join("") +
         '<path d="M' + (x + 86) + ' 236v-30" stroke="#6b3a2a" stroke-width="5"/><circle cx="' + (x + 86) + '" cy="194" r="17" fill="#5f9b6e"/>'; }
     var box = { walk: [160, 200, 84, 92], bike: [138, 204, 124, 91], car: [118, 198, 166, 114], bus: [86, 172, 232, 122] }[mode];
-    return '<g class="dmove">' + H + '</g><path d="M0 236h400v94H0z" fill="#3b3438"/><path d="M0 236h400v8H0z" fill="#8d8078"/><g class="dmove">' + Array.from({ length: 9 }, function (_, i) { return '<path d="M' + (i * 100 - 100) + ' 304h54" stroke="#fbf0de" stroke-width="5" opacity=".7"/>'; }).join("") +
-      '</g><g style="color:#fbf0de;--acc:#c4572e;--ink:#17120f">' + nest(D.icons[mode], box[0], box[1], box[2], box[3]) + "</g>";
+    return '<path d="M0 230h400v100H0z" fill="#3b3438"/><g transform="translate(0 -52)"><g class="dmove">' + H + '</g><path d="M0 236h400v94H0z" fill="#3b3438"/><path d="M0 236h400v8H0z" fill="#8d8078"/><g class="dmove">' + Array.from({ length: 9 }, function (_, i) { return '<path d="M' + (i * 100 - 100) + ' 304h54" stroke="#fbf0de" stroke-width="5" opacity=".7"/>'; }).join("") +
+      '</g><g style="color:#fbf0de;--acc:#c4572e;--ink:#17120f">' + nest(D.icons[mode], box[0], box[1], box[2], box[3]) + '</g></g><g class="dstops"></g>';
   }
 
   // ---- scene
@@ -125,10 +129,12 @@ var DayStory = (function () {
   function tripScene(title, sky, st, start, note) {
     var rides = st.filter(function (s) { return s.k === "ride"; }), stops = [], total = 0;
     rides.forEach(function (r, i) { r.leg.st.forEach(function (n, j) { stops.push({ n: n, col: r.leg.col, ch: i > 0 && j === 0 && n === rides[i - 1].leg.st[rides[i - 1].leg.st.length - 1] }); }); });
-    var per = Math.min(0.42, 5 / Math.max(1, stops.length)), w = st.map(function (s) { return s.k === "ride" ? 1.1 + s.leg.st.length * per : rides.length ? 0.8 : 4; }), last = null;
+    var per = Math.min(0.42, 5 / Math.max(1, stops.length)), via = rides.length ? null : st[0].via, GAP = 150, w = st.map(function (s) { return s.k === "ride" ? 1.1 + s.leg.st.length * per : rides.length ? 0.8 : 3 + via.length * 0.55; }), last = null;
     w.forEach(function (x) { total += x; });
     return { sec: total, enter: function () {
       last = null; put(title, shell(sky, "", "", rides.length ? TRAIN : street(st[0].k), note));
+      if (via) q(".dstops").innerHTML = '<path d="M0 276H' + (via.length - 1) * GAP + '" stroke="#fff" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>' + via.map(function (v, i) {
+        var end = !i || i === via.length - 1; return '<circle cx="' + i * GAP + '" cy="276" r="' + (end ? 8 : 6) + '" fill="' + (end ? "#c4572e" : "#3b3438") + '" stroke="#fff" stroke-width="' + (end ? 4 : 3) + '"/><text x="' + i * GAP + '" y="305" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">' + esc(v.n.length > 20 ? v.n.slice(0, 19) + "…" : v.n) + "</text>"; }).join("");
       if (rides.length) q(".dstops").innerHTML = '<path d="M0 268H' + (stops.length - 1) * 120 + '" stroke="#fff" stroke-width="5" opacity=".9"/>' + stops.map(function (s, i) {
         return '<circle cx="' + i * 120 + '" cy="268" r="8" fill="' + s.col + '" stroke="#fff" stroke-width="4"/><text x="' + i * 120 + '" y="298" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">' + (s.ch ? "" : esc(short(s.n))) + "</text>"; }).join("");
     }, draw: function (f) {
@@ -138,7 +144,9 @@ var DayStory = (function () {
       var s = st[j], r = Math.min(1, left / w[j]); m += s.min * r;
       q(".dt").innerHTML = big(m);
       if (last !== s) { last = s; q(".dti").innerHTML = s.ti; q(".dsu").innerHTML = s.su; }
-      if (!rides.length) { q(".dart").querySelectorAll(".dmove").forEach(function (g, n) { g.setAttribute("transform", "translate(" + -(f * (n ? 900 : 360) % (n ? 100 : 400)) + " 0)"); }); return; }
+      if (!rides.length) { q(".dart").querySelectorAll(".dmove").forEach(function (g, n) { g.setAttribute("transform", "translate(" + -(f * total * (n ? 210 : 85) % (n ? 100 : 400)) + " 0)"); });
+        var k = 0; while (k < via.length - 2 && via[k + 1].f <= f) k++; // tra due tappe: posizione secondo la distanza vera
+        q(".dstops").setAttribute("transform", "translate(" + (200 - (k + Math.min(1, (f - via[k].f) / (via[k + 1].f - via[k].f || 1))) * GAP) + " 0)"); return; }
       var idx = 0, seen = 0;
       for (i = 0; i <= j; i++) if (st[i].k === "ride") { if (seen++) idx += 1; idx += (st[i].leg.st.length - 1) * (i === j ? (1 - Math.cos(Math.PI * r)) / 2 : 1); }
       if (s.k === "change") idx += r;
@@ -186,7 +194,7 @@ var DayStory = (function () {
     var used = ["trav", "work", "act", "free", "sleep", "prep"].filter(function (k) { return k === "sleep" || k === "prep" || o.days.some(function (d) { return d[k] > 0; }); });
     var h = '<div class="dscr dsum"><div class="din"><h2>' + T("Vivere a {z}", { z: esc(D.zone) }) + "</h2>" + o.days.map(function (d) {
       var fr = Math.max(0, d.free), tot = SLEEP + PREP + d.trav + d.work + d.act + fr;
-      return '<div class="dday"><div><b>' + esc(d.label) + "</b><span>" + T("{t} libere, {v} in viaggio", { t: dur(fr), v: dur(d.trav) }) + "</span></div><p>" + [["sleep", SLEEP], ["prep", PREP], ["trav", d.trav], ["work", d.work], ["act", d.act], ["free", fr]].map(function (x) { return '<i style="width:' + x[1] / tot * 100 + "%;background:" + COL[x[0]] + '"></i>'; }).join("") + "</p></div>";
+      return '<div class="dday"><div><b>' + esc(d.label) + "</b><span>" + (d.free < 0 ? T("{v} in viaggio: non ci sta in 24 ore", { v: dur(d.trav) }) : T("{t} libere, {v} in viaggio", { t: dur(fr), v: dur(d.trav) })) + "</span></div><p>" + [["sleep", SLEEP], ["prep", PREP], ["trav", d.trav], ["work", d.work], ["act", d.act], ["free", fr]].map(function (x) { return '<i style="width:' + x[1] / tot * 100 + "%;background:" + COL[x[0]] + '"></i>'; }).join("") + "</p></div>";
     }).join("") + '<div class="dleg">' + used.map(function (k) { return '<span><i style="background:' + COL[k] + '"></i>' + LAB[k] + "</span>"; }).join("") + "</div>";
     if (D.main) h += '<div class="dset"><div><span>' + T("Inizi alle") + '</span><button data-p="start:-30" aria-label="' + T("Prima") + '">−</button><b>' + clock(o.P.start) + '</b><button data-p="start:30" aria-label="' + T("Dopo") + '">+</button></div><div><span>' + T(D.main.kind === "study" ? "Ore di studio" : "Ore di lavoro") + '</span><button data-p="hours:-1" aria-label="' + T("Meno") + '">−</button><b>' + o.P.hours + '</b><button data-p="hours:1" aria-label="' + T("Più") + '">+</button></div></div>';
     if (D.compare.length > 1) { var mx = Math.max.apply(null, D.compare.map(function (c) { return c.min; })) || 1;

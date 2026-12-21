@@ -337,6 +337,6 @@
     return { all: all, eligible: ok, top: top, ref: ref, params: P };
   }
 
-  var api = { setZoneName: setZoneName, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
+  var api = { setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
   if (typeof module !== "undefined") module.exports = api; else root.OptimalModel = api;
 })(typeof window !== "undefined" ? window : globalThis);
