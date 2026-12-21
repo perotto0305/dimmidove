@@ -327,3 +327,39 @@ place:Aeroporto Gatwick ||| Gatwick Airport ||| Aéroport de Gatwick ||| Aeropue
 place:Aeroporto Stansted ||| Stansted Airport ||| Aéroport de Stansted ||| Aeropuerto de Stansted
 note:Gatwick Express da Victoria (~32 min, ~£22; stima) ||| Gatwick Express from Victoria (~32 min, ~£22; estimate) ||| Gatwick Express depuis Victoria (~32 min, ~22 £ ; estimation) ||| Gatwick Express desde Victoria (~32 min, ~22 £; estimación)
 note:Stansted Express da Liverpool Street (~50 min, ~£24; stima) ||| Stansted Express from Liverpool Street (~50 min, ~£24; estimate) ||| Stansted Express depuis Liverpool Street (~50 min, ~24 £ ; estimation) ||| Stansted Express desde Liverpool Street (~50 min, ~24 £; estimación)
+# --- compromessi (scheda Zone)
+Compromessi possibili ||| Possible trade-offs ||| Compromis possibles ||| Compromisos posibles
+Calcolati sui tuoi dati ||| Based on your data ||| Calculés avec vos données ||| Calculados con tus datos
+Se… ||| If… ||| Si… ||| Si…
+Ottieni ||| You get ||| Vous obtenez ||| Obtienes
++{d} di budget ||| +{d} budget ||| +{d} de budget ||| +{d} de presupuesto
++{d} di casa ||| +{d} on rent ||| +{d} de loyer ||| +{d} de alquiler
++{m} min a tragitto ||| +{m} min per trip ||| +{m} min par trajet ||| +{m} min por trayecto
+Budget a {b} ||| Budget at {b} ||| Budget à {b} ||| Presupuesto a {b}
+Casa {h}, {m} a tragitto ||| Rent {h}, {m} per trip ||| Loyer {h}, {m} par trajet ||| Alquiler {h}, {m} por trayecto
+Entrano tra le prime 5 ||| They enter your top 5 ||| Elles entrent dans votre top 5 ||| Entran en tu top 5
+Il budget non ti limita: hai {d} di margine ||| Your budget isn't a limit: {d} to spare ||| Le budget ne vous limite pas : {d} de marge ||| El presupuesto no te limita: {d} de margen
+La 1ª diventa {z} ||| {z} becomes #1 ||| {z} devient 1re ||| {z} pasa a ser la 1.ª
+La 1ª resta {z} ||| {z} stays #1 ||| {z} reste 1re ||| {z} sigue siendo la 1.ª
+Risparmi {s} al mese di casa ||| Save {s} a month on rent ||| Économisez {s} par mois de loyer ||| Ahorras {s} al mes de alquiler
+Sblocchi {z} ||| Unlock {z} ||| Vous débloquez {z} ||| Desbloqueas {z}
+Se il tempo ti pesa di meno ||| If travel time matters less ||| Si le temps compte moins ||| Si el tiempo te importa menos
+Se il tempo ti pesa di più ||| If travel time matters more ||| Si le temps compte plus ||| Si el tiempo te importa más
+con {z} ||| in {z} ||| à {z} ||| en {z}
+di budget ||| of budget ||| de budget ||| de presupuesto
+di casa ||| on rent ||| de loyer ||| de alquiler
+{a} e {b} ||| {a} and {b} ||| {a} et {b} ||| {a} y {b}
+{z} e altre {n} ||| {z} and {n} more ||| {z} et {n} autres ||| {z} y {n} más
+{h} al mese sui mezzi ||| {h} a month commuting ||| {h} par mois en transport ||| {h} al mes en transporte
+{h} in meno al mese sui mezzi ||| {h} less a month commuting ||| {h} de moins par mois en transport ||| {h} menos al mes en transporte
+{m} min in meno a tragitto ||| {m} min less per trip ||| {m} min de moins par trajet ||| {m} min menos por trayecto
+{m} min ||| {m} min ||| {m} min ||| {m} min
+{z} diventa la 1ª ||| {z} becomes #1 ||| {z} devient 1re ||| {z} pasa a ser la 1.ª
+{z} diventa la 1ª: {s} in meno al mese, tutto compreso ||| {z} becomes #1: {s} less a month, all in ||| {z} devient 1re : {s} de moins par mois, tout compris ||| {z} pasa a ser la 1.ª: {s} menos al mes, todo incluido
+Annulla ||| Undo ||| Annuler ||| Deshacer
+Budget portato a {b} ||| Budget set to {b} ||| Budget passé à {b} ||| Presupuesto cambiado a {b}
+Tempo sui mezzi: {v} ||| Travel time: {v} ||| Temps de transport : {v} ||| Tiempo en transporte: {v}
+Poco ||| Not much ||| Peu ||| Poco
+zona ||| area ||| zone ||| zona
+zone ||| areas ||| zones ||| zonas
+a tragitto ||| per trip ||| par trajet ||| por trayecto
