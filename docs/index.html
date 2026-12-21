@@ -1607,11 +1607,6 @@ if (typeof module !== "undefined") module.exports = { CITIES: CITIES };
         out.push({ kind: "vot", vot: VOT_STEPS[ix], more: ix > vi, zone: mine, dMin: dMin, dHousing: dH });
       });
     }
-    // 5) meno budget: quanto puoi scendere senza cambiare la 1ª (solo se il margine è ampio)
-    if (prof.budget) {
-      var room = Math.floor((prof.budget - best.housing) / unit) * unit;
-      if (room >= 2 * unit) out.push({ kind: "lower", delta: room, budget: prof.budget - room, zone: best });
-    }
     return out;
   }
 
