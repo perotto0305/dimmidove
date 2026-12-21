@@ -88,3 +88,8 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Rete: tram sui tracciati ufficiali, metro in sequenza, treni NS tra le stazioni in città. `C.tramNet` cambia i nomi dei mezzi ("Tram e metro", "Bus"); `C.bikeDefault` accende la bici in partenza; `params.ferry` aggiunge i minuti del traghetto a piedi e in bici quando si attraversa l'IJ.
 - Controllo del 21/12: tempi entro 4 min da quelli pubblicati (Wikipedia, Rome2rio) su metro 52 e 53 e tram 2, 17, 19, 25 e 26; affitti per distretto entro il 10% dagli annunci di buurtje.nl (ott. 2026) riportati alla stessa media, tranne Oost (+28%: lì gli annunci comprendono molte case grandi a IJburg).
 - Palestre private e padel mancano (Overpass non risponde). Sfondo classico: `src/pwa/basemap_ams.jpg` (OSM z13, x 4203-4210, y 2689-2695). Test: `node tests/test_ams.js`.
+
+## Giornata tipo (dic 2026)
+- `src/day.js` (`DayStory.open`): storia a card dalla sveglia al rientro, più una serie per ogni altro luogo (massimo 3) e il riepilogo. Si apre dopo la card delle 3 zone e dalla pagina di ogni zona. `dayData()` in `ui.js` prepara i tragitti veri; i minuti sommano sempre a quelli del modello.
+- Ipotesi: inizio alle 9 e 8 ore di lavoro (modificabili, localStorage `dimmidove-day`), 1 ora di pausa da 6 ore in su, 45 min per prepararsi, 8 ore di sonno, sport 1 ora, amici 2 ore. Gli aeroporti non compaiono.
+- Affluenza: `tools/build_crowd.py <cartella download>` → `src/crowd.js`. Londra (TfL), Parigi (Île-de-France Mobilités), New York (MTA). Milano ha solo la media annuale ATM; Barcellona e Amsterdam non mostrano numeri. Le stazioni senza dato non mostrano il grafico. Ritardi per ora: nessuna fonte trovata.

@@ -405,3 +405,49 @@ note:treno NS per Schiphol (~11 min, ~5 €; stima) ||| NS train to Schiphol (~1
 note:treno NS per Utrecht (~27 min, ~10 €; stima) ||| NS train to Utrecht (~27 min, ~€10; estimate) ||| train NS pour Utrecht (~27 min, ~10 € ; estimation) ||| tren NS a Utrecht (~27 min, ~10 €; estimación)
 note:treno NS per Haarlem (~14 min, ~6 €; stima) ||| NS train to Haarlem (~14 min, ~€6; estimate) ||| train NS pour Haarlem (~14 min, ~6 € ; estimation) ||| tren NS a Haarlem (~14 min, ~6 €; estimación)
 note:treno NS per Almere (~22 min, ~7 €; stima) ||| NS train to Almere (~22 min, ~€7; estimate) ||| train NS pour Almere (~22 min, ~7 € ; estimation) ||| tren NS a Almere (~22 min, ~7 €; estimación)
+# --- Giornata tipo (src/day.js)
+Guarda la tua giornata ||| See your day ||| Voir ta journée ||| Mira tu día
+Dalla sveglia al rientro, con i tuoi tragitti ||| From alarm to home, with your own trips ||| Du réveil au retour, avec tes trajets ||| Del despertador a la vuelta, con tus trayectos
+La tua giornata ||| Your day ||| Ta journée ||| Tu día
+Verso casa ||| Heading home ||| Retour à la maison ||| De vuelta a casa
+Verso {p} ||| To {p} ||| Vers {p} ||| Hacia {p}
+A piedi fino a casa ||| Walk home ||| À pied jusqu'à la maison ||| A pie hasta casa
+Cambio a {s} ||| Change at {s} ||| Changement à {s} ||| Transbordo en {s}
+Aspetti alla fermata ||| Wait at the stop ||| Attente à l'arrêt ||| Espera en la parada
+Circa {m} min ||| About {m} min ||| Environ {m} min ||| Unos {m} min
+{s}, dalle {a} alle {b}: <b>{p}%</b> dell’ora più affollata. ||| {s}, {a} to {b}: <b>{p}%</b> of its busiest hour. ||| {s}, de {a} à {b} : <b>{p} %</b> de l’heure la plus chargée. ||| {s}, de {a} a {b}: <b>{p}%</b> de su hora más concurrida.
+{s}, dalle {a} alle {b}: ingressi al <b>{p}%</b> dell’ora più affollata. ||| {s}, {a} to {b}: entries at <b>{p}%</b> of its busiest hour. ||| {s}, de {a} à {b} : entrées à <b>{p} %</b> de l’heure la plus chargée. ||| {s}, de {a} a {b}: entradas al <b>{p}%</b> de su hora más concurrida.
+Un’ora dopo c’è il <b>{d}%</b> di gente in meno. ||| An hour later there are <b>{d}%</b> fewer people. ||| Une heure plus tard, il y a <b>{d} %</b> de monde en moins. ||| Una hora después hay un <b>{d}%</b> menos de gente.
+Fonte: {f}, giorni feriali. ||| Source: {f}, weekdays. ||| Source : {f}, jours ouvrés. ||| Fuente: {f}, días laborables.
+Metro di Milano nel 2025: <b>99,7%</b> delle corse con meno di 3 minuti di ritardo al capolinea. Nelle ore di punta, nel tratto più carico, è occupato il <b>38%</b> dei posti. ||| Milan metro in 2025: <b>99.7%</b> of trains reached the terminus less than 3 minutes late. At peak times, on the busiest stretch, <b>38%</b> of places are taken. ||| Métro de Milan en 2025 : <b>99,7 %</b> des rames au terminus avec moins de 3 minutes de retard. Aux heures de pointe, sur le tronçon le plus chargé, <b>38 %</b> des places sont occupées. ||| Metro de Milán en 2025: el <b>99,7%</b> de los trenes llegó a la terminal con menos de 3 minutos de retraso. En hora punta, en el tramo más cargado, se ocupa el <b>38%</b> de las plazas.
+Fonte: ATM, media di M1, M2 e M3. ||| Source: ATM, average of M1, M2 and M3. ||| Source : ATM, moyenne de M1, M2 et M3. ||| Fuente: ATM, media de M1, M2 y M3.
+Andata e ritorno: <b>{d}</b> al giorno. ||| Round trip: <b>{d}</b> a day. ||| Aller-retour : <b>{d}</b> par jour. ||| Ida y vuelta: <b>{d}</b> al día.
+1 volta al mese ||| once a month ||| 1 fois par mois ||| 1 vez al mes
+{n} volte al mese ||| {n} times a month ||| {n} fois par mois ||| {n} veces al mes
+Con {x} ||| With {x} ||| Avec {x} ||| Con {x}
+Suona la sveglia ||| The alarm rings ||| Le réveil sonne ||| Suena el despertador
+Per arrivare alle {a} esci alle {b}. ||| To arrive by {a}, leave at {b}. ||| Pour arriver à {a}, pars à {b}. ||| Para llegar a las {a}, sal a las {b}.
+{h} ore e 1 di pausa ||| {h} hours plus a 1-hour break ||| {h} heures et 1 de pause ||| {h} horas y 1 de descanso
+{h} ore ||| {h} hours ||| {h} heures ||| {h} horas
+Rientri a casa alle <b>{a}</b>, dopo {d} di viaggio. ||| Back home at <b>{a}</b>, after travelling {d}. ||| Retour à la maison à <b>{a}</b>, après {d} de trajet. ||| Vuelves a casa a las <b>{a}</b>, tras {d} de viaje.
+In viaggio ||| Travelling ||| En trajet ||| En trayecto
+Lavoro e pausa ||| Work and break ||| Travail et pause ||| Trabajo y descanso
+Studio e pausa ||| Study and break ||| Études et pause ||| Estudio y descanso
+Attività ||| Activity ||| Activité ||| Actividad
+Tempo libero ||| Free time ||| Temps libre ||| Tiempo libre
+Sonno ||| Sleep ||| Sommeil ||| Sueño
+Prepararsi ||| Getting ready ||| Se préparer ||| Prepararse
+Vivere a {z} ||| Living in {z} ||| Vivre à {z} ||| Vivir en {z}
+{t} libere, {v} in viaggio ||| {t} free, {v} travelling ||| {t} libres, {v} en trajet ||| {t} libres, {v} en trayecto
+Inizi alle ||| You start at ||| Tu commences à ||| Empiezas a las
+Prima ||| Earlier ||| Plus tôt ||| Antes
+Dopo ||| Later ||| Plus tard ||| Después
+Ore di lavoro ||| Working hours ||| Heures de travail ||| Horas de trabajo
+Ore di studio ||| Study hours ||| Heures d'études ||| Horas de estudio
+Meno ||| Less ||| Moins ||| Menos
+Più ||| More ||| Plus ||| Más
+Andata e ritorno: {x} ||| Round trip: {x} ||| Aller-retour : {x} ||| Ida y vuelta: {x}
+I tempi di viaggio sono la stima dell’app, senza ritardi. Contiamo 8 ore di sonno e 45 minuti per prepararsi. ||| Travel times are the app’s estimate, without delays. We count 8 hours of sleep and 45 minutes to get ready. ||| Les temps de trajet sont l’estimation de l’app, sans retards. On compte 8 heures de sommeil et 45 minutes pour se préparer. ||| Los tiempos de viaje son la estimación de la app, sin retrasos. Contamos 8 horas de sueño y 45 minutos para prepararse.
+Rivedi ||| Watch again ||| Revoir ||| Ver otra vez
+Pausa ||| Pause ||| Pause ||| Pausa
+Riprendi ||| Resume ||| Reprendre ||| Reanudar

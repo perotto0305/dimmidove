@@ -1159,6 +1159,7 @@
       (x.overBudget ? `<p class="hint">${L("Fuori budget: la casa costa")} ${M.fmtEur(x.housing)}.</p>` : "") +
       (x.excluded ? `<p class="hint">${L("Esclusa dalla classifica")}: ${esc(exclText(x.excluded))}.</p>` : "") + `</div>` +
       (trips ? `<div class="sh">${L("I tuoi tragitti")}</div><div class="list">${trips}</div>` : "") +
+      (dayData(x) ? `<button class="dayrow" data-day="${x.nil.id}">${DAY_ICO}<span>${L("Guarda la tua giornata")}<small>${L("Dalla sveglia al rientro, con i tuoi tragitti")}</small></span></button>` : "") +
       (why.length ? `<div class="sh">${pos === 1 ? L("Perché è prima") : L("Perché questa zona")}</div><div class="list whyl">${why.map((l) => `<div><i>✓</i><span>${esc(l)}</span></div>`).join("")}</div>` : "") +
       `<p class="znote">${L("Affitto stimato")} ${(+x.nil.rentSqm).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 })} ${C.currency}/m²${st ? " · " + L("{w} {name} a ~{min} min a piedi", undefined, { w: cloc() ? cloc().station : C.stationWord, name: esc(st.name), min: st.min }) : ""}</p>` +
       `<div class="btns"><button class="btn1" data-zmap="${x.nil.id}">${L("Mostra sulla mappa")}</button></div>` +
@@ -1177,6 +1178,48 @@
   }
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeZone(); closePsheet(); } });
+  // ---------- "La tua giornata": prepara i tragitti veri della zona per le card di src/day.js
+  const cleanSt = (n) => (cityKey === "milano" ? n.replace(/ Fieramilanocity$| M[1-5]$/, "").replace(/\bF([sn])$/, (m, c) => "F" + c.toUpperCase()).replace(/^Qt8$/, "QT8") : cityKey === "newyork" ? n.replace(/ \([^)]*\)$/, "") : n.replace(/ \((Rail|DLR|Rodalies)\)$/, ""));
+  const DAY_WORK = /lavor|uffici|work|office|job|travail|bureau|trabaj|oficina/i, DAY_STUDY = /univers|scuol|studi|school|study|campus|écol|étud|escuela|politecnic|bocconi/i, DAY_FRIENDS = /amic|friend|\bamis?\b|amig|famigl|family|famill|genitor|parent|padres|fidanzat|ragazz[ao]/i;
+  function dayTrip(x, t) {
+    const P = state.result.params, m = modeCat(t.mode), S = C.metro.stations, MM = C.metro.min;
+    const kind = t.facilityRef ? "sport" : DAY_WORK.test(t.label) ? "work" : DAY_STUDY.test(t.label) ? "study" : DAY_FRIENDS.test(t.label) ? "friends" : "other";
+    const fac = t.facility ? facText(t.facility).replace(/,\s*$/, "") : "", pl = t.place && t.place !== "punto" ? placeLabel(t.place) : t.label;
+    const o = { label: t.label, kind: kind, sport: t.facilityRef ? t.facilityRef.c : null, per: t.perMonth, min: t.oneWayMin, mode: m, modeText: modeShort(t.mode), at: t.facilityRef ? facText(t.facilityRef.n) : pl.split(" (")[0], fac: fac };
+    // i tratti con una sola stazione sono cambi a piedi tra stazioni vicine, non corse
+    const path = m === "metro" && t.route && (metroPath(t.route.fi, t.route.ti) || []).filter((s) => s.st.length > 1);
+    if (path && path.length) {
+      // minuti: quelli del modello; il tratto in treno è diviso tra le linee in proporzione alla distanza
+      const wk = 1.25 / P.walkKmh * 60, wait = Math.round(P.metroWait), CH = 4, nCh = path.length - 1;
+      const net = MM && MM[t.route.fi][t.route.ti] < 999 ? MM[t.route.fi][t.route.ti] : 0;
+      const down = Math.min(Math.round(M.haversineKm(t.dest, S[t.route.ti]) * wk), Math.max(0, t.oneWayMin - wait - 1));
+      let ride = net ? Math.round(net) : t.oneWayMin - wait - down - Math.round(M.haversineKm(x.nil, S[t.route.fi]) * wk);
+      ride = Math.max(path.length, Math.min(ride, t.oneWayMin - wait - down));
+      const up = Math.max(0, t.oneWayMin - wait - down - ride), change = nCh && ride - nCh * CH >= path.length ? CH : 0, run = ride - nCh * change;
+      const km = path.map((s) => s.st.slice(1).reduce((q, v, i) => q + M.haversineKm(S[s.st[i]], S[v]) + 0.4, 0.1)), tot = km.reduce((a, b) => a + b, 0);
+      let left = run; o.legs = [{ t: "walk", min: up }, { t: "wait", min: wait }];
+      path.forEach((s, i) => {
+        if (i) o.legs.push({ t: "change", min: change });
+        const mn = i === path.length - 1 ? left : Math.max(1, Math.min(left - (path.length - 1 - i), Math.round(run * km[i] / tot))); left -= mn;
+        o.legs.push({ t: "ride", min: mn, name: lineName(s.ln), col: lineCol(s.ln), ink: inkFor(lineCol(s.ln)), st: s.st.map((v) => cleanSt(S[v].n)), ids: s.st.map((v) => S[v].n) });
+      });
+      o.legs.push({ t: "walk", min: down });
+    }
+    return o;
+  }
+  // il luogo "di giorno": lavoro o studio; senza etichetta, quello dove si va almeno 12 volte al mese
+  function dayData(x) {
+    const ts = x.trips.map((t, i) => ({ t, i })).filter((q) => q.t.perMonth > 0 && !(C.places[q.t.place] && C.places[q.t.place].hub)).sort((a, b) => b.t.perMonth - a.t.perMonth);
+    const all = ts.map((q) => Object.assign(dayTrip(x, q.t), { i: q.i })); if (!all.length) return null;
+    const main = all.find((o) => o.kind === "work") || all.find((o) => o.kind === "study") || all.find((o) => o.kind === "other" && o.per >= 12) || null;
+    if (main && main.kind === "other") main.kind = "work";
+    const nm = (z) => (AREAS ? areaName(AREA_OF[z.nil.id]) : z.nil.name), top = AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3);
+    const cmp = main ? [x].concat(top.filter((z) => z !== x)).slice(0, 3).map((z) => ({ name: nm(z), min: z.trips[main.i].oneWayMin })) : [];
+    return { city: cityKey, zone: x.nil.name, main: main, others: all.filter((o) => o !== main).slice(0, 3), compare: cmp, crowd: CROWD[cityKey] || null, icons: ACT_SVG };
+  }
+  function openDay(id) { const x = byNil(id), d = x && dayData(x); if (d) DayStory.open(d); }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-day]"); if (b) openDay(+b.dataset.day); });
+  const DAY_ICO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5l2.5-2M20 5l-2.5-2"/></svg>';
   // ---------- mappa: centra una zona e la apre nel pannello
   function focusZone(id) {
     if (AREAS) { const a = AREA_OF[id]; state.area = a.id; state.selected = id; if (!routeData()) fitArea(a); renderSheet(); drawMap(); return; }
@@ -1393,7 +1436,8 @@
       const toMap = () => { ov.classList.add("out"); show("v-map"); window.scrollTo(0, 0); setTimeout(() => ov.remove(), 450); };
       if (!sh) { toMap(); return; }
       ov.classList.add("res");
-      ov.innerHTML = `<div class="fbox"><img src="${sh.cv.toDataURL("image/png")}" alt="" class="fimg"><div class="fbtns"><button class="pri" id="finShare">${L("Condividi il risultato")}</button><button id="finMap">${L("Vai alla mappa")}</button></div></div>`;
+      const bestZ = AREAS ? AREAS.ok[0] && AREAS.ok[0].best : state.result.top[0];
+      ov.innerHTML = `<div class="fbox"><img src="${sh.cv.toDataURL("image/png")}" alt="" class="fimg"><div class="fbtns">${bestZ && dayData(bestZ) ? `<button class="fday" data-day="${bestZ.nil.id}">${L("Guarda la tua giornata")}</button>` : ""}<button class="pri" id="finShare">${L("Condividi il risultato")}</button><button id="finMap">${L("Vai alla mappa")}</button></div></div>`;
       $("finShare").onclick = shareResult; $("finMap").onclick = toMap;
     }, 500 + steps.length * 750 + 500);
   }

@@ -1,0 +1,250 @@
+// "La tua giornata": storia a card della giornata tipo in una zona (sveglia, tragitto, lavoro, rientro, sport…).
+// Riceve da ui.js i tragitti già calcolati dal modello: qui non si inventa nessun tempo di viaggio.
+// Ipotesi dichiarate e modificabili nel riepilogo: ora di inizio e ore di lavoro. Fisse: 45 min per prepararsi,
+// 1 ora di pausa, 8 ore di sonno, durata delle altre attività (DUR).
+var DayStory = (function () {
+  "use strict";
+  var KEY = "dimmidove-day", PREP = 45, SLEEP = 480, DUR = { sport: 60, friends: 120, study: 120, other: 60 };
+  var COL = { sleep: "#34405f", prep: "#d9b779", trav: "#e0a43a", work: "#2f6f5e", act: "#3f8fa8", free: "#f0c9a8" };
+  var SKY = { n: "linear-gradient(180deg,#1f2747,#4a4a78 70%,#b56a55)", d: "linear-gradient(180deg,#3d7f95,#8dbfc4)", s: "linear-gradient(180deg,#5b3558,#c2603c 75%,#e79a55)",
+    e: "linear-gradient(180deg,#1a2140,#33406a)", u: "linear-gradient(180deg,var(--bar),var(--bar2))" };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var T = function (it, v) { return L(it, undefined, v); };
+  var ov = null, D = null, scenes = [], cur = 0, el = 0, run = false, raf = 0, t0 = 0, lastFocus = null, mainWas = false;
+  var still = function () { return matchMedia("(prefers-reduced-motion:reduce)").matches; };
+  var q = function (s) { return ov.querySelector(s); };
+
+  function prefs() {
+    var p = { start: 540, hours: 8 };
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s) { if (s.start >= 300 && s.start <= 840) p.start = s.start; if (s.hours >= 2 && s.hours <= 12) p.hours = s.hours; } } catch (e) { /* storage non disponibile */ }
+    return p;
+  }
+  function savePrefs(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* storage non disponibile */ } }
+  // orari: 24 ore in it/fr/es, am/pm in inglese
+  function clock(m) {
+    m = ((Math.round(m) % 1440) + 1440) % 1440;
+    var h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0");
+    return DD_LANG === "en" ? (h % 12 || 12) + ":" + mm + (h < 12 ? " am" : " pm") : h + ":" + mm;
+  }
+  function big(m) { var s = clock(m).split(" "); return s[0] + (s[1] ? "<small>" + s[1] + "</small>" : ""); }
+  function dur(m) { m = Math.round(m); var h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " min" : "") : r + " min"; }
+
+  // ---- passi di un tragitto: [{k, min, ti, su, leg}]
+  function steps(t, back) {
+    if (!t.legs) {
+      return [{ k: t.mode, min: t.min, ti: esc(back ? T("Verso casa") : T("Verso {p}", { p: t.at })), su: esc(t.modeText) + " · " + t.min + " min" }];
+    }
+    var ls = t.legs.map(function (l) { return Object.assign({}, l, l.st ? { st: l.st.slice(), ids: l.ids.slice() } : {}); });
+    if (back) {
+      ls.reverse(); ls.forEach(function (l) { if (l.st) { l.st.reverse(); l.ids.reverse(); } });
+      var w = ls.findIndex(function (l) { return l.t === "wait"; }); ls.splice(1, 0, ls.splice(w, 1)[0]); // l'attesa resta prima del treno
+    }
+    var out = [];
+    ls.forEach(function (l, i) {
+      var nx = ls.slice(i + 1).find(function (r) { return r.t === "ride"; });
+      if (!(l.min > 0)) return;
+      if (l.t === "ride") out.push({ k: "ride", min: l.min, leg: l, ti: badge(l) + esc(l.st[0]) + " → " + esc(l.st[l.st.length - 1]),
+        su: (l.st.length === 2 ? T("1 fermata") : T("{n} fermate", { n: l.st.length - 1 })) + " · " + l.min + " min" });
+      else if (l.t === "walk") out.push({ k: "walk", min: l.min, ti: esc(nx ? T("A piedi fino a {s}", { s: nx.st[0] }) : back ? T("A piedi fino a casa") : T("A piedi fino a {s}", { s: t.at })), su: l.min + " min" });
+      else if (l.t === "change") out.push({ k: "change", min: l.min, ti: esc(T("Cambio a {s}", { s: nx.st[0] })), su: badge(nx) + l.min + " min" });
+      else out.push({ k: "wait", min: l.min, ti: esc(T("Aspetti alla fermata")), su: T("Circa {m} min", { m: l.min }) });
+    });
+    return out;
+  }
+  function badge(l) { return '<span class="dl" style="background:' + l.col + ";color:" + l.ink + '">' + esc(l.name) + "</span>"; }
+
+  // ---- affluenza: solo dove esiste un dato per stazione e ora; altrimenti niente numeri
+  function crowd(id, m, name) {
+    var v = D.crowd && D.crowd[id]; if (!v) return "";
+    var a = []; for (var i = 0; i < 24; i++) a.push(+v.substr(i * 2, 2));
+    var mx = Math.max.apply(null, a), h = Math.floor((((m % 1440) + 1440) % 1440) / 60), p = Math.round(a[h] / mx * 100);
+    var next = h < 23 && a[h] ? Math.round((1 - a[h + 1] / a[h]) * 100) : 0;
+    return '<div class="dcw"><div class="g">' + a.slice(5, 24).map(function (x, n) { return '<i style="height:' + Math.max(4, x / mx * 100) + '%"' + (n + 5 === h ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" +
+      (D.city === "londra" ? T("{s}, dalle {a} alle {b}: <b>{p}%</b> dell’ora più affollata.", { s: esc(name), a: clock(h * 60), b: clock(h * 60 + 60), p: p })
+        : T("{s}, dalle {a} alle {b}: ingressi al <b>{p}%</b> dell’ora più affollata.", { s: esc(name), a: clock(h * 60), b: clock(h * 60 + 60), p: p })) +
+      (next >= 10 ? " " + T("Un’ora dopo c’è il <b>{d}%</b> di gente in meno.", { d: next }) : "") +
+      "<br><small>" + T("Fonte: {f}, giorni feriali.", { f: { londra: "TfL", parigi: "Île-de-France Mobilités", newyork: "MTA" }[D.city] }) + "</small></div>";
+  }
+  function tripNote(st, start, back, t) {
+    var h = "", m = start, first = null;
+    st.forEach(function (s) { if (s.k === "ride") { if (!first) first = [s.leg.ids[0], m, s.leg.st[0]]; } m += s.min; });
+    if (first) h = crowd(first[0], first[1], first[2]);
+    if (!h && first) { // manca la stazione di partenza: si guarda quella d'arrivo
+      var r = st.filter(function (s) { return s.k === "ride"; }).pop(), e = start; for (var i = 0; i <= st.indexOf(r); i++) e += st[i].min;
+      if (D.city === "londra") { var z = r.leg.st.length - 1; h = crowd(r.leg.ids[z], e, r.leg.st[z]); }
+    }
+    if (!h && first && D.city === "milano" && t === D.main && !back) h = '<div class="dcw">' + T("Metro di Milano nel 2025: <b>99,7%</b> delle corse con meno di 3 minuti di ritardo al capolinea. Nelle ore di punta, nel tratto più carico, è occupato il <b>38%</b> dei posti.") + "<br><small>" + T("Fonte: ATM, media di M1, M2 e M3.") + "</small></div>";
+    return h || '<div class="dcw">' + T("Andata e ritorno: <b>{d}</b> al giorno.", { d: dur(t.min * 2) }) + "</div>";
+  }
+
+  // ---- disegni
+  var ART = {
+    office: '<path d="M0 330V212h52v-36h46v46h30v108zM290 330V196h42v-30h44v52h24v112z" fill="#2b5963" opacity=".55"/><rect x="116" y="72" width="168" height="258" fill="#fbf0de"/><path d="M250 72h34v258h-34z" fill="#e3d2b4"/>' +
+      Array.from({ length: 30 }, function (_, i) { return '<rect class="dwin" x="' + (134 + i % 5 * 28) + '" y="' + (96 + Math.floor(i / 5) * 34) + '" width="18" height="22" rx="2" fill="#8fb0b3"/>'; }).join("") + '<rect x="182" y="296" width="36" height="34" fill="#7d3321"/><rect y="322" width="400" height="8" fill="#22424a"/>',
+    uni: '<path d="M0 330V230h60v-30h50v130zM290 330V210h60v26h50v94z" fill="#2b5963" opacity=".5"/><path d="M70 150L200 84l130 66z" fill="#fbf0de"/><path d="M200 84l130 66h-44L200 106z" fill="#e3d2b4"/><path d="M80 150h240v22H80z" fill="#e3d2b4"/><path d="M92 172h216v126H92z" fill="#7a9aa0"/>' +
+      [100, 146, 192, 238, 284].map(function (x) { return '<path d="M' + x + ' 172h18v126h-18z" fill="#fbf0de"/><path d="M' + (x + 12) + ' 172h6v126h-6z" fill="#e3d2b4"/>'; }).join("") + '<path d="M72 298h256v12H72zM56 310h288v14H56z" fill="#fbf0de"/><rect y="322" width="400" height="8" fill="#22424a"/>',
+    court: '<path d="M0 210h400v120H0z" fill="#a8472a"/><path d="M0 210h400v10H0z" fill="#7d3321"/><path d="M20 330l60-100h240l60 100M200 230v100M56 270h288" stroke="#fbf0de" stroke-width="4" fill="none"/><path d="M40 262v-66M360 262v-66" stroke="#fbf0de" stroke-width="6"/><path d="M40 202h320v56H40z" fill="#fff" opacity=".22"/><path d="M40 202h320" stroke="#fff" stroke-width="6"/><ellipse cx="246" cy="300" rx="18" ry="4" opacity=".3"/><g class="dbnc"><circle cx="246" cy="284" r="15" fill="#d8e35a"/><path d="M234 275q12 9 24 0M234 293q12-9 24 0" stroke="#fff" stroke-width="2.5" fill="none"/></g>',
+    ball: '<path d="M0 230h400v100H0z" fill="#3f7d63"/><path d="M0 230h400v8H0z" fill="#2f6f5e"/><path d="M90 250V120h220v130" stroke="#fbf0de" stroke-width="8" fill="none"/><path d="M94 124h212v122H94z" fill="#fff" opacity=".12"/><path d="M0 286h400" stroke="#fbf0de" stroke-width="4" opacity=".7"/><ellipse cx="200" cy="312" rx="24" ry="5" opacity=".3"/><g class="dbnc"><circle cx="200" cy="290" r="21" fill="#fbf0de"/><path d="M200 278l11 8-4 13h-14l-4-13z" fill="#2c2218"/><path d="M200 278v-9M211 286l9-3M207 299l5 8M193 299l-5 8M189 286l-9-3" stroke="#2c2218" stroke-width="2.5"/></g>',
+    hoop: '<path d="M0 262h400v68H0z" fill="#b56a35"/><path d="M0 262h400v7H0z" fill="#8a4a20"/><path d="M296 262V60" stroke="#fbf0de" stroke-width="9"/><rect x="216" y="44" width="92" height="66" rx="5" fill="#fbf0de"/><path d="M240 66h40v28h-40z" fill="none" stroke="#c4572e" stroke-width="4"/><path d="M196 112h52" stroke="#c4572e" stroke-width="7" stroke-linecap="round"/><path d="M200 114l8 40h28l8-40M212 114l12 40M232 114l-10 40" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><ellipse cx="150" cy="298" rx="24" ry="5" opacity=".3"/><g class="dbnc"><circle cx="150" cy="276" r="22" fill="#e0843a"/><path d="M128 276h44M150 254v44M135 260q13 16 0 32M165 260q-13 16 0 32" stroke="#6b3a1a" stroke-width="2.5" fill="none"/></g>',
+    gym: '<path d="M0 268h400v62H0z" fill="#3a2a30"/><path d="M0 268h400v7H0z" fill="#5a434b"/><path d="M60 60h280v120H60z" fill="#fff" opacity=".08"/><g class="dlift"><path d="M70 170h260" stroke="#fbf0de" stroke-width="9" stroke-linecap="round"/><rect x="84" y="122" width="22" height="96" rx="7" fill="#c4572e"/><rect x="294" y="122" width="22" height="96" rx="7" fill="#c4572e"/><rect x="112" y="138" width="14" height="64" rx="5" fill="#e0a43a"/><rect x="274" y="138" width="14" height="64" rx="5" fill="#e0a43a"/><g transform="translate(0 0)"><circle cx="200" cy="196" r="22" fill="#d9a07a"/><path d="M166 268q0-46 34-46t34 46z" fill="#3f8fa8"/><path d="M172 244L160 174M228 244l12-70" stroke="#d9a07a" stroke-width="13" stroke-linecap="round"/></g></g>',
+    pool: '<path d="M0 170h400v160H0z" fill="#2f86a6"/><path d="M0 162h400v12H0z" fill="#fbf0de"/>' + [214, 270].map(function (y) { return '<path d="M0 ' + y + 'h400" stroke="#fbf0de" stroke-width="6" stroke-dasharray="16 10"/>'; }).join("") + '<g class="dswim"><path d="M150 244h92q12 0 12 9H150z" fill="#c4572e"/><circle cx="268" cy="240" r="15" fill="#d9a07a"/><path d="M253 238a15 15 0 0 1 29-5z" fill="#fbf0de"/><path d="M232 244q18-38 44-26" stroke="#d9a07a" stroke-width="10" stroke-linecap="round" fill="none"/></g><path d="M0 302q25-10 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" stroke="#8dcbdc" stroke-width="4" fill="none"/>',
+    track: '<path d="M0 220h400v110H0z" fill="#b5502f"/><path d="M0 220h400v7H0z" fill="#fbf0de"/><path d="M0 256h400M0 296h400" stroke="#fbf0de" stroke-width="4"/><g class="drun" style="color:#fbf0de">{walk}</g>',
+    bag: '<path d="M0 276h400v54H0z" fill="#3a2a30"/><path d="M0 276h400v7H0z" fill="#5a434b"/><g class="dswing"><path d="M200 0v70" stroke="#fbf0de" stroke-width="5"/><path d="M200 60l-26 26h52z" fill="#8d8078"/><rect x="166" y="84" width="68" height="152" rx="24" fill="#c4572e"/><path d="M212 84q22 2 22 26v102q0 22-22 24z" fill="#9c3f1f"/><path d="M166 120h68M166 200h68" stroke="#fbf0de" stroke-width="5"/></g>',
+    table: '<path d="M0 252h400v78H0z" fill="#6b3a2a"/><path d="M0 252h400v9H0z" fill="#96573c"/>' + [70, 200, 330].map(function (x) { return '<path d="M' + x + ' 0v66" stroke="#fbf0de" stroke-width="2" opacity=".6"/><path d="M' + (x - 30) + ' 92a30 30 0 0 1 60 0z" fill="#e0a43a"/><path d="M' + (x - 30) + " 92h60l46 160H" + (x - 76) + 'z" fill="#ffd98a" opacity=".12"/>'; }).join("") +
+      [[128, "#e0a43a"], [196, "#c4572e"], [264, "#e0a43a"]].map(function (g) { return '<path d="M' + (g[0] - 20) + ' 176h40l-5 78h-30z" fill="#fff" opacity=".35"/><path d="M' + (g[0] - 18) + ' 196h36l-4 55h-28z" fill="' + g[1] + '"/>'; }).join(""),
+    place: '<path d="M0 330V250h70v-60h60v40h50v-70h70v90h60v-50h50v40h40v90z" fill="#2b5963" opacity=".6"/><rect y="306" width="400" height="24" fill="#22424a"/><ellipse cx="200" cy="304" rx="38" ry="7" opacity=".35"/><g class="dhop"><path d="M200 300s-62-60-62-106a62 62 0 0 1 124 0c0 46-62 106-62 106z" fill="#c4572e"/><path d="M200 132a62 62 0 0 1 62 62c0 46-62 106-62 106 28-60 36-130 0-168z" fill="#9c3f1f"/><circle cx="200" cy="192" r="25" fill="#fbf0de"/></g>'
+  };
+  var SPORT_ART = { tennis: "court", padel: "court", palestra: "gym", nuoto: "pool", calcio: "ball", basket_volley: "hoop", atletica: "track", combattimento: "bag" };
+  function nest(svg, x, y, w, h) { return svg.replace("<svg ", '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" overflow="visible" '); }
+  function alarm(m) {
+    return '<rect y="262" width="400" height="68" fill="#5d3323"/><rect y="262" width="400" height="7" fill="#8a4f34"/><ellipse cx="200" cy="264" rx="92" ry="7" opacity=".22"/><g class="dring"><path d="M140 108a34 34 0 0 1 48-34z" fill="#e0a43a"/><path d="M260 108a34 34 0 0 0-48-34z" fill="#c98a24"/><path d="M200 66v14" stroke="#fbf0de" stroke-width="8" stroke-linecap="round"/><path d="M152 236l-14 26M248 236l14 26" stroke="#fbf0de" stroke-width="11" stroke-linecap="round"/><circle cx="200" cy="168" r="84" fill="#c4572e"/><path d="M200 84a84 84 0 0 1 0 168 100 100 0 0 0 0-168z" fill="#9c3f1f"/><circle cx="200" cy="168" r="66" fill="#fffaf1"/>' +
+      Array.from({ length: 12 }, function (_, i) { return '<path d="M200 110v' + (i % 3 ? 6 : 11) + '" stroke="#2c2218" stroke-width="' + (i % 3 ? 2.5 : 4) + '" transform="rotate(' + i * 30 + ' 200 168)"/>'; }).join("") +
+      '<path d="M200 172v-34" stroke="#2c2218" stroke-width="7" stroke-linecap="round" transform="rotate(' + m / 2 + ' 200 168)"/><path d="M200 174v-50" stroke="#2c2218" stroke-width="4.5" stroke-linecap="round" transform="rotate(' + m % 60 * 6 + ' 200 168)"/><circle cx="200" cy="168" r="6" fill="#c4572e"/></g>';
+  }
+  var TRAIN = '<rect y="60" width="400" height="270" fill="#231c22" opacity=".62"/><g class="dmove">' + Array.from({ length: 8 }, function (_, i) { return '<rect x="' + (i * 100 - 100) + '" y="84" width="54" height="9" rx="4" fill="#ffe3a8" opacity=".55"/>'; }).join("") +
+    '</g><rect x="-60" y="116" width="395" height="104" rx="22" fill="#fbf0de"/><path d="M335 138q0-22-22-22h-32v104h32q34 0 34-32z" fill="#eadcc3"/><rect class="dband" x="-60" y="184" width="405" height="14"/>' +
+    [0, 1, 2, 3].map(function (i) { return '<rect x="' + (i * 78 - 34) + '" y="132" width="' + (i === 3 ? 44 : 54) + '" height="38" rx="8" fill="#33505a"/><circle cx="' + (i * 78 - 14) + '" cy="154" r="8" fill="#d9a07a"/><path d="M' + (i * 78 - 28) + ' 170q14-16 28 0z" fill="' + ["#c4572e", "#e0a43a", "#3f8fa8", "#2f6f5e"][i] + '"/>'; }).join("") +
+    '<path d="M292 132h20q16 2 19 38h-39z" fill="#33505a"/><circle cx="338" cy="206" r="5" fill="#ffe9a8"/><rect y="222" width="400" height="6" fill="#8d8078"/><g class="dstops"></g>';
+  // strada: case e alberi scorrono, il mezzo resta al centro
+  function street(mode) {
+    var H = "";
+    for (var i = 0; i < 9; i++) { var x = i * 100 - 100, h = [96, 140, 74, 118][i % 4];
+      H += '<rect x="' + x + '" y="' + (236 - h) + '" width="72" height="' + h + '" fill="' + ["#2b5963", "#345f73", "#3b4f66", "#2f6f5e"][i % 4] + '" opacity=".75"/>' + [0, 1, 2, 3].map(function (k) { return '<rect x="' + (x + 12 + k % 2 * 30) + '" y="' + (250 - h + (k >> 1) * 28) + '" width="16" height="14" rx="2" fill="#ffd98a" opacity=".7"/>'; }).join("") +
+        '<path d="M' + (x + 86) + ' 236v-30" stroke="#6b3a2a" stroke-width="5"/><circle cx="' + (x + 86) + '" cy="194" r="17" fill="#5f9b6e"/>'; }
+    var box = { walk: [160, 200, 84, 92], bike: [138, 204, 124, 91], car: [118, 198, 166, 114], bus: [86, 172, 232, 122] }[mode];
+    return '<g class="dmove">' + H + '</g><path d="M0 236h400v94H0z" fill="#3b3438"/><path d="M0 236h400v8H0z" fill="#8d8078"/><g class="dmove">' + Array.from({ length: 9 }, function (_, i) { return '<path d="M' + (i * 100 - 100) + ' 304h54" stroke="#fbf0de" stroke-width="5" opacity=".7"/>'; }).join("") +
+      '</g><g style="color:#fbf0de;--acc:#c4572e;--ink:#17120f">' + nest(D.icons[mode], box[0], box[1], box[2], box[3]) + "</g>";
+  }
+
+  // ---- scene
+  function shell(sky, ti, su, art, ft) {
+    return '<div class="dscr" style="background:' + SKY[sky] + '"><div class="dhd"><div class="dt"></div><h2 class="dti">' + ti + '</h2><p class="dsu">' + su + '</p></div><div class="dart"><svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + art + "</svg></div>" + (ft ? '<div class="dft">' + ft + "</div>" : "") + "</div>";
+  }
+  function put(title, html, dark) { q(".dbody").innerHTML = html; q(".dtl").textContent = title; ov.firstChild.classList.toggle("dk", !!dark); }
+  var short = function (s) { return s.length > 16 ? s.slice(0, 15) + "…" : s; };
+  function tripScene(title, sky, st, start, note) {
+    var rides = st.filter(function (s) { return s.k === "ride"; }), stops = [], total = 0;
+    rides.forEach(function (r, i) { r.leg.st.forEach(function (n, j) { stops.push({ n: n, col: r.leg.col, ch: i > 0 && j === 0 && n === rides[i - 1].leg.st[rides[i - 1].leg.st.length - 1] }); }); });
+    var per = Math.min(0.42, 5 / Math.max(1, stops.length)), w = st.map(function (s) { return s.k === "ride" ? 1.1 + s.leg.st.length * per : rides.length ? 0.8 : 4; }), last = null;
+    w.forEach(function (x) { total += x; });
+    return { sec: total, enter: function () {
+      last = null; put(title, shell(sky, "", "", rides.length ? TRAIN : street(st[0].k), note));
+      if (rides.length) q(".dstops").innerHTML = '<path d="M0 268H' + (stops.length - 1) * 120 + '" stroke="#fff" stroke-width="5" opacity=".9"/>' + stops.map(function (s, i) {
+        return '<circle cx="' + i * 120 + '" cy="268" r="8" fill="' + s.col + '" stroke="#fff" stroke-width="4"/><text x="' + i * 120 + '" y="298" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">' + (s.ch ? "" : esc(short(s.n))) + "</text>"; }).join("");
+    }, draw: function (f) {
+      var left = f * total, j = 0, m = start, i;
+      while (j < st.length - 1 && left > w[j]) { left -= w[j]; j++; }
+      for (i = 0; i < j; i++) m += st[i].min;
+      var s = st[j], r = Math.min(1, left / w[j]); m += s.min * r;
+      q(".dt").innerHTML = big(m);
+      if (last !== s) { last = s; q(".dti").innerHTML = s.ti; q(".dsu").innerHTML = s.su; }
+      if (!rides.length) { q(".dart").querySelectorAll(".dmove").forEach(function (g, n) { g.setAttribute("transform", "translate(" + -(f * (n ? 900 : 360) % (n ? 100 : 400)) + " 0)"); }); return; }
+      var idx = 0, seen = 0;
+      for (i = 0; i <= j; i++) if (st[i].k === "ride") { if (seen++) idx += 1; idx += (st[i].leg.st.length - 1) * (i === j ? (1 - Math.cos(Math.PI * r)) / 2 : 1); }
+      if (s.k === "change") idx += r;
+      // dopo il cambio il primo punto della nuova linea è già raggiunto
+      var nx = st.slice(j).find(function (x) { return x.k === "ride"; }) || rides[rides.length - 1];
+      q(".dband").setAttribute("fill", nx.leg.col);
+      q(".dstops").setAttribute("transform", "translate(" + (200 - idx * 120) + " 0)");
+      q(".dmove").setAttribute("transform", "translate(" + -(idx * 400 % 100) + " 0)");
+    } };
+  }
+  function plan() {
+    var P = prefs(), W = D.main, o = {}, pause = P.hours >= 6 ? 60 : 0;
+    o.P = P; o.pause = pause; o.work = P.hours * 60 + pause;
+    if (W) { o.out = P.start - W.min; o.wake = o.out - PREP; o.end = P.start + o.work; o.home = o.end + W.min; }
+    // le altre attività partono dopo il rientro, oppure alle 18 se non c'è un lavoro
+    o.evening = W ? Math.ceil((o.home + PREP) / 15) * 15 : 1080;
+    o.days = [];
+    var base = 1440 - SLEEP - PREP, mk = function (label, tr, work, act) { o.days.push({ label: label, trav: tr, work: work, act: act, free: base - tr - work - act }); };
+    if (W) mk(W.label, W.min * 2, o.work, 0);
+    D.others.forEach(function (t) { mk(W ? T("Con {x}", { x: t.label }) : t.label, (W ? W.min * 2 : 0) + t.min * 2, W ? o.work : 0, DUR[t.kind] || 60); });
+    return o;
+  }
+  var times = function (t) { return t.label + " · " + (t.per === 1 ? T("1 volta al mese") : T("{n} volte al mese", { n: t.per })); };
+  function build() {
+    var o = plan(), S = [], W = D.main;
+    if (W) {
+      var go = steps(W, false), bk = steps(W, true), ti = times(W), study = W.kind === "study";
+      S.push({ sec: 3, enter: function () { put(ti, shell("n", T("Suona la sveglia"), T("Per arrivare alle {a} esci alle {b}.", { a: clock(o.P.start), b: clock(o.out) }), alarm(((o.wake % 720) + 720) % 720))); }, draw: function () { q(".dt").innerHTML = big(o.wake); } });
+      S.push(tripScene(ti, "u", go, o.out, tripNote(go, o.out, false, W)));
+      S.push({ sec: 4, enter: function () { put(ti, shell("d", esc(W.at), T(o.pause ? "{h} ore e 1 di pausa" : "{h} ore", { h: o.P.hours }), '<circle class="dsun" r="25" fill="#ffd27a"/>' + (study ? ART.uni : ART.office))); },
+        draw: function (f) { q(".dt").innerHTML = big(o.P.start + o.work * f); q(".dsun").setAttribute("transform", "translate(" + (30 + 340 * f) + " " + (150 - Math.sin(Math.PI * f) * 112) + ")"); ov.querySelectorAll(".dwin").forEach(function (x, i) { x.setAttribute("fill", (i * 7 % 30) / 30 < f * 0.95 ? "#ffc85c" : "#8fb0b3"); }); } });
+      S.push(tripScene(ti, "s", bk, o.end, tripNote(bk, o.end, true, W)));
+    }
+    D.others.forEach(function (t) {
+      var st = steps(t, false), arr = o.evening + t.min, d = DUR[t.kind] || 60, tt = times(t);
+      S.push(tripScene(tt, "e", st, o.evening, tripNote(st, o.evening, false, t)));
+      var art = t.kind === "sport" ? ART[SPORT_ART[t.sport] || "place"] : t.kind === "friends" ? ART.table : t.kind === "study" ? ART.uni : ART.place;
+      S.push({ sec: 4, enter: function () { put(tt, shell("e", esc(t.label), esc(t.kind === "sport" && t.fac ? t.fac : t.at), art.replace("{walk}", nest(D.icons.walk, 158, 168, 92, 101)), '<div class="dcw">' + T("Rientri a casa alle <b>{a}</b>, dopo {d} di viaggio.", { a: clock(arr + d + t.min), d: dur(t.min) }) + "</div>")); }, draw: function (f) { q(".dt").innerHTML = big(arr + d * f); } });
+    });
+    S.push({ sec: 0.6, last: true, enter: function () { put(T("La tua giornata"), summary(o), true); wireSummary(); }, draw: function () {} });
+    return S;
+  }
+  function summary(o) {
+    var LAB = { trav: T("In viaggio"), work: D.main && D.main.kind === "study" ? T("Studio e pausa") : T(o.pause ? "Lavoro e pausa" : "Lavoro"), act: T("Attività"), free: T("Tempo libero"), sleep: T("Sonno"), prep: T("Prepararsi") };
+    var used = ["trav", "work", "act", "free", "sleep", "prep"].filter(function (k) { return k === "sleep" || k === "prep" || o.days.some(function (d) { return d[k] > 0; }); });
+    var h = '<div class="dscr dsum"><div class="din"><h2>' + T("Vivere a {z}", { z: esc(D.zone) }) + "</h2>" + o.days.map(function (d) {
+      var fr = Math.max(0, d.free), tot = SLEEP + PREP + d.trav + d.work + d.act + fr;
+      return '<div class="dday"><div><b>' + esc(d.label) + "</b><span>" + T("{t} libere, {v} in viaggio", { t: dur(fr), v: dur(d.trav) }) + "</span></div><p>" + [["sleep", SLEEP], ["prep", PREP], ["trav", d.trav], ["work", d.work], ["act", d.act], ["free", fr]].map(function (x) { return '<i style="width:' + x[1] / tot * 100 + "%;background:" + COL[x[0]] + '"></i>'; }).join("") + "</p></div>";
+    }).join("") + '<div class="dleg">' + used.map(function (k) { return '<span><i style="background:' + COL[k] + '"></i>' + LAB[k] + "</span>"; }).join("") + "</div>";
+    if (D.main) h += '<div class="dset"><div><span>' + T("Inizi alle") + '</span><button data-p="start:-30" aria-label="' + T("Prima") + '">−</button><b>' + clock(o.P.start) + '</b><button data-p="start:30" aria-label="' + T("Dopo") + '">+</button></div><div><span>' + T(D.main.kind === "study" ? "Ore di studio" : "Ore di lavoro") + '</span><button data-p="hours:-1" aria-label="' + T("Meno") + '">−</button><b>' + o.P.hours + '</b><button data-p="hours:1" aria-label="' + T("Più") + '">+</button></div></div>';
+    if (D.compare.length > 1) { var mx = Math.max.apply(null, D.compare.map(function (c) { return c.min; })) || 1;
+      h += '<div class="dcmp"><h3>' + T("Andata e ritorno: {x}", { x: esc(D.main.label) }) + "</h3>" + D.compare.map(function (c) { return "<div><span>" + esc(c.name) + "</span><b>" + dur(c.min * 2) + '</b><u style="width:' + Math.max(2, c.min / mx * 100) + '%"></u></div>'; }).join("") + "</div>"; }
+    return h + '<p class="dnote">' + T("I tempi di viaggio sono la stima dell’app, senza ritardi. Contiamo 8 ore di sonno e 45 minuti per prepararsi.") + '</p><div class="dbt"><button class="dre">' + T("Rivedi") + '</button><button class="dcl">' + T("Fatto") + "</button></div></div></div>";
+  }
+  function wireSummary() {
+    q(".dre").onclick = function () { cur = 0; el = 0; enter(); setRun(!still()); };
+    q(".dcl").onclick = close;
+    ov.querySelectorAll("[data-p]").forEach(function (b) { b.onclick = function () {
+      var k = b.dataset.p.split(":"), p = prefs(), v = p[k[0]] + +k[1], lim = k[0] === "start" ? [300, 840] : [2, 12]; if (v < lim[0] || v > lim[1]) return;
+      p[k[0]] = v; savePrefs(p); var top = q(".din").scrollTop; scenes = build(); cur = scenes.length - 1; enter(); q(".din").scrollTop = top; var n = q('[data-p="' + b.dataset.p + '"]'); if (n) n.focus();
+    }; });
+  }
+
+  // ---- motore
+  function bars() { ov.querySelectorAll(".dbars i").forEach(function (b, i) { b.style.setProperty("--f", (i < cur ? 100 : i > cur ? 0 : scenes[cur].last ? 100 : Math.min(100, el / scenes[cur].sec * 100)) + "%"); }); }
+  function enter() { var s = scenes[cur]; s.enter(); s.draw(run || !still() ? el / s.sec : 1); bars(); ov.firstChild.classList.toggle("end", !!s.last); if (s.last) setRun(false); }
+  function setRun(on) {
+    run = on; cancelAnimationFrame(raf); ov.firstChild.classList.toggle("paused", !on); t0 = performance.now();
+    var b = q(".dpp"); b.setAttribute("aria-label", on ? T("Pausa") : T("Riprendi"));
+    b.innerHTML = on ? '<svg width="16" height="16" fill="currentColor"><path d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg>' : '<svg width="16" height="16" fill="currentColor"><path d="M3 1l11 7-11 7z"/></svg>';
+    if (on) raf = requestAnimationFrame(tick);
+  }
+  function tick(n) {
+    if (!run || !ov) return;
+    el += Math.min(0.1, Math.max(0, n - t0) / 1000); t0 = n;
+    if (el >= scenes[cur].sec) { cur++; el = 0; enter(); if (!run) return; } else { scenes[cur].draw(el / scenes[cur].sec); bars(); }
+    raf = requestAnimationFrame(tick);
+  }
+  function go(i) { cur = Math.max(0, Math.min(scenes.length - 1, i)); el = 0; enter(); if (!run && !scenes[cur].last) { el = scenes[cur].sec * 0.6; scenes[cur].draw(0.6); bars(); } }
+  function onKey(e) {
+    if (!ov) return;
+    if (e.key === "Escape") { e.stopPropagation(); close(); }
+    else if (e.key === "ArrowRight") go(cur + 1);
+    else if (e.key === "ArrowLeft") go(cur - 1);
+    else if (e.key === " " && !(e.target.closest && e.target.closest("button")) && !scenes[cur].last) { e.preventDefault(); setRun(!run); }
+    else if (e.key === "Tab") { var f = [].slice.call(ov.querySelectorAll("button")).filter(function (b) { return b.offsetParent; }), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+  }
+  function open(data) {
+    if (ov) close();
+    D = data; lastFocus = document.activeElement;
+    ov = document.createElement("div"); ov.id = "day"; ov.setAttribute("data-noi18n", ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", T("La tua giornata"));
+    scenes = build(); cur = 0; el = 0;
+    ov.innerHTML = '<div class="dbox" tabindex="-1"><div class="dbody"></div><div class="dbars">' + scenes.map(function () { return "<i></i>"; }).join("") + '</div><div class="dtop"><span class="dtl"></span><button class="dpp"></button><button class="dsk">' + T("Salta") + '</button><button class="dx" aria-label="' + T("Chiudi") + '"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div></div>';
+    document.body.appendChild(ov); mainWas = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
+    q(".dpp").onclick = function () { setRun(!run); };
+    q(".dsk").onclick = function () { go(scenes.length - 1); };
+    q(".dx").onclick = close;
+    q(".dbody").onclick = function (e) { if (scenes[cur].last || e.target.closest("button")) return; var r = q(".dbody").getBoundingClientRect(); go(cur + (e.clientX - r.left < r.width * 0.3 ? -1 : 1)); };
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    document.addEventListener("keydown", onKey, true);
+    enter(); setRun(!still()); ov.firstChild.focus({ preventScroll: true });
+  }
+  function close() {
+    if (!ov) return;
+    cancelAnimationFrame(raf); run = false; ov.remove(); ov = null; document.removeEventListener("keydown", onKey, true); document.documentElement.style.overflow = mainWas || "";
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+  return { open: open, close: close, _go: function (i, f) { setRun(false); cur = i; el = scenes[i].sec * f; enter(); scenes[i].draw(f); bars(); }, _n: function () { return scenes.length; } };
+})();
