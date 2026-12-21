@@ -1158,8 +1158,8 @@
       `<div class="hero">${C.areas ? `<p class="inarea">${L("In {a}", undefined, { a: esc(areaName(AREA_OF[x.nil.id])) })}</p>${locHTML(AREA_OF[x.nil.id], x.nil.id)}` : ""}<div class="price">${M.fmtEur(x.total)}<small>${L("al mese, tutto compreso")}</small></div>${costHTML(x)}` +
       (x.overBudget ? `<p class="hint">${L("Fuori budget: la casa costa")} ${M.fmtEur(x.housing)}.</p>` : "") +
       (x.excluded ? `<p class="hint">${L("Esclusa dalla classifica")}: ${esc(exclText(x.excluded))}.</p>` : "") + `</div>` +
+      dayRow(x) +
       (trips ? `<div class="sh">${L("I tuoi tragitti")}</div><div class="list">${trips}</div>` : "") +
-      (dayData(x) ? `<button class="dayrow" data-day="${x.nil.id}">${DAY_ICO}<span>${L("Guarda la tua giornata")}<small>${L("Dalla sveglia al rientro, con i tuoi tragitti")}</small></span></button>` : "") +
       (why.length ? `<div class="sh">${pos === 1 ? L("Perché è prima") : L("Perché questa zona")}</div><div class="list whyl">${why.map((l) => `<div><i>✓</i><span>${esc(l)}</span></div>`).join("")}</div>` : "") +
       `<p class="znote">${L("Affitto stimato")} ${(+x.nil.rentSqm).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 })} ${C.currency}/m²${st ? " · " + L("{w} {name} a ~{min} min a piedi", undefined, { w: cloc() ? cloc().station : C.stationWord, name: esc(st.name), min: st.min }) : ""}</p>` +
       `<div class="btns"><button class="btn1" data-zmap="${x.nil.id}">${L("Mostra sulla mappa")}</button></div>` +
@@ -1253,8 +1253,14 @@
     const cmp = main ? [x].concat(top.filter((z) => z !== x)).slice(0, 3).map((z) => ({ name: nm(z), min: z.trips[main.i].oneWayMin })) : [];
     return { city: cityKey, zone: x.nil.name, main: main, others: all.filter((o) => o !== main).slice(0, 3), compare: cmp, crowd: CROWD[cityKey] || null, icons: ACT_SVG };
   }
+  // pulsante in ogni zona: senza luoghi utili (nessuno, o solo aeroporti) invita ad aggiungerne uno
+  function dayRow(x, inZone) {
+    const ok = !!dayData(x), sub = !ok ? L("Aggiungi un luogo, come il lavoro, per vederla") : inZone ? L("Vivendo a {z}", undefined, { z: x.nil.name }) : L("Dalla sveglia al rientro, con i tuoi tragitti");
+    return `<button class="dayrow" ${ok ? `data-day="${x.nil.id}"` : "data-dayadd"}>${DAY_ICO}<span>${L("Guarda la tua giornata")}<small>${esc(sub)}</small></span></button>`;
+  }
   function openDay(id) { const x = byNil(id), d = x && dayData(x); if (d) DayStory.open(d); }
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-day]"); if (b) openDay(+b.dataset.day); });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-day]"); if (b) openDay(+b.dataset.day);
+    if (e.target.closest && e.target.closest("[data-dayadd]")) { closeZone(); show("v-profile"); window.scrollTo(0, 0); } });
   const DAY_ICO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5l2.5-2M20 5l-2.5-2"/></svg>';
   // ---------- mappa: centra una zona e la apre nel pannello
   function focusZone(id) {
@@ -1276,8 +1282,9 @@
     $("msheet").classList.toggle("sel", !!x || !!routeData() || (!!AREAS && state.area != null));
     if (!x && AREAS && AREAS.ok.length) {
       const ok = AREAS.ok, g = state.area != null ? groupOf(state.area) : ok[0], num = ok.indexOf(g) + 1, open = state.area != null;
+      const near = open && !g.best && r.all.filter((q) => AREA_OF[q.nil.id] === g.a).sort((p, q) => p.total - q.total)[0]; // area tutta fuori budget: la sua zona meno cara
       const head = `<span class="rk${num === 1 ? " one" : ""}">${num || "·"}</span><span class="nm">${esc(areaName(g.a))}<small>${partName(g.a)}, ${esc(areaRef(g.a))}</small></span><span class="pr">${g.best ? fromHTML(g.best.total) : L("fuori budget")}${g.best ? `<small>${L("al mese")}</small>` : ""}</span>`;
-      box.innerHTML = open ? `<div class="peek">${head}</div>` + (g.best ? `<div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div>` : `<p class="small" style="margin:10px 0 0">${L("Qui nessuna zona rientra nel tuo budget.")}</p>`)
+      box.innerHTML = open ? `<div class="peek">${head}</div>` + (g.best ? `<div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div>${dayRow(g.best, true)}` : `<p class="small" style="margin:10px 0 0">${L("Qui nessuna zona rientra nel tuo budget.")}</p>${near ? dayRow(near, true) : ""}`)
         : `<button class="peek" data-area="${g.a.id}">${head}</button><div class="pchips">${ok.slice(1, 5).map((q, i) => `<button class="pchip" data-area="${q.a.id}">${i + 2} · ${esc(areaName(q.a))}<b>${fromHTML(q.best.total)}</b></button>`).join("")}</div>`;
       syncSheet(); return;
     }
@@ -1292,7 +1299,7 @@
     const status = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª su {n} zone nel budget.", undefined, { pos: pos, n: r.eligible.length }).replace(/\.$/, "");
     box.innerHTML = `<div class="peek"><span class="rk${rank === 1 ? " one" : ""}">${pos || "·"}</span><span class="nm">${esc(x.nil.name)}<small>${C.areas ? esc(areaName(AREA_OF[x.nil.id])) + " · " : ""}${esc(status)}</small></span><span class="pr">${M.fmtEur(x.total)}<small>${L("al mese")}</small></span></div>` +
       `<div class="smeta"><span>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span>${x.hours > 0 ? `<span>${L("Tempo")} <b>${M.fmtH(x.hours)}</b></span>` : ""}<span>${L("Sicurezza")} ${safetyHTML(x.nil)}</span></div>` +
-      `<div class="btns"><button class="btn1" data-zdet="${x.nil.id}">${L("Dettagli")}</button><button class="btn2" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più") : L("Evita")}</button></div>`;
+      `<div class="btns"><button class="btn1" data-zdet="${x.nil.id}">${L("Dettagli")}</button><button class="btn2" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più") : L("Evita")}</button></div>` + dayRow(x);
     syncSheet();
   }
   // ricerca di un quartiere sulla mappa

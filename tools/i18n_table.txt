@@ -455,3 +455,5 @@ traghetto compreso ||| ferry included ||| ferry compris ||| ferri incluido
 Con i mezzi scelti qui si arriva solo a piedi: prova ad aggiungerne un altro nel profilo. ||| With the transport you chose, this trip is only possible on foot: try adding another option in your profile. ||| Avec les transports choisis, ce trajet n’est possible qu’à pied : essaie d’en ajouter un autre dans ton profil. ||| Con los medios elegidos, este trayecto solo se puede hacer a pie: prueba a añadir otro en tu perfil.
 Tappe sulla linea diretta: la strada vera può cambiare. ||| Stops along the straight line: the real route may differ. ||| Étapes sur la ligne directe : le vrai chemin peut changer. ||| Paradas en línea recta: el camino real puede variar.
 {v} in viaggio: non ci sta in 24 ore ||| {v} travelling: it doesn’t fit in 24 hours ||| {v} en trajet : ça ne tient pas en 24 heures ||| {v} en trayecto: no cabe en 24 horas
+Aggiungi un luogo, come il lavoro, per vederla ||| Add a place, such as work, to see it ||| Ajoute un lieu, comme le travail, pour la voir ||| Añade un lugar, como el trabajo, para verlo
+Vivendo a {z} ||| Living in {z} ||| En vivant à {z} ||| Viviendo en {z}
