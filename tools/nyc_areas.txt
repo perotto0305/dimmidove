@@ -1,0 +1,60 @@
+# Aree di New York = Community District Tabulation Areas ufficiali (NYC Planning): codice | nomi (separati da /) | riferimento IT | EN | FR | ES
+MN01|Financial District/Tribeca|la punta sud di Manhattan, attorno a Wall Street|the southern tip of Manhattan, around Wall Street|la pointe sud de Manhattan, autour de Wall Street|la punta sur de Manhattan, alrededor de Wall Street
+MN02|Greenwich Village/SoHo|tra Tribeca e Chelsea|between Tribeca and Chelsea|entre Tribeca et Chelsea|entre Tribeca y Chelsea
+MN03|Lower East Side/East Village/Chinatown|a est di SoHo, locali e ristoranti|east of SoHo, bars and restaurants|à l'est de SoHo, bars et restaurants|al este de SoHo, bares y restaurantes
+MN04|Chelsea/Hell's Kitchen|la High Line e Hudson Yards, a ovest di Midtown|the High Line and Hudson Yards, west of Midtown|la High Line et Hudson Yards, à l'ouest de Midtown|la High Line y Hudson Yards, al oeste de Midtown
+MN05|Midtown/Flatiron|Times Square, uffici e grattacieli|Times Square, offices and skyscrapers|Times Square, bureaux et gratte-ciel|Times Square, oficinas y rascacielos
+MN06|Murray Hill/Gramercy/East Midtown|a est di Midtown, attorno al palazzo dell'ONU|east of Midtown, around the UN headquarters|à l'est de Midtown, autour du siège de l'ONU|al este de Midtown, alrededor de la sede de la ONU
+MN07|Upper West Side|a ovest di Central Park|west of Central Park|à l'ouest de Central Park|al oeste de Central Park
+MN08|Upper East Side/Roosevelt Island|a est di Central Park|east of Central Park|à l'est de Central Park|al este de Central Park
+MN09|Morningside Heights/Hamilton Heights|attorno alla Columbia University|around Columbia University|autour de l'université Columbia|alrededor de la Universidad de Columbia
+MN10|Harlem|subito a nord di Central Park|just north of Central Park|juste au nord de Central Park|justo al norte de Central Park
+MN11|East Harlem|a nord dell'Upper East Side|north of the Upper East Side|au nord de l'Upper East Side|al norte del Upper East Side
+MN12|Washington Heights/Inwood|la punta nord di Manhattan|the northern tip of Manhattan|la pointe nord de Manhattan|la punta norte de Manhattan
+BK01|Williamsburg/Greenpoint|di fronte a Manhattan, oltre l'East River|across the East River from Manhattan|face à Manhattan, de l'autre côté de l'East River|frente a Manhattan, al otro lado del East River
+BK02|Downtown Brooklyn/Brooklyn Heights/Fort Greene|ai piedi dei ponti di Brooklyn e di Manhattan|at the foot of the Brooklyn and Manhattan Bridges|au pied des ponts de Brooklyn et de Manhattan|al pie de los puentes de Brooklyn y de Manhattan
+BK03|Bedford-Stuyvesant|tra Williamsburg e Crown Heights|between Williamsburg and Crown Heights|entre Williamsburg et Crown Heights|entre Williamsburg y Crown Heights
+BK04|Bushwick|a sud-est di Williamsburg, locali e murales|south-east of Williamsburg, bars and street art|au sud-est de Williamsburg, bars et street art|al sureste de Williamsburg, bares y arte urbano
+BK05|East New York/Cypress Hills|al confine tra Brooklyn e Queens|on the border between Brooklyn and Queens|à la limite entre Brooklyn et le Queens|en el límite entre Brooklyn y Queens
+BK06|Park Slope/Carroll Gardens|a ovest di Prospect Park|west of Prospect Park|à l'ouest de Prospect Park|al oeste de Prospect Park
+BK07|Sunset Park/Windsor Terrace|tra Park Slope e Bay Ridge|between Park Slope and Bay Ridge|entre Park Slope et Bay Ridge|entre Park Slope y Bay Ridge
+BK08|Prospect Heights/Crown Heights North|a nord-est di Prospect Park|north-east of Prospect Park|au nord-est de Prospect Park|al noreste de Prospect Park
+BK09|Crown Heights South/Prospect Lefferts Gardens|a est di Prospect Park|east of Prospect Park|à l'est de Prospect Park|al este de Prospect Park
+BK10|Bay Ridge/Dyker Heights|accanto al ponte di Verrazzano|next to the Verrazzano Bridge|à côté du pont Verrazzano|junto al puente de Verrazzano
+BK11|Bensonhurst/Bath Beach|tra Bay Ridge e Coney Island|between Bay Ridge and Coney Island|entre Bay Ridge et Coney Island|entre Bay Ridge y Coney Island
+BK12|Borough Park/Kensington|tra Sunset Park e Midwood|between Sunset Park and Midwood|entre Sunset Park et Midwood|entre Sunset Park y Midwood
+BK13|Coney Island/Brighton Beach|la spiaggia e il luna park|the beach and the amusement park|la plage et le parc d'attractions|la playa y el parque de atracciones
+BK14|Flatbush/Midwood|a sud di Prospect Park|south of Prospect Park|au sud de Prospect Park|al sur de Prospect Park
+BK15|Sheepshead Bay/Gravesend|a nord-est di Coney Island|north-east of Coney Island|au nord-est de Coney Island|al noreste de Coney Island
+BK16|Brownsville/Ocean Hill|tra Crown Heights ed East New York|between Crown Heights and East New York|entre Crown Heights et East New York|entre Crown Heights y East New York
+BK17|East Flatbush|a est di Flatbush|east of Flatbush|à l'est de Flatbush|al este de Flatbush
+BK18|Canarsie/Flatlands|affacciata sulla Jamaica Bay|on Jamaica Bay|au bord de Jamaica Bay|a orillas de Jamaica Bay
+QN01|Astoria|a est dell'Upper East Side, oltre l'East River|east of the Upper East Side, across the East River|à l'est de l'Upper East Side, de l'autre côté de l'East River|al este del Upper East Side, al otro lado del East River
+QN02|Long Island City/Sunnyside/Woodside|di fronte a Midtown, oltre l'East River|across the East River from Midtown|face à Midtown, de l'autre côté de l'East River|frente a Midtown, al otro lado del East River
+QN03|Jackson Heights/East Elmhurst|accanto all'aeroporto LaGuardia|next to LaGuardia airport|à côté de l'aéroport LaGuardia|junto al aeropuerto LaGuardia
+QN04|Elmhurst/Corona|tra Jackson Heights e Forest Hills|between Jackson Heights and Forest Hills|entre Jackson Heights et Forest Hills|entre Jackson Heights y Forest Hills
+QN05|Ridgewood/Maspeth/Middle Village|tra Bushwick e Forest Hills|between Bushwick and Forest Hills|entre Bushwick et Forest Hills|entre Bushwick y Forest Hills
+QN06|Forest Hills/Rego Park|accanto al parco di Flushing Meadows|next to Flushing Meadows park|à côté du parc de Flushing Meadows|junto al parque de Flushing Meadows
+QN07|Flushing/Whitestone|la grande Chinatown del Queens|the large Chinatown of Queens|le grand Chinatown du Queens|el gran Chinatown de Queens
+QN08|Fresh Meadows/Briarwood|tra Flushing e Jamaica|between Flushing and Jamaica|entre Flushing et Jamaica|entre Flushing y Jamaica
+QN09|Richmond Hill/Woodhaven/Kew Gardens|accanto a Forest Park|next to Forest Park|à côté de Forest Park|junto a Forest Park
+QN10|Ozone Park/Howard Beach|a ovest dell'aeroporto JFK|west of JFK airport|à l'ouest de l'aéroport JFK|al oeste del aeropuerto JFK
+QN11|Bayside/Douglaston|a est di Flushing|east of Flushing|à l'est de Flushing|al este de Flushing
+QN12|Jamaica/St. Albans|a nord dell'aeroporto JFK|north of JFK airport|au nord de l'aéroport JFK|al norte del aeropuerto JFK
+QN13|Queens Village/Rosedale|il bordo est del Queens, verso Long Island|the eastern edge of Queens, towards Long Island|la limite est du Queens, vers Long Island|el borde este de Queens, hacia Long Island
+QN14|Rockaway|la penisola con le spiagge sull'oceano|the peninsula with the ocean beaches|la péninsule aux plages sur l'océan|la península con las playas del océano
+BX01|Mott Haven/Melrose|la punta sud del Bronx, di fronte ad East Harlem|the southern tip of the Bronx, facing East Harlem|la pointe sud du Bronx, face à East Harlem|la punta sur del Bronx, frente a East Harlem
+BX02|Hunts Point/Longwood|a est di Mott Haven|east of Mott Haven|à l'est de Mott Haven|al este de Mott Haven
+BX03|Morrisania/Crotona Park East|a nord-est di Melrose|north-east of Melrose|au nord-est de Melrose|al noreste de Melrose
+BX04|Highbridge/Concourse|accanto allo Yankee Stadium|next to Yankee Stadium|à côté du Yankee Stadium|junto al Yankee Stadium
+BX05|Morris Heights/Mount Hope|tra Highbridge e Fordham|between Highbridge and Fordham|entre Highbridge et Fordham|entre Highbridge y Fordham
+BX06|Tremont/Belmont|accanto allo zoo|next to the zoo|à côté du zoo|junto al zoo
+BX07|Fordham/Bedford Park/Norwood|accanto all'orto botanico|next to the botanical garden|à côté du jardin botanique|junto al jardín botánico
+BX08|Riverdale/Kingsbridge|sul fiume Hudson, oltre la punta nord di Manhattan|on the Hudson River, past the northern tip of Manhattan|au bord de l'Hudson, après la pointe nord de Manhattan|junto al río Hudson, pasada la punta norte de Manhattan
+BX09|Soundview/Parkchester|tra Hunts Point e Throgs Neck|between Hunts Point and Throgs Neck|entre Hunts Point et Throgs Neck|entre Hunts Point y Throgs Neck
+BX10|Throgs Neck/Co-op City|la costa est del Bronx|the eastern shore of the Bronx|la côte est du Bronx|la costa este del Bronx
+BX11|Pelham Parkway/Morris Park|a est dello zoo|east of the zoo|à l'est du zoo|al este del zoo
+BX12|Wakefield/Williamsbridge|il nord del Bronx, al confine della città|the north of the Bronx, at the city limits|le nord du Bronx, à la limite de la ville|el norte del Bronx, en el límite de la ciudad
+SI01|North Shore/St. George|accanto al traghetto per Manhattan|next to the ferry to Manhattan|à côté du ferry pour Manhattan|junto al ferri a Manhattan
+SI02|Mid-Island/New Dorp|il centro di Staten Island|the middle of Staten Island|le centre de Staten Island|el centro de Staten Island
+SI03|South Shore/Tottenville|la punta sud di Staten Island|the southern tip of Staten Island|la pointe sud de Staten Island|la punta sur de Staten Island

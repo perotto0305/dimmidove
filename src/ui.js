@@ -196,7 +196,8 @@
   // ---------- aree: nelle città con centinaia di zone (Londra) si ragiona prima per aree riconoscibili, poi per zone
   const PART_NAME = { centro: "Centro", ovest: "Ovest", "nord-ovest": "Nord-ovest", nord: "Nord", "nord-est": "Nord-est", est: "Est", "sud-est": "Sud-est", sud: "Sud", "sud-ovest": "Sud-ovest" };
   let AREA_OF = {}, AREAS = null, centreMin = null, miniBase = null;
-  const partName = (a) => L(PART_NAME[a.part]);
+  const partLabel = (p) => (PART_NAME[p] ? L(PART_NAME[p]) : p); // parte di città, oppure un nome proprio (i borough di New York)
+  const partName = (a) => partLabel(a.part);
   const areaRef = (a) => a.ref[DD_LANG] || a.ref.en;
   const joinNames = (n) => n.length < 2 ? n[0] : n.slice(0, -1).join(", ") + " " + (DD_LANG === "it" && /^Ea/.test(n[n.length - 1]) ? "ed" : L("e")) + " " + n[n.length - 1];
   const areaName = (a) => joinNames(a.names);
@@ -220,9 +221,9 @@
   function miniMap(a) {
     if (!miniBase) miniBase = `<path d="${areaPath(C.areas.outline)}" fill="#e4d8c1"/><path d="${areaPath(C.areas.river)}" fill="#8fc3d6" stroke="#8fc3d6" stroke-width=".25" fill-rule="evenodd"/>`;
     const pl = C.places[C.defaultPlace], c = toKm(pl.lat, pl.lon), k = toKm(a.lat, a.lon);
-    return `<svg viewBox="0 0 ${EXT.w.toFixed(1)} ${EXT.h.toFixed(1)}" aria-hidden="true">${miniBase}<path d="${areaPath(a.polys)}" fill="var(--acc)"/><circle cx="${k[0].toFixed(1)}" cy="${k[1].toFixed(1)}" r="2.6" fill="none" stroke="var(--acc)" stroke-width=".7"/><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r=".9" fill="#13242e"/></svg>`;
+    return `<svg viewBox="0 0 ${EXT.w.toFixed(1)} ${EXT.h.toFixed(1)}" aria-hidden="true">${miniBase}<path d="${areaPath(a.polys)}" fill="var(--acc)"/><circle cx="${k[0].toFixed(1)}" cy="${k[1].toFixed(1)}" r="${(EXT.w / 11).toFixed(1)}" fill="none" stroke="var(--acc)" stroke-width="${(EXT.w / 41).toFixed(1)}"/><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${(EXT.w / 32).toFixed(1)}" fill="#13242e"/></svg>`;
   }
-  const locHTML = (a, id) => { const r = areaRef(a); return `<div class="loc">${miniMap(a)}<div><b>${partName(a)} · ${L("{m} min dal centro", undefined, { m: centreMin[id] })}</b><span>${esc(r[0].toUpperCase() + r.slice(1))}</span></div></div>`; };
+  const locHTML = (a, id) => { const r = areaRef(a); return `<div class="loc">${miniMap(a)}<div><b>${partName(a)} · ${C.areas.centreName ? L("{m} min da {p}", undefined, { m: centreMin[id], p: C.areas.centreName }) : L("{m} min dal centro", undefined, { m: centreMin[id] })}</b><span>${esc(r[0].toUpperCase() + r.slice(1))}</span></div></div>`; };
   function setupCity() {
     AREA_OF = {}; AREAS = null; centreMin = null; miniBase = null; state.area = null;
     if (C.areas) C.areas.list.forEach((a) => a.ids.forEach((id) => { AREA_OF[id] = a; }));
@@ -530,16 +531,23 @@
       boxes.push([p[0] - w / 2 - 3, y - fs * 0.7, w + 6, fs * 1.4]);
       ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,250,241,.92)"; ctx.strokeText(s, p[0], y); ctx.fillStyle = col; ctx.fillText(s, p[0], y);
     };
+    const mapName = (n) => { const s = n.split(" · ")[0]; return s.length > 26 ? s.split("-")[0] : s; }; // sulla mappa basta il primo nome di "A-B-C"
     if (act) {
       const pos = (id) => { const n = C.nils.find((q) => q.id === id); return proj(n.lat, n.lon); };
       act.zones.slice(0, 3).forEach((x, i) => disc(pos(x.nil.id), i + 1));
-      [...act.zones.map((x) => x.nil.id), ...act.a.ids].filter((id, i, l) => l.indexOf(id) === i).forEach((id, i) => text(C.nils.find((q) => q.id === id).name.split(" · ")[0], pos(id), i < 3 && act.zones[i] ? [22, -22] : [0, 14, -14], R, "#13242e"));
+      [...act.zones.map((x) => x.nil.id), ...act.a.ids].filter((id, i, l) => l.indexOf(id) === i).forEach((id, i) => text(mapName(C.nils.find((q) => q.id === id).name), pos(id), i < 3 && act.zones[i] ? [22, -22] : [0, 14, -14], R, "#13242e"));
       C.areas.list.forEach((a) => { if (a.id !== act.a.id) text(a.names[0], proj(a.lat, a.lon), [0], R, "#7d705e"); });
       return;
     }
     const top = AREAS.ok.slice(0, 5);
-    top.forEach((g, i) => disc(proj(g.a.lat, g.a.lon), i + 1));
-    top.forEach((g) => text(g.a.names[0], proj(g.a.lat, g.a.lon), [25, -25], B, "#13242e"));
+    // aree vicine (es. nel Bronx): i numeri si scostano finché non si coprono più
+    const at = top.map((g) => proj(g.a.lat, g.a.lon)), gapMin = RADIUS * 2 + 3;
+    for (let k = 0; k < 30; k++) at.forEach((p, i) => at.slice(i + 1).forEach((q) => {
+      const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 0.01; if (d >= gapMin) return;
+      const m = (gapMin - d) / 2 / d; p[0] -= dx * m; p[1] -= dy * m; q[0] += dx * m; q[1] += dy * m;
+    }));
+    at.forEach((p, i) => disc(p, i + 1));
+    top.forEach((g, i) => text(g.a.names[0], at[i], [25, -25], B, "#13242e"));
     const known = C.areas.landmarks.map((n) => C.areas.list.find((a) => a.names[0] === n)), rest = S > S0 * 1.4 ? C.areas.list : [];
     [...known, ...rest].forEach((a, i, l) => { if (l.indexOf(a) === i && !top.some((g) => g.a === a)) text(a.names[0], proj(a.lat, a.lon), [0], R, "#3c342a"); });
   }
@@ -790,7 +798,7 @@
     $("adZoneLab").textContent = C.areas ? L("Zona precisa (facoltativa)") : L("Quartiere");
     if (C.areas) { // prima l'area, poi (se si sa) la zona
       const old = cur && C.nils.some((n) => String(n.id) === cur) ? String(AREA_OF[cur].id) : ar.value;
-      ar.innerHTML = '<option value="">—</option>' + Object.keys(PART_NAME).map((k) => `<optgroup label="${L(PART_NAME[k])}">` + C.areas.list.filter((a) => a.part === k).sort((a, b) => a.names[0].localeCompare(b.names[0])).map((a) => `<option value="${a.id}">${esc(areaName(a))}</option>`).join("") + "</optgroup>").join("");
+      ar.innerHTML = '<option value="">—</option>' + (C.areas.parts || Object.keys(PART_NAME)).map((k) => `<optgroup label="${partLabel(k)}">` + C.areas.list.filter((a) => a.part === k).sort((a, b) => a.names[0].localeCompare(b.names[0])).map((a) => `<option value="${a.id}">${esc(areaName(a))}</option>`).join("") + "</optgroup>").join("");
       ar.value = old; fillAreaZones(cur); return;
     }
     sel.innerHTML = '<option value="">—</option>' + C.nils.slice().sort((a, b) => a.name.localeCompare(b.name)).map((n) => `<option value="${n.id}">${esc(n.name)}</option>`).join("");
@@ -810,7 +818,7 @@
   function findArea(text) {
     const flat = (v) => " " + noAcc(v).replace(/['’]/g, "").replace(/[^a-z0-9&]+/g, " ").trim() + " ", t = flat(text); let best = null;
     C.areas.list.forEach((a) => a.names.forEach((n) => { const f = flat(n); if (t.includes(f) && (!best || f.length > best.len)) best = { a: a, len: f.length }; }));
-    C.nils.forEach((n) => { const f = flat(n.name.split(" · ")[0]); if (t.includes(f) && (!best || f.length > best.len)) best = { a: AREA_OF[n.id], zone: n.id, len: f.length }; });
+    C.nils.forEach((n) => { const full = n.name.split(" · ")[0].replace(/\s*\(.*?\)/g, ""); [full, ...full.split("-").filter((q) => q.length > 5)].forEach((v) => { const f = flat(v); if (t.includes(f) && (!best || f.length > best.len)) best = { a: AREA_OF[n.id], zone: n.id, len: f.length }; }); });
     return best;
   }
   function parseAd(text) {

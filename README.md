@@ -74,3 +74,6 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - I 552 MSOA sono raggruppati in 89 aree riconoscibili: nomi, parte di città, riferimento in 4 lingue e id in `tools/london_areas.txt`. `tools/build_london_areas.py` genera `src/london_areas.js` (contorni delle aree e Tamigi, ricavato dallo sfondo OSM).
 - Raggruppamento nostro, controllato con le posizioni dei quartieri (riferimenti OS del pacchetto npm `london-districts`, dall'elenco di Wikipedia) e delle stazioni TfL; "a nord di", "tra X e Y" verificati con le coordinate.
 - In `ui.js` si attiva da solo per le città con `C.areas` in `cities.js`: un'area vale quanto la sua zona migliore nel budget; il modello di calcolo non cambia.
+
+## Aree di New York (dic 2026)
+- 197 NTA raggruppate nelle 59 Community District Tabulation Areas ufficiali (il codice CDTA è l'inizio del codice NTA). Nomi brevi e riferimenti in `tools/nyc_areas.txt`, `tools/build_nyc_areas.py` genera `src/nyc_areas.js`.

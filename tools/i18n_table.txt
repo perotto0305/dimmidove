@@ -386,3 +386,4 @@ Sud ||| South ||| Sud ||| Sur
 Sud-ovest ||| South-west ||| Sud-ouest ||| Suroeste
 Ovest ||| West ||| Ouest ||| Oeste
 Nord-ovest ||| North-west ||| Nord-ouest ||| Noroeste
+{m} min da {p} ||| {m} min from {p} ||| {m} min de {p} ||| {m} min de {p}

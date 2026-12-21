@@ -134,7 +134,7 @@ CITIES.newyork = {
     var s = NYC_STYLE[b.boro] || [3, 3, 3], nm = b.name;
     var green = /Upper (East|West) Side|Park Slope|Prospect|Forest Hills|Riverdale|Battery Park/.test(nm) ? 4 : s[0];
     var night = /Williamsburg|Bushwick|East Village|Lower East Side|West Village|Greenwich|Chelsea|Astoria/.test(nm) ? 5 : s[1];
-    return { id: i + 1, name: nm + " (" + b.boro + ")", lat: b.lat, lon: b.lon, rentSqm: b.rentSqm, poly: b.poly, accessMin: 6,
+    return { id: i + 1, name: nm, lat: b.lat, lon: b.lon, rentSqm: b.rentSqm, poly: b.poly, accessMin: 6,
              green: green, nightlife: night, quiet: night >= 5 ? Math.min(s[2], 2) : s[2], safety: b.safety };
   }),
   places: PLACES_NYC, comuni: COMUNI_NYC, sports: NYC_DATA.sports,
@@ -143,10 +143,10 @@ CITIES.newyork = {
   defaultPlace: "Times Square", stationWord: "subway", metroToggle: "Mostra le linee della subway",
   bounds: { latMin: 40.49, latMax: 40.92, lonMin: -74.26, lonMax: -73.70 },
   base: { file: "basemap_nyc.jpg", x0: 1202, y0: 1536, nx: 9, ny: 8, z: 12 },
-  areaWord: "quartieri (NTA)",
+  areaWord: "quartieri (NTA)", areas: NYC_AREAS,
   notes: {
     rent: "affitto tipico Zillow (ZORI, " + NYC_DATA.zoriMonth.slice(0, 7) + ") del codice postale in cui cade il centro del quartiere, diviso per 65 m² (alloggio tipico stimato). Dove Zillow non ha dati: mediana del borough. In dollari.",
-    areas: "197 quartieri residenziali (Neighborhood Tabulation Areas 2020, NYC Open Data) con i confini ufficiali.",
+    areas: "197 quartieri residenziali (Neighborhood Tabulation Areas 2020, NYC Open Data) con i confini ufficiali, raggruppati nelle 59 Community District Tabulation Areas ufficiali. Un'area vale quanto la sua zona migliore nel budget.",
     metro: "rete reale della subway (orari ufficiali MTA GTFS, 485 stazioni, tutte le linee incluse le express e la Staten Island Railway): tempi tra fermate dagli orari, cambi e corridoi tra stazioni. Treni regionali (LIRR, Metro-North, PATH, NJ Transit) non inclusi.",
     bus: "stima a distanza con velocità media 12 km/h, attesa e un cambio sui tragitti lunghi.",
     fares: "corsa $3,00 (dal 2026), abbonamento 30 giorni circa $136 (verificare su mta.info). AirTrain JFK e treni per Newark sono stime.",
@@ -355,7 +355,7 @@ CITIES.barcellona.loc = {
 CITIES.newyork.loc = {
   en: { name: "New York", station: "subway station", toggle: "Show the subway lines", notes: {
     rent: "typical Zillow rent (ZORI, " + _zm + ") of the ZIP code containing the neighbourhood's centre, divided by 65 m² (an assumed typical flat). Where Zillow has no data: the borough median. In dollars.",
-    areas: "197 residential neighbourhoods (2020 Neighborhood Tabulation Areas, NYC Open Data) with official boundaries.",
+    areas: "197 residential neighbourhoods (2020 Neighborhood Tabulation Areas, NYC Open Data) with official boundaries, grouped into the 59 official Community District Tabulation Areas. An area scores as its best zone within budget.",
     metro: "the real subway network (official MTA GTFS timetables, 485 stations, all lines including express services and the Staten Island Railway): times between stops from the timetables, plus transfers and passages between stations. Regional trains (LIRR, Metro-North, PATH, NJ Transit) are not included.",
     bus: "distance-based estimate at an average 12 km/h, with waiting time and one change on long trips.",
     fares: "single ride $3.00 (from 2026), 30-day pass about $136 (check mta.info). AirTrain JFK and trains to Newark are estimates.",
@@ -363,7 +363,7 @@ CITIES.newyork.loc = {
     sports: "outdoor facilities in city parks (NYC Parks: tennis, basketball/volleyball, football, athletics). Private gyms, pools and padel are not included." } },
   fr: { name: "New York", station: "station de métro", toggle: "Afficher les lignes du subway", notes: {
     rent: "loyer Zillow typique (ZORI, " + _zm + ") du code postal contenant le centre du quartier, divisé par 65 m² (un appartement type supposé). Sans donnée Zillow : la médiane de l'arrondissement. En dollars.",
-    areas: "197 quartiers résidentiels (Neighborhood Tabulation Areas 2020, NYC Open Data) avec leurs limites officielles.",
+    areas: "197 quartiers résidentiels (Neighborhood Tabulation Areas 2020, NYC Open Data) avec leurs limites officielles, regroupés dans les 59 Community District Tabulation Areas officielles. Un secteur vaut autant que sa meilleure zone dans le budget.",
     metro: "le vrai réseau du subway (horaires GTFS officiels de la MTA, 485 stations, toutes les lignes y compris les express et le Staten Island Railway) : durées entre arrêts issues des horaires, plus correspondances et passages entre stations. Les trains régionaux (LIRR, Metro-North, PATH, NJ Transit) ne sont pas inclus.",
     bus: "estimation selon la distance à 12 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
     fares: "trajet simple 3,00 $ (dès 2026), pass 30 jours environ 136 $ (voir mta.info). AirTrain JFK et les trains vers Newark sont des estimations.",
@@ -371,7 +371,7 @@ CITIES.newyork.loc = {
     sports: "équipements de plein air des parcs de la ville (NYC Parks : tennis, basket/volley, football, athlétisme). Salles privées, piscines et padel ne sont pas inclus." } },
   es: { name: "Nueva York", station: "estación de metro", toggle: "Mostrar las líneas del subway", notes: {
     rent: "alquiler típico de Zillow (ZORI, " + _zm + ") del código postal que contiene el centro del barrio, dividido entre 65 m² (un piso típico supuesto). Donde Zillow no tiene datos: la mediana del distrito. En dólares.",
-    areas: "197 barrios residenciales (Neighborhood Tabulation Areas 2020, NYC Open Data) con límites oficiales.",
+    areas: "197 barrios residenciales (Neighborhood Tabulation Areas 2020, NYC Open Data) con límites oficiales, agrupados en las 59 Community District Tabulation Areas oficiales. Un área vale lo que su mejor zona dentro del presupuesto.",
     metro: "la red real del subway (horarios GTFS oficiales de la MTA, 485 estaciones, todas las líneas incluidas las exprés y el Staten Island Railway): tiempos entre paradas según los horarios, más trasbordos y pasos entre estaciones. Los trenes regionales (LIRR, Metro-North, PATH, NJ Transit) no están incluidos.",
     bus: "estimación según la distancia a 12 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
     fares: "viaje sencillo 3,00 $ (desde 2026), abono de 30 días unos 136 $ (consulta mta.info). AirTrain JFK y los trenes a Newark son estimaciones.",

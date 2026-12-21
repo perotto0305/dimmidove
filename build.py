@@ -4,7 +4,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent
 src = root / "src"
 html = (src / "index.template.html").read_text(encoding="utf-8")
-for marker, name in [("/*__DATA__*/", "data.js"), ("/*__I18N__*/", "i18n.js"), ("/*__SPORTS__*/", "sports.js"), ("/*__METRO__*/", "metro.js"), ("/*__BCN__*/", "bcn_data.js"), ("/*__BCNMETRO__*/", "bcn_metro.js"), ("/*__NYC__*/", "nyc_data.js"), ("/*__PARIS__*/", "paris_data.js"), ("/*__LONDON__*/", "london_data.js"), ("/*__LONDONAREAS__*/", "london_areas.js"), ("/*__OSM__*/", "osm_sports.js"), ("/*__CITIES__*/", "cities.js"), ("/*__MODEL__*/", "model.js"), ("/*__UI__*/", "ui.js")]:
+for marker, name in [("/*__DATA__*/", "data.js"), ("/*__I18N__*/", "i18n.js"), ("/*__SPORTS__*/", "sports.js"), ("/*__METRO__*/", "metro.js"), ("/*__BCN__*/", "bcn_data.js"), ("/*__BCNMETRO__*/", "bcn_metro.js"), ("/*__NYC__*/", "nyc_data.js"), ("/*__NYCAREAS__*/", "nyc_areas.js"), ("/*__PARIS__*/", "paris_data.js"), ("/*__LONDON__*/", "london_data.js"), ("/*__LONDONAREAS__*/", "london_areas.js"), ("/*__OSM__*/", "osm_sports.js"), ("/*__CITIES__*/", "cities.js"), ("/*__MODEL__*/", "model.js"), ("/*__UI__*/", "ui.js")]:
     html = html.replace(marker, (src / name).read_text(encoding="utf-8"))
 out = root / "dist" / "index.html"
 out.parent.mkdir(exist_ok=True)
