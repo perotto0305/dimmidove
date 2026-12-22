@@ -9,7 +9,7 @@ New York ||| New York ||| New York ||| Nueva York
 Casa e budget ||| Home and budget ||| Logement et budget ||| Vivienda y presupuesto
 Metri quadri ||| Square metres ||| Mètres carrés ||| Metros cuadrados
 Normale ||| Normal ||| Normal ||| Normal
-Serve a confrontare tempo e affitto: meno tempo vuoi passarci, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>. ||| This lets the app compare time against rent: the less time you want to spend travelling, the more extra rent the app will accept for living close to your places. Each hour on transit counts as 8, 15, 25 or 40 <span class="cur">€</span>. ||| Cela permet de comparer le temps et le loyer : moins vous voulez y passer de temps, plus l'appli accepte un loyer élevé pour vivre près de vos lieux. Chaque heure dans les transports compte pour 8, 15, 25 ou 40 <span class="cur">€</span>. ||| Sirve para comparar tiempo y alquiler: cuanto menos tiempo quieras pasar, más alquiler acepta la app a cambio de vivir cerca de tus lugares. Cada hora en transporte cuenta como 8, 15, 25 o 40 <span class="cur">€</span>.
+Serve a confrontare tempo e affitto: più ti pesa, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>. ||| This lets the app compare time against rent: the more it bothers you, the more extra rent the app will accept for living close to your places. Each hour on transit counts as 8, 15, 25 or 40 <span class="cur">€</span>. ||| Cela permet de comparer le temps et le loyer : plus cela vous pèse, plus l'appli accepte un loyer élevé pour vivre près de vos lieux. Chaque heure dans les transports compte pour 8, 15, 25 ou 40 <span class="cur">€</span>. ||| Sirve para comparar tiempo y alquiler: cuanto más te pesa, más alquiler acepta la app a cambio de vivir cerca de tus lugares. Cada hora en transporte cuenta como 8, 15, 25 o 40 <span class="cur">€</span>.
 Come ti sposti ||| How you get around ||| Comment vous vous déplacez ||| Cómo te desplazas
 Bus/tram ||| Bus/tram ||| Bus/tram ||| Bus/tranvía
 Metro ||| Metro ||| Métro ||| Metro
@@ -293,7 +293,6 @@ Evita ||| Avoid ||| Éviter ||| Evitar
 il centro più vicino ||| the nearest centre ||| le centre le plus proche ||| el centro más cercano
 escluse le meno sicure ||| less safe ones excluded ||| moins sûres exclues ||| excluidas las menos seguras
 Budget ||| Budget ||| Budget ||| Presupuesto
-Tempo sui mezzi ||| Time on transit ||| Temps dans les transports ||| Tiempo en transporte
 volte/mese ||| times/month ||| fois/mois ||| veces/mes
 Cosa conta ||| What matters ||| Ce qui compte ||| Lo que importa
 Le modifiche si salvano su questo dispositivo. ||| Changes are saved on this device. ||| Les modifications sont enregistrées sur cet appareil. ||| Los cambios se guardan en este dispositivo.
@@ -348,7 +347,6 @@ di casa ||| on rent ||| de loyer ||| de alquiler
 {z} diventa la 1ª: {s} in meno al mese, tutto compreso ||| {z} becomes #1: {s} less a month, all in ||| {z} devient 1re : {s} de moins par mois, tout compris ||| {z} pasa a ser la 1.ª: {s} menos al mes, todo incluido
 Annulla ||| Undo ||| Annuler ||| Deshacer
 Budget portato a {b} ||| Budget set to {b} ||| Budget passé à {b} ||| Presupuesto cambiado a {b}
-Tempo sui mezzi: {v} ||| Travel time: {v} ||| Temps de transport : {v} ||| Tiempo en transporte: {v}
 Poco ||| Not much ||| Peu ||| Poco
 zona ||| area ||| zone ||| zona
 zone ||| areas ||| zones ||| zonas
@@ -508,11 +506,8 @@ Aggiungi un cuore ||| Add a heart ||| Ajouter un cœur ||| Añadir un corazón
 Togli un cuore ||| Remove a heart ||| Retirer un cœur ||| Quitar un corazón
 Cuori rimasti: {n} ||| Hearts left: {n} ||| Cœurs restants : {n} ||| Corazones restantes: {n}
 Li hai usati tutti: togline uno per spostarlo. ||| All used: remove one to move it. ||| Tous utilisés : retirez-en un pour le déplacer. ||| Los has usado todos: quita uno para moverlo.
-Quanto tempo vuoi passare sui mezzi? ||| How much time do you want to spend travelling? ||| Combien de temps voulez-vous passer dans les transports ? ||| ¿Cuánto tiempo quieres pasar en transporte?
-Minimo ||| Minimal ||| Minimum ||| Mínimo
-Tanto ||| Plenty ||| Beaucoup ||| Mucho
 Spazio che ti serve ||| Space you need ||| Surface souhaitée ||| Espacio que necesitas
-Quanto puoi spendere al mese ||| What you can spend a month ||| Budget par mois ||| Cuánto puedes gastar al mes
+Budget al mese ||| Monthly budget ||| Budget par mois ||| Presupuesto al mes
 Famiglia ||| Family ||| Famille ||| Familia
 Altro posto ||| Other place ||| Autre lieu ||| Otro lugar
 Aggiungi un altro luogo ||| Add another place ||| Ajouter un autre lieu ||| Añade otro lugar
@@ -522,7 +517,12 @@ più spesso ||| more often ||| plus souvent ||| más a menudo
 tutti i giorni ||| every day ||| tous les jours ||| todos los días
 1 volta a settimana ||| once a week ||| 1 fois par semaine ||| 1 vez por semana
 {n} volte a settimana ||| {n} times a week ||| {n} fois par semaine ||| {n} veces por semana
-sotto casa ||| next door ||| à deux pas ||| al lado
-un caffè ||| a coffee ||| un café ||| un café
-una playlist ||| a playlist ||| une playlist ||| una playlist
-un libro ||| a book ||| un livre ||| un libro
+Quanto ti pesa il tempo in viaggio? ||| How bothered are you by travel time? ||| Trouvez-vous le temps de trajet pénible ? ||| ¿Cuánto te pesa el tiempo de viaje?
+Più ti pesa, più cerchiamo vicino ai tuoi luoghi, anche se l'affitto sale. ||| The more it bothers you, the closer to your places we look, even if rent goes up. ||| Plus il vous pèse, plus nous cherchons près de vos lieux, même si le loyer monte. ||| Cuanto más te pesa, más cerca de tus lugares buscamos, aunque suba el alquiler.
+Per niente ||| Not at all ||| Pas du tout ||| Nada
+leggo un libro ||| I read a book ||| je lis un livre ||| leo un libro
+ascolto musica ||| I listen to music ||| j'écoute de la musique ||| escucho música
+guardo l'ora ||| I watch the clock ||| je regarde l'heure ||| miro la hora
+è tempo perso ||| it's wasted time ||| c'est du temps perdu ||| es tiempo perdido
+Peso del viaggio ||| Bothered by travel time ||| Trajet pénible ||| Cuánto te pesa el viaje
+Peso del viaggio: {v} ||| Bothered by travel time: {v} ||| Trajet pénible : {v} ||| Cuánto te pesa el viaje: {v}

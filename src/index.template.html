@@ -259,21 +259,21 @@ body.wiz #wizTop{display:block;position:fixed;top:0;left:0;right:0;z-index:6;pad
 #wizTop p{margin:0;font-size:15px;opacity:.85}
 body.wiz .wizcur{color-scheme:light;background:#fffaf1;color:#2c2218;border:0;border-radius:26px;padding:22px 20px 24px;box-shadow:0 18px 40px rgba(10,4,2,.28)}
 body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
-.szc{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column}
-.sza svg{display:block;width:100%}.szc label{margin:0;padding:9px 12px 0;font-size:14px;line-height:1.25;font-weight:700;color:var(--ink)}
-.szv{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-top:auto;padding:2px 10px 0;font-size:16px;font-weight:700;color:var(--mut)}
-.szv input[type=number]{width:3.1em;min-height:36px;height:36px;padding:0;border:0;border-bottom:2px dotted var(--line);border-radius:0;background:none;text-align:right;font-size:25px;font-weight:800;appearance:textfield;-moz-appearance:textfield}#budget{width:4.2ch}#sqm{width:2.6ch}
+.szs{border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.szc{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:12px;padding-right:12px}.szc+.szc{border-top:1px solid var(--line)}
+.sza{display:block;align-self:stretch;overflow:hidden}.sza svg{display:block;width:62px;height:100%;min-height:62px}.szc label{margin:0;font-size:14.5px;line-height:1.25;font-weight:700;color:var(--ink)}
+.szv{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--mut)}.szv>span{min-width:19px}
+.szv input[type=number]{width:84px;min-height:44px;height:44px;padding:0 10px;text-align:right;font-size:19px;font-weight:800;appearance:textfield;-moz-appearance:textfield}
 .szv input::-webkit-inner-spin-button,.szv input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
-.szb{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px 10px}
-.szb button,.tfq button{border:0;border-radius:999px;background:#f8ecdc;color:var(--acc);min-height:42px;padding:0;font-size:24px;line-height:1;font-weight:700}
+.tfq button{border:0;border-radius:999px;background:#f8ecdc;color:var(--acc);padding:0;line-height:1;font-weight:700}
+.cqs{margin:-4px 0 10px;font-size:13.5px;line-height:1.35;color:var(--mut)}
 .cq{margin:18px 0 8px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
-.tline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding-top:22px}
+.tline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding-top:4px}
 .tline button{position:relative;border:0;background:none;padding:0 2px 2px;border-radius:12px;font-size:13px;line-height:1.2;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center}
 .tline button::before{content:"";position:absolute;top:27px;left:0;right:0;height:5px;background:var(--line)}.tline button:first-child::before{left:50%}.tline button:nth-child(4)::before{right:50%}
 .tline i{position:relative;box-sizing:border-box;width:58px;height:58px;border-radius:50%;overflow:hidden;border:3px solid var(--line);background:var(--card);transition:transform .25s}.tline i svg{display:block;width:100%;opacity:.55;transition:opacity .2s}
 .tline small{display:block;font-size:12.5px;font-weight:500;margin-top:1px}
 .tline button.on{color:var(--ink)}.tline button.on i{border-color:#d6336c;transform:scale(1.08)}.tline button.on svg{opacity:1}
-.tline .trn{position:absolute;top:0;width:44px;margin-left:-22px;transition:left .35s ease-out;pointer-events:none}.tline .trn svg{display:block;width:100%}
 .mvs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .mvs label{position:relative;margin:0;border-radius:14px;overflow:hidden;background:var(--card);border:1.5px solid var(--line);cursor:pointer;color:var(--ink);font-size:12.5px;line-height:1.15;font-weight:700;text-align:center}
 .mvs input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.mvs svg{display:block;width:100%;opacity:.5;transition:opacity .2s}.mvs span{display:block;padding:6px 2px 7px}
@@ -288,8 +288,8 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .tfq{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:5px;padding:4px 9px 9px 10px}.tfq button{width:38px;min-height:38px;font-size:22px}.tfq span{text-align:center;font-size:13.5px;line-height:1.2;font-weight:600}.tfq button:disabled{opacity:.35}
 .twh{display:flex;align-items:center;gap:8px;padding:9px 10px 10px;border-top:1px solid var(--line)}.twh label{margin:0;flex:none;font-size:14px;font-weight:700;color:var(--ink)}.twh select{flex:1;min-width:0}.twh button{flex:none}
 .trip .foot{padding:0 12px 10px;margin:0}
-@media(max-width:350px){.tline i{width:50px;height:50px}.tline button::before{top:23px}.tcd{grid-template-columns:27% 1fr}.tart svg{object-fit:cover}.tfq{grid-template-columns:34px 1fr 34px;gap:3px;padding:4px 6px 8px}.tfq button{width:34px;min-height:34px}.tfq span{font-size:13px}.mvs{grid-template-columns:repeat(3,1fr)}}
-@media(prefers-reduced-motion:reduce){.trip.new{animation:none}.tline .trn{transition:none}}
+@media(max-width:350px){.szc{grid-template-columns:48px 1fr auto;gap:9px;padding-right:8px}.sza svg{width:48px}.szv input[type=number]{width:72px;font-size:17px;padding:0 7px}.tline i{width:50px;height:50px}.tline button::before{top:23px}.tcd{grid-template-columns:27% 1fr}.tart svg{object-fit:cover}.tfq{grid-template-columns:34px 1fr 34px;gap:3px;padding:4px 6px 8px}.tfq button{width:34px;min-height:34px}.tfq span{font-size:13px}.mvs{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.trip.new{animation:none}.tline i{transition:none}}
 .wiznav{display:none}
 body.wiz .wiznav{display:block;pointer-events:none;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:28px 20px calc(18px + var(--safe-b));background:linear-gradient(0deg,var(--bar2) 65%,rgba(0,0,0,0))}
 body.wiz .wiznav .wn-go{display:block;pointer-events:auto;width:100%;max-width:520px;margin:0 auto;background:#fbf0de;color:var(--bar);border:0;border-radius:999px;padding:15px;min-height:0;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(10,4,2,.25);cursor:pointer}
@@ -575,14 +575,11 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
     <div id="psum" data-noi18n></div>
     <div class="card">
       <h2>Casa e budget</h2>
-      <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Serve a confrontare tempo e affitto: meno tempo vuoi passarci, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>.</p></div></details>
-      <div class="hgrid home2" data-noi18n>
-        <div class="szc"><div class="sza" id="artSqm"></div><label for="sqm" id="lbSqm"></label><div class="szv"><input type="number" id="sqm" value="50" min="15" step="5" inputmode="numeric"><span>m²</span></div><div class="szb"><button type="button" data-st="sqm" data-d="-1">−</button><button type="button" data-st="sqm" data-d="1">+</button></div></div>
-        <div class="szc"><div class="sza" id="artBudget"></div><label for="budget" id="lbBudget"></label><div class="szv"><input type="number" id="budget" value="1500" min="0" step="50" inputmode="numeric"><span class="cur">€</span></div><div class="szb"><button type="button" data-st="budget" data-d="-1">−</button><button type="button" data-st="budget" data-d="1">+</button></div></div>
+      <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Serve a confrontare tempo e affitto: più ti pesa, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>.</p></div></details>
+      <div class="szs" data-noi18n>
+        <div class="szc"><span class="sza" id="artSqm"></span><label for="sqm" id="lbSqm"></label><span class="szv"><input type="number" id="sqm" value="50" min="15" step="1" inputmode="numeric" enterkeyhint="done"><span>m²</span></span></div>
+        <div class="szc"><span class="sza" id="artBudget"></span><label for="budget" id="lbBudget"></label><span class="szv"><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"><span class="cur">€</span></span></div>
       </div>
-      <h3 class="cq" id="tlQ">Quanto tempo vuoi passare sui mezzi?</h3>
-      <select id="vot" class="hsel" aria-hidden="true" tabindex="-1"><option value="40">Minimo</option><option value="25">Poco</option><option value="15" selected>Normale</option><option value="8">Tanto</option></select>
-      <div id="tline" class="tline" role="radiogroup" aria-labelledby="tlQ" data-noi18n></div>
       <h3 class="cq">Come ti sposti</h3>
       <div class="mvs">
         <label><input type="checkbox" id="m_metro" checked><i></i><span id="lab_metro" data-noi18n>Metro</span></label>
@@ -591,6 +588,10 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
         <label><input type="checkbox" id="m_bike"><i></i><span>Bici</span></label>
         <label><input type="checkbox" id="m_car"><i></i><span>Auto</span></label>
       </div>
+      <h3 class="cq" id="tlQ">Quanto ti pesa il tempo in viaggio?</h3>
+      <p class="cqs">Più ti pesa, più cerchiamo vicino ai tuoi luoghi, anche se l'affitto sale.</p>
+      <select id="vot" class="hsel" aria-hidden="true" tabindex="-1"><option value="8">Per niente</option><option value="15" selected>Un po'</option><option value="25">Abbastanza</option><option value="40">Molto</option></select>
+      <div id="tline" class="tline" role="radiogroup" aria-labelledby="tlQ" data-noi18n></div>
     </div>
 
     <div class="card">
