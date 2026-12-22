@@ -112,9 +112,15 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Affitti Milano: `python3 tools/build_milano_rents.py` (OMI 2025/2). Le condizioni OMI chiedono di citare la fonte e vietano di vendere o cedere la banca dati: da verificare prima di un uso commerciale. Test: `node tests/test_evo.js`.
 
 
+## Stile "Colore pieno"
+
+- `src/style.css` viene inserito da `build.py` dopo il CSS di base del template e lo ridefinisce: un colore per sezione (`--or` profilo, `--ci` mappa, `--ve` zone, `--gi` tempo, `--ro` annuncio), blocchi neri `--btn`, niente bordi né ombre.
+- Carattere: Archivo variabile, `src/pwa/archivo.woff2` (SIL OFL, testo in `src/pwa/archivo-OFL.txt`), da servire accanto a `index.html`.
+- Caricamento (`#finder`), giornata e video (`#day`) e schermata iniziale (`#splash`) tengono apposta lo stile precedente: carattere Overpass e colori della città (`--cbar`, `--cbar2`, `--cacc`).
+
 ## Casa e luoghi a cartoline
 
-- Disegni in `src/cards.js` (`CARD_ART`), logica in `src/ui.js`: `syncHome()` per casa e banconota con spazio e budget (campi veri dentro il disegno), mezzi e peso del viaggio; `renderTrips()` per la griglia dei luoghi e `openTrip(i)` per il pannello che li modifica (`#tedit`).
+- Icone in `src/icons.js` (`ICONS`, da Phosphor Icons, licenza MIT); `src/cards.js` serve solo ai disegni del caricamento. Logica in `src/ui.js`: `syncHome()` per casa e banconota con spazio e budget (campi veri dentro il disegno), mezzi e peso del viaggio; `renderTrips()` per la griglia dei luoghi e `openTrip(i)` per il pannello che li modifica (`#tedit`).
 - I valori restano nei campi veri (`#sqm`, `#budget`, `#vot`, `m_*`). "Quanto ti pesa il tempo in viaggio?" usa sempre i quattro valori di `#vot`: 8 (per niente), 15 (un po'), 25 (abbastanza), 40 €/ora (molto).
 - Frequenza dei luoghi: `perMonth` = giorni a settimana × 4 (7 giorni = 30), oppure 1 o 2 volte al mese. I profili vecchi conservano il loro numero finché non lo si cambia.
 - Telefono: il tasto Indietro chiude il pannello aperto (`topLayer`/`backGuard` in ui.js), i pannelli salgono sopra la tastiera (`--kb`), le stazioni vicine sono memorizzate (`nearStations` in model.js).
@@ -122,5 +128,5 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Percorso guidato: la pagina non scorre, scorre solo il contenuto del riquadro. Misure ridotte sotto 780, 640 e 600 px di altezza. "Escludi le zone meno sicure" e i parametri avanzati stanno solo nel Profilo.
 
 ## Preferenze con i cuori (dic 2026)
-- Sei cuori da mettere su quattro cartoline (`src/hearts.js` disegni, `syncHearts()` in `ui.js`), al massimo tre per cartolina. I `<select>` nascosti `p_green/p_night/p_quiet/p_safe` tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40. Il modello non cambia.
+- Sei cuori da mettere su quattro cartoline (`ICONS.hearts()` in `src/icons.js`, `syncHearts()` in `ui.js`), al massimo tre per cartolina. I `<select>` nascosti `p_green/p_night/p_quiet/p_safe` tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40. Il modello non cambia.
 - Di partenza un solo cuore, sulla sicurezza (prima verde "Abbastanza" e quiete "Un po'" erano già scelti). Un profilo salvato con più di sei cuori resta com'è: si può solo togliere.
