@@ -30,6 +30,9 @@ var CARD_ART = (function () {
   // frequenza: 7 pallini, uno per giorno della settimana
   function week(d) { return '<g transform="translate(6 6)"><rect width="88" height="20" rx="10" fill="#fffaf1" opacity=".95"/>' + rep(7, function (i) { return '<circle cx="' + (11 + i * 11) + '" cy="10" r="4.2" fill="' + (i < d ? "#d6336c" : "#e3d3ba") + '"/>'; }) + "</g>"; }
   return {
+    // casa e banconota col numero dentro (campo vero sopra il disegno, vedi .szn); terreno e pavimento escono ai lati per coprire ogni larghezza
+    home: '<svg viewBox="0 0 154 92" aria-hidden="true"><path d="M-150 92V74q75-14 150-4 40-20 80-6t74-10q75-6 150 6v32z" fill="#7fb069"/><rect x="22" y="33" width="110" height="52" fill="#fffaf1"/><path d="M9 35L77 4l68 31z" fill="#c4572e"/><rect x="-150" y="84" width="454" height="8" fill="#7d3321"/></svg>',
+    note: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#7d3321"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
     mode: function (id) { return svg(modes[id][0], modes[id][1], "20 0 120 100"); },
     place: function (k, days) { var p = places[k] || places.other; return svg(p[0], p[1] + (days == null ? "" : week(days))); },
     stop: function (v) { return svg(stops[v][0], stops[v][1], "0 0 100 100"); }

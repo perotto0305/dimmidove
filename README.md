@@ -114,7 +114,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 
 ## Casa e luoghi a cartoline
 
-- Disegni in `src/cards.js` (`CARD_ART`), logica in `src/ui.js`: `syncHome()` per la frase con spazio e budget (`#hfr`, campi veri spostati nel testo tradotto), mezzi e peso del viaggio; `renderTrips()` per la griglia dei luoghi e `openTrip(i)` per il pannello che li modifica (`#tedit`).
+- Disegni in `src/cards.js` (`CARD_ART`), logica in `src/ui.js`: `syncHome()` per casa e banconota con spazio e budget (campi veri dentro il disegno), mezzi e peso del viaggio; `renderTrips()` per la griglia dei luoghi e `openTrip(i)` per il pannello che li modifica (`#tedit`).
 - I valori restano nei campi veri (`#sqm`, `#budget`, `#vot`, `m_*`). "Quanto ti pesa il tempo in viaggio?" usa sempre i quattro valori di `#vot`: 8 (per niente), 15 (un po'), 25 (abbastanza), 40 €/ora (molto).
 - Frequenza dei luoghi: `perMonth` = giorni a settimana × 4 (7 giorni = 30), oppure 1 o 2 volte al mese. I profili vecchi conservano il loro numero finché non lo si cambia.
 - Percorso guidato: la pagina non scorre, scorre solo il contenuto del riquadro. Misure ridotte sotto 780, 640 e 600 px di altezza. "Escludi le zone meno sicure" e i parametri avanzati stanno solo nel Profilo.

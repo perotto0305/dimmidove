@@ -522,7 +522,7 @@ guardo l'ora ||| I watch the clock ||| je regarde l'heure ||| miro la hora
 è tempo perso ||| it's wasted time ||| c'est du temps perdu ||| es tiempo perdido
 Peso del viaggio ||| Bothered by travel time ||| Trajet pénible ||| Cuánto te pesa el viaje
 Peso del viaggio: {v} ||| Bothered by travel time: {v} ||| Trajet pénible : {v} ||| Cuánto te pesa el viaje: {v}
-Cerco casa di circa {m} e posso spendere {b} al mese. ||| I'm looking for a home of about {m} and can spend {b} a month. ||| Je cherche un logement d'environ {m} et je peux dépenser {b} par mois. ||| Busco una casa de unos {m} y puedo gastar {b} al mes.
 Dove si trova? ||| Where is it? ||| Où est-ce ? ||| ¿Dónde está?
 Quante volte a settimana? ||| How many times a week? ||| Combien de fois par semaine ? ||| ¿Cuántas veces por semana?
 Aggiungi ||| Add ||| Ajouter ||| Añadir
+Spazio ||| Space ||| Surface ||| Espacio

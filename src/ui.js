@@ -1010,19 +1010,14 @@
       box.innerHTML = [...s.options].map((o) => `<button type="button" role="radio" aria-checked="${o.value === s.value}"${o.value === s.value ? ' class="on"' : ""} data-v="${o.value}">${esc(o.text)}</button>`).join("");
     });
   }
-  // ---------- casa: frase con spazio e budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
+  // ---------- casa: casa e banconota con spazio e budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
   const MODES = ["m_metro", "m_bus", "m_walk", "m_bike", "m_car"];
   function syncHome() {
-    // frase da completare: i due campi veri si spostano dentro il testo tradotto, senza ricrearli
-    const box0 = $("hfr"), cur = C.currency || "€", key = DD_LANG + cur, sq = $("sqm"), bu = $("budget");
-    if (box0.dataset.k !== key) {
-      const slot = { "{m}": "<span><i></i> m²</span>", "{b}": cur === "€" ? "<span><i></i> €</span>" : `<span>${cur}<i></i></span>` };
-      box0.innerHTML = L("Cerco casa di circa {m} e posso spendere {b} al mese.").replace(/\{[mb]\}/g, (k) => slot[k]);
-      const at = box0.querySelectorAll("i"); at[0].replaceWith(sq); at[1].replaceWith(bu);
-      sq.setAttribute("aria-label", L("Metri quadri")); bu.setAttribute("aria-label", L("Budget al mese"));
-      box0.dataset.k = key;
-    }
-    [sq, bu].forEach((el) => { el.style.width = Math.max(2, el.value.length) + 0.2 + "ch"; });
+    const cur = C.currency || "€", sq = $("sqm"), bu = $("budget"), un = bu.parentElement.nextElementSibling;
+    if (!$("artSqm").querySelector("svg")) { $("artSqm").insertAdjacentHTML("afterbegin", CARD_ART.home); $("artBudget").insertAdjacentHTML("afterbegin", CARD_ART.note); }
+    $("lbSqm").textContent = L("Spazio"); $("lbBudget").textContent = L("Budget al mese");
+    un.textContent = cur; un.classList.toggle("pre", cur !== "€");
+    [sq, bu].forEach((el) => { el.style.width = Math.max(2, el.value.length) + 0.2 + "ch"; el.classList.toggle("lng", el.value.length > 4); });
     MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
     const box = $("tline"), v = $("vot"), DO = { 8: L("leggo un libro"), 15: L("ascolto musica"), 25: L("guardo l'ora"), 40: L("è tempo perso") };
     if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("");
