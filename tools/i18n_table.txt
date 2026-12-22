@@ -487,3 +487,18 @@ Il video si è interrotto ||| The video was interrupted ||| La vidéo a été in
 Chiudi e riprova, tenendo aperta la pagina. ||| Close and try again, keeping the page open. ||| Fermez et réessayez en gardant la page ouverte. ||| Cierra e inténtalo de nuevo, con la página abierta.
 Questo browser non riesce a creare il video: prova con il link. ||| This browser cannot make the video: try the link. ||| Ce navigateur ne peut pas créer la vidéo : essaie avec le lien. ||| Este navegador no puede crear el vídeo: prueba con el enlace.
 Non riesco a creare il video. ||| The video could not be created. ||| Impossible de créer la vidéo. ||| No se puede crear el vídeo.
+Aperitivo sui Navigli ||| Aperitivo by the Navigli canals ||| Aperitivo au bord des Navigli ||| Aperitivo en los Navigli
+Tapas e vermut ||| Tapas and vermouth ||| Tapas et vermouth ||| Tapas y vermut
+Un drink sul rooftop ||| Drinks on a rooftop ||| Un verre sur un rooftop ||| Una copa en un rooftop
+Un calice al bistrot ||| A glass of wine at a bistro ||| Un verre de vin au bistrot ||| Una copa de vino en un bistró
+Una pinta al pub ||| A pint at the pub ||| Une pinte au pub ||| Una pinta en el pub
+Una birra sul canale ||| A beer by the canal ||| Une bière au bord du canal ||| Una cerveza junto al canal
+Aperitivo insieme ||| Aperitivo together ||| Aperitivo ensemble ||| Aperitivo juntos
+Tapas insieme ||| Tapas together ||| Des tapas ensemble ||| Tapas juntos
+Drink insieme ||| Drinks together ||| Un verre ensemble ||| Unas copas juntos
+Un calice insieme ||| A glass of wine together ||| Un verre de vin ensemble ||| Una copa de vino juntos
+Una pinta insieme ||| A pint together ||| Une pinte ensemble ||| Una pinta juntos
+Una birra insieme ||| A beer together ||| Une bière ensemble ||| Una cerveza juntos
+Un’idea tipica della città ||| A typical local idea ||| Une idée typique de la ville ||| Una idea típica de la ciudad
+Dopo il rientro ti restano <b>{t}</b> libere. ||| Once home you have <b>{t}</b> free. ||| De retour chez vous, il vous reste <b>{t}</b> de libre. ||| Al volver a casa te quedan <b>{t}</b> libres.
+Il viaggio per arrivarci non è contato. ||| Travel to get there isn’t counted. ||| Le trajet pour y aller n’est pas compté. ||| El trayecto para llegar no está contado.

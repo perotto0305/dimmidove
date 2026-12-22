@@ -100,6 +100,7 @@ var DayStory = (function () {
     place: '<path d="M0 330V250h70v-60h60v40h50v-70h70v90h60v-50h50v40h40v90z" fill="#2b5963" opacity=".6"/><rect y="306" width="400" height="24" fill="#22424a"/><ellipse cx="200" cy="304" rx="38" ry="7" opacity=".35"/><g class="dhop"><path d="M200 300s-62-60-62-106a62 62 0 0 1 124 0c0 46-62 106-62 106z" fill="#c4572e"/><path d="M200 132a62 62 0 0 1 62 62c0 46-62 106-62 106 28-60 36-130 0-168z" fill="#9c3f1f"/><circle cx="200" cy="192" r="25" fill="#fbf0de"/></g>'
   };
   var SPORT_ART = { tennis: "court", padel: "court", palestra: "gym", nuoto: "pool", calcio: "ball", basket_volley: "hoop", atletica: "track", combattimento: "bag" };
+  var OPEN = { court: 1, ball: 1, hoop: 1, track: 1, place: 1 }; // all'aperto: dietro si vede la città
   function nest(svg, x, y, w, h) { return svg.replace("<svg ", '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" overflow="visible" '); }
   function alarm(m) {
     return '<rect y="262" width="400" height="68" fill="#5d3323"/><rect y="262" width="400" height="7" fill="#8a4f34"/><ellipse cx="200" cy="264" rx="92" ry="7" opacity=".22"/><g class="dring"><path d="M140 108a34 34 0 0 1 48-34z" fill="#e0a43a"/><path d="M260 108a34 34 0 0 0-48-34z" fill="#c98a24"/><path d="M200 66v14" stroke="#fbf0de" stroke-width="8" stroke-linecap="round"/><path d="M152 236l-14 26M248 236l14 26" stroke="#fbf0de" stroke-width="11" stroke-linecap="round"/><circle cx="200" cy="168" r="84" fill="#c4572e"/><path d="M200 84a84 84 0 0 1 0 168 100 100 0 0 0 0-168z" fill="#9c3f1f"/><circle cx="200" cy="168" r="66" fill="#fffaf1"/>' +
@@ -184,9 +185,16 @@ var DayStory = (function () {
     D.others.forEach(function (t) {
       var st = steps(t, false), arr = o.evening + t.min, d = DUR[t.kind] || 60, tt = times(t);
       S.push(tripScene(tt, "e", st, o.evening, tripNote(st, o.evening, false, t)));
-      var art = t.kind === "sport" ? ART[SPORT_ART[t.sport] || "place"] : t.kind === "friends" ? ART.table : t.kind === "study" ? ART.uni : ART.place;
-      S.push({ sec: 4, enter: function () { put(tt, shell("e", esc(t.label), esc(t.kind === "sport" && t.fac ? t.fac : t.at), art.replace("{walk}", nest(D.icons.walk, 158, 168, 92, 101)), '<div class="dcw">' + T("Rientri a casa alle <b>{a}</b>, dopo {d} di viaggio.", { a: clock(arr + d + t.min), d: dur(t.min) }) + "</div>")); }, draw: function (f) { q(".dt").innerHTML = big(arr + d * f); } });
+      var typ = t.kind === "friends" ? DAY_CITY.scene(D.city) : "", k = SPORT_ART[t.sport] || "place", ft = T("Rientri a casa alle <b>{a}</b>, dopo {d} di viaggio.", { a: clock(arr + d + t.min), d: dur(t.min) });
+      var art = typ || (t.kind === "sport" ? (OPEN[k] ? DAY_CITY.back(D.city) : "") + ART[k] : t.kind === "friends" ? ART.table : t.kind === "study" ? ART.uni : DAY_CITY.back(D.city) + ART.place.replace(/^<path[^>]*>/, '<rect y="240" width="400" height="90" fill="#2b5963"/>'));
+      if (typ) ft = "<b>" + T(DAY_CITY.TOGETHER[D.city]) + "</b><br>" + ft;
+      S.push({ sec: typ ? 5 : 4, enter: function () { put(tt, shell("e", esc(t.label), esc(t.kind === "sport" && t.fac ? t.fac : t.at), art.replace("{walk}", nest(D.icons.walk, 158, 168, 92, 101)), '<div class="dcw">' + ft + "</div>")); }, draw: function (f) { q(".dt").innerHTML = big(arr + d * f); } });
     });
+    // senza una serata con gli amici: un'idea tipica della città nel tempo che resta davvero (almeno un'ora prima di dormire)
+    var room = W ? o.wake + 1440 - SLEEP - o.evening : 120, idea = DAY_CITY.scene(D.city);
+    if (idea && room >= 60 && !D.others.some(function (t) { return t.kind === "friends"; })) {
+      S.push({ sec: 5, enter: function () { put(T("Tempo libero"), shell("e", T(DAY_CITY.IDEA[D.city]), T("Un’idea tipica della città"), idea, '<div class="dcw">' + (W ? T("Dopo il rientro ti restano <b>{t}</b> libere.", { t: dur(o.days[0].free) }) + " " : "") + T("Il viaggio per arrivarci non è contato.") + "</div>")); }, draw: function (f) { q(".dt").innerHTML = big(o.evening + Math.min(120, room) * f); } });
+    }
     S.push({ sec: 0.6, last: true, enter: function () { put(D.fix ? "Dimmi Dove" : T("La tua giornata"), summary(o), true); wireSummary(); }, draw: function () {} });
     return S;
   }
