@@ -1475,7 +1475,10 @@
   // tastiera aperta: i pannelli dal basso le stanno sopra
   if (window.visualViewport) visualViewport.addEventListener("resize", () => {
     const v = visualViewport, kb = v.scale > 1.05 ? 0 : Math.max(0, innerHeight - v.height);
-    document.documentElement.style.setProperty("--kb", (kb > 90 ? kb : 0) + "px");
+    const open = kb > 90, st = document.documentElement.style, a = document.activeElement;
+    st.setProperty("--kb", (open ? kb : 0) + "px");
+    // i pannelli dal basso salgono solo se la tastiera coprirebbe il campo in cui si scrive
+    if (!open) st.setProperty("--kbs", "0px"); else if (parseFloat(st.getPropertyValue("--kbs")) > 0 || (a && a.getBoundingClientRect().bottom + 12 > v.height)) st.setProperty("--kbs", kb + "px");
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("tedit")) { closeTrip(); return; } closeZone(); closePsheet(); } });
   // ---------- "La tua giornata": prepara i tragitti veri della zona per le card di src/day.js
