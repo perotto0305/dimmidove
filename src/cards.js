@@ -1,4 +1,4 @@
-// Disegni del caricamento (finder.js): banconota e luoghi. Le icone del resto dell'app sono in icons.js.
+// Cartoline di casa, mezzi e luoghi: solo disegni, la logica è in ui.js (syncHome, renderTrips).
 var CARD_ART = (function () {
   var FLOOR = '<rect y="90" width="160" height="10" fill="#7d3321"/>';
   function man(x, y, c, h, z) { return '<g transform="translate(' + x + " " + y + ") scale(" + (z || 1) + ')"><path d="M-6 0v-13q0-7 6-7t6 7V0z" fill="' + c + '"/><circle cy="-25" r="5" fill="' + h + '"/></g>'; }
@@ -13,10 +13,28 @@ var CARD_ART = (function () {
     family: ["#f4c9a4", '<rect x="50" y="46" width="60" height="46" fill="#fffaf1"/><path d="M42 47l38-32 38 32z" fill="#8f3f28"/><rect x="72" y="64" width="17" height="28" fill="#2f6f5e"/><rect x="56" y="56" width="11" height="12" fill="#ffd98a"/><rect x="94" y="56" width="11" height="12" fill="#ffd98a"/>' + FLOOR + man(30, 92, "#5b4a8a", "#e8b48f") + man(133, 92, "#b8322a", "#c98d63", 0.7) + '<path d="M133 62c-9-7-6-13-3-12 2 0 3 2 3 3 0-1 1-3 3-3 3-1 6 5-3 12z" fill="#d6336c"/>'],
     other: ["#cfe6e4", '<path d="M0 60l50-14 50 18 60-20v56H0z" fill="#b5d3c0"/><path d="M0 84q40-24 70-8t90-20" fill="none" stroke="#fffaf1" stroke-width="7"/><path d="M80 78C58 52 60 20 80 20s22 32 0 58z" fill="#c4572e"/><circle cx="80" cy="40" r="8" fill="#fffaf1"/>']
   };
+  var modes = {
+    m_metro: ["#cfe6e4", '<path d="M0 84h160v16H0z" fill="#7d3321"/><path d="M52 86V34q0-18 28-18t28 18v52z" fill="#c4572e"/><rect x="60" y="32" width="40" height="24" rx="4" fill="#2b3447"/><circle cx="64" cy="70" r="5" fill="#ffd766"/><circle cx="96" cy="70" r="5" fill="#ffd766"/><path d="M52 86h56" stroke="#2c2218" stroke-width="6"/>'],
+    m_bus: ["#f3dfb0", FLOOR + '<rect x="30" y="28" width="100" height="54" rx="9" fill="#2f6f5e"/><path d="M38 38h20v18H38zM64 38h20v18H64zM90 38h32v18H90z" fill="#fffaf1"/><path d="M30 66h100" stroke="#ffd766" stroke-width="4"/>' + wheel(54, 84, 10) + wheel(108, 84, 10)],
+    m_walk: ["#bfe3d9", '<path d="M0 100V78q44-22 84-6t76-8v36z" fill="#7fb069"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M80 62l-14 26M80 62l12 12 2 18" stroke="#2b3447" stroke-width="9"/><path d="M82 38l-3 24" stroke="#c4572e" stroke-width="15"/><path d="M82 38l-15 14M83 38l16 12" stroke="#c4572e" stroke-width="6"/></g><circle cx="86" cy="18" r="10" fill="#e8b48f"/>'],
+    m_bike: ["#f4c9a4", FLOOR + '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="70" r="20" stroke="#2c2218" stroke-width="5"/><circle cx="112" cy="70" r="20" stroke="#2c2218" stroke-width="5"/><path d="M50 70l16-32h34l12 32M66 38l14 32h-30M80 70l20-32-4-12h12" stroke="#c4572e" stroke-width="6"/><path d="M58 32h16" stroke="#2c2218" stroke-width="7"/></g>'],
+    m_car: ["#c9c2dd", FLOOR + '<path d="M22 80V60q0-7 10-9l14-3 14-18q3-4 9-4h26q7 0 11 5l13 17 12 3q9 2 9 11v18z" fill="#3f8fa8"/><path d="M58 48l10-13h13v13zM88 48V35h9l10 13z" fill="#fffaf1"/>' + wheel(50, 82, 11) + wheel(112, 82, 11)]
+  };
+  // quanto pesa il viaggio: libro, cuffie, orologio, clessidra (chiave = valore di #vot)
+  var stops = {
+    40: ["#f4c9a4", '<path d="M28 18h44v8q0 14-15 24 15 10 15 24v8H28v-8q0-14 15-24-15-10-15-24z" fill="#fffaf1"/><path d="M35 34h30q-3 8-15 16-12-8-15-16zM32 78q2-10 18-14 16 4 18 14z" fill="#e0a43a"/><path d="M50 48v20" stroke="#e0a43a" stroke-width="3"/><path d="M24 12h52v8H24zM24 80h52v8H24z" fill="#8f3f28"/>'],
+    25: ["#f3dfb0", '<circle cx="50" cy="50" r="31" fill="#fffaf1" stroke="#2f6f5e" stroke-width="7"/><path d="M50 26v5M50 69v5M26 50h5M69 50h5" stroke="#2f6f5e" stroke-width="4"/><path d="M50 50V34M50 50l12 9" stroke="#2c2218" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#c4572e"/>'],
+    15: ["#4b3b6e", '<path d="M25 60V50a25 25 0 0 1 50 0v10" fill="none" stroke="#ffd766" stroke-width="7"/><rect x="17" y="52" width="17" height="28" rx="8" fill="#f08a5d"/><rect x="66" y="52" width="17" height="28" rx="8" fill="#f08a5d"/><path d="M46 74V56l13-3v17" fill="none" stroke="#fffaf1" stroke-width="3.5"/><circle cx="42.5" cy="74" r="4.5" fill="#fffaf1"/><circle cx="55.5" cy="70" r="4.5" fill="#fffaf1"/>'],
+    8: ["#cfe6e4", '<path d="M14 32q20-9 36 3 16-12 36-3v43q-20-8-36 4-16-12-36-4z" fill="#2f6f5e"/><path d="M19 29q18-7 31 5v39q-14-10-31-4zM81 29q-18-7-31 5v39q14-10 31-4z" fill="#fffaf1"/><path d="M26 40q9-2 17 2M26 49q9-2 17 2M26 58q9-2 17 2M57 42q8-4 17-2M57 51q8-4 17-2" stroke="#c9b79a" stroke-width="2.5" fill="none"/><path d="M66 26v22l5-4 5 4V26z" fill="#d6336c"/>']
+  };
   // frequenza: 7 pallini, uno per giorno della settimana
   function week(d) { return '<g transform="translate(6 6)"><rect width="88" height="20" rx="10" fill="#fffaf1" opacity=".95"/>' + rep(7, function (i) { return '<circle cx="' + (11 + i * 11) + '" cy="10" r="4.2" fill="' + (i < d ? "#d6336c" : "#e3d3ba") + '"/>'; }) + "</g>"; }
   return {
+    // casa e banconota col numero dentro (campo vero sopra il disegno, vedi .szn); terreno e pavimento escono ai lati per coprire ogni larghezza
+    home: '<svg viewBox="0 0 154 92" aria-hidden="true"><path d="M-150 92V74q75-14 150-4 40-20 80-6t74-10q75-6 150 6v32z" fill="#7fb069"/><rect x="22" y="33" width="110" height="52" fill="#fffaf1"/><path d="M9 35L77 4l68 31z" fill="#c4572e"/><rect x="-150" y="84" width="454" height="8" fill="#7d3321"/></svg>',
     note: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#7d3321"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
+    mode: function (id) { return svg(modes[id][0], modes[id][1], "20 0 120 100"); },
     place: function (k, days) { var p = places[k] || places.other; return svg(p[0], p[1] + (days == null ? "" : week(days))); },
+    stop: function (v) { return svg(stops[v][0], stops[v][1], "0 0 100 100"); }
   };
 })();

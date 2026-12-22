@@ -40,8 +40,6 @@
   }
 
   // ---------- navigazione a schede
-  // barra del telefono dello stesso colore della sezione o del passo
-  function tint() { const m = document.querySelector("meta[name=theme-color]"), w = document.body.classList.contains("wiz"); if (m) m.content = w ? ["#ff6b3d", "#ffc53a", "#9fdc8c"][+document.body.dataset.step || 0] : { "v-profile": "#ff6b3d", "v-map": "#8fcbff", "v-zones": "#9fdc8c", "v-time": "#ffc53a", "v-ad": "#ffabc4" }[state.view] || "#ff6b3d"; }
   function show(view) {
     if (document.body.classList.contains("wiz") && view !== "v-profile") return;
     closeZone(); closePsheet();
@@ -50,7 +48,6 @@
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view));
     document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
     setHeader();
-    tint();
     if (view === "v-map") { setHdr(); drawMap(); }
     if (view === "v-time" && typeof renderTime === "function") renderTime();
     save();
@@ -105,13 +102,13 @@
     document.body.classList.toggle("picking", state.picking >= 0);
     $("banner").style.display = state.picking >= 0 ? "flex" : "none";
     const done = new Set(), tiles = [];
-    const add = (k) => tiles.push(`<button type="button" class="pt" data-add="${k}">${ICONS.icon(k)}<span><b>${esc(kindName(k))}</b><small>${L("Aggiungi")}</small></span></button>`);
+    const add = (k) => tiles.push(`<button type="button" class="pt" data-add="${k}">${CARD_ART.place(k)}<span><b>${esc(kindName(k))}</b><small>+ ${L("Aggiungi")}</small></span></button>`);
     const mine = (i) => { const t = state.trips[i]; done.add(i);
-      tiles.push(`<button type="button" class="pt on" data-trip="${i}" aria-label="${esc([labelOf(t), whereOf(t), freqText(t.perMonth)].join(", "))}">${ICONS.icon(kindOf(t))}<span><b>${esc(labelOf(t))}</b><small>${esc(whereOf(t))}</small></span>${ICONS.week(daysOf(t.perMonth))}</button>`); };
+      tiles.push(`<button type="button" class="pt on" data-trip="${i}" aria-label="${esc([labelOf(t), whereOf(t), freqText(t.perMonth)].join(", "))}">${CARD_ART.place(kindOf(t), daysOf(t.perMonth))}<span><b>${esc(labelOf(t))}</b><small>${esc(whereOf(t))}</small></span></button>`); };
     PLACE_KINDS.forEach((k) => { const i = state.trips.findIndex((t) => kindOf(t) === k); if (i >= 0) mine(i); else if (k !== "sport" || quickSport()) add(k); });
     add("other"); // sempre allo stesso posto, così si trova anche con tanti luoghi
     state.trips.forEach((t, i) => { if (!done.has(i)) mine(i); });
-    box.innerHTML = `<p class="wq-t">${L("Tocca i posti dove vai spesso")}</p><div class="pgrid${tiles.length > 6 ? " many" : ""}">${tiles.join("")}</div>`;
+    box.innerHTML = `<p class="wq-t">${L("Tocca i posti dove vai spesso")}</p><div class="pgrid">${tiles.join("")}</div>`;
     if (foc) { const b = box.querySelector(foc.trip != null ? `[data-trip="${foc.trip}"]` : `[data-add="${foc.add}"]`); if (b) b.focus({ preventScroll: true }); }
   }
   $("trips").addEventListener("click", (e) => {
@@ -146,7 +143,7 @@
       `<optgroup label="${L("Comuni fuori {c}", "Towns outside {c}", { c: cname() })}">` +
       comuneNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
     pan.setAttribute("aria-label", labelOf(t));
-    pan.innerHTML = `<div class="tpb"><div class="tph"><span>${ICONS.icon(kindOf(t))}</span><input type="text" class="tpn" data-k="label" aria-label="${L("Nome", "Name")}" placeholder="${esc(sport ? sportLabel(sport) : L("Che posto è?"))}" value="${esc(t.label)}"></div>` +
+    pan.innerHTML = `<div class="tpb"><div class="tph"><span>${CARD_ART.place(kindOf(t))}</span><input type="text" class="tpn" data-k="label" aria-label="${L("Nome", "Name")}" placeholder="${esc(sport ? sportLabel(sport) : L("Che posto è?"))}" value="${esc(t.label)}"></div>` +
       `<label for="tpw">${L("Dove si trova?")}</label><div class="tpr"><select id="tpw" data-k="place">${opts}</select>${custom ? `<button type="button" data-k="move">${L("Sposta", "Move")}</button>` : ""}</div>` +
       `<p class="tpq">${L("Quante volte a settimana?")}</p><div class="tpd" role="group">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" data-per="${n === 7 ? 30 : n * 4}" aria-pressed="${wk && n === dn}"${wk && n <= dn ? ' class="on"' : ""}>${n}</button>`).join("")}</div>` +
       `<div class="tpm">${[1, 2].map((n) => `<button type="button" data-per="${n}" aria-pressed="${t.perMonth === n}"${t.perMonth === n ? ' class="on"' : ""}>${freqText(n)}</button>`).join("")}</div>` +
@@ -266,9 +263,9 @@
   const areaPath = (polys) => polys.map((p) => "M" + p.map((q) => { const k = toKm(q[0], q[1]); return k[0].toFixed(1) + " " + k[1].toFixed(1); }).join("L") + "Z").join("");
   // la città in piccolo: fiume, centro e area evidenziata
   function miniMap(a) {
-    if (!miniBase) miniBase = `<path d="${areaPath(C.areas.outline)}" fill="#e4d8c1"/><path d="${areaPath(C.areas.river)}" fill="#8fcbff" stroke="#8fcbff" stroke-width=".25" fill-rule="evenodd"/>`;
+    if (!miniBase) miniBase = `<path d="${areaPath(C.areas.outline)}" fill="#e4d8c1"/><path d="${areaPath(C.areas.river)}" fill="#8fc3d6" stroke="#8fc3d6" stroke-width=".25" fill-rule="evenodd"/>`;
     const pl = C.places[C.defaultPlace], c = toKm(pl.lat, pl.lon), k = toKm(a.lat, a.lon);
-    return `<svg viewBox="0 0 ${EXT.w.toFixed(1)} ${EXT.h.toFixed(1)}" aria-hidden="true">${miniBase}<path d="${areaPath(a.polys)}" fill="var(--acc)"/><circle cx="${k[0].toFixed(1)}" cy="${k[1].toFixed(1)}" r="${(EXT.w / 11).toFixed(1)}" fill="none" stroke="var(--acc)" stroke-width="${(EXT.w / 41).toFixed(1)}"/><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${(EXT.w / 32).toFixed(1)}" fill="#1c1109"/></svg>`;
+    return `<svg viewBox="0 0 ${EXT.w.toFixed(1)} ${EXT.h.toFixed(1)}" aria-hidden="true">${miniBase}<path d="${areaPath(a.polys)}" fill="var(--acc)"/><circle cx="${k[0].toFixed(1)}" cy="${k[1].toFixed(1)}" r="${(EXT.w / 11).toFixed(1)}" fill="none" stroke="var(--acc)" stroke-width="${(EXT.w / 41).toFixed(1)}"/><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${(EXT.w / 32).toFixed(1)}" fill="#13242e"/></svg>`;
   }
   const locHTML = (a, id) => { const r = areaRef(a); return `<div class="loc">${miniMap(a)}<div><b>${partName(a)} · ${C.areas.centreName ? L("{m} min da {p}", undefined, { m: centreMin[id], p: C.areas.centreName }) : L("{m} min dal centro", undefined, { m: centreMin[id] })}</b><span>${esc(r[0].toUpperCase() + r.slice(1))}</span></div></div>`; };
   function setupCity() {
@@ -372,7 +369,7 @@
 
   const ACC = () => { const p = document.createElement("i"); p.style.color = "var(--acc)"; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c || "#c4572e"; };
   function ramp(t) {
-    const stops = [[47, 158, 102], [156, 208, 96], [255, 209, 74], [255, 138, 61], [226, 58, 46]];
+    const stops = [[63, 125, 99], [160, 185, 110], [236, 200, 110], [222, 134, 74], [176, 52, 48]];
     t = Math.max(0, Math.min(1, t)) * (stops.length - 1);
     const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i, a = stops[i], b = stops[i + 1];
     return "rgb(" + [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * f)).join(",") + ")";
@@ -431,7 +428,7 @@
   function drawMap() {
     const r = state.result;
     if (!r || !resize()) return;
-    const dark = isDark(), bg = dark ? "#1f3a3d" : "#8fcbff", gap = dark ? "#1b1612" : "#fff6ea";
+    const dark = isDark(), bg = dark ? "#1f3a3d" : "#cfe6e4", gap = dark ? "#1b1612" : "#f8f0e2";
     const sorted = r.eligible.map((x) => x.total).sort((a, b) => a - b);
     const pct = (v) => { let lo = 0, hi = sorted.length; while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < v) lo = m + 1; else hi = m; } return sorted.length > 1 ? lo / (sorted.length - 1) : 0; };
     ctx.clearRect(0, 0, W, H);
@@ -446,13 +443,13 @@
     // aree (se la città le ha): prima le aree intere, poi le zone della sola area aperta
     const byArea = !!AREAS && !routeData(), act = byArea && state.area != null ? groupOf(state.area) : null;
     const tracePolys = (polys) => { ctx.beginPath(); polys.forEach((p) => { p.forEach((q, i) => { const s = proj(q[0], q[1]); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.closePath(); }); };
-    const drawRiver = () => { if (!C.areas || classic) return; ctx.save(); tracePolys(C.areas.outline); ctx.clip(); tracePolys(C.areas.river); ctx.fillStyle = ctx.strokeStyle = "#8fcbff"; ctx.lineWidth = 1.2; ctx.fill("evenodd"); ctx.stroke(); ctx.restore(); };
+    const drawRiver = () => { if (!C.areas || classic) return; ctx.save(); tracePolys(C.areas.outline); ctx.clip(); tracePolys(C.areas.river); ctx.fillStyle = ctx.strokeStyle = "#8fc3d6"; ctx.lineWidth = 1.2; ctx.fill("evenodd"); ctx.stroke(); ctx.restore(); };
     if (byArea) {
       const at = AREAS.ok.map((g) => g.best.total), apct = (v) => (at.length > 1 ? at.findIndex((q) => q >= v) / (at.length - 1) : 0);
       ctx.lineJoin = "round";
       AREAS.all.forEach((g) => {
         tracePolys(g.a.polys);
-        ctx.fillStyle = act ? "#f3e2cb" : g.best ? ramp(apct(g.best.total)) : "#d5dde2";
+        ctx.fillStyle = act ? "#ebe1cd" : g.best ? ramp(apct(g.best.total)) : "#d3d3cb";
         ctx.globalAlpha = classic ? (act ? 0.3 : 0.42) : 1; ctx.fill(); ctx.globalAlpha = 1;
         ctx.lineWidth = classic ? 1.4 : Math.max(1.6, W / 330); ctx.strokeStyle = classic ? "rgba(19,36,46,.45)" : gap; ctx.stroke();
       });
@@ -466,7 +463,7 @@
       if (byArea && !(inAct && inAct.has(n.id))) return;
       const x = byNil(n.id); if (!pathCell(i)) return;
       const dim = state.selected != null && n.id !== state.selected; // con una zona scelta, le altre restano neutre
-      ctx.fillStyle = dim ? (dark ? "#2e2820" : "#f3e2cb") : !x ? "#999" : (x.overBudget || x.excluded) ? (dark ? "#3b4c55" : "#d5dde2") : zcol(x);
+      ctx.fillStyle = dim ? (dark ? "#2e2820" : "#ebe1cd") : !x ? "#999" : (x.overBudget || x.excluded) ? (dark ? "#3b4c55" : "#c9cdc8") : zcol(x);
       ctx.globalAlpha = classic ? (dim ? 0.3 : 0.42) : 1; ctx.fill(); ctx.globalAlpha = 1;
       if (!dim && x && (x.overBudget || x.excluded)) { // tratteggio leggero per "fuori budget"
         ctx.save(); ctx.clip(); ctx.strokeStyle = dark ? "rgba(255,255,255,.08)" : "rgba(19,36,46,.08)"; ctx.lineWidth = 1;
@@ -476,7 +473,7 @@
       }
       ctx.lineJoin = "round"; ctx.lineWidth = classic ? 1 : gw; ctx.strokeStyle = classic ? "rgba(19,36,46,.35)" : gap; ctx.stroke();
     });
-    if (act) { tracePolys(act.a.polys); ctx.lineWidth = 3; ctx.strokeStyle = "#1c1109"; ctx.stroke(); }
+    if (act) { tracePolys(act.a.polys); ctx.lineWidth = 3; ctx.strokeStyle = "#13242e"; ctx.stroke(); }
     drawRiver();
     // evidenziazioni
     [[byArea && !act ? null : hover, "rgba(19,36,46,.55)", 2], [state.selected, ACC(), 3.5]].forEach(([id, col, lw]) => {
@@ -493,13 +490,13 @@
       ctx.beginPath();
       path.forEach((i, k) => { const p = proj(MSt[i].lat, MSt[i].lon); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
       ctx.lineWidth = pass === "casing" ? (W < 500 ? 4.5 : 6) : (W < 500 ? 2.5 : 3.5);
-      ctx.strokeStyle = pass === "casing" ? "rgba(255,255,255,.9)" : LC[ln] || "#1c1109"; ctx.stroke();
+      ctx.strokeStyle = pass === "casing" ? "rgba(255,255,255,.9)" : LC[ln] || "#13242e"; ctx.stroke();
     })));
     if ($("show_metro").checked) MSt.forEach((m) => {
       const p = proj(m.lat, m.lon), z = (W < 500 ? 2 : 2.6) * (MP ? 1 : 1.3);
       ctx.beginPath(); ctx.arc(p[0], p[1], z, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
       ctx.lineWidth = MP ? 1.2 : 2;
-      ctx.strokeStyle = m.l ? (m.l.length > 1 && cityKey !== "newyork" ? "#1c1109" : LC[m.l[0]] || "#1c1109") : m.k === "treno" ? "#6b4fa0" : "#e2231a"; ctx.stroke();
+      ctx.strokeStyle = m.l ? (m.l.length > 1 && cityKey !== "newyork" ? "#13242e" : LC[m.l[0]] || "#13242e") : m.k === "treno" ? "#6b4fa0" : "#e2231a"; ctx.stroke();
     });
     // centri sportivi degli sport scelti
     const chosen = [...new Set(state.trips.filter((t) => t.place && t.place.sport && t.perMonth > 0).map((t) => t.place.sport))];
@@ -528,7 +525,7 @@
     const placed = topList.map((x) => { const p = proj(x.nil.lat, x.nil.lon), rad = W < 500 ? 10 : 12; return [p[0] - rad, p[1] - rad, rad * 2, rad * 2]; });
     topList.forEach((x, i) => {
       const p = proj(x.nil.lat, x.nil.lon), rad = W < 500 ? 10 : 12;
-      ctx.font = `600 ${fs}px Archivo, system-ui`;
+      ctx.font = `600 ${fs}px Overpass, system-ui`;
       const compact = !$("show_names").checked; // nomi delle zone vincenti solo se richiesti
       const label = x.nil.name.split(" - ")[0], tw = ctx.measureText(label).width, bw = tw + 14, bh = fs * 1.7;
       // posizione dell'etichetta: destra, sinistra, sopra, sotto; la prima che non si sovrappone
@@ -539,17 +536,17 @@
       const pos = cand.find((q) => inside(q) && !hit(q)) || cand.find(inside) || cand[0];
       placed.push([pos[0], pos[1], bw, bh], [p[0] - rad, p[1] - rad, rad * 2, rad * 2]);
       if (!compact) { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
-      roundRect(pos[0], pos[1], bw, bh, bh / 2); ctx.fillStyle = dark ? "#262019" : "#fff6ea"; ctx.fill(); ctx.restore();
-      ctx.fillStyle = dark ? "#e8efe9" : "#1c1109"; ctx.textAlign = "left"; ctx.fillText(label, pos[0] + 7, pos[1] + bh / 2 + 1); }
+      roundRect(pos[0], pos[1], bw, bh, bh / 2); ctx.fillStyle = dark ? "#262019" : "#fffaf1"; ctx.fill(); ctx.restore();
+      ctx.fillStyle = dark ? "#e8efe9" : "#13242e"; ctx.textAlign = "left"; ctx.fillText(label, pos[0] + 7, pos[1] + bh / 2 + 1); }
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
-      ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 7); ctx.fillStyle = "#1c1109"; ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.restore();
       ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
-      ctx.fillStyle = "#fff"; ctx.font = `800 ${fs}px Archivo, system-ui`; ctx.textAlign = "center"; ctx.fillText(String(i + 1), p[0], p[1] + 1);
+      ctx.fillStyle = "#fff"; ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center"; ctx.fillText(String(i + 1), p[0], p[1] + 1);
     });
     // nomi dei luoghi (sopra a tutto)
     placeTags().forEach((g) => {
-      ctx.font = `800 ${fs}px Archivo, system-ui`; ctx.textAlign = "center";
-      ctx.lineWidth = 4; ctx.strokeStyle = dark ? "#1b1612" : "#fff6ea"; ctx.lineJoin = "round";
+      ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center";
+      ctx.lineWidth = 4; ctx.strokeStyle = dark ? "#1b1612" : "#fffaf1"; ctx.lineJoin = "round";
       ctx.strokeText(g.lab, g.x, g.y); ctx.fillStyle = ACC(); ctx.fillText(g.lab, g.x, g.y);
     });
     attribution();
@@ -570,7 +567,7 @@
     const list = [...by.values()], boxes = list.map((g) => [g.p[0] - 11, g.p[1] - 30, 22, 32]), right = W - (mapFull() ? 62 : 6);
     // i nomi non coprono i numeri della classifica
     (AREAS ? (act ? [] : AREAS.ok.slice(0, 5).map((g) => g.a)) : state.result.top.map((x) => x.nil)).forEach((n) => { const p = proj(n.lat, n.lon); boxes.push([p[0] - 12, p[1] - 12, 24, 24]); });
-    ctx.save(); ctx.font = `800 ${fs}px Archivo, system-ui`;
+    ctx.save(); ctx.font = `800 ${fs}px Overpass, system-ui`;
     list.forEach((g) => {
       g.lab = cutText(g.names.join(" · "), Math.min(170, W * 0.42)) + g.arr;
       const w = ctx.measureText(g.lab).width, h = fs * 1.4;
@@ -587,10 +584,10 @@
 
   // numeri e nomi delle aree; dentro un'area aperta, quelli delle sue zone
   function drawAreaLabels(act, fs) {
-    const boxes = [], RADIUS = W < 500 ? 11 : 12, B = `800 ${fs}px Archivo, system-ui`, R = `600 ${fs - 1}px Archivo, system-ui`;
+    const boxes = [], RADIUS = W < 500 ? 11 : 12, B = `800 ${fs}px Overpass, system-ui`, R = `600 ${fs - 1}px Overpass, system-ui`;
     placeTags().forEach((g) => boxes.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
     const disc = (p, n) => {
-      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.arc(p[0], p[1], RADIUS, 0, 7); ctx.fillStyle = "#1c1109"; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.arc(p[0], p[1], RADIUS, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.restore();
       ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = B; ctx.textAlign = "center"; ctx.fillText(String(n), p[0], p[1] + 1);
       boxes.push([p[0] - RADIUS, p[1] - RADIUS, RADIUS * 2, RADIUS * 2]);
     };
@@ -606,7 +603,7 @@
     if (act) {
       const pos = (id) => { const n = C.nils.find((q) => q.id === id); return proj(n.lat, n.lon); };
       act.zones.slice(0, 3).forEach((x, i) => disc(pos(x.nil.id), i + 1));
-      [...act.zones.map((x) => x.nil.id), ...act.a.ids].filter((id, i, l) => l.indexOf(id) === i).forEach((id, i) => text(mapName(C.nils.find((q) => q.id === id).name), pos(id), i < 3 && act.zones[i] ? [22, -22] : [0, 14, -14], R, "#1c1109"));
+      [...act.zones.map((x) => x.nil.id), ...act.a.ids].filter((id, i, l) => l.indexOf(id) === i).forEach((id, i) => text(mapName(C.nils.find((q) => q.id === id).name), pos(id), i < 3 && act.zones[i] ? [22, -22] : [0, 14, -14], R, "#13242e"));
       C.areas.list.forEach((a) => { if (a.id !== act.a.id) text(a.names[0], proj(a.lat, a.lon), [0], R, "#7d705e"); });
       return;
     }
@@ -618,7 +615,7 @@
       const m = (gapMin - d) / 2 / d; p[0] -= dx * m; p[1] -= dy * m; q[0] += dx * m; q[1] += dy * m;
     }));
     at.forEach((p, i) => disc(p, i + 1));
-    top.forEach((g, i) => text(g.a.names[0], at[i], [25, -25], B, "#1c1109"));
+    top.forEach((g, i) => text(g.a.names[0], at[i], [25, -25], B, "#13242e"));
     const known = C.areas.landmarks.map((n) => C.areas.list.find((a) => a.names[0] === n)), rest = S > S0 * 1.4 ? C.areas.list : [];
     [...known, ...rest].forEach((a, i, l) => { if (l.indexOf(a) === i && !top.some((g) => g.a === a)) text(a.names[0], proj(a.lat, a.lon), [0], R, "#3c342a"); });
   }
@@ -628,7 +625,7 @@
     ctx.font = "11px system-ui"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
     const tx = "© OpenStreetMap contributors", tw = ctx.measureText(tx).width;
     ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(W - tw - 10, H - 18, tw + 10, 18);
-    ctx.fillStyle = "#1c1109"; ctx.fillText(tx, W - 5, H - 3);
+    ctx.fillStyle = "#13242e"; ctx.fillText(tx, W - 5, H - 3);
   }
   function canvasXY(e) {
     const rect = cv.getBoundingClientRect();
@@ -746,7 +743,7 @@
     const tags = [], tag = (p, text, col, must) => tags.push({ p: p, text: text, col: col || "#2c2218", must: must });
     const drawTags = () => {
       const right = W - (mapFull() ? 62 : 4), boxes = [];
-      ctx.save(); ctx.font = "700 12px Archivo, system-ui"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      ctx.save(); ctx.font = "700 12px Overpass, system-ui"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
       tags.sort((a, b) => (b.must ? 1 : 0) - (a.must ? 1 : 0)).forEach((g) => {
         const s = cutText(g.text, Math.min(180, W * 0.5)), w = ctx.measureText(s).width + 12;
         const at = [[10, -10], [-w - 10, -10], [-w / 2, -32], [-w / 2, 12], [10, 12], [10, -32]].map((d) => [Math.max(4, Math.min(right - w, g.p[0] + d[0])), Math.max(4, Math.min(H - 24, g.p[1] + d[1])), w, 20]);
@@ -831,7 +828,7 @@
     bus: '<svg viewBox="0 0 84 44"><rect x="2" y="6" width="80" height="30" rx="7" fill="#e0a43a"/><g fill="#fbf0de"><rect x="8" y="12" width="12" height="10" rx="2"/><rect x="24" y="12" width="12" height="10" rx="2"/><rect x="40" y="12" width="12" height="10" rx="2"/><rect x="56" y="12" width="12" height="10" rx="2"/><rect x="71" y="12" width="9" height="16" rx="2"/></g><g fill="var(--ink)"><circle cx="20" cy="37" r="4.5"/><circle cx="64" cy="37" r="4.5"/></g></svg>',
     car: '<svg viewBox="0 0 64 44"><path d="M3 32v-8l8-2 8-9h22l9 9 8 2v8z" fill="#6e6150"/><path d="M21 15h9v8H15zM33 15h8l6 8H33z" fill="#fbf0de"/><g fill="var(--ink)"><circle cx="17" cy="33" r="5"/><circle cx="48" cy="33" r="5"/></g></svg>'
   };
-  const MODE_META = { metro: ["Metro", "#e8501f"], bus: ["Bus/tram", "#c98500"], walk: ["A piedi", "#23855a"], bike: ["Bici", "#2f7fd0"], car: ["Auto", "#6b5a4b"] };
+  const MODE_META = { metro: ["Metro", "var(--acc)"], bus: ["Bus/tram", "#e0a43a"], walk: ["A piedi", "#2f6f5e"], bike: ["Bici", "#3f8fa8"], car: ["Auto", "#6e6150"] };
   const modeCat = (m) => (/^piedi/.test(m) ? "walk" : /^bici/.test(m) ? "bike" : /^auto/.test(m) ? "car" : /^metro/.test(m) ? "metro" : "bus");
   function fmtDur(min) {
     min = Math.round(min); const h = Math.floor(min / 60), m = min % 60;
@@ -1016,14 +1013,14 @@
   // ---------- casa: casa e banconota con spazio e budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
   const MODES = ["m_metro", "m_bus", "m_walk", "m_bike", "m_car"];
   function syncHome() {
-    const cur = C.currency || "€", sq = $("sqm"), bu = $("budget"), tile = (el) => el.closest(".szc");
-    [[sq, "home"], [bu, "note"]].forEach(([el, k]) => { if (!tile(el).querySelector(".ic")) tile(el).insertAdjacentHTML("afterbegin", ICONS.icon(k)); });
+    const cur = C.currency || "€", sq = $("sqm"), bu = $("budget"), un = bu.parentElement.nextElementSibling;
+    if (!$("artSqm").querySelector("svg")) { $("artSqm").insertAdjacentHTML("afterbegin", CARD_ART.home); $("artBudget").insertAdjacentHTML("afterbegin", CARD_ART.note); }
     $("lbSqm").textContent = L("Spazio"); $("lbBudget").textContent = L("Budget al mese");
-    bu.nextElementSibling.textContent = cur; $("budBox").classList.toggle("pre", cur !== "€");
-    [sq, bu].forEach((el) => { const n = Math.max(2, el.value.length); el.style.width = `calc(${n}ch - ${(n * 0.02 - 0.03).toFixed(2)}em)`; el.classList.toggle("lng", el.value.length > 4); });
-    MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = ICONS.icon(id); });
+    un.textContent = cur; un.classList.toggle("pre", cur !== "€");
+    [sq, bu].forEach((el) => { el.style.width = Math.max(2, el.value.length) + 0.2 + "ch"; el.classList.toggle("lng", el.value.length > 4); });
+    MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
     const box = $("tline"), v = $("vot"), DO = { 8: L("leggo un libro"), 15: L("ascolto musica"), 25: L("guardo l'ora"), 40: L("è tempo perso") };
-    if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${ICONS.stop(o.value)}</i><span></span></button>`).join("");
+    if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("");
     [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
   }
   $("tline").addEventListener("click", (e) => {
@@ -1033,7 +1030,6 @@
   // toccando il campo il numero si seleziona: si scrive subito sopra; Invio chiude la tastiera; se resta vuoto torna il numero di prima
   ["sqm", "budget"].forEach((id) => {
     const el = $(id); let before = el.value;
-    el.addEventListener("input", syncHome);
     el.addEventListener("focus", () => { before = el.value || before; el.select(); });
     el.addEventListener("blur", () => { if (!(+el.value > 0)) { el.value = before; el.dispatchEvent(new Event("change", { bubbles: true })); } });
     el.addEventListener("keydown", (e) => { if (e.key === "Enter") el.blur(); });
@@ -1046,9 +1042,9 @@
     const NM = { p_green: L("Verde e parchi"), p_night: L("Vita serale"), p_quiet: L("Quiete"), p_safe: L("Sicurezza") };
     box.innerHTML = `<p class="hi">${L("Hai sei cuori: mettili su quello che conta di più.")}</p><div class="hgrid">` + H_IDS.map((id) => {
       const n = $(id).selectedIndex, lv = L(["Non conta", "Un po'", "Abbastanza", "Molto"][n]);
-      return `<div class="hc${n ? " on" : ""}"><button type="button" class="ha" data-h="${id}" data-d="1" aria-label="${esc(NM[id])}: ${esc(lv)}. ${esc(L("Aggiungi un cuore"))}">${ICONS.icon(id)}<b>${esc(NM[id])}</b>${ICONS.hearts(n, 3, pop === id)}</button>` +
+      return `<div class="hc${n ? " on" : ""}"><button type="button" class="ha" data-h="${id}" data-d="1" aria-label="${esc(NM[id])}: ${esc(lv)}. ${esc(L("Aggiungi un cuore"))}">${HEART_ART.card(id, n, pop === id)}<span>${esc(NM[id])}<small>${esc(lv)}</small></span></button>` +
         (n ? `<button type="button" class="hm" data-h="${id}" data-d="-1" aria-label="${esc(NM[id])}: ${esc(L("Togli un cuore"))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 12h12"/></svg></button>` : "") + `</div>`;
-    }).join("") + `</div><div class="hl${left ? "" : " end"}" role="status">${left ? ICONS.hearts(left, HEARTS) : ""}<span>${left ? L("Cuori rimasti: {n}", undefined, { n: left }) : L("Li hai usati tutti: togline uno per spostarlo.")}</span></div>`;
+    }).join("") + `</div><div class="hl${left ? "" : " end"}" role="status">${left ? Array.from({ length: HEARTS }, (_, i) => HEART_ART.one(i < left)).join("") : ""}<span>${left ? L("Cuori rimasti: {n}", undefined, { n: left }) : L("Li hai usati tutti: togline uno per spostarlo.")}</span></div>`;
     if (foc && foc.h) { const b = box.querySelector(`[data-h="${foc.h}"][data-d="${foc.d}"]`) || box.querySelector(`[data-h="${foc.h}"]`); if (b) b.focus({ preventScroll: true }); }
   }
   $("hearts").addEventListener("click", (e) => {
@@ -1070,22 +1066,26 @@
     const top = AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3); if (!top.length) return null;
     const title = (x) => (AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name);
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const g = cv.getContext("2d"), F = "Archivo, system-ui, -apple-system, Segoe UI, Roboto, sans-serif", INK = "#1c1109", CR = "#fff1df";
-    const font = (w, s) => { g.font = w + " " + s + "px " + F; if ("fontStretch" in g) g.fontStretch = w >= 800 ? "condensed" : "normal"; };
-    const fit = (t, w) => { let s = t; while (g.measureText(s).width > w && s.length > 4) s = s.slice(0, -2); return s === t ? t : s.trim() + "…"; };
-    g.fillStyle = "#9fdc8c"; g.fillRect(0, 0, W, H);
-    g.fillStyle = INK; font(850, 92); g.fillText("Dimmi Dove", 56, 128); font(600, 38); g.fillText(L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }), 58, 190);
+    const g = cv.getContext("2d"), F = "system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+    g.fillStyle = "#f8f0e2"; g.fillRect(0, 0, W, H);
+    g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
+    g.fillStyle = "#fff"; g.font = "bold 64px " + F; g.fillText("Dimmi Dove", 70, 105);
+    g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText(L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }), 70, 180);
+    const mt = Math.max.apply(null, top.map((x) => x.total)), bx = 70, bw = W - 140;
     top.forEach((x, i) => {
-      const first = i === 0, y = first ? 240 : 642 + (i - 1) * 306, h = first ? 384 : 288, bw = W - 220, fg = first ? CR : INK;
-      g.fillStyle = first ? INK : "#fff6ea"; g.beginPath(); g.roundRect(48, y, W - 96, h, 52); g.fill();
-      g.fillStyle = first ? "#ff6b3d" : INK; font(850, first ? 130 : 84); const nx = 92, nw = g.measureText(String(i + 1)).width + 32; g.fillText(String(i + 1), nx, y + (first ? 142 : 98));
-      g.fillStyle = fg; font(850, first ? 72 : 56); g.fillText(fit(title(x), W - 48 - 44 - nx - nw), nx + nw, y + (first ? 122 : 90));
-      font(850, first ? 84 : 58); g.fillText(M.fmtEur(x.total), nx, y + (first ? 244 : 166)); const pw = g.measureText(M.fmtEur(x.total)).width; font(600, 34); g.fillText(L("al mese"), nx + pw + 18, y + (first ? 244 : 166));
-      const parts = [[x.housing, COLS.casa], [x.timeCost, COLS.tempo], [x.transport, COLS.trasp], [Math.max(0, x.place || 0), COLS.posto]], tot = parts.reduce((a, p) => a + p[0], 0) || 1, by = y + (first ? 276 : 190);
-      g.save(); g.beginPath(); g.roundRect(nx, by, bw + 36, 26, 13); g.clip(); let cx = nx; parts.forEach((s) => { const w = s[0] / tot * (bw + 36); g.fillStyle = s[1]; g.fillRect(cx, by, w + 1, 26); cx += w; }); g.restore();
-      g.fillStyle = fg; font(600, 30); g.fillText(L("Casa", "Housing") + " " + M.fmtEur(x.housing) + "  ·  " + L("Tempo", "Time") + " " + M.fmtH(x.hours) + "  ·  " + L("Trasporti", "Transport") + " " + M.fmtEur(x.transport), nx, by + 68);
+      const y = 290 + i * 330;
+      g.fillStyle = "#fff"; g.beginPath(); g.roundRect(50, y - 30, W - 100, 300, 28); g.fill();
+      g.fillStyle = ACC(); g.font = "bold 70px " + F; g.fillText(String(i + 1), bx, y + 62);
+      g.fillStyle = "#0f2a2e"; g.font = "bold 52px " + F;
+      const full = title(x); let nm = full; while (g.measureText(nm).width > bw - 110 && nm.length > 4) nm = nm.slice(0, -2);
+      g.fillText(nm === full ? nm : nm + "…", bx + 70, y + 60);
+      g.font = "bold 46px " + F; g.fillText(M.fmtEur(x.total) + " " + L("al mese"), bx, y + 135);
+      const tot = x.housing + x.timeCost + x.transport + Math.max(0, x.place || 0) || 1, sc = (bw * x.total / mt) / tot;
+      let cx = bx; [[x.housing, "#2f6f5e"], [x.timeCost, "#e0a43a"], [x.transport, "#3f8fa8"], [Math.max(0, x.place || 0), COLS.posto]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
+      g.fillStyle = "#555"; g.font = "30px " + F;
+      g.fillText(L("Casa", "Housing") + " " + M.fmtEur(x.housing) + "  ·  " + L("Tempo", "Time") + " " + M.fmtH(x.hours) + "  ·  " + L("Trasporti", "Transport") + " " + M.fmtEur(x.transport), bx, y + 238);
     });
-    g.fillStyle = INK; font(500, 26); g.fillText(L("Stime: casa + tempo sui mezzi + trasporti, al mese", "Estimates: housing + time on transit + transport, per month"), 58, H - 48);
+    g.fillStyle = "#777"; g.font = "28px " + F; g.fillText(L("Stime: casa + tempo sui mezzi + trasporti, al mese", "Estimates: housing + time on transit + transport, per month"), 70, H - 50);
     const text = L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }) + ": " + top.map((x, i) => (i + 1) + ". " + title(x) + " (" + M.fmtEur(x.total) + ")").join(" · ");
     return { cv: cv, text: text };
   }
@@ -1130,7 +1130,7 @@
     if (v === "v-map") setHdr();
   }
   // ---------- pezzi comuni: costo spiegato, numeri chiave, icone dei mezzi
-  const COLS = { casa: "#ff6b3d", tempo: "#ffc53a", trasp: "#5fb0ff", pref: "#a8937e", posto: "#b48cff" };
+  const COLS = { casa: "#2f6f5e", tempo: "#e0a43a", trasp: "#3f8fa8", pref: "#c9b89c", posto: "#9c5a7c" };
   function costHTML(x) {
     const parts = [[x.housing, COLS.casa], [x.timeCost, COLS.tempo], [x.transport, COLS.trasp], [x.place || 0, COLS.posto]];
     const tot = parts.reduce((a, p) => a + Math.max(0, p[0]), 0) || 1;
@@ -1453,7 +1453,7 @@
     }
     const u = dayUnpack(code), d = u && dayShared(u); if (!d) { msg(what === "video" ? L("Non riesco a creare il video.") : L("Non riesco a creare l’immagine.")); return; }
     if (what === "video") { DayStory.video(d, box, msg); return; }
-    DayStory.card(d, getComputedStyle(document.documentElement).getPropertyValue("--cbar").trim() || "#7d3321").toBlob((b) => shareImage(b, "dimmi-dove-giornata.png", text), "image/png");
+    DayStory.card(d, getComputedStyle(document.documentElement).getPropertyValue("--bar").trim() || "#7d3321").toBlob((b) => shareImage(b, "dimmi-dove-giornata.png", text), "image/png");
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-day]"); if (b) openDay(+b.dataset.day);
     if (e.target.closest && e.target.closest("[data-dayadd]")) { closeZone(); show("v-profile"); window.scrollTo(0, 0); } });
@@ -1520,7 +1520,7 @@
       row(0, L("Metri quadri"), (+$("sqm").value || 50) + " m²") + row(0, L("Budget"), M.fmtEur(+$("budget").value || 0) + L("/mese")) +
       row(0, L("Peso del viaggio"), esc(ot("vot"))) + row(0, L("Come ti sposti"), esc(modes)) + `</div>` +
       `<div class="list"><div class="lh">${L("I tuoi luoghi")}</div>` +
-      state.trips.map((t, i) => `<button class="prow" data-ptrip="${i}"><span class="pth">${ICONS.icon(kindOf(t))}</span><span class="nm">${esc(labelOf(t))}<small>${esc([placeOf(t), freqText(t.perMonth)].join(" · "))}</small></span><i class="chev"></i></button>`).join("") +
+      state.trips.map((t, i) => `<button class="prow" data-ptrip="${i}"><span class="pth">${CARD_ART.place(kindOf(t))}</span><span class="nm">${esc(labelOf(t))}<small>${esc([placeOf(t), freqText(t.perMonth)].join(" · "))}</small></span><i class="chev"></i></button>`).join("") +
       `<button class="prow add" data-psheet="1">+ ${L("Aggiungi un luogo")}</button></div>` +
       `<div class="list"><div class="lh">${L("Cosa conta")}</div>` +
       row(2, L("Verde e parchi"), esc(ot("p_green"))) + row(2, L("Vita serale"), esc(ot("p_night"))) + row(2, L("Quiete"), esc(ot("p_quiet"))) + row(2, L("Sicurezza"), esc(safe)) +
@@ -1533,7 +1533,7 @@
     const card = wizCards()[k]; if (!card) return;
     const ph = document.createComment("psheet"); card.before(ph);
     const ov = document.createElement("div"); ov.id = "psheet";
-    ov.innerHTML = `<div class="pin" data-k="${k}"><span class="grab"></span><div class="phd" data-noi18n><b>${esc(card.querySelector("h2").textContent)}</b><button type="button" class="pi" aria-label="Info">i</button><button type="button" id="psDone">${L("Fatto")}</button></div></div>`;
+    ov.innerHTML = `<div class="pin"><span class="grab"></span><div class="phd" data-noi18n><b>${esc(card.querySelector("h2").textContent)}</b><button type="button" class="pi" aria-label="Info">i</button><button type="button" id="psDone">${L("Fatto")}</button></div></div>`;
     ov.querySelector(".pin").appendChild(card);
     document.body.appendChild(ov);
     psh = { card: card, ph: ph, ov: ov };
@@ -1597,6 +1597,7 @@
     $("city").value = cityKey;
     fillAdZones();
     document.documentElement.dataset.city = cityKey;
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = { milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210" }[cityKey] || "#7d3321";
     window.DD_CURRENCY = C.currency || "€";
     document.querySelectorAll(".cur").forEach((e) => { e.textContent = C.currency || "€"; });
     document.title = "Dimmi Dove · " + L("Dove vivere a", "Where to live in") + " " + cname();
@@ -1688,7 +1689,6 @@
   }
   function wizRender() {
     if (!document.body.classList.contains("wiz")) return;
-    document.body.dataset.step = wizStep; tint();
     const t = wizTop(), tx = WIZ_TXT()[wizStep];
     t.querySelectorAll(".wt-bar i").forEach((b, i) => b.classList.toggle("on", i <= wizStep));
     t.querySelector(".wt-back").style.visibility = wizStep === 0 ? "hidden" : "visible";
@@ -1726,8 +1726,8 @@
   }
 
   // ---------- schermata iniziale: titolo + monumenti stilizzati delle città
-  function monumentSvg(city, fg, cut) {
-    const F = fg || "#fbf0de", D = cut || "rgba(60,30,10,.22)", g = [];
+  function monumentSvg(city) {
+    const F = "#fbf0de", D = "rgba(60,30,10,.22)", g = [];
     const R = (x, y, w, h, f) => g.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f || F}"/>`);
     const P = (pts, f) => g.push(`<polygon points="${pts}" fill="${f || F}"/>`);
     if (city === "milano") { // Duomo: facciata a guglie
@@ -1784,7 +1784,7 @@
     }
     return `<svg viewBox="0 0 300 160" aria-hidden="true">${g.join("")}</svg>`;
   }
-  const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia", "#ff6b3d"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna", "#ffc53a"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti", "#8fcbff"], ["parigi", "Parigi", "#24524a", "#4a8a7a", "Francia", "#ffabc4"], ["londra", "Londra", "#2b3447", "#55658a", "Regno Unito", "#9fdc8c"], ["amsterdam", "Amsterdam", "#8a4210", "#c9752c", "Paesi Bassi", "#c3a6ff"]];
+  const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"], ["parigi", "Parigi", "#24524a", "#4a8a7a", "Francia"], ["londra", "Londra", "#2b3447", "#55658a", "Regno Unito"], ["amsterdam", "Amsterdam", "#8a4210", "#c9752c", "Paesi Bassi"]];
   const PIN = (c) => `<svg viewBox="0 0 32 32" class="sp-pin"><path d="M16 4c-5 0-9 4-9 9 0 6.500 9 16 9 16s9-9.500 9-16c0-5-4-9-9-9z" fill="#fbf0de"/><circle cx="16" cy="13" r="3.4" fill="${c}"/></svg>`;
   const SCENE_LANG = { milano: "it", barcellona: "es", newyork: "en", parigi: "fr", londra: "en", amsterdam: "en" }; // lingua delle scritte dello splash per città
   const TL = (it, lg) => (lg === "it" ? it : (DD_DICT[lg] && DD_DICT[lg][it] !== undefined ? DD_DICT[lg][it] : it));
@@ -1829,9 +1829,9 @@
   // scelta della città: rotella orizzontale di tondini con il monumento (scorre, si centra, scala a tante città)
   function showCityPicker(done) {
     const ov = document.createElement("div"); ov.id = "cpick"; ov.setAttribute("data-noi18n", "");
-    ov.innerHTML = `<div class="cp-head"><h2>${esc(L("Scegli la città"))}</h2><p>${esc(L("Scorri e tocca la tua città"))}</p></div>` +
+    ov.innerHTML = `<div class="cp-head">${PIN("#7d3321")}<h2>${esc(L("Scegli la città"))}</h2><p>${esc(L("Scorri e tocca la tua città"))}</p></div>` +
       `<div class="cp-wrap"><button class="cp-arr" data-d="-1" aria-label="‹">‹</button><div class="cp-wheel" role="listbox" tabindex="0">` +
-      SCENES.map((s) => `<button class="cp-it" role="option" data-city="${s[0]}" style="--a:${s[5]}"><span class="cp-dot">${monumentSvg(s[0], "#1c1109", s[5])}</span></button>`).join("") +
+      SCENES.map((s) => `<button class="cp-it" role="option" data-city="${s[0]}" style="--a:${s[2]};--b:${s[3]}"><span class="cp-dot">${monumentSvg(s[0])}</span></button>`).join("") +
       `</div><button class="cp-arr" data-d="1" aria-label="›">›</button></div>` +
       `<div class="cp-name"><b id="cpName"></b><small id="cpCountry"></small></div><button id="cpGo">${esc(L("Continua"))}</button>` +
       `<div class="sp-lang" role="group" aria-label="Lingua / Language">${DD_LANGS.map((l) => `<button type="button" data-l="${l}"${l === DD_LANG ? ' class="on"' : ""}>${l.toUpperCase()}</button>`).join("")}</div>`;
@@ -1849,7 +1849,7 @@
       if (best !== cur || !ov.dataset.ready) {
         cur = best; ov.dataset.ready = 1; const s = SCENES[cur];
         items.forEach((it, j) => { it.classList.toggle("on", j === cur); it.setAttribute("aria-selected", j === cur); });
-        ov.style.setProperty("--a", s[5]);
+        ov.style.setProperty("--a", s[2]); ov.style.setProperty("--b", s[3]);
         ov.querySelector("#cpName").textContent = L(s[1]); ov.querySelector("#cpCountry").textContent = L(s[4]);
       }
     };
