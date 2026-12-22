@@ -154,7 +154,14 @@
       const v = e.target.value;
       if (v === "__map") { closeTrip(); startPick(i); return; }
       t.place = v.startsWith("sport:") ? { sport: v.slice(6), name: SPORT_LABELS[v.slice(6)] } : v;
-      renderTrips(); update(); drawTrip(); $("tpw").focus({ preventScroll: true });
+      // il pannello non va ricostruito né la lista rimessa a fuoco: su iPhone la lista si riaprirebbe da sola
+      const sp = typeof t.place === "object";
+      pan.querySelector(".tph span").innerHTML = CARD_ART.place(kindOf(t));
+      pan.querySelector(".tpn").placeholder = sp ? sportLabel(t.place.sport) : L("Che posto è?");
+      const mv = pan.querySelector('[data-k="move"]'); if (mv) mv.remove();
+      e.target.querySelector('[value="__map"]').textContent = L("Punto sulla mappa", "Point on the map");
+      pan.setAttribute("aria-label", labelOf(t));
+      renderTrips(); update();
     };
     pan.querySelectorAll("[data-per]").forEach((b) => { b.onclick = () => {
       t.perMonth = +b.dataset.per; renderTrips(); update(); drawTrip(); pan.querySelector(`[data-per="${b.dataset.per}"]`).focus({ preventScroll: true });
