@@ -34,7 +34,6 @@
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,label,summary{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-#p_green,#p_night,#p_quiet{padding-left:8px;padding-right:20px;font-size:15px}
 main{display:grid;gap:14px;padding:14px 14px calc(90px + var(--safe-b));max-width:1500px;margin:0 auto}
 .cols{display:contents}
 .view{display:none}.view.on{display:block}
@@ -203,7 +202,18 @@ details.help>summary::-webkit-details-marker{display:none}
 details.help[open]>summary{color:#fff;background:var(--acc);border-color:var(--acc)}
 .helpbody{background:color-mix(in srgb,var(--sea) 35%,var(--card));border-radius:12px;padding:10px 12px;margin:0 0 10px}
 .helpbody p{margin:0 0 6px}.helpbody p:last-child{margin:0}
-select.seg{display:none}
+select.seg,select.hsel{display:none}
+#hearts .hi{margin:0 0 10px;font-size:15px;color:var(--mut);padding-right:34px}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hc{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1.5px solid var(--line)}.hc.on{border-color:#d6336c}
+.hc .ha{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;height:100%;border:0;padding:0;border-radius:0;background:none;text-align:left;color:var(--ink);font-weight:700;font-size:15px;line-height:1.25}
+.hc .ha svg{display:block;width:100%;transition:opacity .2s}.hc:not(.on) .ha svg{opacity:.6}
+.hc .ha span{display:block;padding:8px 12px 10px}.hc .ha small{display:block;font-weight:600;font-size:13.5px;color:var(--mut);margin-top:1px}
+.hc .hm{position:absolute;right:7px;top:7px;width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(255,250,241,.94);color:#2c2218;display:grid;place-items:center;box-shadow:0 1px 5px rgba(40,20,5,.3)}
+.hl{display:flex;align-items:center;gap:3px;min-height:40px;margin:8px 0 0;font-size:14px;font-weight:600;color:var(--mut)}.hl svg{width:25px;flex:none}.hl svg.off{opacity:.22;filter:grayscale(1)}.hl span{margin-left:auto;text-align:right;line-height:1.25;padding-left:8px}
+.hl.end span{margin:0;padding:0;text-align:left;color:var(--ink)}body.wiz #hearts .hi,#psheet #hearts .hi{padding-right:0}
+.pop{animation:hpop .35s cubic-bezier(.3,1.8,.5,1)}@keyframes hpop{from{transform:scale(.2)}}.hl.no{animation:hno .3s}@keyframes hno{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.pop,.hl.no{animation:none}}
 .segctl{display:flex;gap:3px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--line) 60%,var(--card));margin-top:4px}
 .segctl button{flex:1;min-height:38px;border:0;padding:0 4px;border-radius:9px;background:transparent;font-size:13.5px;color:var(--ink);white-space:nowrap}
 .segctl button.on{background:var(--card);color:var(--acc);font-weight:700;box-shadow:0 1px 4px rgba(60,30,10,.16)}
@@ -571,11 +581,11 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
     <div class="card">
       <h2>Preferenze</h2>
       <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Quanto conta per te ogni aspetto del quartiere? Più conta, più salgono in classifica le zone forti in quell'aspetto e scendono quelle deboli.</p><p class="small">Come funziona: ogni quartiere ha un punteggio da 1 a 5 per ciascun aspetto (3 è la media). Con “Un po'” ogni punto sopra o sotto la media vale l'1% dell'affitto medio in città per i tuoi metri quadri, con “Abbastanza” il 2%, con “Molto” il 4%. Così un quartiere molto verde (5) con “Molto” conta come se l'affitto fosse più basso dell'8%. La sicurezza pesa circa quattro volte tanto e le zone sotto la media perdono più di quanto guadagnino quelle sopra.</p><p class="small">La sicurezza è un voto da 1 a 5: a Milano, Barcellona e Parigi è una mia <b>stima</b> (non esistono dati ufficiali per quartiere), a New York e Londra viene dalle denunce alla polizia (NYPD, Metropolitan Police); ad Amsterdam unisce i reati registrati e quanto si sentono sicuri i residenti la sera. Con la spunta “Escludi” spariscono dalla classifica le zone con 1 o 2. Puoi anche escludere a mano qualsiasi zona: tocca la zona sulla mappa e premi “Evita questa zona”.</p></div></details>
-      <div class="pref"><label for="p_green">Verde e parchi</label><select id="p_green" class="seg"><option value="0">Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select></div>
-      <div class="pref"><label for="p_night">Vita serale</label><select id="p_night" class="seg"><option value="0">Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select></div>
-      <div class="pref"><label for="p_quiet">Quiete</label><select id="p_quiet" class="seg"><option value="0">Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select></div>
-      <label for="p_safe">Sicurezza: quanto rischio tolleri?</label>
-      <select id="p_safe" class="seg seg-list"><option value="0">Non mi preoccupa</option><option value="10" selected>Un po'</option><option value="20">Preferisco zone più sicure</option><option value="40">Conta molto</option></select>
+      <select id="p_green" class="hsel" aria-label="Verde e parchi"><option value="0" selected>Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
+      <select id="p_night" class="hsel" aria-label="Vita serale"><option value="0" selected>Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
+      <select id="p_quiet" class="hsel" aria-label="Quiete"><option value="0" selected>Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
+      <select id="p_safe" class="hsel" aria-label="Sicurezza"><option value="0">Non conta</option><option value="10" selected>Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
+      <div id="hearts" data-noi18n></div>
       <div class="chips" style="margin-top:8px"><label><input type="checkbox" id="safe_excl">Escludi le zone meno sicure</label></div>
       <p class="small" id="avoidInfo"></p>
       <details><summary>Parametri avanzati</summary>
@@ -709,6 +719,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
 /*__DAY__*/
 </script>
 <script>
+/*__HEARTS__*/
 /*__UI__*/
 </script>
 </body>

@@ -969,6 +969,7 @@
   window.addEventListener("resize", () => { setHeader(); setHdr(); if (state.view === "v-map") drawMap(); });
   // ---------- menu a scelta come pulsanti (i <select> restano nascosti e tengono il valore)
   function syncSegs() {
+    syncHearts();
     document.querySelectorAll("select.seg").forEach((s) => {
       let box = s.nextElementSibling;
       if (!box || !box.classList.contains("segctl")) {
@@ -982,6 +983,26 @@
       box.innerHTML = [...s.options].map((o) => `<button type="button" role="radio" aria-checked="${o.value === s.value}"${o.value === s.value ? ' class="on"' : ""} data-v="${o.value}">${esc(o.text)}</button>`).join("");
     });
   }
+  // ---------- preferenze: sei cuori da attaccare a quattro cartoline (i <select> nascosti tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40)
+  const HEARTS = 6, H_IDS = ["p_green", "p_night", "p_quiet", "p_safe"];
+  const heartsUsed = () => H_IDS.reduce((n, id) => n + $(id).selectedIndex, 0);
+  function syncHearts(pop) {
+    const box = $("hearts"), left = Math.max(0, HEARTS - heartsUsed()), foc = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset : null;
+    const NM = { p_green: L("Verde e parchi"), p_night: L("Vita serale"), p_quiet: L("Quiete"), p_safe: L("Sicurezza") };
+    box.innerHTML = `<p class="hi">${L("Hai sei cuori: mettili su quello che conta di più.")}</p><div class="hgrid">` + H_IDS.map((id) => {
+      const n = $(id).selectedIndex, lv = L(["Non conta", "Un po'", "Abbastanza", "Molto"][n]);
+      return `<div class="hc${n ? " on" : ""}"><button type="button" class="ha" data-h="${id}" data-d="1" aria-label="${esc(NM[id])}: ${esc(lv)}. ${esc(L("Aggiungi un cuore"))}">${HEART_ART.card(id, n, pop === id)}<span>${esc(NM[id])}<small>${esc(lv)}</small></span></button>` +
+        (n ? `<button type="button" class="hm" data-h="${id}" data-d="-1" aria-label="${esc(NM[id])}: ${esc(L("Togli un cuore"))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 12h12"/></svg></button>` : "") + `</div>`;
+    }).join("") + `</div><div class="hl${left ? "" : " end"}" role="status">${left ? Array.from({ length: HEARTS }, (_, i) => HEART_ART.one(i < left)).join("") : ""}<span>${left ? L("Cuori rimasti: {n}", undefined, { n: left }) : L("Li hai usati tutti: togline uno per spostarlo.")}</span></div>`;
+    if (foc && foc.h) { const b = box.querySelector(`[data-h="${foc.h}"][data-d="${foc.d}"]`) || box.querySelector(`[data-h="${foc.h}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+  $("hearts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-h]"); if (!b) return;
+    const s = $(b.dataset.h), d = +b.dataset.d, n = s.selectedIndex + d;
+    if (n < 0 || n > 3) return;
+    if (d > 0 && heartsUsed() >= HEARTS) { const l = $("hearts").querySelector(".hl"); l.classList.remove("no"); void l.offsetWidth; l.classList.add("no"); return; }
+    s.selectedIndex = n; s.dispatchEvent(new Event("change", { bubbles: true })); syncHearts(d > 0 ? s.id : null);
+  });
   // se un campo perde il focus la lista si ridisegna tra pressione e rilascio: il click andrebbe perso, quindi si gestisce anche pointerup
   let pendBtn = null;
   const runBtn = (id) => { if (id === "shareBtn") shareResult(); else startWizard(); };
@@ -1556,7 +1577,6 @@
     applyLang();
   });
   cityDefaults();
-  $("p_green").value = "20"; $("p_night").value = "0"; $("p_quiet").value = "10";
   FIELDS.forEach((id) => { const el = $(id); defaultsHTML[id] = isCheck(el) ? el.checked : el.value; });
 
   // ---------- percorso guidato (prima visita): una card alla volta, poi "ricerca" e mappa

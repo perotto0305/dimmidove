@@ -110,3 +110,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
   - Quasi pari: `M.tied(b, a)` se la probabilità che b costi meno di a è almeno 25%, con errore dell'8% su affitto e tempo di ogni zona.
   - Limiti: la 1ª cambia ancora in 3 casi su 4 con ±10% sugli affitti (dove cambia poco, ora lo si dice); studenti ancora trattati come chi affitta una casa intera.
 - Affitti Milano: `python3 tools/build_milano_rents.py` (OMI 2025/2). Le condizioni OMI chiedono di citare la fonte e vietano di vendere o cedere la banca dati: da verificare prima di un uso commerciale. Test: `node tests/test_evo.js`.
+
+## Preferenze con i cuori (dic 2026)
+- Sei cuori da mettere su quattro cartoline (`src/hearts.js` disegni, `syncHearts()` in `ui.js`), al massimo tre per cartolina. I `<select>` nascosti `p_green/p_night/p_quiet/p_safe` tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40. Il modello non cambia.
+- Di partenza un solo cuore, sulla sicurezza (prima verde "Abbastanza" e quiete "Un po'" erano già scelti). Un profilo salvato con più di sei cuori resta com'è: si può solo togliere.
