@@ -306,7 +306,7 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .ci .f{fill:var(--f)}.ci .m{fill:var(--m)}.ci .d{fill:var(--d)}.ci .b{fill:var(--k)}.ci .o{fill:var(--o)}
 .ci :is(.fs,.fs4,.fs5,.fs6,.fs7,.fs9,.fs15,.ms,.ms4,.ds,.bs){fill:none;stroke:var(--f);stroke-width:3;stroke-linecap:round}
 .ci .fs4{stroke-width:4}.ci .fs5{stroke-width:5}.ci .fs6{stroke-width:6}.ci .fs7{stroke-width:7}.ci .fs9{stroke-width:9}.ci .fs15{stroke-width:15}.ci .ms,.ci .ms4{stroke:var(--m);stroke-width:2}.ci .ms4{stroke-width:4}.ci .ds{stroke:var(--d);stroke-width:2.5}.ci .bs{stroke:var(--k);stroke-width:4.5}
-.szc.off .ci,.mvs label:not(:has(input:checked)) .ci,.tline button:not(.on) .ci,.pt:not(.on) .ci,.hc:not(.on) .ci{--f:color-mix(in srgb,var(--b) 62%,#fffaf1);--m:color-mix(in srgb,var(--b) 32%,#fffaf1);--d:rgba(255,250,241,.5);--k:color-mix(in srgb,var(--b) 15%,#fffaf1);background:var(--k)}
+.mvs label:not(:has(input:checked)) .ci,.tline button:not(.on) .ci,.pt:not(.on) .ci,.hc:not(.on) .ci{--f:color-mix(in srgb,var(--b) 62%,#fffaf1);--m:color-mix(in srgb,var(--b) 32%,#fffaf1);--d:rgba(255,250,241,.5);--k:color-mix(in srgb,var(--b) 15%,#fffaf1);background:var(--k)}
 #trips .wq-t{text-wrap:balance;font-size:15.5px;font-weight:700;color:var(--ink);margin:0 0 9px;padding-right:34px}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
 .pt{position:relative;border:0;border-radius:20px;padding:0;background:none;color:var(--ink);display:flex;flex-direction:column;text-align:center}
@@ -333,11 +333,6 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 @media(min-width:700px){.ted{align-items:center;background:rgba(30,20,12,.5);animation:psf .2s ease-out}.tp{width:430px;height:auto;max-height:94vh;border-radius:30px;animation:psu .26s ease-out}.ted.out{animation:pfo .18s forwards}.ted.out .tp{animation:none}}
 @media(max-width:350px){body.wiz #wizTop{padding-left:14px;padding-right:14px}body.wiz .wiznav{padding-left:14px;padding-right:14px}.szn input[type=number]{font-size:20px}.szn i{font-size:14px}.hm2 i{padding-left:2px}.pt b{font-size:13px}.pt small{font-size:12px}.mvs{gap:9px}.mvs label{font-size:11.5px}.szc b{font-size:13px;padding-left:1px;padding-right:1px}body.wiz .wizcur{padding-left:14px;padding-right:14px}body.wiz .wizcur::after{margin:0 -14px}.tpb,.tpf{padding-left:14px;padding-right:14px}.tpd{gap:4px}}
 @media(prefers-reduced-motion:reduce){.tp,.ted{animation:none!important}.tline i,.mvs svg,.pt svg,.hc .hp{transition:none}}
-/* guida della prima schermata: segnaposto sulla prossima mossa, il suo gruppo respira, quelli dopo aspettano */
-body.wiz .wizcur{position:relative}body.wiz #wizTop.guide p{display:block;margin-top:3px;font-size:15.5px;line-height:1.3;opacity:1}#wpin{transform-origin:50% 100%;position:absolute;left:-15px;top:-40.5px;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(40,20,5,.3))}#wpin svg{display:block}
-@keyframes ask{50%{transform:scale(1.05)}}.szc.ask .szn input{animation:ask 1.6s ease-in-out infinite}.ask :is(label,button){animation:ask 1.8s ease-in-out infinite}.ask :nth-child(2){animation-delay:.12s}.ask :nth-child(3){animation-delay:.24s}.ask :nth-child(4){animation-delay:.36s}.ask :nth-child(5){animation-delay:.48s}
-.szn input::placeholder{color:var(--bar);opacity:.6}
-@media(prefers-reduced-motion:reduce){.ask *{animation:none!important}}
 .wiznav{display:none}
 body.wiz .wiznav{display:block;pointer-events:none;position:fixed;left:0;right:0;bottom:0;z-index:8;padding:12px 20px max(16px,var(--safe-b))}
 body.wiz .wiznav .wn-go{display:block;pointer-events:auto;width:100%;max-width:560px;margin:0 auto;background:var(--bar);color:#fbf0de;border:0;border-radius:20px;padding:16px;min-height:0;font-weight:800;font-size:17px;box-shadow:none;cursor:pointer}
@@ -349,14 +344,14 @@ body.wiz #reset,body.wiz .wizcur #hearts~*{display:none}
 @media(max-height:780px){
   #wizTop .wt-head{margin-top:8px}#wizTop h2{font-size:27px;margin:0}#wizTop p{display:none}body.wiz #wizTop{padding-top:calc(8px + var(--safe-t));padding-bottom:44px}
   body.wiz .wizcur{padding-top:20px}body.wiz .wizcur::after{height:18px}
-  body.wiz .szi{height:88px}body.wiz .szc b{padding:7px 2px 0}
-  body.wiz .cq{margin:14px 0 8px}body.wiz .cqs{margin:-3px 0 6px;font-size:13px;line-height:1.3}
+  body.wiz .szi{height:96px}body.wiz .szc b{padding:7px 2px 0}
+  body.wiz .cq{margin:16px 0 8px}body.wiz .cqs{margin:-3px 0 6px;font-size:13px;line-height:1.3}
   body.wiz .tline i{height:60px}body.wiz .tline button{gap:8px}
   body.wiz .mvs span{padding:8px 0 0}body.wiz .wiznav{padding-top:10px;padding-bottom:max(12px,var(--safe-b))}body.wiz .wiznav .wn-go{padding:14px}
   body.wiz #hearts .hi{margin-bottom:7px;font-size:14px;line-height:1.3}body.wiz .hgrid{gap:11px 12px}body.wiz .hc .ha>span:last-child{padding:6px 2px 0}body.wiz .hl{min-height:32px;margin-top:5px}body.wiz .hl svg{width:22px}body.wiz .hp{aspect-ratio:160/100}
 }
 @media(max-height:640px){body.wiz .szi{height:76px}body.wiz .szn input[type=number]{height:29px;min-height:29px;line-height:29px;font-size:20px}body.wiz .tline small{display:none}body.wiz .cqs{margin-bottom:5px}body.wiz .hp{aspect-ratio:160/88}}
-@media(max-height:600px){body.wiz .cqs{display:none}body.wiz .cq{margin:11px 0 7px}#wizTop h2{font-size:24px}#wizTop .wt-head{margin-top:2px}body.wiz #wizTop{padding-bottom:40px}body.wiz .wizcur{padding-top:16px}body.wiz .tline i{height:46px}body.wiz .wizcur::after{height:13px}body.wiz .hp{aspect-ratio:160/84}body.wiz #hearts .hi{margin-bottom:5px}}
+@media(max-height:600px){body.wiz .cqs:not(.cqm){display:none}body.wiz .cq{margin:11px 0 7px}#wizTop h2{font-size:24px}#wizTop .wt-head{margin-top:2px}body.wiz #wizTop{padding-bottom:40px}body.wiz .wizcur{padding-top:16px}body.wiz .tline i{height:46px}body.wiz .wizcur::after{height:13px}body.wiz .hp{aspect-ratio:160/84}body.wiz #hearts .hi{margin-bottom:5px}}
 .sp-lang{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:3;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.18);border:1px solid rgba(251,240,222,.3)}
 .sp-lang button{background:none;border:0;color:#fbf0de;min-height:0;width:auto;padding:5px 10px;border-radius:999px;font:700 12px Overpass,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:.75}
 .sp-lang button.on{background:#fbf0de;color:#2c2218;opacity:1}
@@ -641,6 +636,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
         <label class="szc nt" for="budget"><span class="szi ci"><span class="szj" id="artBudget"><span class="szn"><span><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"></span><i class="cur">€</i></span></span></span><b id="lbBudget"></b></label>
       </div>
       <h3 class="cq">Come ti sposti</h3>
+      <p class="cqs cqm">Indica i mezzi che usi, anche più di uno.</p>
       <div class="mvs">
         <label><input type="checkbox" id="m_metro" checked><i></i><span id="lab_metro" data-noi18n>Metro</span></label>
         <label><input type="checkbox" id="m_bus" checked><i></i><span id="lab_bus" data-noi18n>Bus/tram</span></label>
