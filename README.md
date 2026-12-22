@@ -111,6 +111,13 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
   - Limiti: la 1ª cambia ancora in 3 casi su 4 con ±10% sugli affitti (dove cambia poco, ora lo si dice); studenti ancora trattati come chi affitta una casa intera.
 - Affitti Milano: `python3 tools/build_milano_rents.py` (OMI 2025/2). Le condizioni OMI chiedono di citare la fonte e vietano di vendere o cedere la banca dati: da verificare prima di un uso commerciale. Test: `node tests/test_evo.js`.
 
+
+## Casa e luoghi a cartoline
+
+- Disegni in `src/cards.js` (`CARD_ART`), logica in `src/ui.js`: `syncHome()` per spazio, budget, tempo sui mezzi e mezzi; `renderTrips()` e `renderAddPlaces()` per i luoghi.
+- I valori restano nei campi veri (`#sqm`, `#budget`, `#vot`, `m_*`). La linea del tempo usa sempre i quattro valori di `#vot`: 40 (il meno possibile), 25, 15, 8 €/ora (anche tanto).
+- Frequenza dei luoghi: scalini in `FREQ` (volte al mese). I profili vecchi conservano il loro numero finché non si tocca − o +.
+
 ## Preferenze con i cuori (dic 2026)
 - Sei cuori da mettere su quattro cartoline (`src/hearts.js` disegni, `syncHearts()` in `ui.js`), al massimo tre per cartolina. I `<select>` nascosti `p_green/p_night/p_quiet/p_safe` tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40. Il modello non cambia.
 - Di partenza un solo cuore, sulla sicurezza (prima verde "Abbastanza" e quiete "Un po'" erano già scelti). Un profilo salvato con più di sei cuori resta com'è: si può solo togliere.

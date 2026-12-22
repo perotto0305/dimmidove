@@ -53,7 +53,6 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .chips label{margin:0;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;color:var(--ink);font-size:15px;cursor:pointer;background:var(--bg)}
 .chips input{accent-color:var(--acc);width:18px;height:18px}
 .chips label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
-.trip{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--bg)}
 .trip.picking{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
 .trip .foot{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -260,12 +259,36 @@ body.wiz #wizTop{display:block;position:fixed;top:0;left:0;right:0;z-index:6;pad
 #wizTop p{margin:0;font-size:15px;opacity:.85}
 body.wiz .wizcur{color-scheme:light;background:#fffaf1;color:#2c2218;border:0;border-radius:26px;padding:22px 20px 24px;box-shadow:0 18px 40px rgba(10,4,2,.28)}
 body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
-body.wiz .wizcur input[type=number]{font-size:22px;font-weight:700;height:56px}
-body.wiz .wquick{display:flex}
-.wquick{display:none;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.wquick button{width:auto;min-height:0;padding:9px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:#2c2218;font-weight:700;font-size:15px;cursor:pointer}
-@media(hover:hover){.wquick button:hover{border-color:var(--acc);color:var(--acc)}}
-.wq-t{width:100%;font-size:13px;font-weight:700;color:#6e6150;margin:0 0 2px}
+.szc{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column}
+.sza svg{display:block;width:100%}.szc label{margin:0;padding:9px 12px 0;font-size:14px;line-height:1.25;font-weight:700;color:var(--ink)}
+.szv{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-top:auto;padding:2px 10px 0;font-size:16px;font-weight:700;color:var(--mut)}
+.szv input[type=number]{width:3.1em;min-height:36px;height:36px;padding:0;border:0;border-bottom:2px dotted var(--line);border-radius:0;background:none;text-align:right;font-size:25px;font-weight:800;appearance:textfield;-moz-appearance:textfield}#budget{width:4.2ch}#sqm{width:2.6ch}
+.szv input::-webkit-inner-spin-button,.szv input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.szb{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px 10px}
+.szb button,.tfq button{border:0;border-radius:999px;background:#f8ecdc;color:var(--acc);min-height:42px;padding:0;font-size:24px;line-height:1;font-weight:700}
+.cq{margin:18px 0 8px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
+.tline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding-top:26px}
+.tline button{position:relative;border:0;background:none;padding:26px 2px 2px;min-height:62px;border-radius:12px;font-size:13px;line-height:1.2;font-weight:600;color:var(--mut);display:flex;justify-content:center;text-align:center}
+.tline button::before{content:"";position:absolute;top:11px;left:0;right:0;height:5px;background:var(--line)}.tline button:first-child::before{left:50%}.tline button:nth-child(4)::before{right:50%}
+.tline button::after{content:"";position:absolute;top:5px;left:50%;width:17px;height:17px;margin-left:-8.5px;box-sizing:border-box;border-radius:50%;background:var(--card);border:4px solid var(--line)}
+.tline button.on{color:var(--ink);font-weight:800}.tline button.on::after{border-color:#d6336c}
+.tline .trn{position:absolute;top:0;width:44px;margin-left:-22px;transition:left .35s ease-out;pointer-events:none}.tline .trn svg{display:block;width:100%}
+.mvs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.mvs label{position:relative;margin:0;border-radius:14px;overflow:hidden;background:var(--card);border:1.5px solid var(--line);cursor:pointer;color:var(--ink);font-size:12.5px;line-height:1.15;font-weight:700;text-align:center}
+.mvs input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.mvs svg{display:block;width:100%;opacity:.5;transition:opacity .2s}.mvs span{display:block;padding:6px 2px 7px}
+.mvs label:has(input:checked){border-color:#d6336c}.mvs label:has(input:checked) svg{opacity:1}.mvs label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:1px}
+.mvs label:has(input:checked)::after{content:"✓";position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#d6336c;color:#fff;font-size:11px;line-height:17px}
+#addPlaces .wq-t{font-size:15.5px;font-weight:700;color:var(--ink);margin:0 0 8px}.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.pgrid button{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;padding:0;background:var(--card);color:var(--ink);font-size:13.5px;line-height:1.2;font-weight:700;display:flex;flex-direction:column}.pgrid svg{display:block;width:100%}.pgrid span{width:100%;padding:7px 3px 8px}
+.trip{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;background:var(--card)}.trip.new{animation:tnew .4s cubic-bezier(.3,1.6,.5,1)}@keyframes tnew{from{transform:scale(.9);opacity:.3}}
+.tcd{display:grid;grid-template-columns:38% 1fr}.tart{overflow:hidden;position:relative;background:#cfe6e4}.tart svg{display:block;width:100%;height:100%;min-height:96px}
+.tnm{display:flex;align-items:center;gap:2px;padding:4px 4px 0 10px}.tnm input[type=text]{flex:1;min-width:0;min-height:40px;padding:0 2px;border:0;border-radius:6px;background:none;font-size:17px;font-weight:700;text-overflow:ellipsis}.tnm input::placeholder{font-size:15px;color:var(--ink);opacity:.75}
+.tnm button{flex:none;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center}
+.tfq{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:5px;padding:4px 9px 9px 10px}.tfq button{width:38px;min-height:38px;font-size:22px}.tfq span{text-align:center;font-size:13.5px;line-height:1.2;font-weight:600}.tfq button:disabled{opacity:.35}
+.twh{display:flex;align-items:center;gap:8px;padding:9px 10px 10px;border-top:1px solid var(--line)}.twh label{margin:0;flex:none;font-size:14px;font-weight:700;color:var(--ink)}.twh select{flex:1;min-width:0}.twh button{flex:none}
+.trip .foot{padding:0 12px 10px;margin:0}
+@media(max-width:350px){.tcd{grid-template-columns:27% 1fr}.tart svg{object-fit:cover}.tfq{grid-template-columns:34px 1fr 34px;gap:3px;padding:4px 6px 8px}.tfq button{width:34px;min-height:34px}.tfq span{font-size:13px}.mvs{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.trip.new{animation:none}.tline .trn{transition:none}}
 .wiznav{display:none}
 body.wiz .wiznav{display:block;pointer-events:none;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:28px 20px calc(18px + var(--safe-b));background:linear-gradient(0deg,var(--bar2) 65%,rgba(0,0,0,0))}
 body.wiz .wiznav .wn-go{display:block;pointer-events:auto;width:100%;max-width:520px;margin:0 auto;background:#fbf0de;color:var(--bar);border:0;border-radius:999px;padding:15px;min-height:0;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(10,4,2,.25);cursor:pointer}
@@ -491,8 +514,6 @@ select{text-overflow:ellipsis}
 button.pri{border-radius:999px}
 .segctl.list{border:0;border-radius:0;overflow:visible;margin-bottom:0}
 .segctl:not(.list) button{flex:1 0 auto}
-.trip .foot>span:last-child{flex:none;display:flex;gap:8px}
-body.wiz .trip input[type=number]{font-size:16px;font-weight:400;height:auto}
 details.help>summary::before{content:"";position:absolute;inset:-7px;border-radius:50%}
 .hero .price{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}.hero .price small{margin-left:0;line-height:1.3}
 .cleg b{white-space:nowrap}
@@ -553,29 +574,29 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
     <div id="psum" data-noi18n></div>
     <div class="card">
       <h2>Casa e budget</h2>
-      <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Serve a confrontare tempo e affitto: più ti pesa, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>.</p></div></details>
-      <div class="row">
-        <div><label for="sqm">Metri quadri</label><input type="number" id="sqm" value="50" min="15" step="5" inputmode="numeric"></div>
-        <div><label for="budget">Budget casa <span class="cur">€</span>/mese</label><input type="number" id="budget" value="1500" step="50" inputmode="numeric"></div>
+      <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Serve a confrontare tempo e affitto: meno tempo vuoi passarci, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>.</p></div></details>
+      <div class="hgrid home2" data-noi18n>
+        <div class="szc"><div class="sza" id="artSqm"></div><label for="sqm" id="lbSqm"></label><div class="szv"><input type="number" id="sqm" value="50" min="15" step="5" inputmode="numeric"><span>m²</span></div><div class="szb"><button type="button" data-st="sqm" data-d="-1">−</button><button type="button" data-st="sqm" data-d="1">+</button></div></div>
+        <div class="szc"><div class="sza" id="artBudget"></div><label for="budget" id="lbBudget"></label><div class="szv"><input type="number" id="budget" value="1500" min="0" step="50" inputmode="numeric"><span class="cur">€</span></div><div class="szb"><button type="button" data-st="budget" data-d="-1">−</button><button type="button" data-st="budget" data-d="1">+</button></div></div>
       </div>
-      <label for="vot">Quanto ti pesa passare tempo sui mezzi?</label>
-      <select id="vot" class="seg seg-list"><option value="8">Poco, non mi pesa (leggo, ascolto musica)</option><option value="15" selected>Normale</option><option value="25">Abbastanza, preferisco stare vicino</option><option value="40">Molto, voglio viaggiare il meno possibile</option></select>
-      <label>Come ti sposti</label>
-      <div class="chips">
-        <label><input type="checkbox" id="m_metro" checked><span id="lab_metro" data-noi18n>Metro</span></label>
-        <label><input type="checkbox" id="m_bus" checked><span id="lab_bus" data-noi18n>Bus/tram</span></label>
-        <label><input type="checkbox" id="m_walk" checked>A piedi</label>
-        <label><input type="checkbox" id="m_bike">Bici</label>
-        <label><input type="checkbox" id="m_car">Auto</label>
+      <h3 class="cq" id="tlQ">Quanto tempo vuoi passare sui mezzi?</h3>
+      <select id="vot" class="hsel" aria-hidden="true" tabindex="-1"><option value="40">Il meno possibile</option><option value="25">Poco</option><option value="15" selected>Normale</option><option value="8">Anche tanto</option></select>
+      <div id="tline" class="tline" role="radiogroup" aria-labelledby="tlQ" data-noi18n></div>
+      <h3 class="cq">Come ti sposti</h3>
+      <div class="mvs">
+        <label><input type="checkbox" id="m_metro" checked><i></i><span id="lab_metro" data-noi18n>Metro</span></label>
+        <label><input type="checkbox" id="m_bus" checked><i></i><span id="lab_bus" data-noi18n>Bus/tram</span></label>
+        <label><input type="checkbox" id="m_walk" checked><i></i><span>A piedi</span></label>
+        <label><input type="checkbox" id="m_bike"><i></i><span>Bici</span></label>
+        <label><input type="checkbox" id="m_car"><i></i><span>Auto</span></label>
       </div>
     </div>
 
     <div class="card">
       <h2>I tuoi luoghi</h2>
       <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Per lo sport scegli il tipo (tennis, padel, palestra…): per ogni quartiere uso il centro più comodo tra quelli censiti negli open data della città. Per un posto preciso scegli “Punto sulla mappa” e tocca la mappa.</p></div></details>
-      <div class="wquick" data-noi18n><p class="wq-t" id="wqT"></p><button type="button" data-q="work"></button><button type="button" data-q="uni"></button><button type="button" data-q="sport"></button><button type="button" data-q="friends"></button></div>
       <div id="trips"></div>
-      <button class="pri" id="addTrip">+ Aggiungi luogo</button>
+      <div id="addPlaces" data-noi18n></div>
     </div>
 
     <div class="card">
@@ -720,6 +741,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
 </script>
 <script>
 /*__HEARTS__*/
+/*__CARDS__*/
 /*__UI__*/
 </script>
 </body>

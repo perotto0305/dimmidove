@@ -8,13 +8,8 @@ New York ||| New York ||| New York ||| Nueva York
 @aria-label:Profilo ||| @aria-label:Profile ||| @aria-label:Profil ||| @aria-label:Perfil
 Casa e budget ||| Home and budget ||| Logement et budget ||| Vivienda y presupuesto
 Metri quadri ||| Square metres ||| Mètres carrés ||| Metros cuadrados
-Budget casa <span class="cur">€</span>/mese ||| Home budget <span class="cur">€</span>/month ||| Budget logement <span class="cur">€</span>/mois ||| Presupuesto vivienda <span class="cur">€</span>/mes
-Quanto ti pesa passare tempo sui mezzi? ||| How much does time on transit bother you? ||| Dans quelle mesure le temps passé dans les transports vous pèse-t-il ? ||| ¿Cuánto te pesa pasar tiempo en transporte?
-Poco, non mi pesa (leggo, ascolto musica) ||| Not much (I read, listen to music) ||| Peu, ça ne me pèse pas (je lis, j'écoute de la musique) ||| Poco, no me pesa (leo, escucho música)
 Normale ||| Normal ||| Normal ||| Normal
-Abbastanza, preferisco stare vicino ||| Quite a bit, I prefer being close ||| Assez, je préfère habiter près ||| Bastante, prefiero estar cerca
-Molto, voglio viaggiare il meno possibile ||| A lot, I want to travel as little as possible ||| Beaucoup, je veux voyager le moins possible ||| Mucho, quiero viajar lo menos posible
-Serve a confrontare tempo e affitto: più ti pesa, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>. ||| This lets the app compare time against rent: the more it bothers you, the more extra rent the app will accept for living close to your places. Each hour on transit counts as 8, 15, 25 or 40 <span class="cur">€</span>. ||| Cela permet de comparer le temps et le loyer : plus cela vous pèse, plus l'appli accepte un loyer élevé pour vivre près de vos lieux. Chaque heure dans les transports compte pour 8, 15, 25 ou 40 <span class="cur">€</span>. ||| Sirve para comparar tiempo y alquiler: cuanto más te pesa, más alquiler acepta la app a cambio de vivir cerca de tus lugares. Cada hora en transporte cuenta como 8, 15, 25 o 40 <span class="cur">€</span>.
+Serve a confrontare tempo e affitto: meno tempo vuoi passarci, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>. ||| This lets the app compare time against rent: the less time you want to spend travelling, the more extra rent the app will accept for living close to your places. Each hour on transit counts as 8, 15, 25 or 40 <span class="cur">€</span>. ||| Cela permet de comparer le temps et le loyer : moins vous voulez y passer de temps, plus l'appli accepte un loyer élevé pour vivre près de vos lieux. Chaque heure dans les transports compte pour 8, 15, 25 ou 40 <span class="cur">€</span>. ||| Sirve para comparar tiempo y alquiler: cuanto menos tiempo quieras pasar, más alquiler acepta la app a cambio de vivir cerca de tus lugares. Cada hora en transporte cuenta como 8, 15, 25 o 40 <span class="cur">€</span>.
 Come ti sposti ||| How you get around ||| Comment vous vous déplacez ||| Cómo te desplazas
 Bus/tram ||| Bus/tram ||| Bus/tram ||| Bus/tranvía
 Metro ||| Metro ||| Métro ||| Metro
@@ -22,7 +17,6 @@ A piedi ||| Walking ||| À pied ||| A pie
 Bici ||| Bike ||| Vélo ||| Bici
 Auto ||| Car ||| Voiture ||| Coche
 I tuoi luoghi ||| Your places ||| Vos lieux ||| Tus lugares
-+ Aggiungi luogo ||| + Add a place ||| + Ajouter un lieu ||| + Añadir lugar
 Per lo sport scegli il tipo (tennis, padel, palestra…): per ogni quartiere uso il centro più comodo tra quelli censiti negli open data della città. Per un posto preciso scegli “Punto sulla mappa” e tocca la mappa. ||| For sports, pick the type (tennis, padel, gym…): for each neighbourhood I use the most convenient centre among those listed in the city's open data. For an exact spot choose “Point on the map” and tap the map. ||| Pour le sport, choisissez le type (tennis, padel, salle de sport…) : pour chaque quartier j'utilise le centre le plus pratique parmi ceux recensés dans les données ouvertes de la ville. Pour un endroit précis, choisissez « Point sur la carte » et touchez la carte. ||| Para el deporte elige el tipo (tenis, pádel, gimnasio…): para cada barrio uso el centro más cómodo entre los registrados en los datos abiertos de la ciudad. Para un sitio concreto elige «Punto en el mapa» y toca el mapa.
 Preferenze ||| Preferences ||| Préférences ||| Preferencias
 Quanto conta per te ogni aspetto del quartiere? Più conta, più salgono in classifica le zone forti in quell'aspetto e scendono quelle deboli. ||| How much does each aspect of the neighbourhood matter to you? The more it matters, the higher the zones that are strong on it rank, and the lower the weak ones. ||| Quelle importance accordez-vous à chaque aspect du quartier ? Plus il compte, plus les zones fortes sur cet aspect montent dans le classement et plus les faibles descendent. ||| ¿Cuánto te importa cada aspecto del barrio? Cuanto más importa, más suben en la clasificación las zonas fuertes en ese aspecto y más bajan las débiles.
@@ -75,12 +69,9 @@ Luoghi ||| Places ||| Lieux ||| Lugares
 Punto sulla mappa ||| Point on the map ||| Point sur la carte ||| Punto en el mapa
 Comuni fuori {c} ||| Towns outside {c} ||| Communes hors de {c} ||| Municipios fuera de {c}
 Nome ||| Name ||| Nom ||| Nombre
-Es. Lavoro, Palestra, Famiglia… ||| E.g. Work, Gym, Family… ||| Ex. Travail, Salle de sport, Famille… ||| Ej. Trabajo, Gimnasio, Familia…
-Volte/mese ||| Times/month ||| Fois/mois ||| Veces/mes
+Che posto è? ||| What is it? ||| C’est quoi ? ||| ¿Qué lugar es?
 Dove ||| Where ||| Où ||| Dónde
 Tocca la mappa per posizionarlo… ||| Tap the map to place it… ||| Touchez la carte pour le placer… ||| Toca el mapa para colocarlo…
-andata e ritorno, al centro più comodo ||| round trip, to the most convenient centre ||| aller-retour, vers le centre le plus pratique ||| ida y vuelta, al centro más cómodo
-andata e ritorno ||| round trip ||| aller-retour ||| ida y vuelta
 Sposta ||| Move ||| Déplacer ||| Mover
 Rimuovi ||| Remove ||| Supprimer ||| Quitar
 Tocca la mappa per posizionare {p} ||| Tap the map to place {p} ||| Touchez la carte pour placer {p} ||| Toca el mapa para colocar {p}
@@ -269,7 +260,6 @@ Metri quadri, budget e come ti sposti. ||| Size, budget and how you get around. 
 Dove vai durante il mese: lavoro, studio, sport, amici. ||| Where you go each month: work, study, sport, friends. ||| Où vous allez chaque mois : travail, études, sport, amis. ||| Adónde vas cada mes: trabajo, estudios, deporte, amigos.
 Cosa conta per te ||| What matters to you ||| Ce qui compte pour vous ||| Lo que te importa
 Quartiere, sicurezza e stile di vita. ||| Neighbourhood, safety and lifestyle. ||| Quartier, sécurité et style de vie. ||| Barrio, seguridad y estilo de vida.
-Aggiungi con un tocco ||| Add with one tap ||| Ajouter en un geste ||| Añade con un toque
 Lavoro ||| Work ||| Travail ||| Trabajo
 Università ||| University ||| Université ||| Universidad
 Sport ||| Sport ||| Sport ||| Deporte
@@ -518,3 +508,17 @@ Aggiungi un cuore ||| Add a heart ||| Ajouter un cœur ||| Añadir un corazón
 Togli un cuore ||| Remove a heart ||| Retirer un cœur ||| Quitar un corazón
 Cuori rimasti: {n} ||| Hearts left: {n} ||| Cœurs restants : {n} ||| Corazones restantes: {n}
 Li hai usati tutti: togline uno per spostarlo. ||| All used: remove one to move it. ||| Tous utilisés : retirez-en un pour le déplacer. ||| Los has usado todos: quita uno para moverlo.
+Quanto tempo vuoi passare sui mezzi? ||| How much time do you want to spend travelling? ||| Combien de temps voulez-vous passer dans les transports ? ||| ¿Cuánto tiempo quieres pasar en transporte?
+Il meno possibile ||| As little as possible ||| Le moins possible ||| Lo menos posible
+Anche tanto ||| A lot is fine ||| Beaucoup, ça va ||| Mucho, no importa
+Spazio che ti serve ||| Space you need ||| Surface souhaitée ||| Espacio que necesitas
+Quanto puoi spendere al mese ||| What you can spend a month ||| Budget par mois ||| Cuánto puedes gastar al mes
+Famiglia ||| Family ||| Famille ||| Familia
+Altro posto ||| Other place ||| Autre lieu ||| Otro lugar
+Aggiungi un altro luogo ||| Add another place ||| Ajouter un autre lieu ||| Añade otro lugar
+Tocca i posti dove vai spesso ||| Tap the places you often go to ||| Touchez les lieux où vous allez souvent ||| Toca los sitios a los que vas a menudo
+meno spesso ||| less often ||| moins souvent ||| menos a menudo
+più spesso ||| more often ||| plus souvent ||| más a menudo
+tutti i giorni ||| every day ||| tous les jours ||| todos los días
+1 volta a settimana ||| once a week ||| 1 fois par semaine ||| 1 vez por semana
+{n} volte a settimana ||| {n} times a week ||| {n} fois par semaine ||| {n} veces por semana

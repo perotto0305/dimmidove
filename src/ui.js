@@ -87,6 +87,25 @@
   const labelOf = (t) => t.label || (typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) : placeLabel(t.place.name || "Luogo"));
   // ---------- luoghi
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // quante volte al mese: scalini del − e del +
+  const FREQ = [1, 2, 4, 8, 12, 16, 20, 24, 30];
+  const freqText = (n) => n >= 30 ? L("tutti i giorni") : n === 1 ? L("1 volta al mese") : n === 4 ? L("1 volta a settimana") : n >= 8 && n % 4 === 0 ? L("{n} volte a settimana", undefined, { n: n / 4 }) : L("{n} volte al mese", undefined, { n: n });
+  let newTrip = null;
+  const PLACE_KINDS = ["work", "uni", "sport", "friends", "family", "other"], PER = { work: 20, uni: 12, sport: 8, friends: 4, family: 4, other: 4 };
+  const kindName = (k) => ({ work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends"), family: L("Famiglia"), other: L("Altro posto") })[k];
+  // disegno del luogo: quello scelto toccando la cartolina, oppure (profili salvati prima) dedotto dal nome
+  const kindOf = (t) => typeof t.place === "object" && t.place.sport ? "sport" : t.k && t.k !== "sport" ? t.k : DAY_WORK.test(t.label) ? "work" : DAY_STUDY.test(t.label) ? "uni" : DAY_FRIENDS.test(t.label) ? "friends" : /famigl|famil|genitor|parent|padres|nonn/i.test(t.label) ? "family" : "other";
+  function renderAddPlaces() {
+    $("addPlaces").innerHTML = `<p class="wq-t">${state.trips.length ? L("Aggiungi un altro luogo") : L("Tocca i posti dove vai spesso")}</p><div class="pgrid">` +
+      PLACE_KINDS.filter((k) => k !== "sport" || quickSport()).map((k) => `<button type="button" data-q="${k}">${CARD_ART.place(k)}<span>${esc(kindName(k))}</span></button>`).join("") + "</div>";
+  }
+  $("addPlaces").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-q]"); if (!b) return;
+    const k = b.dataset.q;
+    newTrip = { k: k, label: k === "sport" || k === "other" ? "" : kindName(k), place: k === "sport" ? { sport: quickSport(), name: SPORT_LABELS[quickSport()] } : C.defaultPlace, perMonth: PER[k] };
+    state.trips.push(newTrip); renderTrips(); update();
+    const el = $("trips").lastElementChild; el.scrollIntoView({ block: "center", behavior: "smooth" }); el.querySelector("select").focus({ preventScroll: true });
+  });
   function renderTrips() {
     if (document.body.classList.contains("wiz")) setTimeout(wizRender);
     const box = $("trips");
@@ -95,7 +114,7 @@
     $("banner").style.display = state.picking >= 0 ? "flex" : "none";
     state.trips.forEach((t, i) => {
       const div = document.createElement("div");
-      div.className = "trip" + (state.picking === i ? " picking" : "");
+      div.className = "trip" + (state.picking === i ? " picking" : "") + (newTrip === t ? " new" : "");
       const sport = typeof t.place === "object" && t.place.sport;
       const custom = typeof t.place === "object" && !sport;
       const opts = `<optgroup label="${L("Sport: il centro più comodo per ogni zona", "Sport: the most convenient centre for each zone")}">` +
@@ -105,16 +124,21 @@
         `<option value="__map"${custom ? " selected" : ""}>${L("Punto sulla mappa", "Point on the map")}${custom ? ` (${t.place.lat.toFixed(4)}, ${t.place.lon.toFixed(4)})` : ""}</option></optgroup>` +
         `<optgroup label="${L("Comuni fuori {c}", "Towns outside {c}", { c: cname() })}">` +
         comuneNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
+      const nm = labelOf(t), kd = kindOf(t), fi = FREQ.findIndex((n) => n >= t.perMonth);
       div.innerHTML =
-        `<div class="row"><div><label>${L("Nome", "Name")}</label><input type="text" data-k="label" placeholder="${L("Es. Lavoro, Palestra, Famiglia…", "E.g. Work, Gym, Family…")}" value="${esc(t.label)}"></div>` +
-        `<div style="flex:0 0 96px"><label>${L("Volte/mese", "Times/month")}</label><input type="number" min="0" step="1" inputmode="numeric" data-k="perMonth" value="${t.perMonth}"></div></div>` +
-        `<label>${L("Dove", "Where")}</label><select data-k="place">${opts}</select>` +
-        `<div class="foot"><span>${state.picking === i ? L("Tocca la mappa per posizionarlo…", "Tap the map to place it…") : sport ? L("andata e ritorno, al centro più comodo", "round trip, to the most convenient centre") : L("andata e ritorno", "round trip")}</span>` +
-        `<span>${custom ? '<button data-k="move">' + L("Sposta", "Move") + '</button> ' : ""}<button data-k="del">${L("Rimuovi", "Remove")}</button></span></div>`;
+        `<div class="tcd"><div class="tart">${CARD_ART.place(kd, Math.min(7, Math.round(t.perMonth / 4.3)))}</div><div><div class="tnm"><input type="text" data-k="label" aria-label="${L("Nome", "Name")}" placeholder="${esc(sport ? nm : L("Che posto è?"))}" value="${esc(t.label)}">` +
+        `<button type="button" data-k="del" aria-label="${esc(L("Rimuovi", "Remove") + ": " + nm)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` +
+        `<div class="tfq"><button type="button" data-f="-1" aria-label="${esc(nm + ": " + L("meno spesso"))}"${fi === 0 ? " disabled" : ""}>−</button><span aria-live="polite">${freqText(t.perMonth)}</span><button type="button" data-f="1" aria-label="${esc(nm + ": " + L("più spesso"))}"${t.perMonth >= 30 ? " disabled" : ""}>+</button></div></div></div>` +
+        `<div class="twh"><label for="twh${i}">${L("Dove", "Where")}</label><select id="twh${i}" data-k="place">${opts}</select>${custom ? '<button type="button" data-k="move">' + L("Sposta", "Move") + "</button>" : ""}</div>` +
+        (state.picking === i ? `<div class="foot"><span>${L("Tocca la mappa per posizionarlo…", "Tap the map to place it…")}</span></div>` : "");
+      div.querySelectorAll("[data-f]").forEach((b) => { b.onclick = () => {
+        t.perMonth = b.dataset.f > 0 ? FREQ.find((n) => n > t.perMonth) || t.perMonth : FREQ.filter((n) => n < t.perMonth).pop() || t.perMonth;
+        renderTrips(); update();
+        const row = $("trips").children[i], nb = row.querySelector(`[data-f="${b.dataset.f}"]`); (nb.disabled ? row.querySelector("[data-f]:not(:disabled)") : nb).focus({ preventScroll: true });
+      }; });
       div.addEventListener("input", (e) => {
         const k = e.target.dataset.k;
         if (k === "label") t.label = e.target.value;
-        if (k === "perMonth") t.perMonth = +e.target.value || 0;
         if (k !== "place") update();
       });
       div.addEventListener("change", (e) => {
@@ -131,6 +155,8 @@
       if (mv) mv.onclick = () => startPick(i);
       box.appendChild(div);
     });
+    newTrip = null;
+    renderAddPlaces();
   }
   function startPick(i) {
     // dal percorso guidato si passa alla mappa e poi si torna allo stesso passo
@@ -150,10 +176,6 @@
     const el = document.body.classList.contains("wiz") && $("trips").children[i]; if (el) el.scrollIntoView({ block: "center" });
   }
   $("pickX").onclick = endPick;
-  $("addTrip").onclick = () => {
-    state.trips.push({ label: "", place: C.defaultPlace, perMonth: 4 });
-    renderTrips(); update();
-  };
   $("reset").onclick = () => {
     FIELDS.forEach((id) => { const el = $(id); if (isCheck(el)) el.checked = defaultsHTML[id]; else el.value = defaultsHTML[id]; });
     if (C.bikeDefault) $("m_bike").checked = true;
@@ -969,7 +991,7 @@
   window.addEventListener("resize", () => { setHeader(); setHdr(); if (state.view === "v-map") drawMap(); });
   // ---------- menu a scelta come pulsanti (i <select> restano nascosti e tengono il valore)
   function syncSegs() {
-    syncHearts();
+    syncHearts(); syncHome();
     document.querySelectorAll("select.seg").forEach((s) => {
       let box = s.nextElementSibling;
       if (!box || !box.classList.contains("segctl")) {
@@ -983,6 +1005,30 @@
       box.innerHTML = [...s.options].map((o) => `<button type="button" role="radio" aria-checked="${o.value === s.value}"${o.value === s.value ? ' class="on"' : ""} data-v="${o.value}">${esc(o.text)}</button>`).join("");
     });
   }
+  // ---------- casa: cartoline di spazio e budget con − e +, linea del tempo sui mezzi, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
+  const MODES = ["m_metro", "m_bus", "m_walk", "m_bike", "m_car"];
+  const stepOf = (id) => id === "sqm" ? 5 : (C.defaultBudget || 1500) >= 3000 ? 100 : 50;
+  function syncHome() {
+    const T = { sqm: L("Spazio che ti serve"), budget: L("Quanto puoi spendere al mese") };
+    $("lbSqm").textContent = T.sqm; $("lbBudget").textContent = T.budget;
+    document.querySelectorAll("[data-st]").forEach((b) => b.setAttribute("aria-label", T[b.dataset.st] + ": " + (b.dataset.d > 0 ? L("Più") : L("Meno"))));
+    $("artSqm").innerHTML = CARD_ART.house(+$("sqm").value || 50);
+    $("artBudget").innerHTML = CARD_ART.coins((+$("budget").value || 0) / (C.defaultBudget || 1500));
+    MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
+    const box = $("tline"), v = $("vot");
+    if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"></button>`).join("") + `<div class="trn">${CARD_ART.train}</div>`;
+    [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex; b.textContent = o.text; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    box.lastElementChild.style.left = 12.5 + 25 * v.selectedIndex + "%";
+  }
+  $("tline").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-v]"); if (!b || $("vot").value === b.dataset.v) return;
+    $("vot").value = b.dataset.v; $("vot").dispatchEvent(new Event("change", { bubbles: true })); syncHome();
+  });
+  document.querySelectorAll("[data-st]").forEach((b) => b.addEventListener("click", () => {
+    const el = $(b.dataset.st), d = +b.dataset.d, st = stepOf(el.id), v = +el.value || 0;
+    el.value = Math.max(el.id === "sqm" ? 15 : st, d > 0 ? Math.floor(v / st) * st + st : Math.ceil(v / st) * st - st);
+    el.dispatchEvent(new Event("change", { bubbles: true })); syncHome();
+  }));
   // ---------- preferenze: sei cuori da attaccare a quattro cartoline (i <select> nascosti tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40)
   const HEARTS = 6, H_IDS = ["p_green", "p_night", "p_quiet", "p_safe"];
   const heartsUsed = () => H_IDS.reduce((n, id) => n + $(id).selectedIndex, 0);
@@ -1165,7 +1211,7 @@
     lower: '<path d="M12 4v14M6 12l6 6 6-6"/>'
   };
   const tIco = (k) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${T_ICO[k]}</svg>`;
-  const VOT_NAME = { 8: "Poco", 15: "Normale", 25: "Abbastanza", 40: "Molto" };
+  const VOT_NAME = { 8: "Anche tanto", 15: "Normale", 25: "Poco", 40: "Il meno possibile" };
   const zlist = (zs, more) => { const n = zs.map((z) => z.nil.name); return more ? L("{z} e altre {n}", undefined, { z: n.join(", "), n: more }) : n.length > 1 ? L("{a} e {b}", undefined, { a: n.slice(0, -1).join(", "), b: n[n.length - 1] }) : n[0]; };
   const sgn = (x, f) => (x > 0 ? "+" : x < 0 ? "−" : "") + f(Math.abs(x));
   // testo di un compromesso: se (condizione), ottieni (effetto), dettaglio, cifra chiave, azione
@@ -1456,7 +1502,7 @@
     box.innerHTML =
       `<div class="list"><div class="lh">${L("Casa")}</div>` +
       row(0, L("Metri quadri"), (+$("sqm").value || 50) + " m²") + row(0, L("Budget"), M.fmtEur(+$("budget").value || 0) + L("/mese")) +
-      row(0, L("Tempo sui mezzi"), esc(ot("vot").split(/[,(]/)[0].trim())) + row(0, L("Come ti sposti"), esc(modes)) + `</div>` +
+      row(0, L("Tempo sui mezzi"), esc(ot("vot"))) + row(0, L("Come ti sposti"), esc(modes)) + `</div>` +
       `<div class="list"><div class="lh">${L("I tuoi luoghi")}</div>` +
       state.trips.map((t) => { const sp = typeof t.place === "object" && t.place.sport;
         return `<button class="prow" data-psheet="1">${icoHTML(sp ? "sport" : "pin", sp ? "#3f8fa8" : "var(--acc)")}<span class="nm">${esc(labelOf(t))}<small>${esc(placeOf(t))}</small></span><span class="cnt">${t.perMonth}<small>${L("volte/mese")}</small></span><i class="chev"></i></button>`; }).join("") +
@@ -1480,7 +1526,7 @@
     help.open = false; pi.innerHTML = help.querySelector("summary").innerHTML;
     pi.onclick = () => { help.open = !help.open; pi.classList.toggle("on", help.open); if (help.open) ov.querySelector(".pin").scrollTop = 0; };
     ov.addEventListener("click", (e) => { if (e.target === ov || e.target.id === "psDone") closePsheet(); });
-    if (add) { $("addTrip").click(); setTimeout(() => { const ins = card.querySelectorAll('#trips input[data-k="label"]'); if (ins.length) ins[ins.length - 1].scrollIntoView({ block: "center" }); }, 50); }
+    if (add) setTimeout(() => $("addPlaces").scrollIntoView({ block: "center" }), 50);
   }
   function closePsheet() { if (!psh) return; psh.ph.replaceWith(psh.card); psh.ov.remove(); psh = null; renderPsum(); }
   document.addEventListener("click", (e) => {
@@ -1543,7 +1589,7 @@
     $("show_names").closest("label").hidden = !!C.areas; // con le aree i nomi ci sono sempre
     $("metroLabel").textContent = (cloc() ? cloc().toggle : C.metroToggle);
     const N = cloc() ? cloc().notes : C.notes;
-    $("lab_metro").textContent = modeName("Metro"); $("lab_bus").textContent = modeName("Bus/tram");
+    $("lab_metro").textContent = modeName("Metro"); $("lab_bus").textContent = modeName("Bus/tram").replace("/", "/\u200b");
     $("sources").innerHTML = [[L("Affitti", "Rents"), N.rent], [L("Quartieri", "Neighbourhoods"), N.areas], [L("Metro e treni", "Metro and trains"), N.metro], ["Bus", N.bus], [L("Tariffe", "Fares"), N.fares],
       [L("Sicurezza", "Safety"), N.safety], [L("Centri sportivi", "Sports centres"), N.sports], [L("Mappa classica", "Classic map"), "© OpenStreetMap contributors (ODbL)."], [L("Preferenze", "Preferences"), N.prefs || L("punteggi 1-5 soggettivi per verde, vita serale e quiete.", "subjective 1-5 scores for green space, nightlife and quiet.")]]
       .filter((r) => r[1]).map((r) => `<li><b>${r[0]}</b>: ${esc(r[1])}</li>`).join("");
@@ -1648,12 +1694,6 @@
     t.querySelector(".wt-skip").textContent = L("Salta");
     t.querySelector(".wt-k").textContent = L("Passo {n} di 3", undefined, { n: wizStep + 1 });
     t.querySelector("h2").textContent = tx[0]; t.querySelector("p").textContent = tx[1];
-    const q = document.querySelector(".wquick");
-    if (q) {
-      $("wqT").textContent = L("Aggiungi con un tocco", "Add with one tap");
-      const QL = { work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends") };
-      q.querySelectorAll("[data-q]").forEach((b) => { b.textContent = "+ " + QL[b.dataset.q]; b.hidden = b.dataset.q === "sport" && !quickSport(); });
-    }
     wizCards().forEach((c, i) => c.classList.toggle("wizcur", i === wizStep));
     const n = wizNav(), block = wizStep === 1 && !wizHasPlace(), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
     go.textContent = wizStep === 2 ? L("Trova la mia zona") : L("Avanti");
@@ -1677,14 +1717,6 @@
     const s = document.documentElement.style;
     s.setProperty("--wt", wizTop().offsetHeight + "px"); s.setProperty("--wn", document.querySelector(".wiznav").offsetHeight + "px");
   }
-  document.querySelectorAll(".wquick [data-q]").forEach((b) => b.addEventListener("click", () => {
-    const k = b.dataset.q;
-    const QL = { work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends") };
-    const per = { work: 20, uni: 12, sport: 8, friends: 4 }[k];
-    if (k === "sport" && !quickSport()) return;
-    state.trips.push({ label: k === "sport" ? "" : QL[k], place: k === "sport" ? { sport: quickSport() } : C.defaultPlace, perMonth: per });
-    renderTrips(); update();
-  }));
   // sport della scorciatoia: il primo che ha centri in questa città (palestra, poi tennis…); null se la città non ne ha
   function quickSport() { return ["palestra", "tennis", "calcio", "nuoto", "padel"].find((k) => C.sports.some((f) => f.c === k)) || null; }
   function startWizard() {
