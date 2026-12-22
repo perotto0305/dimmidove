@@ -114,7 +114,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 
 ## Casa e luoghi a cartoline
 
-- Disegni in `src/cards.js` (`CARD_ART`), logica in `src/ui.js`: `syncHome()` per spazio, budget, mezzi e peso del viaggio; `renderTrips()` e `renderAddPlaces()` per i luoghi.
+- Disegni in `src/cards.js` (`CARD_ART`), logica in `src/ui.js`: `syncHome()` per la frase con spazio e budget (`#hfr`, campi veri spostati nel testo tradotto), mezzi e peso del viaggio; `renderTrips()` e `renderAddPlaces()` per i luoghi.
 - I valori restano nei campi veri (`#sqm`, `#budget`, `#vot`, `m_*`). "Quanto ti pesa il tempo in viaggio?" usa sempre i quattro valori di `#vot`: 8 (per niente), 15 (un po'), 25 (abbastanza), 40 €/ora (molto).
 - Frequenza dei luoghi: scalini in `FREQ` (volte al mese). I profili vecchi conservano il loro numero finché non si tocca − o +.
 

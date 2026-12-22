@@ -1005,13 +1005,19 @@
       box.innerHTML = [...s.options].map((o) => `<button type="button" role="radio" aria-checked="${o.value === s.value}"${o.value === s.value ? ' class="on"' : ""} data-v="${o.value}">${esc(o.text)}</button>`).join("");
     });
   }
-  // ---------- casa: righe di spazio e budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
+  // ---------- casa: frase con spazio e budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
   const MODES = ["m_metro", "m_bus", "m_walk", "m_bike", "m_car"];
   function syncHome() {
-    const T = { sqm: L("Spazio che ti serve"), budget: L("Budget al mese") };
-    $("lbSqm").textContent = T.sqm; $("lbBudget").textContent = T.budget;
-    $("artSqm").innerHTML = CARD_ART.house(+$("sqm").value || 50);
-    $("artBudget").innerHTML = CARD_ART.coins((+$("budget").value || 0) / (C.defaultBudget || 1500));
+    // frase da completare: i due campi veri si spostano dentro il testo tradotto, senza ricrearli
+    const box0 = $("hfr"), cur = C.currency || "€", key = DD_LANG + cur, sq = $("sqm"), bu = $("budget");
+    if (box0.dataset.k !== key) {
+      const slot = { "{m}": "<span><i></i> m²</span>", "{b}": cur === "€" ? "<span><i></i> €</span>" : `<span>${cur}<i></i></span>` };
+      box0.innerHTML = L("Cerco casa di circa {m} e posso spendere {b} al mese.").replace(/\{[mb]\}/g, (k) => slot[k]);
+      const at = box0.querySelectorAll("i"); at[0].replaceWith(sq); at[1].replaceWith(bu);
+      sq.setAttribute("aria-label", L("Metri quadri")); bu.setAttribute("aria-label", L("Budget al mese"));
+      box0.dataset.k = key;
+    }
+    [sq, bu].forEach((el) => { el.style.width = Math.max(2, el.value.length) + 0.2 + "ch"; });
     MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
     const box = $("tline"), v = $("vot"), DO = { 8: L("leggo un libro"), 15: L("ascolto musica"), 25: L("guardo l'ora"), 40: L("è tempo perso") };
     if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("");
@@ -1021,10 +1027,12 @@
     const b = e.target.closest("[data-v]"); if (!b || $("vot").value === b.dataset.v) return;
     $("vot").value = b.dataset.v; $("vot").dispatchEvent(new Event("change", { bubbles: true })); syncHome();
   });
-  // toccando il campo il numero si seleziona: si scrive subito sopra; Invio chiude la tastiera
+  // toccando il campo il numero si seleziona: si scrive subito sopra; Invio chiude la tastiera; se resta vuoto torna il numero di prima
   ["sqm", "budget"].forEach((id) => {
-    $(id).addEventListener("focus", (e) => e.target.select());
-    $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+    const el = $(id); let before = el.value;
+    el.addEventListener("focus", () => { before = el.value || before; el.select(); });
+    el.addEventListener("blur", () => { if (!(+el.value > 0)) { el.value = before; el.dispatchEvent(new Event("change", { bubbles: true })); } });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") el.blur(); });
   });
   // ---------- preferenze: sei cuori da attaccare a quattro cartoline (i <select> nascosti tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40)
   const HEARTS = 6, H_IDS = ["p_green", "p_night", "p_quiet", "p_safe"];

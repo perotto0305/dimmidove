@@ -259,12 +259,9 @@ body.wiz #wizTop{display:block;position:fixed;top:0;left:0;right:0;z-index:6;pad
 #wizTop p{margin:0;font-size:15px;opacity:.85}
 body.wiz .wizcur{color-scheme:light;background:#fffaf1;color:#2c2218;border:0;border-radius:26px;padding:22px 20px 24px;box-shadow:0 18px 40px rgba(10,4,2,.28)}
 body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
-.szs{border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
-.szc{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:12px;padding-right:12px}.szc+.szc{border-top:1px solid var(--line)}
-.sza{display:block;align-self:stretch;overflow:hidden}.sza svg{display:block;width:62px;height:100%;min-height:62px}.szc label{margin:0;font-size:14.5px;line-height:1.25;font-weight:700;color:var(--ink)}
-.szv{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:var(--mut)}.szv>span{min-width:19px}
-.szv input[type=number]{width:84px;min-height:44px;height:44px;padding:0 10px;text-align:right;font-size:19px;font-weight:800;appearance:textfield;-moz-appearance:textfield}
-.szv input::-webkit-inner-spin-button,.szv input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.hfr{text-wrap:balance;margin:0 0 4px;font-size:22px;line-height:1.8;font-weight:700;color:var(--ink)}.hfr span{white-space:nowrap}
+.hfr input[type=number]{box-sizing:content-box;width:4ch;height:38px;min-height:38px;margin:0 2px;padding:0 4px;border:0;border-bottom:3px solid #d6336c;border-radius:6px 6px 0 0;background:color-mix(in srgb,#d6336c 7%,transparent);color:#c2255c;font:inherit;line-height:38px;font-weight:800;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.hfr input::-webkit-inner-spin-button,.hfr input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
 .tfq button{border:0;border-radius:999px;background:#f8ecdc;color:var(--acc);padding:0;line-height:1;font-weight:700}
 .cqs{margin:-4px 0 10px;font-size:13.5px;line-height:1.35;color:var(--mut)}
 .cq{margin:18px 0 8px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
@@ -288,7 +285,7 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .tfq{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:5px;padding:4px 9px 9px 10px}.tfq button{width:38px;min-height:38px;font-size:22px}.tfq span{text-align:center;font-size:13.5px;line-height:1.2;font-weight:600}.tfq button:disabled{opacity:.35}
 .twh{display:flex;align-items:center;gap:8px;padding:9px 10px 10px;border-top:1px solid var(--line)}.twh label{margin:0;flex:none;font-size:14px;font-weight:700;color:var(--ink)}.twh select{flex:1;min-width:0}.twh button{flex:none}
 .trip .foot{padding:0 12px 10px;margin:0}
-@media(max-width:350px){.szc{grid-template-columns:48px 1fr auto;gap:9px;padding-right:8px}.sza svg{width:48px}.szv input[type=number]{width:72px;font-size:17px;padding:0 7px}.tline i{width:50px;height:50px}.tline button::before{top:23px}.tcd{grid-template-columns:27% 1fr}.tart svg{object-fit:cover}.tfq{grid-template-columns:34px 1fr 34px;gap:3px;padding:4px 6px 8px}.tfq button{width:34px;min-height:34px}.tfq span{font-size:13px}.mvs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:350px){.hfr{font-size:20px}.tcd{grid-template-columns:27% 1fr}.tart svg{object-fit:cover}.tfq{grid-template-columns:34px 1fr 34px;gap:3px;padding:4px 6px 8px}.tfq button{width:34px;min-height:34px}.tfq span{font-size:13px}.mvs{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){.trip.new{animation:none}.tline i{transition:none}}
 .wiznav{display:none}
 body.wiz .wiznav{display:block;pointer-events:none;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:28px 20px calc(18px + var(--safe-b));background:linear-gradient(0deg,var(--bar2) 65%,rgba(0,0,0,0))}
@@ -576,10 +573,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
     <div class="card">
       <h2>Casa e budget</h2>
       <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Serve a confrontare tempo e affitto: più ti pesa, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>.</p></div></details>
-      <div class="szs" data-noi18n>
-        <div class="szc"><span class="sza" id="artSqm"></span><label for="sqm" id="lbSqm"></label><span class="szv"><input type="number" id="sqm" value="50" min="15" step="1" inputmode="numeric" enterkeyhint="done"><span>m²</span></span></div>
-        <div class="szc"><span class="sza" id="artBudget"></span><label for="budget" id="lbBudget"></label><span class="szv"><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"><span class="cur">€</span></span></div>
-      </div>
+      <p class="hfr" id="hfr" data-noi18n><input type="number" id="sqm" value="50" min="15" step="1" inputmode="numeric" enterkeyhint="done"><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"></p>
       <h3 class="cq">Come ti sposti</h3>
       <div class="mvs">
         <label><input type="checkbox" id="m_metro" checked><i></i><span id="lab_metro" data-noi18n>Metro</span></label>

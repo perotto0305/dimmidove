@@ -30,17 +30,6 @@ var CARD_ART = (function () {
   // frequenza: 7 pallini, uno per giorno della settimana
   function week(d) { return '<g transform="translate(6 6)"><rect width="88" height="20" rx="10" fill="#fffaf1" opacity=".95"/>' + rep(7, function (i) { return '<circle cx="' + (11 + i * 11) + '" cy="10" r="4.2" fill="' + (i < d ? "#d6336c" : "#e3d3ba") + '"/>'; }) + "</g>"; }
   return {
-    // casa: si allarga con i metri quadri e si riempie di finestre
-    house: function (m) {
-      var w = Math.round(34 + Math.min(1, Math.max(0, (m - 20) / 110)) * 82), x = 80 - w / 2, n = Math.max(1, Math.round((w - 14) / 22)), g = w / (n + 1);
-      return svg("#bfe3d9", '<path d="M0 100V74q44-20 84-6t76-10v42z" fill="#7fb069"/><rect x="' + x + '" y="46" width="' + w + '" height="46" fill="#fffaf1"/><path d="M' + (x - 7) + " 47L80 18L" + (x + w + 7) + ' 47z" fill="#c4572e"/>' +
-        rep(n, function (i) { var cx = x + g * (i + 1); return i === Math.floor(n / 2) ? '<rect x="' + (cx - 6) + '" y="66" width="12" height="26" fill="#2f6f5e"/>' : '<rect x="' + (cx - 6) + '" y="58" width="12" height="14" fill="#ffd98a" stroke="#e0a43a" stroke-width="1.5"/>'; }) + FLOOR);
-    },
-    // monete: la pila cresce con il budget rispetto a quello tipico della città
-    coins: function (r) {
-      var n = Math.max(1, Math.min(14, Math.round(r * 7)));
-      return svg("#f4b98a", FLOOR + rep(n, function (i) { var c = i % 2, k = Math.floor(i / 2); return '<ellipse cx="' + (c ? 104 : 60) + '" cy="' + (86 - k * 9) + '" rx="20" ry="7" fill="#f2b134" stroke="#a8711b" stroke-width="2"/>'; }));
-    },
     mode: function (id) { return svg(modes[id][0], modes[id][1], "20 0 120 100"); },
     place: function (k, days) { var p = places[k] || places.other; return svg(p[0], p[1] + (days == null ? "" : week(days))); },
     stop: function (v) { return svg(stops[v][0], stops[v][1], "0 0 100 100"); }
