@@ -54,17 +54,26 @@ var DayStory = (function () {
   }
   function badge(l) { return '<span class="dl" style="background:' + l.col + ";color:" + l.ink + '">' + esc(l.name) + "</span>"; }
 
-  // ---- affluenza: solo dove esiste un dato per stazione e ora; altrimenti niente numeri
-  function crowd(id, m, name) {
-    var v = D.crowd && D.crowd[id]; if (!v) return "";
+  // ---- affluenza: il dato della stazione se c'è, altrimenti quello della città; mai numeri inventati
+  function crowdBox(v, m, line, src) {
     var a = []; for (var i = 0; i < 24; i++) a.push(+v.substr(i * 2, 2));
     var mx = Math.max.apply(null, a), h = Math.floor((((m % 1440) + 1440) % 1440) / 60), p = Math.round(a[h] / mx * 100);
     var next = h < 23 && a[h] ? Math.round((1 - a[h + 1] / a[h]) * 100) : 0;
     return '<div class="dcw"><div class="g">' + a.slice(5, 24).map(function (x, n) { return '<i style="height:' + Math.max(4, x / mx * 100) + '%"' + (n + 5 === h ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" +
-      (D.city === "londra" ? T("{s}, dalle {a} alle {b}: <b>{p}%</b> dell’ora più affollata.", { s: esc(name), a: clock(h * 60), b: clock(h * 60 + 60), p: p })
-        : T("{s}, dalle {a} alle {b}: ingressi al <b>{p}%</b> dell’ora più affollata.", { s: esc(name), a: clock(h * 60), b: clock(h * 60 + 60), p: p })) +
-      (next >= 10 ? " " + T("Un’ora dopo c’è il <b>{d}%</b> di gente in meno.", { d: next }) : "") +
-      "<br><small>" + T("Fonte: {f}, giorni feriali.", { f: { londra: "TfL", parigi: "Île-de-France Mobilités", newyork: "MTA" }[D.city] }) + "</small></div>";
+      line({ a: clock(h * 60), b: clock(h * 60 + 60), p: p }) + (next >= 10 ? " " + T("Un’ora dopo c’è il <b>{d}%</b> di gente in meno.", { d: next }) : "") + "<br><small>" + src + "</small></div>";
+  }
+  function crowd(id, m, name) {
+    var v = D.crowd && D.crowd[id]; if (!v) return "";
+    return crowdBox(v, m, function (o) { o.s = esc(name); return T(D.city === "londra" ? "{s}, dalle {a} alle {b}: <b>{p}%</b> dell’ora più affollata." : "{s}, dalle {a} alle {b}: ingressi al <b>{p}%</b> dell’ora più affollata.", o); },
+      D.city === "barcellona" ? T("Fonte: Renfe, treni Rodalies, 2018.") : T("Fonte: {f}, giorni feriali.", { f: { londra: "TfL", parigi: "Île-de-France Mobilités", newyork: "MTA" }[D.city] }));
+  }
+  // dove manca il dato della stazione: valore di tutta la città (o del Paese), detto chiaramente nella card
+  function crowdAll(k, m) {
+    var v = D.crowdAll && D.crowdAll[k]; if (!v) return "";
+    return crowdBox(v, m, function (o) {
+      return D.city === "amsterdam" ? T("Mezzi pubblici in tutti i Paesi Bassi, dalle {a} alle {b}: <b>{p}%</b> dell’ora più affollata.", o) : D.city === "barcellona" ? T("Treni di Barcellona, dalle {a} alle {b}: ingressi al <b>{p}%</b> dell’ora più affollata.", o)
+        : k === "b" ? T("Bus di Milano, dalle {a} alle {b}: <b>{p}%</b> dell’ora più affollata.", o) : T("Metro e treni di Milano, dalle {a} alle {b}: <b>{p}%</b> dell’ora più affollata.", o);
+    }, D.city === "amsterdam" ? T("Fonte: Translink, 2026, giorni feriali. Non è il dato della tua linea.") : D.city === "barcellona" ? T("Fonte: Renfe, 2018. Per la metro non ci sono dati aperti.") : T("Fonte: Regione Lombardia, stima 2020. Non è il dato della tua linea."));
   }
   function tripNote(st, start, back, t) {
     var h = "", m = start, first = null;
@@ -74,12 +83,13 @@ var DayStory = (function () {
       var r = st.filter(function (s) { return s.k === "ride"; }).pop(), e = start; for (var i = 0; i <= st.indexOf(r); i++) e += st[i].min;
       if (D.city === "londra") { var z = r.leg.st.length - 1; h = crowd(r.leg.ids[z], e, r.leg.st[z]); }
     }
-    if (!h && first && D.city === "milano" && t === D.main && !back) h = '<div class="dcw">' + T("Metro di Milano nel 2025: <b>99,7%</b> delle corse con meno di 3 minuti di ritardo al capolinea. Nelle ore di punta, nel tratto più carico, è occupato il <b>38%</b> dei posti.") + "<br><small>" + T("Fonte: ATM, media di M1, M2 e M3.") + "</small></div>";
-    if (h) return h;
-    var via = st[0].via, x = T("Andata e ritorno: <b>{d}</b> al giorno.", { d: dur(t.min * 2) });
+    if (!h) h = first ? crowdAll("r", first[1]) : t.mode === "bus" ? crowdAll("b", start) : "";
+    if (h && first && D.city === "milano" && t === D.main && !back) h = h.replace("<br><small>", '<span class="dxt"> ' + T("Nell’ora di punta, nel tratto più carico della metro, è occupato il <b>38%</b> dei posti (ATM, 2025).") + "</span><br><small>");
+    var via = st[0].via, line = via && via.length > 2 ? "<br><small>" + T("Tappe sulla linea diretta: la strada vera può cambiare.") + "</small>" : "";
+    if (h) return h.replace(/<\/div>$/, line + "</div>");
+    var x = T("Andata e ritorno: <b>{d}</b> al giorno.", { d: dur(t.min * 2) });
     if (t.mode === "walk" && t.min > 60) x += " " + T("Con i mezzi scelti qui si arriva solo a piedi: prova ad aggiungerne un altro nel profilo.");
-    if (via && via.length > 2) x += "<br><small>" + T("Tappe sulla linea diretta: la strada vera può cambiare.") + "</small>";
-    return '<div class="dcw">' + x + "</div>";
+    return '<div class="dcw">' + x + line + "</div>";
   }
 
   // ---- disegni

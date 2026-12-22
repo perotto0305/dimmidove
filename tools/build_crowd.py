@@ -4,13 +4,17 @@ Fonti aperte, senza chiave:
 - Londra: https://api.tfl.gov.uk/crowding/{naptan} (presenze ogni 15 min in un giorno tipo, solo metropolitana)
 - Parigi: Île-de-France Mobilités, validations-reseau-ferre-profils-horaires-par-jour-type (ingressi per ora, JOHV)
 - New York: data.ny.gov 5wq4-mkjj, MTA Subway Hourly Ridership (ingressi per ora, mar-gio)
-Milano pubblica solo medie annuali di rete (ATM, dati.comune.milano.it ds2953): testo fisso, nessun valore per ora.
-Barcellona e Amsterdam: nessun dato aperto trovato, quindi non compaiono.
+- Barcellona: data.renfe.com, viajeros por franja horaria (saliti ogni 30 min nelle stazioni Rodalies, 2018); la metro TMB non ha dati aperti
+Valori di città (CROWD_ALL), usati dove manca la stazione e dichiarati come tali nella card:
+- Milano: Regione Lombardia, Matrice OD2016 scenario 2020 (hyqr-mpe2, CC0), spostamenti in partenza dalle 16 zone di Milano;
+  r = TPL ferro (treno, metro, tram extraurbano), b = TPL gomma
+- Barcellona: somma delle stazioni Renfe nel comune
+- Amsterdam: Translink, check-in per ora su tutti i mezzi dei Paesi Bassi, giorni feriali dell'ultimo anno
 
 Ogni stazione = 24 numeri di due cifre (00-99), in percentuale dell'ora più piena della giornata.
 Uso: python3 tools/build_crowd.py <cartella download>   (i file già scaricati si riusano)
 """
-import gzip, json, math, re, sys, time, urllib.parse, urllib.request
+import csv, datetime, gzip, io, json, math, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -34,6 +38,13 @@ def get(name, url):
         except OSError:
             time.sleep(3 + 3 * k)
     raise RuntimeError(url)
+
+
+def text(name, url):
+    f = TMP / name
+    if not f.exists():
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "map-data/1.0"}), timeout=100) as r: f.write_bytes(r.read())
+    return f.read_text(encoding="utf-8-sig")
 
 
 def km(a, b, c, d):
@@ -100,15 +111,55 @@ def paris(S):
     return {k: v for k, v in out.items() if v}
 
 
+# stazione dell'app -> nome nel file Renfe
+RENFE = {"Aeroport": "AEROPORT", "Arc de Triomf": "ARC DE TRIOMF", "Badalona": "BADALONA", "Bellvitge": "BELLVITGE", "Catalunya": "PLAÇA  DE CATALUNYA", "Clot": "BARCELONA-CLOT-ARAGO",
+         "Cornellà": "CORNELLA", "De França": "BARCELONA-ESTACIO DE FRANÇA", "El Prat de Llobregat": "EL PRAT DE LLOBREGAT", "Prat de Llobregat": "EL PRAT DE LLOBREGAT",
+         "L'Hospitalet de Llobregat": "L'HOSPITALET DE LLOBREGAT", "La Sagrera - Meridiana": "LA SAGRERA-MERIDIANA", "Molins de Rei": "MOLINS DE REI", "Montcada Bifurcació": "MONTCADA-BIFURCACIO",
+         "Montcada i Reixac": "MONTCADA I REIXAC", "Passeig de Gràcia": "BARCELONA-PASSEIG DE GRACIA", "Sant Adrià del Besòs": "SANT ADRIA DE BESOS", "Sant Andreu Arenal": "SANT ANDREU ARENAL",
+         "Sant Andreu Comtal": "BARCELONA-SANT ANDREU COMTAL", "Sants Estació": "BARCELONA-SANTS", "St. Feliu de Llobregat": "SANT FELIU DE LLOBREGAT", "St. Joan Despí": "SANT JOAN DESPI", "Torre Baró": "TORRE DEL BARO"}
+IN_BCN = {"BARCELONA-SANTS", "PLAÇA  DE CATALUNYA", "BARCELONA-PASSEIG DE GRACIA", "BARCELONA-CLOT-ARAGO", "ARC DE TRIOMF", "LA SAGRERA-MERIDIANA", "SANT ANDREU ARENAL", "TORRE DEL BARO",
+          "BARCELONA-SANT ANDREU COMTAL", "BARCELONA-ESTACIO DE FRANÇA"}
+
+
+def barcellona(S):
+    c = {}
+    raw = text("renfe.csv", "https://data.renfe.com/dataset/9190f983-e138-42da-901a-b37205562fe4/resource/1417396e-4d6a-466a-a987-03d07aa92bed/download/barcelona_viajeros_por_franja_csv.csv")
+    for r in csv.DictReader(io.StringIO(raw), delimiter=";"):
+        c.setdefault(r["NOMBRE_ESTACION"], [0] * 24)[int(r["TRAMO_HORARIO"][:2]) % 24] += int(r["VIAJEROS_SUBIDOS"])
+    out = {s["n"]: pack(c[RENFE[s["n"][:-11]]]) for s in S if s["n"].endswith(" (Rodalies)")}
+    return out, {"r": pack([sum(c[n][h] for n in IN_BCN) for h in range(24)])}
+
+
+def milano():
+    mot = ("lav", "stu", "occ", "aff", "rit")
+    q = {"$select": "fascia_oraria," + ",".join("+".join("sum(%s_%s)" % (m, k) for m in mot) + " as " + k for k in ("ferro", "gomma")),
+         "$where": "prov_orig='MI' and zona_orig like 'MILANO %'", "$group": "fascia_oraria"}
+    rows = {int(r["fascia_oraria"][:2]): r for r in get("milano.json", "https://www.dati.lombardia.it/resource/hyqr-mpe2.json?" + urllib.parse.urlencode(q))}
+    return {k: pack([float(rows[h][f]) for h in range(24)]) for k, f in (("r", "ferro"), ("b", "gomma"))}
+
+
+def amsterdam():
+    d = datetime.date.today().strftime("%Y%m%d"); h = [0] * 24
+    raw = text("translink.csv", "https://translink.nl/open-data-files/2025_2026/%s_Instappers_per_uur_export_V3.csv" % d)
+    rows = [(datetime.date.fromisoformat(r["Datum"][:10]), int(r["Uur"]), float(r["Aantal_check_ins"])) for r in csv.DictReader(io.StringIO(raw))]
+    last = max(r[0] for r in rows)
+    for day, u, n in rows:
+        if day > last - datetime.timedelta(365) and day.weekday() < 5: h[u] += n
+    print("Translink fino al", last)
+    return {"r": pack(h), "b": pack(h)}
+
+
 if __name__ == "__main__":
     import subprocess
     # le stazioni si leggono dalle città già configurate, così i nomi coincidono
     js = "const w=global;w.window=w;" + "".join("require('vm').runInThisContext(require('fs').readFileSync(%s,'utf8'));" % json.dumps(str(ROOT / "src" / f)) for f in
           ("data.js", "i18n.js", "sports.js", "metro.js", "bcn_data.js", "bcn_metro.js", "nyc_data.js", "nyc_areas.js", "paris_data.js", "amsterdam_data.js", "london_data.js", "london_areas.js", "osm_sports.js", "cities.js")) + \
-         "const C=require('vm').runInThisContext('CITIES');const o={};for(const k of ['londra','parigi','newyork'])o[k]=C[k].metro.stations;process.stdout.write(JSON.stringify(o))"
+         "const C=require('vm').runInThisContext('CITIES');const o={};for(const k of ['londra','parigi','newyork','barcellona'])o[k]=C[k].metro.stations;process.stdout.write(JSON.stringify(o))"
     S = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     out = {}
     for k, f in (("newyork", newyork), ("parigi", paris), ("londra", london)):
         out[k] = f(S[k]); print(k, len(out[k]), "su", len(S[k]), flush=True)
+    out["barcellona"], bcn = barcellona(S["barcellona"]); print("barcellona", len(out["barcellona"]), "stazioni Rodalies")
+    every = {"milano": milano(), "barcellona": bcn, "amsterdam": amsterdam()}
     (ROOT / "src" / "crowd.js").write_text("// GENERATO da tools/build_crowd.py: affluenza oraria per stazione, % dell'ora più piena (feriali). Non modificare a mano.\nvar CROWD = " +
-        json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n// valori di tutta la città (Amsterdam: di tutto il Paese). r = treni e metro, b = bus\nvar CROWD_ALL = " + json.dumps(every, separators=(",", ":")) + ";\n", encoding="utf-8")
