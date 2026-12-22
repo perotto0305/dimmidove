@@ -1306,6 +1306,17 @@
     ov.innerHTML = zoneDetailHTML(x);
   }
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
+  // tasto (o gesto) Indietro del telefono: chiude il pannello aperto o torna al passo prima, invece di uscire dall'app
+  const topLayer = () => $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick
+    : document.body.classList.contains("wiz") && wizStep > 0 ? () => wizAct("back") : null;
+  const backGuard = () => { try { if (topLayer() && !(history.state && history.state.dd)) history.pushState({ dd: 1 }, ""); } catch (e) { /* pagina incorporata */ } };
+  document.addEventListener("click", () => setTimeout(backGuard), true);
+  addEventListener("popstate", () => { const close = topLayer(); if (close) { close(); backGuard(); } });
+  // tastiera aperta: i pannelli dal basso le stanno sopra
+  if (window.visualViewport) visualViewport.addEventListener("resize", () => {
+    const v = visualViewport, kb = v.scale > 1.05 ? 0 : Math.max(0, innerHeight - v.height);
+    document.documentElement.style.setProperty("--kb", (kb > 90 ? kb : 0) + "px");
+  });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("tedit")) { closeTrip(); return; } closeZone(); closePsheet(); } });
   // ---------- "La tua giornata": prepara i tragitti veri della zona per le card di src/day.js
   const cleanSt = (n) => (cityKey === "milano" ? n.replace(/ Fieramilanocity$| M[1-5]$/, "").replace(/\bF([sn])$/, (m, c) => "F" + c.toUpperCase()).replace(/^Qt8$/, "QT8") : cityKey === "newyork" ? n.replace(/ \([^)]*\)$/, "") : n.replace(/ \((Rail|DLR|Rodalies)\)$/, ""));
@@ -1509,8 +1520,7 @@
       row(0, L("Metri quadri"), (+$("sqm").value || 50) + " m²") + row(0, L("Budget"), M.fmtEur(+$("budget").value || 0) + L("/mese")) +
       row(0, L("Peso del viaggio"), esc(ot("vot"))) + row(0, L("Come ti sposti"), esc(modes)) + `</div>` +
       `<div class="list"><div class="lh">${L("I tuoi luoghi")}</div>` +
-      state.trips.map((t, i) => { const sp = typeof t.place === "object" && t.place.sport;
-        return `<button class="prow" data-ptrip="${i}">${icoHTML(sp ? "sport" : "pin", sp ? "#3f8fa8" : "var(--acc)")}<span class="nm">${esc(labelOf(t))}<small>${esc(placeOf(t))}</small></span><span class="cnt">${t.perMonth}<small>${L("volte/mese")}</small></span><i class="chev"></i></button>`; }).join("") +
+      state.trips.map((t, i) => `<button class="prow" data-ptrip="${i}"><span class="pth">${CARD_ART.place(kindOf(t))}</span><span class="nm">${esc(labelOf(t))}<small>${esc([placeOf(t), freqText(t.perMonth)].join(" · "))}</small></span><i class="chev"></i></button>`).join("") +
       `<button class="prow add" data-psheet="1">+ ${L("Aggiungi un luogo")}</button></div>` +
       `<div class="list"><div class="lh">${L("Cosa conta")}</div>` +
       row(2, L("Verde e parchi"), esc(ot("p_green"))) + row(2, L("Vita serale"), esc(ot("p_night"))) + row(2, L("Quiete"), esc(ot("p_quiet"))) + row(2, L("Sicurezza"), esc(safe)) +

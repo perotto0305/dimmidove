@@ -1,12 +1,12 @@
 {
-  "name": "Dimmi Dove · Dove vivere a Milano",
+  "name": "Dimmi Dove",
   "short_name": "Dimmi Dove",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fbfbf2",
-  "theme_color": "#13242e",
+  "background_color": "#7d3321",
+  "theme_color": "#7d3321",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },

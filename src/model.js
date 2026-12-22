@@ -27,7 +27,15 @@
     return cross % 2 ? P.ferry.min : 0;
   }
   // Stazioni raggiungibili a piedi da un punto (le k più vicine entro maxKm).
+  // le stazioni vicine a un punto non cambiano: si calcolano una volta (a Londra era il 90% del tempo di ogni tocco)
+  var nearMemo = new WeakMap();
   function nearStations(pt, k, maxKm, S) {
+    var m = nearMemo.get(S), key = pt.lat + "," + pt.lon + "," + k + "," + maxKm;
+    if (!m || m.size > 20000) nearMemo.set(S, m = new Map());
+    if (!m.has(key)) m.set(key, findStations(pt, k, maxKm, S));
+    return m.get(key);
+  }
+  function findStations(pt, k, maxKm, S) {
     var list = [];
     for (var i = 0; i < S.length; i++) {
       var d = haversineKm(pt, S[i]);
