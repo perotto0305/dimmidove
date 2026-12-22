@@ -3003,7 +3003,14 @@ var FINDER = (function () {
       const v = e.target.value;
       if (v === "__map") { closeTrip(); startPick(i); return; }
       t.place = v.startsWith("sport:") ? { sport: v.slice(6), name: SPORT_LABELS[v.slice(6)] } : v;
-      renderTrips(); update(); drawTrip(); $("tpw").focus({ preventScroll: true });
+      // il pannello non va ricostruito né la lista rimessa a fuoco: su iPhone la lista si riaprirebbe da sola
+      const sp = typeof t.place === "object";
+      pan.querySelector(".tph span").innerHTML = CARD_ART.place(kindOf(t));
+      pan.querySelector(".tpn").placeholder = sp ? sportLabel(t.place.sport) : L("Che posto è?");
+      const mv = pan.querySelector('[data-k="move"]'); if (mv) mv.remove();
+      e.target.querySelector('[value="__map"]').textContent = L("Punto sulla mappa", "Point on the map");
+      pan.setAttribute("aria-label", labelOf(t));
+      renderTrips(); update();
     };
     pan.querySelectorAll("[data-per]").forEach((b) => { b.onclick = () => {
       t.perMonth = +b.dataset.per; renderTrips(); update(); drawTrip(); pan.querySelector(`[data-per="${b.dataset.per}"]`).focus({ preventScroll: true });
@@ -3269,7 +3276,7 @@ var FINDER = (function () {
     ctx.beginPath(); ctx.arc(x, y - 19, 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
   }
 
-  // ---------- città in rilievo: una lastra spessa e piatta, da cui escono solo le prime cinque zone (il colore dice il resto)
+  // ---------- città in rilievo: si alzano solo le prime cinque zone e quella toccata, ognuna alta quanto è adatta (la quota di zone che batte)
   // Il piano della mappa è ruotato e inclinato (iso); linee, tragitti e segnaposto restano su quel piano.
   // Con metro, sport, tragitti o la scelta di un punto i blocchi si abbassano, così tutto resta leggibile.
   const TILT = 0.68, SLAB = 6;
@@ -3349,6 +3356,11 @@ var FINDER = (function () {
       ctx.lineWidth = b.line ? b.lw : thin; ctx.strokeStyle = b.line || (dark ? "rgba(27,22,18,.8)" : "rgba(255,250,241,.85)"); ctx.stroke();
     });
   }
+  function outlineSelected() {
+    const k = BLOCKS.find(({ b }) => b.line && b.id === state.selected && b.key[0] === "z"); if (!k) return;
+    ctx.beginPath(); k.g.q.forEach((v, i) => { const x = OX + v[0] * S, y = OY + v[1] * S - k.h; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+    ctx.lineJoin = "round"; ctx.lineWidth = k.b.lw; ctx.strokeStyle = k.b.line; ctx.stroke();
+  }
   const rgbOf = (c) => (c[0] === "#" ? [1, 3, 5].map((i) => parseInt(c.length === 4 ? c[(i + 1) / 2] + c[(i + 1) / 2] : c.slice(i, i + 2), 16)) : c.match(/\d+/g).slice(0, 3).map(Number));
   const shade = (c, t) => "rgb(" + rgbOf(c).map((v, i) => Math.round(v * (1 - t) + [30, 22, 34][i] * t)).join(",") + ")";
   // punto sopra il blocco di una zona o di un'area
@@ -3395,24 +3407,24 @@ var FINDER = (function () {
     }
   }
 
-  // i blocchi da disegnare: terreno, aree intere oppure zone; t = altezza da 0 a 1 (solo le prime cinque, o la zona scelta)
+  // i blocchi da disegnare: terreno, aree intere oppure zone; t = altezza da 0 a 1 (1 = la più adatta, 0 = fuori budget)
   function reliefList(r, act, byArea, pct, dark) {
     const low = isLow(), out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, idle = dark ? "#2e2820" : "#eadfc8", grey = dark ? "#3b4c55" : "#d3d6d4";
-    const t = (i) => (low || i < 0 || i > 4 ? 0 : i ? 0.42 : 0.72), ink = dark ? "rgba(255,255,255,.8)" : "#13242e";
+    const t = (p) => (low ? 0 : 0.03 + (1 - p) * 0.72), soft = (c) => (dark ? shade(c, 0.6) : "rgb(" + rgbOf(c).map((v, i) => Math.round(v * 0.32 + [240, 230, 211][i] * 0.68)).join(",") + ")"), ink = dark ? "rgba(255,255,255,.8)" : "#13242e";
     (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#c3cfa4" }));
     const zone = (n, x, fill, h) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: fill, t: h,
       hatch: x && (x.overBudget || x.excluded) && (state.selected == null || s), line: s ? ink : n.id === hover ? "rgba(19,36,46,.6)" : null, lw: s ? 2.6 : 2 }); };
     const off = (x) => !x || x.overBudget || x.excluded;
     if (!byArea) { C.nils.forEach((n) => {
       const x = byNil(n.id), s = n.id === state.selected, dim = state.selected != null && !s;
-      zone(n, x, dim ? idle : off(x) ? grey : ramp(pct(x.total)), low || dim ? 0 : s ? 0.62 : t(r.top.indexOf(x)));
+      zone(n, x, off(x) ? grey : dim ? soft(ramp(pct(x.total))) : ramp(pct(x.total)), off(x) || !(s || r.top.includes(x)) ? 0 : t(pct(x.total)));
     }); return out; }
     const at = AREAS.ok.map((g) => g.best.total), apct = (v) => (at.length > 1 ? at.findIndex((q) => q >= v) / (at.length - 1) : 0);
     AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys,
-      fill: act ? idle : g.best ? ramp(apct(g.best.total)) : grey, t: act ? 0 : t(AREAS.ok.indexOf(g)), line: !act && hover != null && AREA_OF[hover] === g.a ? "rgba(19,36,46,.6)" : null, lw: 2 }); });
+      fill: act ? idle : g.best ? ramp(apct(g.best.total)) : grey, t: act || !AREAS.ok.slice(0, 5).includes(g) ? 0 : t(apct(g.best.total)), line: !act && hover != null && AREA_OF[hover] === g.a ? "rgba(19,36,46,.6)" : null, lw: 2 }); });
     if (act) { const zt = act.zones.map((x) => x.total); act.a.ids.forEach((id) => {
       const n = C.nils.find((q) => q.id === id), x = byNil(id), s = id === state.selected, dim = state.selected != null && !s, p = zt.length > 1 ? zt.indexOf(x ? x.total : 0) / (zt.length - 1) : 0;
-      zone(n, x, dim ? idle : off(x) ? grey : ramp(p), low || dim || (off(x) && !s) ? 0 : s ? 0.5 : t(act.zones.indexOf(x) > 2 ? -1 : act.zones.indexOf(x)) * 0.6);
+      zone(n, x, off(x) ? grey : dim ? soft(ramp(p)) : ramp(p), off(x) || !(s || act.zones.indexOf(x) < 3) ? 0 : t(pct(x.total)) * 0.6);
     }); }
     return out;
   }
@@ -3434,6 +3446,7 @@ var FINDER = (function () {
     const byArea = !!AREAS && !routeData(), act = byArea && state.area != null ? groupOf(state.area) : null;
     const tracePolys = (polys) => { ctx.beginPath(); polys.forEach((p) => { p.forEach((q, i) => { const s = proj(q[0], q[1]); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.closePath(); }); };
     if (!classic) drawRelief(reliefList(r, act, byArea, pct, dark), dark);
+    if (!classic) outlineSelected();
     if (byArea && classic) {
       const at = AREAS.ok.map((g) => g.best.total), apct = (v) => (at.length > 1 ? at.findIndex((q) => q >= v) / (at.length - 1) : 0);
       ctx.lineJoin = "round";
@@ -3660,10 +3673,11 @@ var FINDER = (function () {
     state.selected = n ? n.id : null;
     renderSheet();
     // sul telefono il pannello copre la metà bassa: la zona scelta si sposta in alto
-    if (n && mapFull()) { const p = proj(n.lat, n.lon); if (p[1] > H * 0.36) OY -= p[1] - H * 0.28; }
+    if (n && mapFull()) { const p = proj(n.lat, n.lon); if (p[1] > H * 0.3) OY -= p[1] - H * 0.27; }
     drawMap();
   });
   cv.addEventListener("mousemove", (e) => {
+    if (matchMedia("(hover:none)").matches) return; // sul telefono il nome è già nel pannello: il riquadro coprirebbe la zona toccata
     const xy = canvasXY(e), tip = $("tip"), n = nilAt(xy[0], xy[1]), x = n && byNil(n.id);
     const h = n ? n.id : null;
     if (h !== hover) { hover = h; drawMap(); }
