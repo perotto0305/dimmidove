@@ -1,40 +1,62 @@
-// Cartoline di casa, mezzi e luoghi: solo disegni, la logica è in ui.js (syncHome, renderTrips).
-var CARD_ART = (function () {
-  var FLOOR = '<rect y="90" width="160" height="10" fill="#2c2218" opacity=".17"/>';
-  function man(x, y, c, h, z) { return '<g transform="translate(' + x + " " + y + ") scale(" + (z || 1) + ')"><path d="M-6 0v-13q0-7 6-7t6 7V0z" fill="' + c + '"/><circle cy="-25" r="5" fill="' + h + '"/></g>'; }
+// Disegni del percorso guidato, nello stile dei monumenti della scelta città: sagoma crema su un colore di città.
+// Solo disegni: la logica è in ui.js (syncHome, renderTrips, syncHearts). Classi (colori in index.template.html, .ci):
+// f = sagoma, m = sagoma lontana, d = dettaglio in ombra, b = ritaglio del colore di fondo; fs, ds, bs = le stesse come tratto.
+var ART = (function () {
+  var C = { brown: ["#7d3321", "#b0562f"], blue: ["#1d4a72", "#3b7fb5"], purple: ["#43306b", "#7d58b8"], green: ["#24524a", "#4a8a7a"], navy: ["#2b3447", "#55658a"], ochre: ["#8a4210", "#c9752c"] };
   function rep(n, f) { var s = ""; for (var i = 0; i < n; i++) s += f(i); return s; }
-  function svg(bg, d, box) { return '<svg viewBox="' + (box || "0 0 160 100") + '" aria-hidden="true"><rect x="-60" width="280" height="100" fill="' + bg + '"/>' + d + "</svg>"; }
-  function wheel(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#2c2218"/><circle cx="' + x + '" cy="' + y + '" r="' + r * 0.4 + '" fill="#fffaf1"/>'; }
-  var places = {
-    work: ["#cfe6e4", '<rect x="52" y="14" width="56" height="78" fill="#4f8094"/>' + rep(12, function (i) { return '<rect x="' + (59 + i % 3 * 15) + '" y="' + (21 + Math.floor(i / 3) * 16) + '" width="10" height="10" fill="' + (i % 4 ? "#ffd98a" : "#8fb4c2") + '"/>'; }) + '<path d="M0 92V56h40v36zM120 92V44h40v48z" fill="#8fb4c2"/>' + FLOOR + man(30, 92, "#2b3447", "#e8b48f") + '<rect x="35" y="80" width="12" height="9" rx="2" fill="#a8551b"/>'],
-    uni: ["#f3dfb0", '<path d="M34 42L80 16l46 26z" fill="#a8551b"/><rect x="38" y="42" width="84" height="7" fill="#fffaf1"/>' + rep(5, function (i) { return '<rect x="' + (43 + i * 17) + '" y="49" width="8" height="35" fill="#fffaf1"/>'; }) + '<rect x="32" y="84" width="96" height="8" fill="#e9b98c"/>' + FLOOR + man(18, 92, "#5b4a8a", "#8a5a3c") + man(142, 92, "#c4572e", "#e8b48f")],
-    sport: ["#d98a62", '<path d="M0 100L34 46h92l34 54z" fill="#c4572e"/><path d="M12 92h136M80 46v54M42 62h76" stroke="#fff3e4" stroke-width="2.5"/><path d="M22 74h116v-14H22z" fill="#fffaf1" opacity=".55"/><g transform="rotate(-28 56 40)"><ellipse cx="56" cy="34" rx="15" ry="20" fill="#fffaf1" fill-opacity=".5" stroke="#2f6f5e" stroke-width="5"/><path d="M56 54v26" stroke="#2f6f5e" stroke-width="6" stroke-linecap="round"/></g><circle cx="112" cy="28" r="9" fill="#d9e36a"/><path d="M105 23q7 5 14 2" stroke="#fff" stroke-width="2" fill="none"/>'],
-    friends: ["#4b3b6e", '<path d="M8 20q36 16 72 0t72 0" stroke="#fff3e4" fill="none"/>' + rep(8, function (i) { return '<circle cx="' + (14 + i * 19) + '" cy="' + [23, 27, 27, 23, 17, 13, 13, 17][i] + '" r="4" fill="' + (i % 2 ? "#f08a5d" : "#ffd766") + '"/>'; }) + FLOOR + man(52, 92, "#3f8fa8", "#e8b48f", 1.5) + man(82, 92, "#e0a43a", "#8a5a3c", 1.5) + man(112, 92, "#c4572e", "#c98d63", 1.5)],
-    family: ["#f4c9a4", '<rect x="50" y="46" width="60" height="46" fill="#fffaf1"/><path d="M42 47l38-32 38 32z" fill="#8f3f28"/><rect x="72" y="64" width="17" height="28" fill="#2f6f5e"/><rect x="56" y="56" width="11" height="12" fill="#ffd98a"/><rect x="94" y="56" width="11" height="12" fill="#ffd98a"/>' + FLOOR + man(30, 92, "#5b4a8a", "#e8b48f") + man(133, 92, "#b8322a", "#c98d63", 0.7) + '<path d="M133 62c-9-7-6-13-3-12 2 0 3 2 3 3 0-1 1-3 3-3 3-1 6 5-3 12z" fill="#d6336c"/>'],
-    other: ["#cfe6e4", '<path d="M0 60l50-14 50 18 60-20v56H0z" fill="#b5d3c0"/><path d="M0 84q40-24 70-8t90-20" fill="none" stroke="#fffaf1" stroke-width="7"/><path d="M80 78C58 52 60 20 80 20s22 32 0 58z" fill="#c4572e"/><circle cx="80" cy="40" r="8" fill="#fffaf1"/>']
+  function R(x, y, w, h, c, r) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="' + (c || "f") + '"' + (r ? ' rx="' + r + '"' : "") + "/>"; }
+  function P(d, c) { return '<path d="' + d + '" class="' + (c || "f") + '"/>'; }
+  function O(x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" class="' + (c || "f") + '"/>'; }
+  return {
+    R: R, P: P, O: O, rep: rep,
+    vars: function (k) { return "--a:" + C[k][0] + ";--b:" + C[k][1]; },
+    man: function (x, y, z, c) { return '<g transform="translate(' + x + " " + y + ") scale(" + z + ')">' + P("M-7 0v-14q0-8 7-8t7 8V0z", c) + O(0, -29, 5.8, c) + "</g>"; },
+    svg: function (k, d, box) { return '<svg class="ci" style="' + this.vars(k) + '" viewBox="' + (box || "0 0 160 100") + '" aria-hidden="true">' + d + "</svg>"; }
   };
+})();
+var CARD_ART = (function () {
+  var R = ART.R, P = ART.P, O = ART.O, rep = ART.rep, man = ART.man, BASE = R(18, 90, 124, 3);
+  function wheel(x, y, r) { return O(x, y, r + 3, "b") + O(x, y, r) + O(x, y, r * 0.42, "b"); }
+  var places = {
+    // uffici: grattacielo a gradoni e due palazzi
+    work: ["navy", R(30, 52, 26, 38, "m") + R(104, 42, 27, 48, "m") + rep(3, function (i) { return R(35, 59 + i * 10, 16, 3, "d"); }) + rep(4, function (i) { return R(109, 49 + i * 10, 17, 3, "d"); }) +
+      R(56, 40, 48, 50) + R(64, 28, 32, 12) + R(78.500, 17, 3, 12) + rep(9, function (i) { return R(62 + i % 3 * 13.5, 46 + Math.floor(i / 3) * 11, 9, 6, "d"); }) + R(75, 79, 10, 11, "b") + BASE],
+    // tempio con le colonne
+    uni: ["brown", P("M32 45L80 19l48 26z") + O(80, 36, 4.5, "d") + R(37, 47, 86, 6) + rep(6, function (i) { return R(41 + i * 14, 55, 8, 25); }) + rep(5, function (i) { return R(49 + i * 14, 55, 6, 25, "d"); }) + R(35, 81, 90, 4) + R(28, 86, 104, 4) + BASE],
+    // racchetta e palla
+    sport: ["green", '<g transform="rotate(32 76 56)"><ellipse cx="76" cy="40" rx="18" ry="23" class="d"/>' + P("M66 21v38M76 17v46M86 21v38M59 32h34M58 42h36M61 52h30", "ms") + '<ellipse cx="76" cy="40" rx="18" ry="23" class="fs" stroke-width="5"/>' + P("M69 62h14l-4 8v26h-6V70z") + "</g>" + O(112, 74, 11) + P("M103 68q9 7 19 3", "ds") + BASE],
+    // tre amici
+    friends: ["purple", man(46, 90, 1.55, "m") + man(114, 90, 1.55, "m") + man(80, 90, 1.95) + P("M73 47q7 7 14 0", "ds") + BASE],
+    // casa di famiglia col cuore
+    family: ["ochre", R(101, 26, 9, 20) + P("M40 54L80 21l40 33z") + R(48, 54, 64, 36) + P("M80 53c-15-10-10-20-5-19 3 0 5 3 5 5 0-2 2-5 5-5 5-1 10 9-5 19z", "b") + R(74, 66, 12, 24, "b") + R(55, 64, 12, 12, "d") + R(93, 64, 12, 12, "d") + BASE],
+    // segnaposto sulle colline
+    other: ["blue", P("M18 90V76q30-20 58-8t66-8v30z", "m") + P("M80 87C54 60 58 23 80 23s26 37 0 64z") + O(80, 45, 9.5, "b") + BASE]
+  };
+  var RAIL = R(28, 90, 104, 3);
   var modes = {
-    m_metro: ["#cfe6e4", '<path d="M0 84h160v16H0z" fill="#2c2218" opacity=".17"/><path d="M52 86V34q0-18 28-18t28 18v52z" fill="#c4572e"/><rect x="60" y="32" width="40" height="24" rx="4" fill="#2b3447"/><circle cx="64" cy="70" r="5" fill="#ffd766"/><circle cx="96" cy="70" r="5" fill="#ffd766"/><path d="M52 86h56" stroke="#2c2218" stroke-width="6"/>'],
-    m_bus: ["#f3dfb0", FLOOR + '<rect x="30" y="28" width="100" height="54" rx="9" fill="#2f6f5e"/><path d="M38 38h20v18H38zM64 38h20v18H64zM90 38h32v18H90z" fill="#fffaf1"/><path d="M30 66h100" stroke="#ffd766" stroke-width="4"/>' + wheel(54, 84, 10) + wheel(108, 84, 10)],
-    m_walk: ["#bfe3d9", '<path d="M0 100V78q44-22 84-6t76-8v36z" fill="#7fb069"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M80 62l-14 26M80 62l12 12 2 18" stroke="#2b3447" stroke-width="9"/><path d="M82 38l-3 24" stroke="#c4572e" stroke-width="15"/><path d="M82 38l-15 14M83 38l16 12" stroke="#c4572e" stroke-width="6"/></g><circle cx="86" cy="18" r="10" fill="#e8b48f"/>'],
-    m_bike: ["#f4c9a4", FLOOR + '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="70" r="20" stroke="#2c2218" stroke-width="5"/><circle cx="112" cy="70" r="20" stroke="#2c2218" stroke-width="5"/><path d="M50 70l16-32h34l12 32M66 38l14 32h-30M80 70l20-32-4-12h12" stroke="#c4572e" stroke-width="6"/><path d="M58 32h16" stroke="#2c2218" stroke-width="7"/></g>'],
-    m_car: ["#c9c2dd", FLOOR + '<path d="M22 80V60q0-7 10-9l14-3 14-18q3-4 9-4h26q7 0 11 5l13 17 12 3q9 2 9 11v18z" fill="#3f8fa8"/><path d="M58 48l10-13h13v13zM88 48V35h9l10 13z" fill="#fffaf1"/>' + wheel(50, 82, 11) + wheel(112, 82, 11)]
+    m_metro: ["brown", P("M52 84V36q0-20 28-20t28 20v48z") + R(60, 32, 40, 23, "b", 4) + R(70, 22, 20, 5, "d", 2) + O(64, 70, 5, "b") + O(96, 70, 5, "b") + P("M62 84l-7 9M98 84l7 9", "fs") + RAIL],
+    m_bus: ["green", R(30, 28, 100, 54, "f", 9) + R(38, 37, 21, 19, "b", 2) + R(64, 37, 21, 19, "b", 2) + R(90, 37, 32, 19, "b", 2) + R(30, 64, 100, 4, "d") + wheel(54, 81, 9) + wheel(106, 81, 9) + RAIL],
+    m_walk: ["ochre", '<g stroke-linecap="round" stroke-linejoin="round">' + P("M79 60l-15 26M80 60l13 12 3 15", "fs9") + P("M82 38l-3 21", "fs15") + P("M81 38l-16 13M84 38l15 12", "fs6") + "</g>" + O(86, 19, 9.5) + RAIL],
+    m_bike: ["blue", '<g stroke-linecap="round" stroke-linejoin="round">' + O(50, 69, 19, "d") + O(111, 69, 19, "d") + O(50, 69, 19, "fs5") + O(111, 69, 19, "fs5") + P("M50 69l16-32h32l13 32M66 38l14 31H50M80 69l19-32-4-12h12M57 31h17", "fs5") + "</g>" + RAIL],
+    m_car: ["purple", P("M24 80V60q0-7 10-9l13-3 14-18q3-4 9-4h25q7 0 11 5l13 17 11 3q8 2 8 11v18z") + P("M58 48l10-13h12v13zM86 48V35h9l10 13z", "b") + R(24, 64, 114, 3, "d") + wheel(52, 81, 10) + wheel(110, 81, 10) + RAIL]
   };
   // quanto pesa il viaggio: libro, cuffie, orologio, clessidra (chiave = valore di #vot)
   var stops = {
-    40: ["#f4c9a4", '<path d="M28 18h44v8q0 14-15 24 15 10 15 24v8H28v-8q0-14 15-24-15-10-15-24z" fill="#fffaf1"/><path d="M35 34h30q-3 8-15 16-12-8-15-16zM32 78q2-10 18-14 16 4 18 14z" fill="#e0a43a"/><path d="M50 48v20" stroke="#e0a43a" stroke-width="3"/><path d="M24 12h52v8H24zM24 80h52v8H24z" fill="#8f3f28"/>'],
-    25: ["#f3dfb0", '<circle cx="50" cy="50" r="31" fill="#fffaf1" stroke="#2f6f5e" stroke-width="7"/><path d="M50 26v5M50 69v5M26 50h5M69 50h5" stroke="#2f6f5e" stroke-width="4"/><path d="M50 50V34M50 50l12 9" stroke="#2c2218" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#c4572e"/>'],
-    15: ["#4b3b6e", '<path d="M25 60V50a25 25 0 0 1 50 0v10" fill="none" stroke="#ffd766" stroke-width="7"/><rect x="17" y="52" width="17" height="28" rx="8" fill="#f08a5d"/><rect x="66" y="52" width="17" height="28" rx="8" fill="#f08a5d"/><path d="M46 74V56l13-3v17" fill="none" stroke="#fffaf1" stroke-width="3.5"/><circle cx="42.5" cy="74" r="4.5" fill="#fffaf1"/><circle cx="55.5" cy="70" r="4.5" fill="#fffaf1"/>'],
-    8: ["#cfe6e4", '<path d="M14 32q20-9 36 3 16-12 36-3v43q-20-8-36 4-16-12-36-4z" fill="#2f6f5e"/><path d="M19 29q18-7 31 5v39q-14-10-31-4zM81 29q-18-7-31 5v39q14-10 31-4z" fill="#fffaf1"/><path d="M26 40q9-2 17 2M26 49q9-2 17 2M26 58q9-2 17 2M57 42q8-4 17-2M57 51q8-4 17-2" stroke="#c9b79a" stroke-width="2.5" fill="none"/><path d="M66 26v22l5-4 5 4V26z" fill="#d6336c"/>']
+    8: ["blue", P("M13 27q21-9 35 4v45q-14-12-35-4zM87 27q-21-9-35 4v45q14-12 35-4z") + P("M20 38q12-3 21 3M20 48q12-3 21 3M20 58q12-3 21 3M59 41q9-6 21-3M59 51q9-6 21-3M59 61q9-6 21-3", "ds") + P("M12 80q22-8 38 3 16-11 38-3", "fs")],
+    15: ["purple", P("M24 60V50a26 26 0 0 1 52 0v10", "fs7") + R(15, 52, 18, 29, "f", 8) + R(67, 52, 18, 29, "f", 8) + P("M46 72V54l13-3v17", "ms4") + O(42.5, 72, 4.500, "m") + O(55.5, 68, 4.500, "m")],
+    25: ["green", O(50, 50, 34) + O(50, 50, 27, "d") + O(50, 50, 24) + P("M50 30v5M50 65v5M30 50h5M65 50h5", "ds") + P("M50 51V37M50 51l11 7", "bs") + O(50, 51, 4, "b")],
+    40: ["ochre", P("M29 20h42v7q0 14-15 23 15 9 15 23v7H29v-7q0-14 15-23-15-9-15-23z", "m") + P("M35 33h30q-3 9-15 17-12-8-15-17zM32 78q2-11 18-15 16 4 18 15z") + P("M50 48v18", "fs") + R(23, 12, 54, 8) + R(23, 80, 54, 8)]
   };
   // frequenza: 7 pallini, uno per giorno della settimana
-  function week(d) { return '<g transform="translate(6 6)"><rect width="88" height="20" rx="10" fill="#fffaf1" opacity=".95"/>' + rep(7, function (i) { return '<circle cx="' + (11 + i * 11) + '" cy="10" r="4.2" fill="' + (i < d ? "#d6336c" : "#e3d3ba") + '"/>'; }) + "</g>"; }
+  function week(d) { return rep(7, function (i) { return O(44 + i * 12, 9, 4, i < d ? "f" : "o"); }); }
   return {
-    // casa e banconota col numero dentro (campo vero sopra il disegno, vedi .szn); terreno e pavimento escono ai lati per coprire ogni larghezza
-    home: '<svg viewBox="0 0 154 92" aria-hidden="true"><path d="M-150 92V74q75-14 150-4 40-20 80-6t74-10q75-6 150 6v32z" fill="#7fb069"/><rect x="22" y="33" width="110" height="52" fill="#fffaf1"/><path d="M9 35L77 4l68 31z" fill="#c4572e"/><rect x="-150" y="84" width="454" height="8" fill="#2c2218" opacity=".17"/></svg>',
-    note: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#2c2218" opacity=".17"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
-    mode: function (id) { return svg(modes[id][0], modes[id][1], "20 0 120 100"); },
-    place: function (k, days) { var p = places[k] || places.other; return svg(p[0], p[1] + (days == null ? "" : week(days))); },
-    stop: function (v) { return svg(stops[v][0], stops[v][1], "0 0 100 100"); }
+    // casa e banconota col numero dentro (campo vero sopra il disegno, vedi .szn); la base esce ai lati per coprire ogni larghezza
+    home: '<svg viewBox="0 0 154 92" aria-hidden="true">' + P("M-150 92V74q75-14 150-4 40-20 80-6t74-10q75-6 150 6v32z", "m") + R(112, 8, 10, 22) + R(22, 33, 110, 53) + P("M9 35L77 4l68 31z") + R(22, 35, 110, 3, "d") + R(-150, 85, 454, 3) + "</svg>",
+    note: '<svg viewBox="0 0 154 92" aria-hidden="true"><g transform="rotate(-6 77 40)">' + R(17, 9, 120, 60, "m", 8) + "</g>" + R(15, 17, 124, 60, "f", 8) + '<rect x="20" y="22" width="114" height="50" rx="5" class="ds"/>' + O(30, 47, 10, "d") + O(124, 47, 10, "d") + R(-150, 85, 454, 3) + "</svg>",
+    // la banconota a colori resta nel caricamento (finder.js)
+    bill: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#2c2218" opacity=".17"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
+    mode: function (id) { return ART.svg(modes[id][0], modes[id][1], "20 0 120 100"); },
+    place: function (k, days) { var p = places[k] || places.other; return ART.svg(p[0], p[1] + (days == null ? "" : week(days))); },
+    stop: function (v) { return ART.svg(stops[v][0], stops[v][1], "0 0 100 100"); }
   };
 })();

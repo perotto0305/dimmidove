@@ -214,7 +214,7 @@ details.help[open]>summary{color:#fff;background:var(--acc);border-color:var(--a
 select.seg,select.hsel{display:none}
 #hearts .hi{margin:0 0 10px;font-size:15px;color:var(--mut);padding-right:34px}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
-.hc{position:relative;border-radius:22px}.hc.on .hp{box-shadow:var(--ring)}
+.hc{position:relative;border-radius:22px}
 .hc .ha{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;height:100%;border:0;padding:0;border-radius:0;background:none;text-align:left;color:var(--ink);font-weight:700;font-size:15px;line-height:1.25}
 .hp{display:block;position:relative;width:100%;aspect-ratio:160/112;overflow:hidden;border-radius:22px}.hc .hp svg{position:absolute;left:0;top:0;display:block;width:100%;height:100%}
 .hc .ha>span:last-child{display:block;padding:8px 2px 0}.hc .ha small{display:block;font-weight:600;font-size:13.5px;color:var(--mut);margin-top:1px}
@@ -275,8 +275,8 @@ body.wiz .wizcur::-webkit-scrollbar{display:none}
 body.wiz .wizcur::after{content:"";display:block;position:sticky;bottom:0;height:24px;margin:0 -20px;pointer-events:none;background:linear-gradient(0deg,#fffaf1 25%,rgba(255,250,241,0))}
 body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .szg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.szc{display:block;margin:0;cursor:text}.szc:focus-within .szi{box-shadow:var(--ring)}.szc b{display:block;padding:8px 2px 0;text-align:center;font-size:14px;line-height:1.2;font-weight:700;color:var(--ink)}
-.szi{display:flex;justify-content:center;height:92px;overflow:hidden;border-radius:20px;transition:box-shadow .2s;background:#bfe3d9}.nt .szi{background:#f4b98a}
+.szc{display:block;margin:0;cursor:text}.szc:focus-within .szi{box-shadow:0 0 0 2px #fffaf1,0 0 0 4.5px var(--b)}.szc b{display:block;padding:8px 2px 0;text-align:center;font-size:14px;line-height:1.2;font-weight:700;color:var(--ink)}
+.szi{display:flex;justify-content:center;height:92px;overflow:hidden;border-radius:20px;transition:box-shadow .2s;--a:#8a4210;--b:#c9752c}.nt .szi{--a:#24524a;--b:#4a8a7a}
 .szj{flex:none;position:relative;display:block;height:100%;aspect-ratio:154/92}.szj svg{display:block;width:100%;height:100%;overflow:visible}
 /* riquadro uguale alla banconota (o alla facciata): il numero sta al centro esatto, m² è appeso a lato, la valuta sta nel tondo della banconota: non lo spostano */
 .szn{position:absolute;left:9.7%;top:18.5%;width:80.6%;height:65.2%;display:flex;align-items:center;justify-content:center}.szn.hm2{left:14.3%;top:35.9%;width:71.4%;height:55.4%}
@@ -287,21 +287,24 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .cq{margin:18px 0 8px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
 .tline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .tline button{border:0;background:none;padding:0;border-radius:18px;font-size:13px;line-height:1.2;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;text-align:center}
-.tline i{display:block;height:64px;border-radius:18px;overflow:hidden;transition:box-shadow .2s}.tline i svg{display:block;width:100%;height:100%;overflow:visible}
+.tline i{display:block;height:64px;}.tline i svg{display:block;width:100%;height:100%;border-radius:18px}
 .tline small{display:block;font-size:12.5px;font-weight:500;margin-top:1px}
-.tline button.on{color:var(--ink)}.tline button.on i{box-shadow:var(--ring)}
+.tline button.on{color:var(--ink)}
 .mvs{display:grid;grid-template-columns:repeat(5,1fr);gap:11px}
 .mvs label{position:relative;margin:0;border-radius:18px;cursor:pointer;color:var(--mut);font-size:12.5px;line-height:1.15;font-weight:700;text-align:center}
 .mvs input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.mvs svg{display:block;width:100%;border-radius:18px;transition:box-shadow .2s}.mvs span{display:block;padding:9px 0 0;margin:0 -4px}
-.mvs label:has(input:checked){color:var(--ink)}.mvs label:has(input:checked) svg{box-shadow:var(--ring)}.mvs label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:4px}
-/* scelto = colori pieni e anello staccato; non scelto = stesso disegno, colori spenti */
-:root{--ring:0 0 0 2px #fffaf1,0 0 0 4.5px #d6336c}
-.mvs svg,.tline svg,.pt svg,.hc .hp{transition:filter .2s,box-shadow .2s}
-.mvs label:not(:has(input:checked)) svg,.tline button:not(.on) svg,.pt:not(.on) svg,.hc:not(.on) .hp{filter:saturate(.45) brightness(1.06) opacity(.62)}
+.mvs label:has(input:checked){color:var(--ink)}.mvs label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:4px}
+/* disegni come nella scelta città: sagoma crema sul colore. Non scelto = lo stesso disegno al contrario, colore su fondo chiaro */
+.ci{--f:#fbf0de;--m:rgba(251,240,222,.42);--d:rgba(60,30,10,.24);--k:color-mix(in srgb,var(--a) 45%,var(--b));--o:rgba(251,240,222,.3);background:radial-gradient(circle at 50% 30%,var(--b),var(--a))}
+.ci .f{fill:var(--f)}.ci .m{fill:var(--m)}.ci .d{fill:var(--d)}.ci .b{fill:var(--k)}.ci .o{fill:var(--o)}
+.ci :is(.fs,.fs4,.fs5,.fs6,.fs7,.fs9,.fs15,.ms,.ms4,.ds,.bs){fill:none;stroke:var(--f);stroke-width:3;stroke-linecap:round}
+.ci .fs4{stroke-width:4}.ci .fs5{stroke-width:5}.ci .fs6{stroke-width:6}.ci .fs7{stroke-width:7}.ci .fs9{stroke-width:9}.ci .fs15{stroke-width:15}.ci .ms,.ci .ms4{stroke:var(--m);stroke-width:2}.ci .ms4{stroke-width:4}.ci .ds{stroke:var(--d);stroke-width:2.5}.ci .bs{stroke:var(--k);stroke-width:4.5}
+.mvs label:not(:has(input:checked)) .ci,.tline button:not(.on) .ci,.pt:not(.on) .ci,.hc:not(.on) .ci{--f:color-mix(in srgb,var(--b) 62%,#fffaf1);--m:color-mix(in srgb,var(--b) 32%,#fffaf1);--d:rgba(255,250,241,.5);--k:color-mix(in srgb,var(--b) 15%,#fffaf1);background:var(--k)}
+.mvs label:has(input:checked) .ci,.tline button.on .ci,.pt.on .ci,.hc.on .ci{box-shadow:0 0 0 2px #fffaf1,0 0 0 4.5px var(--b)}
 #trips .wq-t{text-wrap:balance;font-size:15.5px;font-weight:700;color:var(--ink);margin:0 0 9px;padding-right:34px}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
 .pt{position:relative;border:0;border-radius:20px;padding:0;background:none;color:var(--ink);display:flex;flex-direction:column;text-align:center}
-.pt svg{display:block;width:100%;border-radius:20px}.pt.on svg{box-shadow:var(--ring)}.pt span{display:block;width:100%;padding:8px 0 0}
+.pt svg{display:block;width:100%;border-radius:20px}.pt span{display:block;width:100%;padding:8px 0 0}
 .pt b,.pt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.pt b{font-size:13.5px;font-weight:700}.pt small{font-size:12.5px;font-weight:500;color:var(--mut)}
 /* il pannello di un luogo sta in alto: quando esce la tastiera il nome è già visibile e niente si sposta */
 @keyframes pdn{from{transform:translateY(-100%)}}
@@ -615,8 +618,8 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
       <h2>Casa e budget</h2>
       <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Serve a confrontare tempo e affitto: più ti pesa, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>.</p></div></details>
       <div class="szg" data-noi18n>
-        <label class="szc" for="sqm"><span class="szi"><span class="szj" id="artSqm"><span class="szn hm2"><span><input type="number" id="sqm" value="50" min="15" step="1" inputmode="numeric" enterkeyhint="done"><i>m²</i></span></span></span></span><b id="lbSqm"></b></label>
-        <label class="szc nt" for="budget"><span class="szi"><span class="szj" id="artBudget"><span class="szn"><span><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"></span><i class="cur">€</i></span></span></span><b id="lbBudget"></b></label>
+        <label class="szc" for="sqm"><span class="szi ci"><span class="szj" id="artSqm"><span class="szn hm2"><span><input type="number" id="sqm" value="50" min="15" step="1" inputmode="numeric" enterkeyhint="done"><i>m²</i></span></span></span></span><b id="lbSqm"></b></label>
+        <label class="szc nt" for="budget"><span class="szi ci"><span class="szj" id="artBudget"><span class="szn"><span><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"></span><i class="cur">€</i></span></span></span><b id="lbBudget"></b></label>
       </div>
       <h3 class="cq">Come ti sposti</h3>
       <div class="mvs">
@@ -780,8 +783,8 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
 /*__DAY__*/
 </script>
 <script>
-/*__HEARTS__*/
 /*__CARDS__*/
+/*__HEARTS__*/
 /*__FINDER__*/
 /*__UI__*/
 </script>

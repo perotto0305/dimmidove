@@ -57,7 +57,7 @@ var FINDER = (function () {
     if (o.length < 3 && o.every(function (q) { return Math.hypot(p.x - q.x, p.y - q.y) > 210; })) { o.push(p); p.top = o.length; }
     return o;
   }, []);
-  function art(s, x, y, w, h) { return s.replace("<svg ", '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid slice" '); }
+  function art(s, x, y, w, h) { return s.replace("<svg ", '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid slice" ').replace(/(class="ci".*?>)/, '$1<rect width="160" height="100" class="b"/>'); }
   // inizio di ogni passaggio (frazione della durata); il primo e l'ultimo non hanno tondo
   var AT = [0, .13, .36, .6, .79];
   function html() {
@@ -67,9 +67,9 @@ var FINDER = (function () {
       '<g class="fwv" fill="none" stroke="#fffaf1" stroke-width="7">' + PL.map(function (q) { return '<circle cx="' + q.x + '" cy="' + q.y + '"/><circle cx="' + q.x + '" cy="' + q.y + '"/>'; }).join("") + "</g>" +
       '<g class="fpl">' + PL.map(function (q) { return '<g><path d="M0 0C-72-78-66-160 0-160s72 82 0 160z" fill="#2c2218"/><circle cy="-98" r="52" fill="#fffaf1"/><clipPath id="fc-' + q.k + '"><circle cy="-98" r="45"/></clipPath><g clip-path="url(#fc-' + q.k + ')">' + art(CARD_ART.place(q.k), -72, -143, 144, 90) + "</g></g>"; }).join("") + "</g>" +
       '<g class="fhs">' + LIKE.map(function () { return '<path d="' + HEART + '" fill="#d6336c" stroke="#fff" stroke-width="2.4"/>'; }).join("") + "</g>" +
-      '<g class="fsc"><path d="M0-170V690" stroke="#ffd766" stroke-width="11" stroke-linecap="round"/><g transform="translate(-125 -290)"><rect width="250" height="150" rx="32" fill="#fffaf1"/>' + art(CARD_ART.note, 14, 12, 222, 126) + "</g></g>" +
+      '<g class="fsc"><path d="M0-170V690" stroke="#ffd766" stroke-width="11" stroke-linecap="round"/><g transform="translate(-125 -290)"><rect width="250" height="150" rx="32" fill="#fffaf1"/>' + art(CARD_ART.bill, 14, 12, 222, 126) + "</g></g>" +
       '<g class="ftp">' + TOP.map(function (p, i) { return '<g><path d="M0 0C-72-78-66-160 0-160s72 82 0 160z" fill="#d6336c" stroke="#fffaf1" stroke-width="8"/><text y="-68" text-anchor="middle" font-size="76" font-weight="800" fill="#fff">' + (i + 1) + "</text></g>"; }).join("") + "</g></g></svg>" +
-      '<div class="fst" aria-hidden="true">' + [art(CARD_ART.note, -24, -15, 48, 30), '<circle r="19" fill="#2f6f5e"/><circle r="14.5" fill="#fffaf1"/><path d="M0-9V0l6 4" stroke="#d6336c" stroke-width="3.2" fill="none" stroke-linecap="round"/>', '<path transform="scale(1.3)" d="' + HEART + '" fill="#d6336c"/>'].map(function (g) {
+      '<div class="fst" aria-hidden="true">' + [art(CARD_ART.bill, -24, -15, 48, 30), '<circle r="19" fill="#2f6f5e"/><circle r="14.5" fill="#fffaf1"/><path d="M0-9V0l6 4" stroke="#d6336c" stroke-width="3.2" fill="none" stroke-linecap="round"/>', '<path transform="scale(1.3)" d="' + HEART + '" fill="#d6336c"/>'].map(function (g) {
         return '<svg viewBox="-37 -37 74 74"><circle r="32" fill="#fffaf1"/>' + g + '<circle class="frg" r="32" fill="none" stroke="#d6336c" stroke-width="6" stroke-dasharray="202" transform="rotate(-90)"/></svg>'; }).join("") + "</div>";
   }
   function draw(el, t) {
