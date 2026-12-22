@@ -509,10 +509,7 @@ Li hai usati tutti: togline uno per spostarlo. ||| All used: remove one to move 
 Budget al mese ||| Monthly budget ||| Budget par mois ||| Presupuesto al mes
 Famiglia ||| Family ||| Famille ||| Familia
 Altro posto ||| Other place ||| Autre lieu ||| Otro lugar
-Aggiungi un altro luogo ||| Add another place ||| Ajouter un autre lieu ||| Añade otro lugar
 Tocca i posti dove vai spesso ||| Tap the places you often go to ||| Touchez les lieux où vous allez souvent ||| Toca los sitios a los que vas a menudo
-meno spesso ||| less often ||| moins souvent ||| menos a menudo
-più spesso ||| more often ||| plus souvent ||| más a menudo
 tutti i giorni ||| every day ||| tous les jours ||| todos los días
 1 volta a settimana ||| once a week ||| 1 fois par semaine ||| 1 vez por semana
 {n} volte a settimana ||| {n} times a week ||| {n} fois par semaine ||| {n} veces por semana
@@ -526,3 +523,6 @@ guardo l'ora ||| I watch the clock ||| je regarde l'heure ||| miro la hora
 Peso del viaggio ||| Bothered by travel time ||| Trajet pénible ||| Cuánto te pesa el viaje
 Peso del viaggio: {v} ||| Bothered by travel time: {v} ||| Trajet pénible : {v} ||| Cuánto te pesa el viaje: {v}
 Cerco casa di circa {m} e posso spendere {b} al mese. ||| I'm looking for a home of about {m} and can spend {b} a month. ||| Je cherche un logement d'environ {m} et je peux dépenser {b} par mois. ||| Busco una casa de unos {m} y puedo gastar {b} al mes.
+Dove si trova? ||| Where is it? ||| Où est-ce ? ||| ¿Dónde está?
+Quante volte a settimana? ||| How many times a week? ||| Combien de fois par semaine ? ||| ¿Cuántas veces por semana?
+Aggiungi ||| Add ||| Ajouter ||| Añadir

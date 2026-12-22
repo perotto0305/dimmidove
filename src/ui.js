@@ -87,76 +87,81 @@
   const labelOf = (t) => t.label || (typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) : placeLabel(t.place.name || "Luogo"));
   // ---------- luoghi
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  // quante volte al mese: scalini del − e del +
-  const FREQ = [1, 2, 4, 8, 12, 16, 20, 24, 30];
+  // quante volte: giorni a settimana (1-7) o, più di rado, 1-2 volte al mese
   const freqText = (n) => n >= 30 ? L("tutti i giorni") : n === 1 ? L("1 volta al mese") : n === 4 ? L("1 volta a settimana") : n >= 8 && n % 4 === 0 ? L("{n} volte a settimana", undefined, { n: n / 4 }) : L("{n} volte al mese", undefined, { n: n });
-  let newTrip = null;
-  const PLACE_KINDS = ["work", "uni", "sport", "friends", "family", "other"], PER = { work: 20, uni: 12, sport: 8, friends: 4, family: 4, other: 4 };
+  const daysOf = (n) => n >= 30 ? 7 : Math.min(7, Math.round(n / 4));
+  const PLACE_KINDS = ["work", "uni", "sport", "friends", "family"], PER = { work: 20, uni: 12, sport: 8, friends: 4, family: 4, other: 4 };
   const kindName = (k) => ({ work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends"), family: L("Famiglia"), other: L("Altro posto") })[k];
   // disegno del luogo: quello scelto toccando la cartolina, oppure (profili salvati prima) dedotto dal nome
   const kindOf = (t) => typeof t.place === "object" && t.place.sport ? "sport" : t.k && t.k !== "sport" ? t.k : DAY_WORK.test(t.label) ? "work" : DAY_STUDY.test(t.label) ? "uni" : DAY_FRIENDS.test(t.label) ? "friends" : /famigl|famil|genitor|parent|padres|nonn/i.test(t.label) ? "family" : "other";
-  function renderAddPlaces() {
-    $("addPlaces").innerHTML = `<p class="wq-t">${state.trips.length ? L("Aggiungi un altro luogo") : L("Tocca i posti dove vai spesso")}</p><div class="pgrid">` +
-      PLACE_KINDS.filter((k) => k !== "sport" || quickSport()).map((k) => `<button type="button" data-q="${k}">${CARD_ART.place(k)}<span>${esc(kindName(k))}</span></button>`).join("") + "</div>";
-  }
-  $("addPlaces").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-q]"); if (!b) return;
-    const k = b.dataset.q;
-    newTrip = { k: k, label: k === "sport" || k === "other" ? "" : kindName(k), place: k === "sport" ? { sport: quickSport(), name: SPORT_LABELS[quickSport()] } : C.defaultPlace, perMonth: PER[k] };
-    state.trips.push(newTrip); renderTrips(); update();
-    const el = $("trips").lastElementChild; el.scrollIntoView({ block: "center", behavior: "smooth" }); el.querySelector("select").focus({ preventScroll: true });
-  });
+  const whereOf = (t) => typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) : L("Punto sulla mappa");
+  // griglia: una cartolina per tipo (il primo luogo di quel tipo la occupa), poi "Altro posto" per aggiungerne, infine gli altri luoghi
   function renderTrips() {
     if (document.body.classList.contains("wiz")) setTimeout(wizRender);
-    const box = $("trips");
-    box.innerHTML = "";
+    const box = $("trips"), foc = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset : null;
     document.body.classList.toggle("picking", state.picking >= 0);
     $("banner").style.display = state.picking >= 0 ? "flex" : "none";
-    state.trips.forEach((t, i) => {
-      const div = document.createElement("div");
-      div.className = "trip" + (state.picking === i ? " picking" : "") + (newTrip === t ? " new" : "");
-      const sport = typeof t.place === "object" && t.place.sport;
-      const custom = typeof t.place === "object" && !sport;
-      const opts = `<optgroup label="${L("Sport: il centro più comodo per ogni zona", "Sport: the most convenient centre for each zone")}">` +
-        Object.keys(SPORT_LABELS).filter((k) => k === sport || C.sports.some((f) => f.c === k)).map((k) => `<option value="sport:${k}"${sport === k ? " selected" : ""}>${esc(sportLabel(k))} (${C.sports.filter((f) => f.c === k).length} ${L("centri", "centres")})</option>`).join("") +
-        `</optgroup><optgroup label="${L("Luoghi", "Places")}">` +
-        placeNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(placeLabel(n))}</option>`).join("") +
-        `<option value="__map"${custom ? " selected" : ""}>${L("Punto sulla mappa", "Point on the map")}${custom ? ` (${t.place.lat.toFixed(4)}, ${t.place.lon.toFixed(4)})` : ""}</option></optgroup>` +
-        `<optgroup label="${L("Comuni fuori {c}", "Towns outside {c}", { c: cname() })}">` +
-        comuneNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
-      const nm = labelOf(t), kd = kindOf(t), fi = FREQ.findIndex((n) => n >= t.perMonth);
-      div.innerHTML =
-        `<div class="tcd"><div class="tart">${CARD_ART.place(kd, Math.min(7, Math.round(t.perMonth / 4.3)))}</div><div><div class="tnm"><input type="text" data-k="label" aria-label="${L("Nome", "Name")}" placeholder="${esc(sport ? nm : L("Che posto è?"))}" value="${esc(t.label)}">` +
-        `<button type="button" data-k="del" aria-label="${esc(L("Rimuovi", "Remove") + ": " + nm)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` +
-        `<div class="tfq"><button type="button" data-f="-1" aria-label="${esc(nm + ": " + L("meno spesso"))}"${fi === 0 ? " disabled" : ""}>−</button><span aria-live="polite">${freqText(t.perMonth)}</span><button type="button" data-f="1" aria-label="${esc(nm + ": " + L("più spesso"))}"${t.perMonth >= 30 ? " disabled" : ""}>+</button></div></div></div>` +
-        `<div class="twh"><label for="twh${i}">${L("Dove", "Where")}</label><select id="twh${i}" data-k="place">${opts}</select>${custom ? '<button type="button" data-k="move">' + L("Sposta", "Move") + "</button>" : ""}</div>` +
-        (state.picking === i ? `<div class="foot"><span>${L("Tocca la mappa per posizionarlo…", "Tap the map to place it…")}</span></div>` : "");
-      div.querySelectorAll("[data-f]").forEach((b) => { b.onclick = () => {
-        t.perMonth = b.dataset.f > 0 ? FREQ.find((n) => n > t.perMonth) || t.perMonth : FREQ.filter((n) => n < t.perMonth).pop() || t.perMonth;
-        renderTrips(); update();
-        const row = $("trips").children[i], nb = row.querySelector(`[data-f="${b.dataset.f}"]`); (nb.disabled ? row.querySelector("[data-f]:not(:disabled)") : nb).focus({ preventScroll: true });
-      }; });
-      div.addEventListener("input", (e) => {
-        const k = e.target.dataset.k;
-        if (k === "label") t.label = e.target.value;
-        if (k !== "place") update();
-      });
-      div.addEventListener("change", (e) => {
-        if (e.target.dataset.k !== "place") return;
-        if (e.target.value === "__map") { startPick(i); return; }
-        if (e.target.value.startsWith("sport:")) {
-          const k = e.target.value.slice(6);
-          t.place = { sport: k, name: SPORT_LABELS[k] }; state.picking = -1; renderTrips(); update(); return;
-        }
-        t.place = e.target.value; state.picking = -1; renderTrips(); update();
-      });
-      div.querySelector('[data-k="del"]').onclick = () => { state.trips.splice(i, 1); state.picking = -1; renderTrips(); update(); };
-      const mv = div.querySelector('[data-k="move"]');
-      if (mv) mv.onclick = () => startPick(i);
-      box.appendChild(div);
-    });
-    newTrip = null;
-    renderAddPlaces();
+    const done = new Set(), tiles = [];
+    const add = (k) => tiles.push(`<button type="button" class="pt" data-add="${k}">${CARD_ART.place(k)}<span><b>${esc(kindName(k))}</b><small>+ ${L("Aggiungi")}</small></span></button>`);
+    const mine = (i) => { const t = state.trips[i]; done.add(i);
+      tiles.push(`<button type="button" class="pt on" data-trip="${i}" aria-label="${esc([labelOf(t), whereOf(t), freqText(t.perMonth)].join(", "))}">${CARD_ART.place(kindOf(t), daysOf(t.perMonth))}<span><b>${esc(labelOf(t))}</b><small>${esc(whereOf(t))}</small></span></button>`); };
+    PLACE_KINDS.forEach((k) => { const i = state.trips.findIndex((t) => kindOf(t) === k); if (i >= 0) mine(i); else if (k !== "sport" || quickSport()) add(k); });
+    add("other"); // sempre allo stesso posto, così si trova anche con tanti luoghi
+    state.trips.forEach((t, i) => { if (!done.has(i)) mine(i); });
+    box.innerHTML = `<p class="wq-t">${L("Tocca i posti dove vai spesso")}</p><div class="pgrid">${tiles.join("")}</div>`;
+    if (foc) { const b = box.querySelector(foc.trip != null ? `[data-trip="${foc.trip}"]` : `[data-add="${foc.add}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+  $("trips").addEventListener("click", (e) => {
+    const b = e.target.closest(".pt"); if (!b) return;
+    const k = b.dataset.add;
+    if (!k) { openTrip(+b.dataset.trip); return; }
+    state.trips.push({ k: k, label: k === "sport" || k === "other" ? "" : kindName(k), place: k === "sport" ? { sport: quickSport(), name: SPORT_LABELS[quickSport()] } : C.defaultPlace, perMonth: PER[k] });
+    renderTrips(); update(); openTrip(state.trips.length - 1);
+  });
+  // pannello di un luogo: nome, dove, quante volte
+  let tedI = -1;
+  function closeTrip() {
+    const ov = $("tedit"); if (!ov) return;
+    ov.remove(); const b = $("trips").querySelector(`[data-trip="${tedI}"]`); tedI = -1;
+    if (b) b.focus({ preventScroll: true });
+  }
+  function openTrip(i) {
+    closeTrip(); tedI = i;
+    const ov = document.createElement("div"); ov.id = "tedit"; ov.setAttribute("data-noi18n", "");
+    ov.innerHTML = `<div class="tp" role="dialog" aria-modal="true" tabindex="-1"></div>`;
+    document.body.appendChild(ov); drawTrip(); ov.firstChild.focus({ preventScroll: true });
+    ov.addEventListener("click", (e) => { if (e.target === ov) closeTrip(); });
+  }
+  function drawTrip() {
+    const i = tedI, t = state.trips[i], ov = $("tedit"); if (!ov || !t) return;
+    const pan = ov.firstChild, sport = typeof t.place === "object" && t.place.sport, custom = typeof t.place === "object" && !sport, dn = daysOf(t.perMonth), wk = t.perMonth >= 4;
+    const opts = `<optgroup label="${L("Sport: il centro più comodo per ogni zona", "Sport: the most convenient centre for each zone")}">` +
+      Object.keys(SPORT_LABELS).filter((k) => k === sport || C.sports.some((f) => f.c === k)).map((k) => `<option value="sport:${k}"${sport === k ? " selected" : ""}>${esc(sportLabel(k))} (${C.sports.filter((f) => f.c === k).length} ${L("centri", "centres")})</option>`).join("") +
+      `</optgroup><optgroup label="${L("Luoghi", "Places")}">` +
+      placeNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(placeLabel(n))}</option>`).join("") +
+      `<option value="__map"${custom ? " selected" : ""}>${L("Punto sulla mappa", "Point on the map")}${custom ? ` (${t.place.lat.toFixed(4)}, ${t.place.lon.toFixed(4)})` : ""}</option></optgroup>` +
+      `<optgroup label="${L("Comuni fuori {c}", "Towns outside {c}", { c: cname() })}">` +
+      comuneNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
+    pan.setAttribute("aria-label", labelOf(t));
+    pan.innerHTML = `<div class="tpb"><div class="tph"><span>${CARD_ART.place(kindOf(t))}</span><input type="text" class="tpn" data-k="label" aria-label="${L("Nome", "Name")}" placeholder="${esc(sport ? sportLabel(sport) : L("Che posto è?"))}" value="${esc(t.label)}"></div>` +
+      `<label for="tpw">${L("Dove si trova?")}</label><div class="tpr"><select id="tpw" data-k="place">${opts}</select>${custom ? `<button type="button" data-k="move">${L("Sposta", "Move")}</button>` : ""}</div>` +
+      `<p class="tpq">${L("Quante volte a settimana?")}</p><div class="tpd" role="group">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" data-per="${n === 7 ? 30 : n * 4}" aria-pressed="${wk && n === dn}"${wk && n <= dn ? ' class="on"' : ""}>${n}</button>`).join("")}</div>` +
+      `<div class="tpm">${[1, 2].map((n) => `<button type="button" data-per="${n}" aria-pressed="${t.perMonth === n}"${t.perMonth === n ? ' class="on"' : ""}>${freqText(n)}</button>`).join("")}</div>` +
+      `<div class="tpf"><button type="button" data-k="del">${L("Rimuovi", "Remove")}</button><button type="button" class="ok" data-k="ok">${L("Fatto")}</button></div></div>`;
+    pan.querySelector(".tpn").oninput = (e) => { t.label = e.target.value; renderTrips(); update(); };
+    pan.querySelector(".tpn").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
+    pan.querySelector("select").onchange = (e) => {
+      const v = e.target.value;
+      if (v === "__map") { closeTrip(); startPick(i); return; }
+      t.place = v.startsWith("sport:") ? { sport: v.slice(6), name: SPORT_LABELS[v.slice(6)] } : v;
+      renderTrips(); update(); drawTrip(); $("tpw").focus({ preventScroll: true });
+    };
+    pan.querySelectorAll("[data-per]").forEach((b) => { b.onclick = () => {
+      t.perMonth = +b.dataset.per; renderTrips(); update(); drawTrip(); pan.querySelector(`[data-per="${b.dataset.per}"]`).focus({ preventScroll: true });
+    }; });
+    pan.querySelector('[data-k="ok"]').onclick = closeTrip;
+    pan.querySelector('[data-k="del"]').onclick = () => { closeTrip(); state.trips.splice(i, 1); renderTrips(); update(); };
+    const mv = pan.querySelector('[data-k="move"]'); if (mv) mv.onclick = () => { closeTrip(); startPick(i); };
   }
   function startPick(i) {
     // dal percorso guidato si passa alla mappa e poi si torna allo stesso passo
@@ -173,7 +178,7 @@
     const i = state.picking; state.picking = -1;
     if (wizPick) { wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); }
     renderTrips(); update();
-    const el = document.body.classList.contains("wiz") && $("trips").children[i]; if (el) el.scrollIntoView({ block: "center" });
+    const el = document.body.classList.contains("wiz") && $("trips").querySelector(`[data-trip="${i}"]`); if (el) el.scrollIntoView({ block: "center" });
   }
   $("pickX").onclick = endPick;
   $("reset").onclick = () => {
@@ -1306,7 +1311,7 @@
     ov.innerHTML = zoneDetailHTML(x);
   }
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeZone(); closePsheet(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("tedit")) { closeTrip(); return; } closeZone(); closePsheet(); } });
   // ---------- "La tua giornata": prepara i tragitti veri della zona per le card di src/day.js
   const cleanSt = (n) => (cityKey === "milano" ? n.replace(/ Fieramilanocity$| M[1-5]$/, "").replace(/\bF([sn])$/, (m, c) => "F" + c.toUpperCase()).replace(/^Qt8$/, "QT8") : cityKey === "newyork" ? n.replace(/ \([^)]*\)$/, "") : n.replace(/ \((Rail|DLR|Rodalies)\)$/, ""));
   const DAY_WORK = /lavor|uffici|work|office|job|travail|bureau|trabaj|oficina/i, DAY_STUDY = /univers|scuol|studi|school|study|campus|écol|étud|escuela|politecnic|bocconi/i, DAY_FRIENDS = /amic|friend|\bamis?\b|amig|famigl|family|famill|genitor|parent|padres|fidanzat|ragazz[ao]/i;
@@ -1509,16 +1514,16 @@
       row(0, L("Metri quadri"), (+$("sqm").value || 50) + " m²") + row(0, L("Budget"), M.fmtEur(+$("budget").value || 0) + L("/mese")) +
       row(0, L("Peso del viaggio"), esc(ot("vot"))) + row(0, L("Come ti sposti"), esc(modes)) + `</div>` +
       `<div class="list"><div class="lh">${L("I tuoi luoghi")}</div>` +
-      state.trips.map((t) => { const sp = typeof t.place === "object" && t.place.sport;
-        return `<button class="prow" data-psheet="1">${icoHTML(sp ? "sport" : "pin", sp ? "#3f8fa8" : "var(--acc)")}<span class="nm">${esc(labelOf(t))}<small>${esc(placeOf(t))}</small></span><span class="cnt">${t.perMonth}<small>${L("volte/mese")}</small></span><i class="chev"></i></button>`; }).join("") +
-      `<button class="prow add" data-psheet="1" data-padd="1">+ ${L("Aggiungi un luogo")}</button></div>` +
+      state.trips.map((t, i) => { const sp = typeof t.place === "object" && t.place.sport;
+        return `<button class="prow" data-ptrip="${i}">${icoHTML(sp ? "sport" : "pin", sp ? "#3f8fa8" : "var(--acc)")}<span class="nm">${esc(labelOf(t))}<small>${esc(placeOf(t))}</small></span><span class="cnt">${t.perMonth}<small>${L("volte/mese")}</small></span><i class="chev"></i></button>`; }).join("") +
+      `<button class="prow add" data-psheet="1">+ ${L("Aggiungi un luogo")}</button></div>` +
       `<div class="list"><div class="lh">${L("Cosa conta")}</div>` +
       row(2, L("Verde e parchi"), esc(ot("p_green"))) + row(2, L("Vita serale"), esc(ot("p_night"))) + row(2, L("Quiete"), esc(ot("p_quiet"))) + row(2, L("Sicurezza"), esc(safe)) +
       (state.avoid.length ? row(2, L("Zone che hai escluso"), state.avoid.length) : "") + row(2, L("Parametri avanzati"), "") + `</div>` +
       `<p class="pnote">${L("Le modifiche si salvano su questo dispositivo.")}</p>`;
   }
   let psh = null;
-  function openPsheet(k, add) {
+  function openPsheet(k) {
     closePsheet();
     const card = wizCards()[k]; if (!card) return;
     const ph = document.createComment("psheet"); card.before(ph);
@@ -1531,12 +1536,12 @@
     help.open = false; pi.innerHTML = help.querySelector("summary").innerHTML;
     pi.onclick = () => { help.open = !help.open; pi.classList.toggle("on", help.open); if (help.open) ov.querySelector(".pin").scrollTop = 0; };
     ov.addEventListener("click", (e) => { if (e.target === ov || e.target.id === "psDone") closePsheet(); });
-    if (add) setTimeout(() => $("addPlaces").scrollIntoView({ block: "center" }), 50);
   }
   function closePsheet() { if (!psh) return; psh.ph.replaceWith(psh.card); psh.ov.remove(); psh = null; renderPsum(); }
   document.addEventListener("click", (e) => {
+    const pt = e.target.closest && e.target.closest("[data-ptrip]"); if (pt) { openTrip(+pt.dataset.ptrip); return; }
     const t = e.target.closest && e.target.closest("[data-psheet]"); if (!t) return;
-    openPsheet(+t.dataset.psheet, !!t.dataset.padd);
+    openPsheet(+t.dataset.psheet);
   });
   function renderBest() {
     const b = state.result.top[0];

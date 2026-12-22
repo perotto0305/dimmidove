@@ -18,7 +18,8 @@ var HEART_ART = (function () {
     // cartolina con n cuori; pop = l'ultimo cuore è appena stato messo
     card: function (id, n, pop) {
       var h = ""; for (var i = 0; i < n; i++) h += heart(28 + i * 32, [24, 28, 22][i], 1.2, [-12, 8, -6][i], pop && i === n - 1 ? "pop" : "");
-      return '<svg viewBox="0 0 160 116" aria-hidden="true"><rect width="160" height="116" fill="' + bg[id] + '"/><g transform="translate(0 16)">' + art[id] + "</g>" + h + "</svg>";
+// la scena si ritaglia in alto quando lo spazio è poco, i cuori restano interi
+      return '<span class="hp" style="background:' + bg[id] + '"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="160" height="100" fill="' + bg[id] + '"/>' + art[id] + '</svg><svg viewBox="0 0 160 100" preserveAspectRatio="xMinYMin meet" aria-hidden="true">' + h + "</svg></span>";
     },
     one: function (on) { return '<svg viewBox="0 0 36 32" aria-hidden="true"' + (on ? "" : ' class="off"') + ">" + heart(18, 17, 1, 0) + "</svg>"; }
   };
