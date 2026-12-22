@@ -4,11 +4,11 @@ Fonti aperte, senza chiave:
 - Londra: https://api.tfl.gov.uk/crowding/{naptan} (presenze ogni 15 min in un giorno tipo, solo metropolitana)
 - Parigi: Île-de-France Mobilités, validations-reseau-ferre-profils-horaires-par-jour-type (ingressi per ora, JOHV)
 - New York: data.ny.gov 5wq4-mkjj, MTA Subway Hourly Ridership (ingressi per ora, mar-gio)
-- Barcellona: data.renfe.com, viajeros por franja horaria (saliti ogni 30 min nelle stazioni Rodalies, 2018); la metro TMB non ha dati aperti
+- Barcellona: data.renfe.com, viajeros por franja horaria (saliti ogni 30 min nelle stazioni Rodalies, 2018); la metro TMB non ha dati aperti:
+  metro e FGC sono STIMATE dai treni vicini (CROWD_EST) e la card scrive "Dato stimato"
 Valori di città (CROWD_ALL), usati dove manca la stazione e dichiarati come tali nella card:
 - Milano: Regione Lombardia, Matrice OD2016 scenario 2020 (hyqr-mpe2, CC0), spostamenti in partenza dalle 16 zone di Milano;
   r = TPL ferro (treno, metro, tram extraurbano), b = TPL gomma
-- Barcellona: somma delle stazioni Renfe nel comune
 - Amsterdam: Translink, check-in per ora su tutti i mezzi dei Paesi Bassi, giorni feriali dell'ultimo anno
 
 Ogni stazione = 24 numeri di due cifre (00-99), in percentuale dell'ora più piena della giornata.
@@ -117,8 +117,6 @@ RENFE = {"Aeroport": "AEROPORT", "Arc de Triomf": "ARC DE TRIOMF", "Badalona": "
          "L'Hospitalet de Llobregat": "L'HOSPITALET DE LLOBREGAT", "La Sagrera - Meridiana": "LA SAGRERA-MERIDIANA", "Molins de Rei": "MOLINS DE REI", "Montcada Bifurcació": "MONTCADA-BIFURCACIO",
          "Montcada i Reixac": "MONTCADA I REIXAC", "Passeig de Gràcia": "BARCELONA-PASSEIG DE GRACIA", "Sant Adrià del Besòs": "SANT ADRIA DE BESOS", "Sant Andreu Arenal": "SANT ANDREU ARENAL",
          "Sant Andreu Comtal": "BARCELONA-SANT ANDREU COMTAL", "Sants Estació": "BARCELONA-SANTS", "St. Feliu de Llobregat": "SANT FELIU DE LLOBREGAT", "St. Joan Despí": "SANT JOAN DESPI", "Torre Baró": "TORRE DEL BARO"}
-IN_BCN = {"BARCELONA-SANTS", "PLAÇA  DE CATALUNYA", "BARCELONA-PASSEIG DE GRACIA", "BARCELONA-CLOT-ARAGO", "ARC DE TRIOMF", "LA SAGRERA-MERIDIANA", "SANT ANDREU ARENAL", "TORRE DEL BARO",
-          "BARCELONA-SANT ANDREU COMTAL", "BARCELONA-ESTACIO DE FRANÇA"}
 
 
 def barcellona(S):
@@ -127,7 +125,15 @@ def barcellona(S):
     for r in csv.DictReader(io.StringIO(raw), delimiter=";"):
         c.setdefault(r["NOMBRE_ESTACION"], [0] * 24)[int(r["TRAMO_HORARIO"][:2]) % 24] += int(r["VIAJEROS_SUBIDOS"])
     out = {s["n"]: pack(c[RENFE[s["n"][:-11]]]) for s in S if s["n"].endswith(" (Rodalies)")}
-    return out, {"r": pack([sum(c[n][h] for n in IN_BCN) for h in range(24)])}
+    # metro e FGC: STIMA, media dei profili Rodalies pesata con 1/distanza² (senza l'aeroporto, che ha orari suoi).
+    # Prova togliendo una stazione Rodalies alla volta: errore medio 11 punti (18 usando la media di tutte).
+    near = {RENFE[s["n"][:-11]]: s for s in S if s["n"] in out and not s["n"].startswith("Aeroport")}
+    est = {}
+    for s in S:
+        if s["n"] in out: continue
+        w = {n: 1 / (km(s["lat"], s["lon"], q["lat"], q["lon"]) + 0.3) ** 2 for n, q in near.items()}
+        est[s["n"]] = pack([sum(w[n] * c[n][h] / max(c[n]) for n in w) for h in range(24)])
+    return out, est
 
 
 def milano():
@@ -159,7 +165,7 @@ if __name__ == "__main__":
     out = {}
     for k, f in (("newyork", newyork), ("parigi", paris), ("londra", london)):
         out[k] = f(S[k]); print(k, len(out[k]), "su", len(S[k]), flush=True)
-    out["barcellona"], bcn = barcellona(S["barcellona"]); print("barcellona", len(out["barcellona"]), "stazioni Rodalies")
-    every = {"milano": milano(), "barcellona": bcn, "amsterdam": amsterdam()}
+    out["barcellona"], est = barcellona(S["barcellona"]); print("barcellona", len(out["barcellona"]), "stazioni Rodalies,", len(est), "stimate")
+    every = {"milano": milano(), "amsterdam": amsterdam()}
     (ROOT / "src" / "crowd.js").write_text("// GENERATO da tools/build_crowd.py: affluenza oraria per stazione, % dell'ora più piena (feriali). Non modificare a mano.\nvar CROWD = " +
-        json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n// valori di tutta la città (Amsterdam: di tutto il Paese). r = treni e metro, b = bus\nvar CROWD_ALL = " + json.dumps(every, separators=(",", ":")) + ";\n", encoding="utf-8")
+        json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n// valori di tutta la città (Amsterdam: di tutto il Paese). r = treni e metro, b = bus\nvar CROWD_ALL = " + json.dumps(every, separators=(",", ":")) + ";\n// stime per stazione (metodo in build_crowd.py)\nvar CROWD_EST = " + json.dumps({"barcellona": est}, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")

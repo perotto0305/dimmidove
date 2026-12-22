@@ -1302,7 +1302,7 @@
     if (main && main.kind === "other") main.kind = "work";
     const nm = (z) => (AREAS ? areaName(AREA_OF[z.nil.id]) : z.nil.name), top = AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3);
     const cmp = main ? [x].concat(top.filter((z) => z !== x)).slice(0, 3).map((z) => ({ name: nm(z), min: z.trips[main.i].oneWayMin })) : [];
-    return { city: cityKey, zone: x.nil.name, main: main, others: all.filter((o) => o !== main).slice(0, 3), compare: cmp, crowd: CROWD[cityKey] || null, crowdAll: CROWD_ALL[cityKey] || null, icons: ACT_SVG };
+    return { city: cityKey, zone: x.nil.name, main: main, others: all.filter((o) => o !== main).slice(0, 3), compare: cmp, crowd: CROWD[cityKey] || null, crowdAll: CROWD_ALL[cityKey] || null, crowdEst: CROWD_EST[cityKey] || null, icons: ACT_SVG };
   }
   // pulsante in ogni zona: senza luoghi utili (nessuno, o solo aeroporti) invita ad aggiungerne uno
   function dayRow(x, inZone) {
