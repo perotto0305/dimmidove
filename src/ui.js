@@ -420,7 +420,7 @@
     ctx.beginPath(); ctx.arc(x, y - 19, 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
   }
 
-  // ---------- città in rilievo: una lastra spessa e piatta, da cui escono solo le prime cinque zone (il colore dice il resto)
+  // ---------- città in rilievo: ogni zona è alta quanto è adatta (la quota di zone che batte), sempre: toccarla non cambia l'altezza
   // Il piano della mappa è ruotato e inclinato (iso); linee, tragitti e segnaposto restano su quel piano.
   // Con metro, sport, tragitti o la scelta di un punto i blocchi si abbassano, così tutto resta leggibile.
   const TILT = 0.68, SLAB = 6;
@@ -500,6 +500,11 @@
       ctx.lineWidth = b.line ? b.lw : thin; ctx.strokeStyle = b.line || (dark ? "rgba(27,22,18,.8)" : "rgba(255,250,241,.85)"); ctx.stroke();
     });
   }
+  function outlineSelected() {
+    const k = BLOCKS.find(({ b }) => b.line && b.id === state.selected && b.key[0] === "z"); if (!k) return;
+    ctx.beginPath(); k.g.q.forEach((v, i) => { const x = OX + v[0] * S, y = OY + v[1] * S - k.h; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+    ctx.lineJoin = "round"; ctx.lineWidth = k.b.lw; ctx.strokeStyle = k.b.line; ctx.stroke();
+  }
   const rgbOf = (c) => (c[0] === "#" ? [1, 3, 5].map((i) => parseInt(c.length === 4 ? c[(i + 1) / 2] + c[(i + 1) / 2] : c.slice(i, i + 2), 16)) : c.match(/\d+/g).slice(0, 3).map(Number));
   const shade = (c, t) => "rgb(" + rgbOf(c).map((v, i) => Math.round(v * (1 - t) + [30, 22, 34][i] * t)).join(",") + ")";
   // punto sopra il blocco di una zona o di un'area
@@ -546,24 +551,24 @@
     }
   }
 
-  // i blocchi da disegnare: terreno, aree intere oppure zone; t = altezza da 0 a 1 (solo le prime cinque, o la zona scelta)
+  // i blocchi da disegnare: terreno, aree intere oppure zone; t = altezza da 0 a 1 (1 = la più adatta, 0 = fuori budget)
   function reliefList(r, act, byArea, pct, dark) {
     const low = isLow(), out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, idle = dark ? "#2e2820" : "#eadfc8", grey = dark ? "#3b4c55" : "#d3d6d4";
-    const t = (i) => (low || i < 0 || i > 4 ? 0 : i ? 0.42 : 0.72), ink = dark ? "rgba(255,255,255,.8)" : "#13242e";
+    const t = (p) => (low ? 0 : 0.03 + (1 - p) * 0.72), soft = (c) => (dark ? shade(c, 0.6) : "rgb(" + rgbOf(c).map((v, i) => Math.round(v * 0.32 + [240, 230, 211][i] * 0.68)).join(",") + ")"), ink = dark ? "rgba(255,255,255,.8)" : "#13242e";
     (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#c3cfa4" }));
     const zone = (n, x, fill, h) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: fill, t: h,
       hatch: x && (x.overBudget || x.excluded) && (state.selected == null || s), line: s ? ink : n.id === hover ? "rgba(19,36,46,.6)" : null, lw: s ? 2.6 : 2 }); };
     const off = (x) => !x || x.overBudget || x.excluded;
     if (!byArea) { C.nils.forEach((n) => {
       const x = byNil(n.id), s = n.id === state.selected, dim = state.selected != null && !s;
-      zone(n, x, dim ? idle : off(x) ? grey : ramp(pct(x.total)), low || dim ? 0 : s ? 0.62 : t(r.top.indexOf(x)));
+      zone(n, x, off(x) ? grey : dim ? soft(ramp(pct(x.total))) : ramp(pct(x.total)), off(x) ? 0 : t(pct(x.total)));
     }); return out; }
     const at = AREAS.ok.map((g) => g.best.total), apct = (v) => (at.length > 1 ? at.findIndex((q) => q >= v) / (at.length - 1) : 0);
     AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys,
-      fill: act ? idle : g.best ? ramp(apct(g.best.total)) : grey, t: act ? 0 : t(AREAS.ok.indexOf(g)), line: !act && hover != null && AREA_OF[hover] === g.a ? "rgba(19,36,46,.6)" : null, lw: 2 }); });
+      fill: act ? idle : g.best ? ramp(apct(g.best.total)) : grey, t: act || !g.best ? 0 : t(apct(g.best.total)), line: !act && hover != null && AREA_OF[hover] === g.a ? "rgba(19,36,46,.6)" : null, lw: 2 }); });
     if (act) { const zt = act.zones.map((x) => x.total); act.a.ids.forEach((id) => {
       const n = C.nils.find((q) => q.id === id), x = byNil(id), s = id === state.selected, dim = state.selected != null && !s, p = zt.length > 1 ? zt.indexOf(x ? x.total : 0) / (zt.length - 1) : 0;
-      zone(n, x, dim ? idle : off(x) ? grey : ramp(p), low || dim || (off(x) && !s) ? 0 : s ? 0.5 : t(act.zones.indexOf(x) > 2 ? -1 : act.zones.indexOf(x)) * 0.6);
+      zone(n, x, off(x) ? grey : dim ? soft(ramp(p)) : ramp(p), off(x) ? 0 : t(pct(x.total)) * 0.6);
     }); }
     return out;
   }
@@ -585,6 +590,7 @@
     const byArea = !!AREAS && !routeData(), act = byArea && state.area != null ? groupOf(state.area) : null;
     const tracePolys = (polys) => { ctx.beginPath(); polys.forEach((p) => { p.forEach((q, i) => { const s = proj(q[0], q[1]); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.closePath(); }); };
     if (!classic) drawRelief(reliefList(r, act, byArea, pct, dark), dark);
+    if (!classic) outlineSelected();
     if (byArea && classic) {
       const at = AREAS.ok.map((g) => g.best.total), apct = (v) => (at.length > 1 ? at.findIndex((q) => q >= v) / (at.length - 1) : 0);
       ctx.lineJoin = "round";
