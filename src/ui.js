@@ -176,7 +176,7 @@
   }
   function readParams() {
     return Object.assign({}, C.params, { ticket: +$("k_ticket").value, monthlyPass: +$("k_pass").value, busKmh: +$("k_tkmh").value || 13,
-             condoPerSqm: +$("k_condo").value, carPerKm: +$("k_car").value, metroStations: C.metro.stations, metroMin: C.metro.min });
+             condoPerSqm: +$("k_condo").value, carPerKm: +$("k_car").value, metroStations: C.metro.stations, metroMin: C.metro.min, evo: M.EVO, centre: C.defaultPlace });
   }
 
   // ---------- mappa (vettoriale: celle di Voronoi attorno ai centroidi, smussate)
@@ -909,7 +909,7 @@
     const base = ranked.all.find((q) => q.nil.id === nil.id);
     if (!me || !base) { out.style.display = "none"; return; }
     // l'affitto indicato include già le spese? si assume di sì: si toglie la quota condominiale stimata dal confronto
-    me.housing = rent; me.total = rent + me.timeCost + me.transport - me.prefBonus;
+    me.housing = rent; me.place = base.place; me.total = rent + me.timeCost + me.transport - me.prefBonus + me.place; // la posizione è quella della zona, non dell'annuncio
     const pool = ranked.all.filter((q) => !q.excluded), tot = pool.map((q) => q.total);
     const better = tot.filter((v) => v > me.total).length, pct = Math.round(better / Math.max(1, tot.length) * 100);
     const best = ranked.eligible[0] || pool.slice().sort((a, b) => a.total - b.total)[0];
@@ -931,7 +931,8 @@
       `<span>${L("Casa")}</span><span>${M.fmtEur(me.housing)}</span>` +
       `<span>${L("Tempo")} (${M.fmtH(me.hours)})</span><span>${M.fmtEur(me.timeCost)}</span>` +
       `<span>${L("Trasporti")}</span><span>${M.fmtEur(me.transport)}</span>` +
-      `<span>${L("Preferenze")}</span><span>${M.fmtEur(-me.prefBonus)}</span></div>` +
+      `<span>${L("Preferenze")}</span><span>${M.fmtEur(-me.prefBonus)}</span>` +
+      (me.place >= 1 ? `<span>${L("Posizione")}</span><span>${M.fmtEur(me.place)}</span>` : "") + `</div>` +
       `<p style="margin:6px 0">${L("L'affitto è")} <b>${esc(rentTxt)}</b> (${L("tipico")} ${M.fmtEur(typical)}).</p>` +
       (best ? `<p style="margin:6px 0">${dBest > 0 ? L("Costa {d} al mese più della zona migliore per te ({z}).", undefined, { d: M.fmtEur(dBest), z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) }) : L("È al livello della zona migliore per te ({z}).", undefined, { z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) })}</p>` : "") +
       `<p style="margin:6px 0" class="small">${L("Sicurezza")} ${safetyHTML(nil)} · ${cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : cityKey === "amsterdam" ? L("dati del Comune") : L("stima")}</p>` +
@@ -1007,8 +1008,8 @@
       const full = title(x); let nm = full; while (g.measureText(nm).width > bw - 110 && nm.length > 4) nm = nm.slice(0, -2);
       g.fillText(nm === full ? nm : nm + "…", bx + 70, y + 60);
       g.font = "bold 46px " + F; g.fillText(M.fmtEur(x.total) + " " + L("al mese"), bx, y + 135);
-      const tot = x.housing + x.timeCost + x.transport || 1, sc = (bw * x.total / mt) / tot;
-      let cx = bx; [[x.housing, "#2f6f5e"], [x.timeCost, "#e0a43a"], [x.transport, "#3f8fa8"]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
+      const tot = x.housing + x.timeCost + x.transport + (x.place || 0) || 1, sc = (bw * x.total / mt) / tot;
+      let cx = bx; [[x.housing, "#2f6f5e"], [x.timeCost, "#e0a43a"], [x.transport, "#3f8fa8"], [x.place || 0, COLS.posto]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
       g.fillStyle = "#555"; g.font = "30px " + F;
       g.fillText(L("Casa", "Housing") + " " + M.fmtEur(x.housing) + "  ·  " + L("Tempo", "Time") + " " + M.fmtH(x.hours) + "  ·  " + L("Trasporti", "Transport") + " " + M.fmtEur(x.transport), bx, y + 238);
     });
@@ -1057,13 +1058,15 @@
     if (v === "v-map") setHdr();
   }
   // ---------- pezzi comuni: costo spiegato, numeri chiave, icone dei mezzi
-  const COLS = { casa: "#2f6f5e", tempo: "#e0a43a", trasp: "#3f8fa8", pref: "#c9b89c" };
+  const COLS = { casa: "#2f6f5e", tempo: "#e0a43a", trasp: "#3f8fa8", pref: "#c9b89c", posto: "#9c5a7c" };
   function costHTML(x) {
-    const parts = [[x.housing, COLS.casa], [x.timeCost, COLS.tempo], [x.transport, COLS.trasp]];
+    const parts = [[x.housing, COLS.casa], [x.timeCost, COLS.tempo], [x.transport, COLS.trasp], [x.place || 0, COLS.posto]];
     const tot = parts.reduce((a, p) => a + Math.max(0, p[0]), 0) || 1;
     return `<div class="cbar">${parts.map((p) => `<span style="width:${(Math.max(0, p[0]) / tot * 100).toFixed(1)}%;background:${p[1]}"></span>`).join("")}</div>` +
       `<div class="cleg"><div><i style="background:${COLS.casa}"></i>${L("Casa")}<b>${M.fmtEur(x.housing)}</b></div><div><i style="background:${COLS.tempo}"></i>${L("Tempo")}<b>${M.fmtEur(x.timeCost)}</b></div>` +
-      `<div><i style="background:${COLS.trasp}"></i>${L("Trasporti")}<b>${M.fmtEur(x.transport)}</b></div><div><i style="background:${COLS.pref}"></i>${L("Preferenze")}<b>${M.fmtEur(-x.prefBonus)}</b></div></div>`;
+      `<div><i style="background:${COLS.trasp}"></i>${L("Trasporti")}<b>${M.fmtEur(x.transport)}</b></div><div><i style="background:${COLS.pref}"></i>${L("Preferenze")}<b>${M.fmtEur(-x.prefBonus)}</b></div>` +
+      (x.place >= 1 ? `<div><i style="background:${COLS.posto}"></i>${L("Posizione")}<b>${M.fmtEur(x.place)}</b></div>` : "") + `</div>` +
+      (x.place >= 1 ? `<p class="small" style="margin:8px 0 0">${L("Posizione non è una spesa: è una stima di quanto perdi stando lontano dal centro o in una zona troppo economica per dove si trova.")}</p>` : "");
   }
   const hoursTxt = (h) => (h >= 10 ? Math.round(h) + " h" : M.fmtH(h));
   function factsHTML(x) {

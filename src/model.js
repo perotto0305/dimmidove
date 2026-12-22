@@ -154,11 +154,38 @@
     return pick;
   }
 
+  // ---------- evoluzione 1 (P.evo): tre correzioni nate dallo stress test (tools/sim). Senza P.evo il modello è quello di prima.
+  // long: da LONG minuti in su un tragitto pesa di più (ogni minuto oltre la soglia vale 1 + long)
+  // city: quota del prezzo della centralità che si considera "servizi e vita sotto casa", anche se non inseriti tra i luoghi
+  // cheap: quota dell'affitto "troppo basso per la posizione" che non si considera un affare (dato impreciso o un motivo c'è)
+  var EVO = { long: 1, city: 0.5, cheap: 0.5 };
+  var LONG = 40;
+  // minuti dal centro (mezzi e a piedi) e €/m² attesi a quella distanza: parabola ai minimi quadrati sulle zone della città
+  var marketMemo = typeof WeakMap === "undefined" ? null : new WeakMap();
+  function market(nils, P, places) {
+    var hit = marketMemo && marketMemo.get(nils); if (hit && hit.S === net(P).S && hit.kmh === P.busKmh) return hit;
+    var ref = { valueOfTimeHour: 15, modes: { metro: true, bus: true, walk: true }, trips: [] }, min = {}, S = [0, 0, 0, 0, 0], T3 = [0, 0, 0];
+    nils.forEach(function (n) {
+      min[n.id] = bestLeg(n, P.centre, ref, P, places).min;
+      for (var i = 0, x = 1; i < 5; i++, x *= Math.min(75, min[n.id]) / 30) { S[i] += x; if (i < 3) T3[i] += x * n.rentSqm; }
+    });
+    var A = [[S[0], S[1], S[2], T3[0]], [S[1], S[2], S[3], T3[1]], [S[2], S[3], S[4], T3[2]]];
+    for (var c = 0; c < 3; c++) {
+      if (Math.abs(A[c][c]) < 1e-9) return null;
+      for (var r = 0; r < 3; r++) if (r !== c) { var k = A[r][c] / A[c][c]; for (var j = c; j < 4; j++) A[r][j] -= k * A[c][j]; }
+    }
+    var b = A.map(function (row, i) { return row[3] / row[i]; });
+    var near = nils.reduce(function (a, n) { return min[n.id] < min[a.id] ? n : a; });
+    var m = { near: near, S: net(P).S, kmh: P.busKmh, min: min, rent: function (n) { var x = Math.min(75, min[n.id]) / 30; return b[0] + b[1] * x + b[2] * x * x; } };
+    if (marketMemo) marketMemo.set(nils, m);
+    return m;
+  }
+
   function evaluate(nil, prof, P, places, sports) {
     var vot = prof.valueOfTimeHour;
     var rent = nil.rentSqm * prof.sqm;
     var condo = P.condoPerSqm * prof.sqm;
-    var minutes = 0, ticketLegs = 0, otherEur = 0, trips = [];
+    var minutes = 0, extraMin = 0, evo = P.evo || null, ticketLegs = 0, otherEur = 0, trips = [];
     for (var i = 0; i < prof.trips.length; i++) {
       var t = prof.trips[i];
       var leg = bestLeg(nil, t.place, prof, P, places, sports);
@@ -166,6 +193,7 @@
       if (!leg) return null;
       var legsPerMonth = t.perMonth * 2; // andata e ritorno
       minutes += leg.min * legsPerMonth;
+      if (evo && evo.long && !(typeof t.place === "string" && places[t.place] && places[t.place].hub)) extraMin += Math.max(0, leg.min - LONG) * evo.long * legsPerMonth;
       if (leg.ticket) ticketLegs += legsPerMonth;
       otherEur += (leg.eur - (leg.ticket ? P.ticket : 0)) * legsPerMonth;
       trips.push({ label: t.label || (typeof t.place === "string" ? (root.placeLabel ? root.placeLabel(t.place) : t.place) : t.place.sport && root.sportLabel ? root.sportLabel(t.place.sport) : (t.place.name ? (root.placeLabel ? root.placeLabel(t.place.name) : t.place.name) : "Luogo")), place: typeof t.place === "string" ? t.place : (t.place.name || "punto"),
@@ -177,7 +205,7 @@
     var usePass = ticketLegs * P.ticket > P.monthlyPass;
     var transport = transitEur + otherEur;
     var hours = minutes / 60;
-    var timeCost = hours * vot;
+    var timeCost = (hours + extraMin / 60) * vot;
     var w = prof.prefs || {};
     var prefParts = {
       verde: (nil.green - 3) * (w.green || 0),
@@ -190,10 +218,15 @@
     var avoided = (prof.avoid || []).indexOf(nil.id) >= 0;
     var unsafe = !!prof.excludeUnsafe && (nil.safety || 3) <= 2;
     var housing = rent + condo;
-    var total = housing + timeCost + transport - prefBonus;
+    var place = 0;
+    if (evo && P.market && prof.trips.length) {
+      var m = P.market, exp = m.rent(nil);
+      place = (Math.max(0, m.rent(m.near) - exp) * (evo.city || 0) + Math.max(0, exp - nil.rentSqm) * (evo.cheap || 0)) * prof.sqm;
+    }
+    var total = housing + timeCost + transport - prefBonus + place;
     return {
       nil: nil, rent: rent, condo: condo, housing: housing, hours: hours, timeCost: timeCost,
-      transport: transport, usePass: usePass, ticketLegs: ticketLegs, prefBonus: prefBonus,
+      transport: transport, usePass: usePass, ticketLegs: ticketLegs, prefBonus: prefBonus, place: place,
       prefParts: prefParts, total: total, trips: trips,
       overBudget: prof.budget ? housing > prof.budget : false,
       excluded: avoided ? "evitata da te" : unsafe ? "poco sicura" : null
@@ -324,6 +357,7 @@
 
   function rank(prof, nils, P, places, sports) {
     P = Object.assign({}, D, P || {});
+    if (P.evo && P.centre) P.market = market(nils, P, places);
     var all = nils.map(function (n) { return evaluate(n, prof, P, places, sports); }).filter(Boolean);
     var ok = all.filter(function (r) { return !r.overBudget && !r.excluded; });
     ok.sort(function (a, b) { return a.total - b.total; });
@@ -337,6 +371,6 @@
     return { all: all, eligible: ok, top: top, ref: ref, params: P };
   }
 
-  var api = { setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
+  var api = { setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, EVO: EVO, market: market, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
   if (typeof module !== "undefined") module.exports = api; else root.OptimalModel = api;
 })(typeof window !== "undefined" ? window : globalThis);
