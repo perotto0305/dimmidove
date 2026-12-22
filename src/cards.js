@@ -55,6 +55,8 @@ var CARD_ART = (function () {
     note: '<svg viewBox="0 0 154 92" aria-hidden="true"><g transform="rotate(-6 77 40)">' + R(17, 9, 120, 60, "m", 8) + "</g>" + R(15, 17, 124, 60, "f", 8) + '<rect x="20" y="22" width="114" height="50" rx="5" class="ds"/>' + O(30, 47, 10, "d") + O(124, 47, 10, "d") + R(-150, 85, 454, 3) + "</svg>",
     // la banconota a colori resta nel caricamento (finder.js)
     bill: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#2c2218" opacity=".17"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
+    // colori di un tipo di luogo, per la sua schermata
+    tone: function (k) { return ART.vars((places[k] || places.other)[0]); },
     mode: function (id) { return ART.svg(modes[id][0], modes[id][1], "20 0 120 100"); },
     place: function (k, days) { var p = places[k] || places.other; return ART.svg(p[0], p[1] + (days == null ? "" : week(days))); },
     stop: function (v) { return ART.svg(stops[v][0], stops[v][1], "0 0 100 100"); }

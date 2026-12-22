@@ -104,7 +104,7 @@
     const done = new Set(), tiles = [];
     const add = (k) => tiles.push(`<button type="button" class="pt" data-add="${k}">${CARD_ART.place(k)}<span><b>${esc(kindName(k))}</b><small>+ ${L("Aggiungi")}</small></span></button>`);
     const mine = (i) => { const t = state.trips[i]; done.add(i);
-      tiles.push(`<button type="button" class="pt on" data-trip="${i}" aria-label="${esc([labelOf(t), whereOf(t), freqText(t.perMonth)].join(", "))}">${CARD_ART.place(kindOf(t), daysOf(t.perMonth))}<span><b>${esc(labelOf(t))}</b><small>${esc(whereOf(t))}</small></span></button>`); };
+      tiles.push(`<button type="button" class="pt on" data-trip="${i}" aria-label="${esc([labelOf(t), whereOf(t), freqText(t.perMonth)].join(", "))}">${CARD_ART.place(kindOf(t), daysOf(t.perMonth))}<span><b>${esc(t.label || kindName(kindOf(t)))}</b><small>${esc(whereOf(t))}</small></span></button>`); };
     PLACE_KINDS.forEach((k) => { const i = state.trips.findIndex((t) => kindOf(t) === k); if (i >= 0) mine(i); else if (k !== "sport" || quickSport()) add(k); });
     add("other"); // sempre allo stesso posto, così si trova anche con tanti luoghi
     state.trips.forEach((t, i) => { if (!done.has(i)) mine(i); });
@@ -120,14 +120,17 @@
   });
   // pannello di un luogo: nome, dove, quante volte
   let tedI = -1;
+  // contorno del fuoco solo per chi naviga con la tastiera
+  addEventListener("keydown", (e) => { if (e.key === "Tab") document.body.classList.add("kbd"); }, true);
+  addEventListener("pointerdown", () => document.body.classList.remove("kbd"), true);
   function closeTrip() {
     const ov = $("tedit"); if (!ov) return;
-    ov.remove(); const b = $("trips").querySelector(`[data-trip="${tedI}"]`); tedI = -1;
+    ov.removeAttribute("id"); ov.classList.add("out"); ov.inert = true; setTimeout(() => ov.remove(), 230); const b = $("trips").querySelector(`[data-trip="${tedI}"]`); tedI = -1;
     if (b) b.focus({ preventScroll: true });
   }
   function openTrip(i) {
     closeTrip(); tedI = i;
-    const ov = document.createElement("div"); ov.id = "tedit"; ov.setAttribute("data-noi18n", "");
+    const ov = document.createElement("div"); ov.id = "tedit"; ov.className = "ted"; ov.setAttribute("data-noi18n", "");
     ov.innerHTML = `<div class="tp" role="dialog" aria-modal="true" tabindex="-1"></div>`;
     document.body.appendChild(ov); drawTrip(); ov.firstChild.focus({ preventScroll: true });
     ov.addEventListener("click", (e) => { if (e.target === ov) closeTrip(); });
@@ -143,11 +146,13 @@
       `<optgroup label="${L("Comuni fuori {c}", "Towns outside {c}", { c: cname() })}">` +
       comuneNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
     pan.setAttribute("aria-label", labelOf(t));
-    pan.innerHTML = `<div class="tpb"><div class="tph"><span>${CARD_ART.place(kindOf(t))}</span><input type="text" class="tpn" data-k="label" aria-label="${L("Nome", "Name")}" placeholder="${esc(sport ? sportLabel(sport) : L("Che posto è?"))}" value="${esc(t.label)}"></div>` +
+    pan.style.cssText = CARD_ART.tone(kindOf(t));
+    pan.innerHTML = `<div class="tpt ci"><div class="tpa"><button type="button" class="tpx" data-k="ok" aria-label="${L("Indietro")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-k="del">${L("Rimuovi", "Remove")}</button></div><div class="tpi">${CARD_ART.place(kindOf(t))}</div></div>` +
+      `<div class="tpb"><label for="tpn">${L("Nome", "Name")}</label><input type="text" class="tpn" id="tpn" data-k="label" autocomplete="off" enterkeyhint="done" placeholder="${esc(sport ? sportLabel(sport) : L("Che posto è?"))}" value="${esc(t.label)}">` +
       `<label for="tpw">${L("Dove si trova?")}</label><div class="tpr"><select id="tpw" data-k="place">${opts}</select>${custom ? `<button type="button" data-k="move">${L("Sposta", "Move")}</button>` : ""}</div>` +
       `<p class="tpq">${L("Quante volte a settimana?")}</p><div class="tpd" role="group">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" data-per="${n === 7 ? 30 : n * 4}" aria-pressed="${wk && n === dn}"${wk && n <= dn ? ' class="on"' : ""}>${n}</button>`).join("")}</div>` +
       `<div class="tpm">${[1, 2].map((n) => `<button type="button" data-per="${n}" aria-pressed="${t.perMonth === n}"${t.perMonth === n ? ' class="on"' : ""}>${freqText(n)}</button>`).join("")}</div>` +
-      `<div class="tpf"><button type="button" data-k="del">${L("Rimuovi", "Remove")}</button><button type="button" class="ok" data-k="ok">${L("Fatto")}</button></div></div>`;
+      `</div><div class="tpf"><button type="button" class="ok" data-k="ok">${L("Fatto")}</button></div>`;
     pan.querySelector(".tpn").oninput = (e) => { t.label = e.target.value; renderTrips(); update(); };
     pan.querySelector(".tpn").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
     pan.querySelector("select").onchange = (e) => {
@@ -156,7 +161,7 @@
       t.place = v.startsWith("sport:") ? { sport: v.slice(6), name: SPORT_LABELS[v.slice(6)] } : v;
       // il pannello non va ricostruito né la lista rimessa a fuoco: su iPhone la lista si riaprirebbe da sola
       const sp = typeof t.place === "object";
-      pan.querySelector(".tph span").innerHTML = CARD_ART.place(kindOf(t));
+      pan.querySelector(".tpi").innerHTML = CARD_ART.place(kindOf(t)); pan.style.cssText = CARD_ART.tone(kindOf(t));
       pan.querySelector(".tpn").placeholder = sp ? sportLabel(t.place.sport) : L("Che posto è?");
       const mv = pan.querySelector('[data-k="move"]'); if (mv) mv.remove();
       e.target.querySelector('[value="__map"]').textContent = L("Punto sulla mappa", "Point on the map");
@@ -164,9 +169,9 @@
       renderTrips(); update();
     };
     pan.querySelectorAll("[data-per]").forEach((b) => { b.onclick = () => {
-      t.perMonth = +b.dataset.per; renderTrips(); update(); drawTrip(); pan.querySelector(`[data-per="${b.dataset.per}"]`).focus({ preventScroll: true });
+      const y = pan.querySelector(".tpb").scrollTop; t.perMonth = +b.dataset.per; renderTrips(); update(); drawTrip(); pan.querySelector(".tpb").scrollTop = y; pan.querySelector(`[data-per="${b.dataset.per}"]`).focus({ preventScroll: true });
     }; });
-    pan.querySelector('[data-k="ok"]').onclick = closeTrip;
+    pan.querySelectorAll('[data-k="ok"]').forEach((b) => { b.onclick = closeTrip; });
     pan.querySelector('[data-k="del"]').onclick = () => { closeTrip(); state.trips.splice(i, 1); renderTrips(); update(); };
     const mv = pan.querySelector('[data-k="move"]'); if (mv) mv.onclick = () => { closeTrip(); startPick(i); };
   }
@@ -1226,20 +1231,20 @@
     const top = AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3); if (!top.length) return null;
     const title = (x) => (AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name);
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const g = cv.getContext("2d"), F = "system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+    const g = cv.getContext("2d"), F = "Overpass, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
     g.fillStyle = "#f8f0e2"; g.fillRect(0, 0, W, H);
     g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
-    g.fillStyle = "#fff"; g.font = "bold 64px " + F; g.fillText("Dimmi Dove", 70, 105);
+    g.fillStyle = "#fff"; g.font = "800 64px " + F; g.fillText("Dimmi Dove", 70, 105);
     g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText(L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }), 70, 180);
     const mt = Math.max.apply(null, top.map((x) => x.total)), bx = 70, bw = W - 140;
     top.forEach((x, i) => {
       const y = 290 + i * 330;
       g.fillStyle = "#fff"; g.beginPath(); g.roundRect(50, y - 30, W - 100, 300, 28); g.fill();
-      g.fillStyle = ACC(); g.font = "bold 70px " + F; g.fillText(String(i + 1), bx, y + 62);
-      g.fillStyle = "#0f2a2e"; g.font = "bold 52px " + F;
+      g.fillStyle = ACC(); g.font = "800 70px " + F; g.fillText(String(i + 1), bx, y + 62);
+      g.fillStyle = "#2c2218"; g.font = "800 52px " + F;
       const full = title(x); let nm = full; while (g.measureText(nm).width > bw - 110 && nm.length > 4) nm = nm.slice(0, -2);
       g.fillText(nm === full ? nm : nm + "…", bx + 70, y + 60);
-      g.font = "bold 46px " + F; g.fillText(M.fmtEur(x.total) + " " + L("al mese"), bx, y + 135);
+      g.font = "800 46px " + F; g.fillText(M.fmtEur(x.total) + " " + L("al mese"), bx, y + 135);
       const tot = x.housing + x.timeCost + x.transport + Math.max(0, x.place || 0) || 1, sc = (bw * x.total / mt) / tot;
       let cx = bx; [[x.housing, "#2f6f5e"], [x.timeCost, "#e0a43a"], [x.transport, "#3f8fa8"], [Math.max(0, x.place || 0), COLS.posto]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
       g.fillStyle = "#555"; g.font = "30px " + F;
@@ -1298,7 +1303,7 @@
       `<div class="cleg"><div><i style="background:${COLS.casa}"></i>${L("Casa")}<b>${M.fmtEur(x.housing)}</b></div><div><i style="background:${COLS.tempo}"></i>${L("Tempo")}<b>${M.fmtEur(x.timeCost)}</b></div>` +
       `<div><i style="background:${COLS.trasp}"></i>${L("Trasporti")}<b>${M.fmtEur(x.transport)}</b></div><div><i style="background:${COLS.pref}"></i>${L("Preferenze")}<b>${M.fmtEur(-x.prefBonus)}</b></div>` +
       (Math.abs(x.place || 0) >= 1 ? `<div><i style="background:${COLS.posto}"></i>${L("Posizione")}<b>${M.fmtEur(x.place)}</b></div>` : "") + `</div>` +
-      (Math.abs(x.place || 0) >= 1 ? `<p class="small" style="margin:8px 0 0">${L("Posizione non è una spesa: stima quanto perdi (o guadagni, se è negativa) rispetto a un quartiere medio della città, per la distanza dal centro e per un affitto insolito per quella zona.")}</p>` : "");
+      (Math.abs(x.place || 0) >= 1 ? `<details class="pxp"><summary>${L("Che cos'è Posizione?")}</summary><p class="small">${L("Posizione non è una spesa: stima quanto perdi (o guadagni, se è negativa) rispetto a un quartiere medio della città, per la distanza dal centro e per un affitto insolito per quella zona.")}</p></details>` : "");
   }
   // zone quasi pari alla prima: la differenza è più piccola dell'errore delle stime
   const tieNote = (names) => (names.length ? `<p class="hint">${L("Quasi pari con {z}: la differenza è più piccola dell'errore delle nostre stime.", undefined, { z: esc(names.length > 1 ? L("{a} e {b}", undefined, { a: names.slice(0, -1).join(", "), b: names[names.length - 1] }) : names[0]) })}</p>` : "");
@@ -1683,7 +1688,7 @@
       row(0, L("Metri quadri"), (+$("sqm").value || 50) + " m²") + row(0, L("Budget"), M.fmtEur(+$("budget").value || 0) + L("/mese")) +
       row(0, L("Peso del viaggio"), esc(ot("vot"))) + row(0, L("Come ti sposti"), esc(modes)) + `</div>` +
       `<div class="list"><div class="lh">${L("I tuoi luoghi")}</div>` +
-      state.trips.map((t, i) => `<button class="prow" data-ptrip="${i}"><span class="pth">${CARD_ART.place(kindOf(t))}</span><span class="nm">${esc(labelOf(t))}<small>${esc([placeOf(t), freqText(t.perMonth)].join(" · "))}</small></span><i class="chev"></i></button>`).join("") +
+      state.trips.map((t, i) => `<button class="prow" data-ptrip="${i}"><span class="pth">${CARD_ART.place(kindOf(t))}</span><span class="nm">${esc(t.label || kindName(kindOf(t)))}<small>${esc([placeOf(t), freqText(t.perMonth)].join(" · "))}</small></span><i class="chev"></i></button>`).join("") +
       `<button class="prow add" data-psheet="1">+ ${L("Aggiungi un luogo")}</button></div>` +
       `<div class="list"><div class="lh">${L("Cosa conta")}</div>` +
       row(2, L("Verde e parchi"), esc(ot("p_green"))) + row(2, L("Vita serale"), esc(ot("p_night"))) + row(2, L("Quiete"), esc(ot("p_quiet"))) + row(2, L("Sicurezza"), esc(safe)) +
@@ -1951,8 +1956,8 @@
   // il simbolo di Dimmi Dove: i sei ciottoli si uniscono, il segnaposto cade e poi salta su un ciottolo diverso per ogni città
   const MARK_P = [["M70 150c10-50 70-70 110-50 30 15 30 60 5 85-30 30-120 35-115-35z", "#5f9b6e", 130, 190], ["M200 96c40-24 100-10 120 28 14 28-6 62-40 66-44 6-90-30-80-94z", "#b8c36a", 266, 146], ["M340 120c40-20 100 10 100 60 0 40-40 60-80 50-40-10-50-90-20-110z", "#e9b85c", 386, 178],
     ["M66 250c40-30 110-30 130 10 18 36-10 86-60 90-50 4-100-60-70-100z", "#d97b3f", 128, 300], ["M216 232c40-24 100-10 110 36 8 40-30 90-80 86-50-4-70-96-30-122z", "#b5472a", 266, 296], ["M350 270c30-20 90-10 98 40 6 40-40 90-90 80-40-8-40-100-8-120z", "#8a2f1e", 398, 334]];
-  const MARK = (still) => `<svg viewBox="36 60 440 350" class="sp-pin mk${still ? " still" : ""}" aria-hidden="true">${MARK_P.map((q, i) => `<path class="mk-s" style="--x:${(q[2] - 256) * 1.5}px;--y:${(q[3] - 240) * 1.7}px;--r:${i % 2 ? 50 : -50}deg;--d:${i * 70}ms" d="${q[0]}" fill="${q[1]}"/>`).join("")}` +
-    `<g class="mk-drop"><g class="mk-pin"><path d="M256 92c-46 0-80 34-80 78 0 60 80 144 80 144s80-84 80-144c0-44-34-78-80-78z" fill="#2c2218"/><circle cx="256" cy="166" r="26" fill="#fff4e4" stroke="none"/></g></g></svg>`;
+  const MARK = (still) => `<div class="sp-pin mk${still ? " still" : ""}" aria-hidden="true"><svg viewBox="-364 -240 1240 850">${MARK_P.map((q, i) => `<path class="mk-s" style="--x:${(q[2] - 256) * 1.5}px;--y:${(q[3] - 240) * 1.7}px;--r:${i % 2 ? 50 : -50}deg;--d:${i * 70}ms" d="${q[0]}" fill="${q[1]}"/>`).join("")}` +
+    `<g class="mk-drop"><g class="mk-pin"><path d="M256 92c-46 0-80 34-80 78 0 60 80 144 80 144s80-84 80-144c0-44-34-78-80-78z" fill="#2c2218"/><circle cx="256" cy="166" r="26" fill="#fff4e4" stroke="none"/></g></g></svg></div>`;
   function markHop(root, k) {
     const pin = root.querySelector(".mk-pin"), peb = root.querySelectorAll(".mk-s")[k % 6], q = MARK_P[k % 6]; if (!pin || !peb) return;
     const at = (x, y, z) => `translate(${x}px,${y}px) scale(${z})`, to = [q[2] - 256, q[3] - 314], from = pin._at || [0, 0], end = at(to[0], to[1], 0.7);

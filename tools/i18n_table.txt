@@ -532,3 +532,4 @@ Dove si trova? ||| Where is it? ||| Où est-ce ? ||| ¿Dónde está?
 Quante volte a settimana? ||| How many times a week? ||| Combien de fois par semaine ? ||| ¿Cuántas veces por semana?
 Aggiungi ||| Add ||| Ajouter ||| Añadir
 Spazio ||| Space ||| Surface ||| Espacio
+Che cos'è Posizione? ||| What is Location? ||| Qu'est-ce que « Emplacement » ? ||| ¿Qué es Ubicación?
