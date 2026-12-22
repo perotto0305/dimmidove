@@ -509,8 +509,8 @@ Togli un cuore ||| Remove a heart ||| Retirer un cœur ||| Quitar un corazón
 Cuori rimasti: {n} ||| Hearts left: {n} ||| Cœurs restants : {n} ||| Corazones restantes: {n}
 Li hai usati tutti: togline uno per spostarlo. ||| All used: remove one to move it. ||| Tous utilisés : retirez-en un pour le déplacer. ||| Los has usado todos: quita uno para moverlo.
 Quanto tempo vuoi passare sui mezzi? ||| How much time do you want to spend travelling? ||| Combien de temps voulez-vous passer dans les transports ? ||| ¿Cuánto tiempo quieres pasar en transporte?
-Il meno possibile ||| As little as possible ||| Le moins possible ||| Lo menos posible
-Anche tanto ||| A lot is fine ||| Beaucoup, ça va ||| Mucho, no importa
+Minimo ||| Minimal ||| Minimum ||| Mínimo
+Tanto ||| Plenty ||| Beaucoup ||| Mucho
 Spazio che ti serve ||| Space you need ||| Surface souhaitée ||| Espacio que necesitas
 Quanto puoi spendere al mese ||| What you can spend a month ||| Budget par mois ||| Cuánto puedes gastar al mes
 Famiglia ||| Family ||| Famille ||| Familia
@@ -522,3 +522,7 @@ più spesso ||| more often ||| plus souvent ||| más a menudo
 tutti i giorni ||| every day ||| tous les jours ||| todos los días
 1 volta a settimana ||| once a week ||| 1 fois par semaine ||| 1 vez por semana
 {n} volte a settimana ||| {n} times a week ||| {n} fois par semaine ||| {n} veces por semana
+sotto casa ||| next door ||| à deux pas ||| al lado
+un caffè ||| a coffee ||| un café ||| un café
+una playlist ||| a playlist ||| une playlist ||| una playlist
+un libro ||| a book ||| un livre ||| un libro

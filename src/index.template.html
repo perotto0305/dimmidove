@@ -267,11 +267,12 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .szb{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px 10px}
 .szb button,.tfq button{border:0;border-radius:999px;background:#f8ecdc;color:var(--acc);min-height:42px;padding:0;font-size:24px;line-height:1;font-weight:700}
 .cq{margin:18px 0 8px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
-.tline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding-top:26px}
-.tline button{position:relative;border:0;background:none;padding:26px 2px 2px;min-height:62px;border-radius:12px;font-size:13px;line-height:1.2;font-weight:600;color:var(--mut);display:flex;justify-content:center;text-align:center}
-.tline button::before{content:"";position:absolute;top:11px;left:0;right:0;height:5px;background:var(--line)}.tline button:first-child::before{left:50%}.tline button:nth-child(4)::before{right:50%}
-.tline button::after{content:"";position:absolute;top:5px;left:50%;width:17px;height:17px;margin-left:-8.5px;box-sizing:border-box;border-radius:50%;background:var(--card);border:4px solid var(--line)}
-.tline button.on{color:var(--ink);font-weight:800}.tline button.on::after{border-color:#d6336c}
+.tline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding-top:22px}
+.tline button{position:relative;border:0;background:none;padding:0 2px 2px;border-radius:12px;font-size:13px;line-height:1.2;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;text-align:center}
+.tline button::before{content:"";position:absolute;top:27px;left:0;right:0;height:5px;background:var(--line)}.tline button:first-child::before{left:50%}.tline button:nth-child(4)::before{right:50%}
+.tline i{position:relative;box-sizing:border-box;width:58px;height:58px;border-radius:50%;overflow:hidden;border:3px solid var(--line);background:var(--card);transition:transform .25s}.tline i svg{display:block;width:100%;opacity:.55;transition:opacity .2s}
+.tline small{display:block;font-size:12.5px;font-weight:500;margin-top:1px}
+.tline button.on{color:var(--ink)}.tline button.on i{border-color:#d6336c;transform:scale(1.08)}.tline button.on svg{opacity:1}
 .tline .trn{position:absolute;top:0;width:44px;margin-left:-22px;transition:left .35s ease-out;pointer-events:none}.tline .trn svg{display:block;width:100%}
 .mvs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .mvs label{position:relative;margin:0;border-radius:14px;overflow:hidden;background:var(--card);border:1.5px solid var(--line);cursor:pointer;color:var(--ink);font-size:12.5px;line-height:1.15;font-weight:700;text-align:center}
@@ -287,7 +288,7 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .tfq{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:5px;padding:4px 9px 9px 10px}.tfq button{width:38px;min-height:38px;font-size:22px}.tfq span{text-align:center;font-size:13.5px;line-height:1.2;font-weight:600}.tfq button:disabled{opacity:.35}
 .twh{display:flex;align-items:center;gap:8px;padding:9px 10px 10px;border-top:1px solid var(--line)}.twh label{margin:0;flex:none;font-size:14px;font-weight:700;color:var(--ink)}.twh select{flex:1;min-width:0}.twh button{flex:none}
 .trip .foot{padding:0 12px 10px;margin:0}
-@media(max-width:350px){.tcd{grid-template-columns:27% 1fr}.tart svg{object-fit:cover}.tfq{grid-template-columns:34px 1fr 34px;gap:3px;padding:4px 6px 8px}.tfq button{width:34px;min-height:34px}.tfq span{font-size:13px}.mvs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:350px){.tline i{width:50px;height:50px}.tline button::before{top:23px}.tcd{grid-template-columns:27% 1fr}.tart svg{object-fit:cover}.tfq{grid-template-columns:34px 1fr 34px;gap:3px;padding:4px 6px 8px}.tfq button{width:34px;min-height:34px}.tfq span{font-size:13px}.mvs{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){.trip.new{animation:none}.tline .trn{transition:none}}
 .wiznav{display:none}
 body.wiz .wiznav{display:block;pointer-events:none;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:28px 20px calc(18px + var(--safe-b));background:linear-gradient(0deg,var(--bar2) 65%,rgba(0,0,0,0))}
@@ -580,7 +581,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
         <div class="szc"><div class="sza" id="artBudget"></div><label for="budget" id="lbBudget"></label><div class="szv"><input type="number" id="budget" value="1500" min="0" step="50" inputmode="numeric"><span class="cur">€</span></div><div class="szb"><button type="button" data-st="budget" data-d="-1">−</button><button type="button" data-st="budget" data-d="1">+</button></div></div>
       </div>
       <h3 class="cq" id="tlQ">Quanto tempo vuoi passare sui mezzi?</h3>
-      <select id="vot" class="hsel" aria-hidden="true" tabindex="-1"><option value="40">Il meno possibile</option><option value="25">Poco</option><option value="15" selected>Normale</option><option value="8">Anche tanto</option></select>
+      <select id="vot" class="hsel" aria-hidden="true" tabindex="-1"><option value="40">Minimo</option><option value="25">Poco</option><option value="15" selected>Normale</option><option value="8">Tanto</option></select>
       <div id="tline" class="tline" role="radiogroup" aria-labelledby="tlQ" data-noi18n></div>
       <h3 class="cq">Come ti sposti</h3>
       <div class="mvs">

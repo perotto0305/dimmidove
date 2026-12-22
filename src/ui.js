@@ -1015,9 +1015,9 @@
     $("artSqm").innerHTML = CARD_ART.house(+$("sqm").value || 50);
     $("artBudget").innerHTML = CARD_ART.coins((+$("budget").value || 0) / (C.defaultBudget || 1500));
     MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
-    const box = $("tline"), v = $("vot");
-    if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"></button>`).join("") + `<div class="trn">${CARD_ART.train}</div>`;
-    [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex; b.textContent = o.text; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    const box = $("tline"), v = $("vot"), DO = { 40: L("sotto casa"), 25: L("un caffè"), 15: L("una playlist"), 8: L("un libro") };
+    if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("") + `<div class="trn">${CARD_ART.train}</div>`;
+    [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
     box.lastElementChild.style.left = 12.5 + 25 * v.selectedIndex + "%";
   }
   $("tline").addEventListener("click", (e) => {
@@ -1211,7 +1211,7 @@
     lower: '<path d="M12 4v14M6 12l6 6 6-6"/>'
   };
   const tIco = (k) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${T_ICO[k]}</svg>`;
-  const VOT_NAME = { 8: "Anche tanto", 15: "Normale", 25: "Poco", 40: "Il meno possibile" };
+  const VOT_NAME = { 8: "Tanto", 15: "Normale", 25: "Poco", 40: "Minimo" };
   const zlist = (zs, more) => { const n = zs.map((z) => z.nil.name); return more ? L("{z} e altre {n}", undefined, { z: n.join(", "), n: more }) : n.length > 1 ? L("{a} e {b}", undefined, { a: n.slice(0, -1).join(", "), b: n[n.length - 1] }) : n[0]; };
   const sgn = (x, f) => (x > 0 ? "+" : x < 0 ? "−" : "") + f(Math.abs(x));
   // testo di un compromesso: se (condizione), ottieni (effetto), dettaglio, cifra chiave, azione
