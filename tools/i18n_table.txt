@@ -184,10 +184,16 @@ Avanti ||| Next ||| Suivant ||| Siguiente
 Salta ||| Skip ||| Passer ||| Omitir
 Trova la mia zona ||| Find my area ||| Trouver ma zone ||| Encontrar mi zona
 Passo {n} di 3 ||| Step {n} of 3 ||| Étape {n} sur 3 ||| Paso {n} de 3
-Sto cercando la zona migliore per te… ||| We are detecting the best area for you… ||| Nous cherchons la meilleure zone pour vous… ||| Estamos buscando la mejor zona para ti…
-Leggo il tuo budget e i metri quadri ||| Reading your budget and square metres ||| Lecture de votre budget et de la surface ||| Leyendo tu presupuesto y los metros cuadrados
-Calcolo i tragitti verso i tuoi luoghi ||| Calculating trips to your places ||| Calcul des trajets vers vos lieux ||| Calculando los trayectos a tus lugares
-Confronto affitti, sicurezza e preferenze ||| Comparing rents, safety and preferences ||| Comparaison des loyers, de la sécurité et des préférences ||| Comparando alquileres, seguridad y preferencias
+Ecco la città ||| Here's the city ||| Voici la ville ||| Esta es la ciudad
+La guardo zona per zona ||| Going area by area ||| Quartier par quartier ||| La miro zona por zona
+Controllo gli affitti ||| Checking the rents ||| Je regarde les loyers ||| Miro los alquileres
+Tolgo quelli fuori budget ||| Dropping those over budget ||| J'écarte ceux hors budget ||| Quito los que se pasan
+Provo la strada ||| Trying the commute ||| Je teste les trajets ||| Pruebo el camino
+Da ogni zona ai tuoi luoghi ||| From each area to your places ||| De chaque quartier à vos lieux ||| De cada zona a tus lugares
+Aggiungo i tuoi cuori ||| Adding your hearts ||| J'ajoute vos cœurs ||| Añado tus corazones
+Conta quello che hai scelto tu ||| What you chose counts ||| Vos choix comptent ||| Cuenta lo que has elegido tú
+Metto tutto insieme ||| Putting it all together ||| Je réunis le tout ||| Lo junto todo
+La tua classifica è pronta ||| Your ranking is ready ||| Votre classement est prêt ||| Tu clasificación está lista
 Mostra tragitto ||| Show route ||| Afficher le trajet ||| Mostrar trayecto
 Nascondi tragitto ||| Hide route ||| Masquer le trajet ||| Ocultar trayecto
 {n} fermate ||| {n} stops ||| {n} arrêts ||| {n} paradas
