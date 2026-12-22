@@ -27,7 +27,7 @@ rispetto alla zona migliore, a quella con l'affitto più basso e a quella con me
 ## Cosa è stimato (importante)
 Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, ATM, OpenStreetMap) non erano raggiungibili, quindi:
 - **Affitti**: quotazioni OMI 2025/2 (Agenzia delle Entrate) per zona, riportate sui quartieri con `tools/build_milano_rents.py`; il livello generale è tarato sugli annunci (stima).
-- **Quartieri**: 79 NIL residenziali su 88 (esclusi i NIL solo parco/agricoli), centroidi approssimati a mano; la mappa è una tassellazione attorno ai centroidi, non i confini ufficiali.
+- **Quartieri**: 79 NIL residenziali su 88 (esclusi i NIL solo parco/agricoli), confini ufficiali del Comune (ds964) semplificati, centri messi a mano.
 - **Tempi**: modello a distanza (linea d'aria × 1,3, mezzi 20 km/h effettivi, attesa 5 min, accesso alla metro stimato per NIL). Non usa ancora gli orari GTFS.
 - **Tariffe**: biglietto 2,20 €, mensile 39 €, Malpensa Express ~13 €, bus Orio ~10 € (da verificare).
 - **Preferenze**: punteggi 1-5 soggettivi.
@@ -111,6 +111,12 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
   - Limiti: la 1ª cambia ancora in 3 casi su 4 con ±10% sugli affitti (dove cambia poco, ora lo si dice); studenti ancora trattati come chi affitta una casa intera.
 - Affitti Milano: `python3 tools/build_milano_rents.py` (OMI 2025/2). Le condizioni OMI chiedono di citare la fonte e vietano di vendere o cedere la banca dati: da verificare prima di un uso commerciale. Test: `node tests/test_evo.js`.
 
+
+## Mappa in rilievo
+
+- `drawRelief()` in `src/ui.js`: piano ruotato e inclinato (`iso`), un blocco per zona o per area, più alto dove il costo totale è più basso. `bestTurn()` sceglie il verso di ogni città; la freccia N indica il nord.
+- Con metro, centri sportivi, tragitti, scelta di un punto o una zona selezionata gli altri blocchi si abbassano, così linee e nomi restano leggibili. Il tocco (`blockAt`) parte dal blocco più vicino a chi guarda.
+- Forme: `python3 tools/build_map3d.py <cartella>` → `src/map3d.js` (NIL di Milano dal Comune, rive del Tamigi). La mappa classica resta piatta.
 
 ## Casa e luoghi a cartoline
 

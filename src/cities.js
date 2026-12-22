@@ -30,6 +30,8 @@ var COMUNI_BCN = {};
 ].forEach(function (c) { COMUNI_BCN[c[0]] = { lat: c[1], lon: c[2], egressMin: 8, comune: true }; });
 Object.keys(COMUNI_BCN).forEach(function (k) { PLACES_BCN[k] = COMUNI_BCN[k]; });
 
+if (typeof MAP3D !== "undefined") NIL_DATA.forEach(function (n) { n.poly = MAP3D.milano.cells[n.id]; }); // confini ufficiali dei quartieri
+
 var CITIES = {
   milano: {
     key: "milano", name: "Milano", currency: "€", defaultBudget: 1500, lang: "it",
@@ -41,7 +43,7 @@ var CITIES = {
     areaWord: "quartieri (NIL)",
     notes: {
       rent: "quotazioni OMI dell'Agenzia delle Entrate, 2° semestre 2025 (canoni di locazione, abitazioni civili), nostra elaborazione dalle 43 zone OMI ai quartieri. L'OMI sta sotto i prezzi degli annunci: tutti i valori sono alzati dell'11% (stima). Quartieri della stessa zona OMI hanno lo stesso affitto.",
-      areas: "79 NIL residenziali con centroidi approssimati; la mappa è una tassellazione attorno ai centroidi, non i confini ufficiali.",
+      areas: "79 NIL residenziali con i confini ufficiali del Comune di Milano (PGT 2030, semplificati).",
       metro: "rete reale ATM (130 stazioni, linee M1-M5, open data Comune di Milano), con fermate e cambi di linea. Il passante ferroviario non è ancora incluso.",
       bus: "stima a distanza con velocità media 13 km/h, attesa e un cambio sui tragitti lunghi. Non usa ancora gli orari GTFS.",
       fares: "biglietto 2,20 €, mensile 39 € (verificare su atm.it). Malpensa Express e bus Orio sono stime.",
@@ -372,7 +374,7 @@ const _zm = NYC_DATA.zoriMonth.slice(0, 7);
 CITIES.milano.loc = {
   en: { name: "Milan", station: "metro station", toggle: "Show the metro lines", notes: {
     rent: "OMI quotations from Agenzia delle Entrate, 2nd half of 2025 (rents, ordinary homes), our processing from the 43 OMI zones to neighbourhoods. OMI sits below listing prices, so all values are raised by 11% (estimate). Neighbourhoods in the same OMI zone share the same rent.",
-    areas: "79 residential NILs (neighbourhoods) with approximate centroids; the map is a tessellation around the centroids, not the official boundaries.",
+    areas: "79 residential NILs (neighbourhoods) with the official City of Milan boundaries (PGT 2030, simplified).",
     metro: "the real ATM network (130 stations, lines M1-M5, City of Milan open data), with stops and line changes. The suburban rail link (Passante) is not included yet.",
     bus: "distance-based estimate at an average 13 km/h, with waiting time and one change on long trips. It does not use GTFS timetables yet.",
     fares: "single ticket €2.20, monthly pass €39 (check atm.it). Malpensa Express and Orio bus are estimates.",
@@ -380,7 +382,7 @@ CITIES.milano.loc = {
     sports: "City of Milan open data (listed facilities and municipal facilities under concession). Many private gyms and clubs are missing, especially padel." } },
   fr: { name: "Milan", station: "station de métro", toggle: "Afficher les lignes de métro", notes: {
     rent: "cotations OMI de l’Agenzia delle Entrate, 2e semestre 2025 (loyers, logements ordinaires), notre calcul des 43 zones OMI vers les quartiers. L’OMI est inférieur aux prix des annonces : toutes les valeurs sont relevées de 11 % (estimation). Les quartiers d’une même zone OMI ont le même loyer.",
-    areas: "79 NIL résidentiels (quartiers) avec des centroïdes approximatifs ; la carte est un découpage autour des centroïdes, pas les limites officielles.",
+    areas: "79 NIL résidentiels (quartiers) avec les limites officielles de la Ville de Milan (PGT 2030, simplifiées).",
     metro: "le vrai réseau ATM (130 stations, lignes M1-M5, données ouvertes de la Ville de Milan), avec les arrêts et les correspondances. Le Passante (liaison ferroviaire suburbaine) n'est pas encore inclus.",
     bus: "estimation selon la distance à 13 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets. Elle n'utilise pas encore les horaires GTFS.",
     fares: "billet simple 2,20 €, abonnement mensuel 39 € (voir atm.it). Malpensa Express et bus d'Orio sont des estimations.",
@@ -388,7 +390,7 @@ CITIES.milano.loc = {
     sports: "données ouvertes de la Ville de Milan (équipements recensés et équipements municipaux en concession). Beaucoup de salles et clubs privés manquent, surtout le padel." } },
   es: { name: "Milán", station: "estación de metro", toggle: "Mostrar las líneas de metro", notes: {
     rent: "cotizaciones OMI de la Agenzia delle Entrate, 2.º semestre de 2025 (alquileres, viviendas ordinarias), elaboración propia de las 43 zonas OMI a los barrios. La OMI queda por debajo de los anuncios: todos los valores se suben un 11 % (estimación). Los barrios de una misma zona OMI tienen el mismo alquiler.",
-    areas: "79 NIL residenciales (barrios) con centroides aproximados; el mapa es una teselación alrededor de los centroides, no los límites oficiales.",
+    areas: "79 NIL residenciales (barrios) con los límites oficiales del Ayuntamiento de Milán (PGT 2030, simplificados).",
     metro: "la red real de ATM (130 estaciones, líneas M1-M5, datos abiertos del Ayuntamiento de Milán), con paradas y trasbordos. El Passante (enlace ferroviario suburbano) aún no está incluido.",
     bus: "estimación según la distancia a 13 km/h de media, con tiempo de espera y un trasbordo en trayectos largos. Aún no usa los horarios GTFS.",
     fares: "billete sencillo 2,20 €, abono mensual 39 € (consulta atm.it). Malpensa Express y el autobús de Orio son estimaciones.",
