@@ -1699,7 +1699,7 @@
     t.querySelector(".wt-skip").textContent = L("Salta");
     t.querySelector(".wt-k").textContent = L("Passo {n} di 3", undefined, { n: wizStep + 1 });
     t.querySelector("h2").textContent = tx[0]; t.querySelector("p").textContent = tx[1];
-    wizCards().forEach((c, i) => c.classList.toggle("wizcur", i === wizStep));
+    wizCards().forEach((c, i) => { const on = i === wizStep; if (on && !c.classList.contains("wizcur")) setTimeout(() => { c.scrollTop = 0; }); c.classList.toggle("wizcur", on); });
     const n = wizNav(), block = wizStep === 1 && !wizHasPlace(), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
     go.textContent = wizStep === 2 ? L("Trova la mia zona") : L("Avanti");
     go.disabled = block;
