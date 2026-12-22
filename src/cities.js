@@ -40,7 +40,7 @@ var CITIES = {
     base: { file: "basemap.jpg", x0: 4301, y0: 2929, nx: 7, ny: 6, z: 13 },
     areaWord: "quartieri (NIL)",
     notes: {
-      rent: "stime €/m²/mese per quartiere, calibrate sulla media cittadina 2026 (circa 22-23 €/m²). Da sostituire con le quotazioni OMI.",
+      rent: "quotazioni OMI dell'Agenzia delle Entrate, 2° semestre 2025 (canoni di locazione, abitazioni civili), nostra elaborazione dalle 43 zone OMI ai quartieri. L'OMI sta sotto i prezzi degli annunci: tutti i valori sono alzati dell'11% (stima). Quartieri della stessa zona OMI hanno lo stesso affitto.",
       areas: "79 NIL residenziali con centroidi approssimati; la mappa è una tassellazione attorno ai centroidi, non i confini ufficiali.",
       metro: "rete reale ATM (130 stazioni, linee M1-M5, open data Comune di Milano), con fermate e cambi di linea. Il passante ferroviario non è ancora incluso.",
       bus: "stima a distanza con velocità media 13 km/h, attesa e un cambio sui tragitti lunghi. Non usa ancora gli orari GTFS.",
@@ -371,7 +371,7 @@ CITIES.amsterdam = {
 const _zm = NYC_DATA.zoriMonth.slice(0, 7);
 CITIES.milano.loc = {
   en: { name: "Milan", station: "metro station", toggle: "Show the metro lines", notes: {
-    rent: "estimated €/m²/month per neighbourhood, calibrated on the 2026 city average (about €22-23/m²). To be replaced with OMI quotations.",
+    rent: "OMI quotations from Agenzia delle Entrate, 2nd half of 2025 (rents, ordinary homes), our processing from the 43 OMI zones to neighbourhoods. OMI sits below listing prices, so all values are raised by 11% (estimate). Neighbourhoods in the same OMI zone share the same rent.",
     areas: "79 residential NILs (neighbourhoods) with approximate centroids; the map is a tessellation around the centroids, not the official boundaries.",
     metro: "the real ATM network (130 stations, lines M1-M5, City of Milan open data), with stops and line changes. The suburban rail link (Passante) is not included yet.",
     bus: "distance-based estimate at an average 13 km/h, with waiting time and one change on long trips. It does not use GTFS timetables yet.",
@@ -379,7 +379,7 @@ CITIES.milano.loc = {
     safety: "my own estimate (1-5): there is no open data on crime by neighbourhood in Milan; built from news coverage and perception surveys.",
     sports: "City of Milan open data (listed facilities and municipal facilities under concession). Many private gyms and clubs are missing, especially padel." } },
   fr: { name: "Milan", station: "station de métro", toggle: "Afficher les lignes de métro", notes: {
-    rent: "€/m²/mois estimé par quartier, calibré sur la moyenne de la ville en 2026 (environ 22-23 €/m²). À remplacer par les cotations OMI.",
+    rent: "cotations OMI de l’Agenzia delle Entrate, 2e semestre 2025 (loyers, logements ordinaires), notre calcul des 43 zones OMI vers les quartiers. L’OMI est inférieur aux prix des annonces : toutes les valeurs sont relevées de 11 % (estimation). Les quartiers d’une même zone OMI ont le même loyer.",
     areas: "79 NIL résidentiels (quartiers) avec des centroïdes approximatifs ; la carte est un découpage autour des centroïdes, pas les limites officielles.",
     metro: "le vrai réseau ATM (130 stations, lignes M1-M5, données ouvertes de la Ville de Milan), avec les arrêts et les correspondances. Le Passante (liaison ferroviaire suburbaine) n'est pas encore inclus.",
     bus: "estimation selon la distance à 13 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets. Elle n'utilise pas encore les horaires GTFS.",
@@ -387,7 +387,7 @@ CITIES.milano.loc = {
     safety: "ma propre estimation (1-5) : il n'existe pas de données ouvertes sur la criminalité par quartier à Milan ; construite à partir de la presse et d'enquêtes de perception.",
     sports: "données ouvertes de la Ville de Milan (équipements recensés et équipements municipaux en concession). Beaucoup de salles et clubs privés manquent, surtout le padel." } },
   es: { name: "Milán", station: "estación de metro", toggle: "Mostrar las líneas de metro", notes: {
-    rent: "€/m²/mes estimado por barrio, calibrado con la media de la ciudad en 2026 (unos 22-23 €/m²). Pendiente de sustituir por las cotizaciones OMI.",
+    rent: "cotizaciones OMI de la Agenzia delle Entrate, 2.º semestre de 2025 (alquileres, viviendas ordinarias), elaboración propia de las 43 zonas OMI a los barrios. La OMI queda por debajo de los anuncios: todos los valores se suben un 11 % (estimación). Los barrios de una misma zona OMI tienen el mismo alquiler.",
     areas: "79 NIL residenciales (barrios) con centroides aproximados; el mapa es una teselación alrededor de los centroides, no los límites oficiales.",
     metro: "la red real de ATM (130 estaciones, líneas M1-M5, datos abiertos del Ayuntamiento de Milán), con paradas y trasbordos. El Passante (enlace ferroviario suburbano) aún no está incluido.",
     bus: "estimación según la distancia a 13 km/h de media, con tiempo de espera y un trasbordo en trayectos largos. Aún no usa los horarios GTFS.",

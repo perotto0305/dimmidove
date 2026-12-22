@@ -31,7 +31,7 @@ for (let i = 0; i < +N; i++) {
   const budget = Math.round((k.budget || sqm * (med + P.condoPerSqm) * k.f) / 50) * 50;
   const some = () => (chance(.6) ? 0 : pick([10, 20, 40]));
   const prof = { sqm, budget, valueOfTimeHour: pick([8, 15, 15, 25, 40]), topN: 5, couple: !!k.couple, trips: k.trips, carParkingPerTrip: 0, excludeUnsafe: false, avoid: [],
-    modes: { metro: true, bus: true, walk: true, bike: chance(city === "amsterdam" ? .9 : .2), car: false }, prefs: k.pref || { green: some(), nightlife: some(), quiet: some(), safety: some() } };
+    modes: { metro: true, bus: true, walk: true, bike: chance(city === "amsterdam" ? .9 : .2), car: false }, prefs: k.pref || { green: some(), nightlife: some(), quiet: some(), safety: some() || +process.env.SAFE0 || 0 } }; // SAFE0 = peso della sicurezza per chi non sceglie nulla
   const noise = nils.map(() => 1 + (rnd() + rnd() + rnd() - 1.5) * 0.2), r = M.rank(prof, nils, P, C.places, C.sports), b = r.top[0];
   const row = { kind, vot: prof.valueOfTimeHour, sqm, budget, prefs: prof.prefs, trips: prof.trips, n: r.eligible.length };
   if (b) {
@@ -41,7 +41,7 @@ for (let i = 0; i < +N; i++) {
     const ix = new Map(nils.map((n, j) => [n.id, j])), e2 = r.all.filter((x) => !x.excluded).map((x) => ({ id: x.nil.id, h: x.rent * noise[ix.get(x.nil.id)] + x.condo, t: x.total + x.rent * (noise[ix.get(x.nil.id)] - 1) })).filter((x) => x.h <= budget).sort((a, c) => a.t - c.t);
     Object.assign(row, { top: b.nil.name, safety: b.nil.safety || 3, ctrKm: +km(b.nil, ctr).toFixed(2), ctrPct: +pct(byCtr, km(b.nil, ctr)).toFixed(3), rentPct: +pct(byRent, b.nil.rentSqm).toFixed(3), housing: Math.round(b.housing), total: Math.round(b.total), hours: +b.hours.toFixed(1), main, mins, d0: d0 === null ? null : +d0.toFixed(2),
       rent: Math.round(b.rent), tot0: b.housing + b.timeCost + b.transport - b.prefBonus, cheapest: b === r.ref.cheapest, cheapRank: e.slice().sort((p, q) => p.housing - q.housing).indexOf(b) / Math.max(1, e.length - 1),
-      tie: e.filter((x) => x.total <= b.total * 1.03).length, spread: Math.max(...r.top.map((x) => km(x.nil, b.nil))), top5: r.top.map((x) => x.nil.name), noise1: e2.length ? e2[0].id === b.nil.id : false, noise5: e2.slice(0, 5).some((x) => x.id === b.nil.id),
+      tied: r.tied ? r.tied.length : 1, noiseTied: e2.length && r.tied ? r.tied.some((x) => x.nil.id === e2[0].id) : false, tie: e.filter((x) => x.total <= b.total * 1.03).length, spread: Math.max(...r.top.map((x) => km(x.nil, b.nil))), top5: r.top.map((x) => x.nil.name), noise1: e2.length ? e2[0].id === b.nil.id : false, noise5: e2.slice(0, 5).some((x) => x.id === b.nil.id),
       bestMain: Math.min(...e.map((x) => Math.max(...x.trips.filter((t) => t.perMonth >= 10).map((t) => t.oneWayMin)))) });
   }
   rows.push(row);

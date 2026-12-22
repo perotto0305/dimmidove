@@ -932,7 +932,7 @@
       `<span>${L("Tempo")} (${M.fmtH(me.hours)})</span><span>${M.fmtEur(me.timeCost)}</span>` +
       `<span>${L("Trasporti")}</span><span>${M.fmtEur(me.transport)}</span>` +
       `<span>${L("Preferenze")}</span><span>${M.fmtEur(-me.prefBonus)}</span>` +
-      (me.place >= 1 ? `<span>${L("Posizione")}</span><span>${M.fmtEur(me.place)}</span>` : "") + `</div>` +
+      (Math.abs(me.place || 0) >= 1 ? `<span>${L("Posizione")}</span><span>${M.fmtEur(me.place)}</span>` : "") + `</div>` +
       `<p style="margin:6px 0">${L("L'affitto è")} <b>${esc(rentTxt)}</b> (${L("tipico")} ${M.fmtEur(typical)}).</p>` +
       (best ? `<p style="margin:6px 0">${dBest > 0 ? L("Costa {d} al mese più della zona migliore per te ({z}).", undefined, { d: M.fmtEur(dBest), z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) }) : L("È al livello della zona migliore per te ({z}).", undefined, { z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) })}</p>` : "") +
       `<p style="margin:6px 0" class="small">${L("Sicurezza")} ${safetyHTML(nil)} · ${cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : cityKey === "amsterdam" ? L("dati del Comune") : L("stima")}</p>` +
@@ -1008,8 +1008,8 @@
       const full = title(x); let nm = full; while (g.measureText(nm).width > bw - 110 && nm.length > 4) nm = nm.slice(0, -2);
       g.fillText(nm === full ? nm : nm + "…", bx + 70, y + 60);
       g.font = "bold 46px " + F; g.fillText(M.fmtEur(x.total) + " " + L("al mese"), bx, y + 135);
-      const tot = x.housing + x.timeCost + x.transport + (x.place || 0) || 1, sc = (bw * x.total / mt) / tot;
-      let cx = bx; [[x.housing, "#2f6f5e"], [x.timeCost, "#e0a43a"], [x.transport, "#3f8fa8"], [x.place || 0, COLS.posto]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
+      const tot = x.housing + x.timeCost + x.transport + Math.max(0, x.place || 0) || 1, sc = (bw * x.total / mt) / tot;
+      let cx = bx; [[x.housing, "#2f6f5e"], [x.timeCost, "#e0a43a"], [x.transport, "#3f8fa8"], [Math.max(0, x.place || 0), COLS.posto]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
       g.fillStyle = "#555"; g.font = "30px " + F;
       g.fillText(L("Casa", "Housing") + " " + M.fmtEur(x.housing) + "  ·  " + L("Tempo", "Time") + " " + M.fmtH(x.hours) + "  ·  " + L("Trasporti", "Transport") + " " + M.fmtEur(x.transport), bx, y + 238);
     });
@@ -1065,9 +1065,12 @@
     return `<div class="cbar">${parts.map((p) => `<span style="width:${(Math.max(0, p[0]) / tot * 100).toFixed(1)}%;background:${p[1]}"></span>`).join("")}</div>` +
       `<div class="cleg"><div><i style="background:${COLS.casa}"></i>${L("Casa")}<b>${M.fmtEur(x.housing)}</b></div><div><i style="background:${COLS.tempo}"></i>${L("Tempo")}<b>${M.fmtEur(x.timeCost)}</b></div>` +
       `<div><i style="background:${COLS.trasp}"></i>${L("Trasporti")}<b>${M.fmtEur(x.transport)}</b></div><div><i style="background:${COLS.pref}"></i>${L("Preferenze")}<b>${M.fmtEur(-x.prefBonus)}</b></div>` +
-      (x.place >= 1 ? `<div><i style="background:${COLS.posto}"></i>${L("Posizione")}<b>${M.fmtEur(x.place)}</b></div>` : "") + `</div>` +
-      (x.place >= 1 ? `<p class="small" style="margin:8px 0 0">${L("Posizione non è una spesa: è una stima di quanto perdi stando lontano dal centro o in una zona troppo economica per dove si trova.")}</p>` : "");
+      (Math.abs(x.place || 0) >= 1 ? `<div><i style="background:${COLS.posto}"></i>${L("Posizione")}<b>${M.fmtEur(x.place)}</b></div>` : "") + `</div>` +
+      (Math.abs(x.place || 0) >= 1 ? `<p class="small" style="margin:8px 0 0">${L("Posizione non è una spesa: stima quanto perdi (o guadagni, se è negativa) rispetto a un quartiere medio della città, per la distanza dal centro e per un affitto insolito per quella zona.")}</p>` : "");
   }
+  // zone quasi pari alla prima: la differenza è più piccola dell'errore delle stime
+  const tieNote = (names) => (names.length ? `<p class="hint">${L("Quasi pari con {z}: la differenza è più piccola dell'errore delle nostre stime.", undefined, { z: esc(names.length > 1 ? L("{a} e {b}", undefined, { a: names.slice(0, -1).join(", "), b: names[names.length - 1] }) : names[0]) })}</p>` : "");
+  const gapHTML = (x, b) => (M.tied(x, b) ? `<small class="tie">${L("quasi pari")}</small>` : `<small>+${M.fmtEur(Math.max(0, x.total - b.total))}</small>`);
   const hoursTxt = (h) => (h >= 10 ? Math.round(h) + " h" : M.fmtH(h));
   function factsHTML(x) {
     const tr = x.trips.filter((t) => t.perMonth > 0); if (!tr.length) return "";
@@ -1098,13 +1101,13 @@
     const b = r.top[0];
     box.innerHTML = `<div class="hero"><span class="badge">★ ${L("1ª di {n} zone nel budget", undefined, { n: r.eligible.length })}</span>` +
       `<div class="zn">${esc(b.nil.name)}</div><div class="price">${M.fmtEur(b.total)}<small>${L("al mese, tutto compreso")}</small></div>` +
-      costHTML(b) + factsHTML(b) +
-      (noPlaces ? `<p class="hint">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo l'affitto. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).")}</p>` : "") +
+      costHTML(b) + factsHTML(b) + (noPlaces ? "" : tieNote(r.top.slice(1).filter((x) => M.tied(x, b)).map((x) => x.nil.name))) +
+      (noPlaces ? `<p class="hint">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo affitto e preferenze. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).")}</p>` : "") +
       `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-zmap="${b.nil.id}">${L("Sulla mappa")}</button></div></div>` +
       tradeHTML() +
       (r.top.length > 1 ? `<div class="sh">${L("Le alternative")}</div><div class="list">` + r.top.slice(1).map((x, i) =>
         `<button class="li" data-zdet="${x.nil.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(x.nil.name)}<small>${L("Casa")} ${M.fmtEur(x.housing)}${x.hours > 0 ? " · " + M.fmtH(x.hours) : ""}</small></span>` +
-        `<span class="pr">${M.fmtEur(x.total)}<small>+${M.fmtEur(Math.max(0, x.total - b.total))}</small></span><i class="chev"></i></button>`).join("") + `</div>` : "") +
+        `<span class="pr">${M.fmtEur(x.total)}${gapHTML(x, b)}</span><i class="chev"></i></button>`).join("") + `</div>` : "") +
       `<p class="small zfoot">${L("{n} zone su {m} rientrano nel budget.", undefined, { n: r.eligible.length, m: r.all.length })}</p>` +
       `<div class="zactions"><button class="pri" id="shareBtn">${L("Condividi il risultato")}</button><button id="wizAgain">${L("Rifai il percorso guidato")}</button></div>`;
   }
@@ -1116,13 +1119,13 @@
   function renderAreaResults() {
     const g = AREAS.ok[0], b = g.best, box = $("results");
     box.innerHTML = `<div class="hero"><span class="badge">★ ${L("1ª di {n} aree nel budget", undefined, { n: AREAS.ok.length })}</span>` +
-      `<div class="zn">${esc(areaName(g.a))}</div><div class="price">${fromHTML(b.total)}<small>${L("al mese")}</small></div>` + locHTML(g.a, b.nil.id) + costHTML(b) + factsHTML(b) +
-      (nPlaces() ? "" : `<p class="hint">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo l'affitto. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).")}</p>`) +
+      `<div class="zn">${esc(areaName(g.a))}</div><div class="price">${fromHTML(b.total)}<small>${L("al mese")}</small></div>` + locHTML(g.a, b.nil.id) + costHTML(b) + factsHTML(b) + (nPlaces() ? tieNote(AREAS.ok.slice(1, 6).filter((q) => M.tied(q.best, b)).map((q) => areaName(q.a))) : "") +
+      (nPlaces() ? "" : `<p class="hint">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo affitto e preferenze. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).")}</p>`) +
       `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-area="${g.a.id}">${L("Sulla mappa")}</button></div>` +
       `<p class="inh">${L("Le zone migliori qui dentro")}</p><div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div></div>` + tradeHTML() +
       (AREAS.ok.length > 1 ? `<div class="sh">${L("Le altre aree")}</div><div class="list">` + AREAS.ok.slice(1, 6).map((q, i) =>
         `<button class="li" data-area="${q.a.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(areaName(q.a))}<small>${partName(q.a)}, ${esc(areaRef(q.a))}</small><small>${mainTrip(q.best)}${L("Casa")} ${M.fmtEur(q.best.housing)}</small></span>` +
-        `<span class="pr">${fromHTML(q.best.total)}<small>+${M.fmtEur(Math.max(0, q.best.total - b.total))}</small></span><i class="chev"></i></button>`).join("") + `</div>` : "") +
+        `<span class="pr">${fromHTML(q.best.total)}${gapHTML(q.best, b)}</span><i class="chev"></i></button>`).join("") + `</div>` : "") +
       `<p class="small zfoot">${L("{n} aree su {m} hanno zone nel budget.", undefined, { n: AREAS.ok.length, m: AREAS.all.length })}</p>` +
       `<div class="zactions"><button class="pri" id="shareBtn">${L("Condividi il risultato")}</button><button id="wizAgain">${L("Rifai il percorso guidato")}</button></div>`;
   }

@@ -26,7 +26,7 @@ rispetto alla zona migliore, a quella con l'affitto più basso e a quella con me
 
 ## Cosa è stimato (importante)
 Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, ATM, OpenStreetMap) non erano raggiungibili, quindi:
-- **Affitti**: stime €/m²/mese per NIL calibrate sulla media cittadina 2026 (~22-23 €/m², idealista). Non sono quotazioni OMI.
+- **Affitti**: quotazioni OMI 2025/2 (Agenzia delle Entrate) per zona, riportate sui quartieri con `tools/build_milano_rents.py`; il livello generale è tarato sugli annunci (stima).
 - **Quartieri**: 79 NIL residenziali su 88 (esclusi i NIL solo parco/agricoli), centroidi approssimati a mano; la mappa è una tassellazione attorno ai centroidi, non i confini ufficiali.
 - **Tempi**: modello a distanza (linea d'aria × 1,3, mezzi 20 km/h effettivi, attesa 5 min, accesso alla metro stimato per NIL). Non usa ancora gli orari GTFS.
 - **Tariffe**: biglietto 2,20 €, mensile 39 €, Malpensa Express ~13 €, bus Orio ~10 € (da verificare).
@@ -35,7 +35,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 
 ## Sostituire le stime con dati reali (prossimo passo)
 1. **Confini NIL**: dataset ds964 "NIL vigenti PGT 2030" su dati.comune.milano.it (GeoJSON, ora raggiungibile da qui) → centroidi veri e poligoni sulla mappa.
-2. **Affitti**: quotazioni OMI semestrali (Agenzia Entrate, zone OMI → NIL per sovrapposizione geografica), canone di locazione min/max.
+2. **Affitti** (fatto il 22/12, vedi `tools/build_milano_rents.py`): quotazioni OMI semestrali (Agenzia Entrate, zone OMI → NIL per sovrapposizione geografica), canone di locazione min/max.
 3. **Tempi**: fermate metro ds535 (Comune) per l'accesso a piedi reale; poi GTFS ATM (+ Trenord) con un router (es. OpenTripPlanner o r5py) per calcolare matrici origine-destinazione nell'ora di punta.
 4. **Verde / vita serale**: OpenStreetMap (parchi, bar/ristoranti per km²) invece dei punteggi manuali.
 
@@ -98,7 +98,15 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Affluenza: `tools/build_crowd.py <cartella download>` → `src/crowd.js`. `CROWD` = per stazione: Londra (TfL), Parigi (Île-de-France Mobilités), New York (MTA), Barcellona solo Rodalies (Renfe 2018). `CROWD_EST` = metro e FGC di Barcellona, stimate dai treni vicini (errore medio 11 punti nella prova), con la scritta "Dato stimato". `CROWD_ALL` = valore generale, usato se manca la stazione e dichiarato nella card: Milano (Regione Lombardia, matrice OD 2016 scenario 2020, metro/treni e bus), Amsterdam (Translink, tutti i Paesi Bassi). A Londra, Parigi e New York le stazioni senza dato non mostrano il grafico. Ritardi per ora: nessuna fonte trovata.
 - Bici, piedi, bus e auto: `dayVia()` mostra fino a 6 tappe (zone attraversate e luoghi noti a meno di 300 m) sulla LINEA RETTA casa-meta, perché il modello non conosce le strade; la card lo dice. Se la rete disegnata non collega due stazioni (tram 29 ad Amsterdam) si mostrano solo partenza e arrivo.
 
-## Stress test e evoluzione 1 del modello (dic 2026)
+## Stress test ed evoluzione del modello (dic 2026)
 - `tools/sim/run.js <città> <n> <file.json>` crea profili tipici (ufficio, ibrido, lavoro fuori città, coppia, famiglia, studente, chi viaggia) sempre uguali a parità di città; `EVO='{"long":1,"city":0.5,"cheap":0.5}'` li ripete con il modello nuovo. `tools/sim/report.py <cartella>` riassume; `tools/sim/one_place.js` prova un solo luogo. Quote di profili, budget e pesi sono ipotesi, non dati su persone vere.
 - Debolezze trovate: poche zone vincono quasi sempre (Comasina 37% dei profili di Milano, Ciutat Meridiana 28% a Barcellona, Bedford Park 40% a New York) perché l'affitto basso conta tutto come un affare; tragitti lunghi accettati anche se evitabili; zone poco sicure spesso prime; la 1ª cambia con ±10% sugli affitti in oltre metà dei casi; studenti trattati come chi affitta una casa intera; nelle coppie uno può viaggiare molto più dell'altro.
-- `M.EVO` in `model.js`, acceso da `readParams()` in `ui.js` (`P.evo`, `P.centre`): i minuti oltre 40 contano doppio (non per gli aeroporti); metà del prezzo della centralità e metà dell'affitto sotto l'atteso diventano la voce "Posizione" (`place`), che non è una spesa. L'atteso è una parabola €/m² sui minuti dal centro (`market()`). Senza luoghi la voce è zero. I pesi 1 / 0,5 / 0,5 sono scelte nostre, da tarare con feedback veri. Test: `node tests/test_evo.js`.
+- `M.EVO` in `model.js`, acceso da `readParams()` in `ui.js` (`P.evo`, `P.centre`); senza `P.evo` il modello è quello di partenza.
+- Evoluzione 2 (22/12), stessi profili: 4.200 per versione, `SAFE0=10` = sicurezza "Un po'" per chi non sceglie. Pesi scelti da noi, da tarare con feedback veri.
+  - Tempo: un tragitto di m minuti vale m·(1 + 0,8·(m/60)²), fino a 90 minuti, aeroporti esclusi.
+  - "Posizione" (`place`): metà del prezzo della centralità + metà dello scarto tra affitto atteso (parabola sui minuti dal centro) e affitto della zona, nei due sensi, centrata sul quartiere medio. Non è una spesa; zero senza luoghi.
+  - Sicurezza: di partenza "Un po'"; scala asimmetrica `SAFE_U` (−2,6 / −1,2 / 0 / 0,8 / 1,4) per 4. Indizio di mercato: a pari distanza dal centro un gradino di sicurezza vale 33-158 al mese su 50 m² a seconda della città (correlazione, non causa).
+  - Preferenze in proporzione all'affitto medio della città per quella metratura (prima 10/20/40 fissi in ogni valuta).
+  - Quasi pari: `M.tied(b, a)` se la probabilità che b costi meno di a è almeno 25%, con errore dell'8% su affitto e tempo di ogni zona.
+  - Limiti: la 1ª cambia ancora in 3 casi su 4 con ±10% sugli affitti (dove cambia poco, ora lo si dice); studenti ancora trattati come chi affitta una casa intera.
+- Affitti Milano: `python3 tools/build_milano_rents.py` (OMI 2025/2). Le condizioni OMI chiedono di citare la fonte e vietano di vendere o cedere la banca dati: da verificare prima di un uso commerciale. Test: `node tests/test_evo.js`.

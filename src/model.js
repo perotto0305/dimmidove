@@ -154,32 +154,61 @@
     return pick;
   }
 
-  // ---------- evoluzione 1 (P.evo): tre correzioni nate dallo stress test (tools/sim). Senza P.evo il modello è quello di prima.
-  // long: da LONG minuti in su un tragitto pesa di più (ogni minuto oltre la soglia vale 1 + long)
+  // ---------- evoluzione (P.evo): correzioni nate dallo stress test (tools/sim). Senza P.evo il modello è quello di partenza.
+  // long: i tragitti lunghi pesano più che in proporzione: m minuti valgono m * (1 + long * (m / 60)^2) fino a 90 minuti, aeroporti esclusi
   // city: quota del prezzo della centralità che si considera "servizi e vita sotto casa", anche se non inseriti tra i luoghi
-  // cheap: quota dell'affitto "troppo basso per la posizione" che non si considera un affare (dato impreciso o un motivo c'è)
-  var EVO = { long: 1, city: 0.5, cheap: 0.5 };
-  var LONG = 40;
-  // minuti dal centro (mezzi e a piedi) e €/m² attesi a quella distanza: parabola ai minimi quadrati sulle zone della città
+  // cheap: quota della differenza tra affitto atteso e affitto della zona che non è un affare (o uno spreco) ma qualità, o errore del dato
+  // safe: quanto pesa un gradino di sicurezza rispetto a un punto delle altre preferenze
+  var EVO = { long: 0.8, city: 0.5, cheap: 0.5, safe: 4 };
+  var SAFE_U = [0, -2.6, -1.2, 0, 0.8, 1.4]; // livelli 1-5: scendere sotto la media pesa più che salire sopra
+  function longMin(m, k) { var x = Math.min(m, 90) / 60; return m * k * x * x; } // minuti in più "sentiti" su un tragitto di m minuti
+  // minimi quadrati: X righe, y valori -> coefficienti (null se il sistema non si risolve)
+  function leastSquares(X, y) {
+    var k = X[0].length, A = [], i, j, c, r;
+    for (i = 0; i < k; i++) {
+      A.push([]);
+      for (j = 0; j <= k; j++) A[i].push(X.reduce(function (s, row, n) { return s + row[i] * (j < k ? row[j] : y[n]); }, 0));
+    }
+    for (c = 0; c < k; c++) {
+      var p = c; for (r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      if (Math.abs(A[p][c]) < 1e-9) return null;
+      var t = A[c]; A[c] = A[p]; A[p] = t;
+      for (r = 0; r < k; r++) if (r !== c) { var f = A[r][c] / A[c][c]; for (j = c; j <= k; j++) A[r][j] -= f * A[c][j]; }
+    }
+    return A.map(function (row, n) { return row[k] / row[n]; });
+  }
+  // Il mercato della città: €/m² attesi = parabola sui minuti dal centro (mezzi e a piedi).
   var marketMemo = typeof WeakMap === "undefined" ? null : new WeakMap();
   function market(nils, P, places) {
     var hit = marketMemo && marketMemo.get(nils); if (hit && hit.S === net(P).S && hit.kmh === P.busKmh) return hit;
-    var ref = { valueOfTimeHour: 15, modes: { metro: true, bus: true, walk: true }, trips: [] }, min = {}, S = [0, 0, 0, 0, 0], T3 = [0, 0, 0];
-    nils.forEach(function (n) {
-      min[n.id] = bestLeg(n, P.centre, ref, P, places).min;
-      for (var i = 0, x = 1; i < 5; i++, x *= Math.min(75, min[n.id]) / 30) { S[i] += x; if (i < 3) T3[i] += x * n.rentSqm; }
-    });
-    var A = [[S[0], S[1], S[2], T3[0]], [S[1], S[2], S[3], T3[1]], [S[2], S[3], S[4], T3[2]]];
-    for (var c = 0; c < 3; c++) {
-      if (Math.abs(A[c][c]) < 1e-9) return null;
-      for (var r = 0; r < 3; r++) if (r !== c) { var k = A[r][c] / A[c][c]; for (var j = c; j < 4; j++) A[r][j] -= k * A[c][j]; }
-    }
-    var b = A.map(function (row, i) { return row[3] / row[i]; });
+    var ref = { valueOfTimeHour: 15, modes: { metro: true, bus: true, walk: true }, trips: [] }, min = {};
+    nils.forEach(function (n) { min[n.id] = bestLeg(n, P.centre, ref, P, places).min; });
+    var x = function (n) { return Math.min(75, min[n.id]) / 30; }, avg = function (f) { return nils.reduce(function (s, n) { return s + f(n); }, 0) / nils.length; };
+    var b = leastSquares(nils.map(function (n) { return [1, x(n), x(n) * x(n)]; }), nils.map(function (n) { return n.rentSqm; }));
+    if (!b) return null;
     var near = nils.reduce(function (a, n) { return min[n.id] < min[a.id] ? n : a; });
-    var m = { near: near, S: net(P).S, kmh: P.busKmh, min: min, rent: function (n) { var x = Math.min(75, min[n.id]) / 30; return b[0] + b[1] * x + b[2] * x * x; } };
+    var rent = function (n) { return b[0] + b[1] * x(n) + b[2] * x(n) * x(n); };
+    var far = function (n) { return Math.max(0, rent(near) - rent(n)); }; // €/m² che il mercato toglie per la distanza dal centro
+    var m = { near: near, S: net(P).S, kmh: P.busKmh, min: min, rent: rent, far: far, farMean: avg(far), mean: avg(function (n) { return n.rentSqm; }) };
     if (marketMemo) marketMemo.set(nils, m);
     return m;
   }
+  // "Posizione": differenza rispetto al quartiere medio della città (positiva = ci perdi, negativa = ci guadagni).
+  function placeCost(nil, sqm, m, evo) {
+    return ((m.far(nil) - m.farMean) * (evo.city || 0) + (m.rent(nil) - nil.rentSqm) * (evo.cheap || 0)) * sqm;
+  }
+
+  // ---------- zone quasi pari: affitti e minuti sono stime, quindi una differenza piccola non decide nulla.
+  // Probabilità che b costi in realtà meno di a, con errori indipendenti dell'8% su affitto e tempo di ogni zona.
+  var ERR = 0.08, TIE = 0.25;
+  function beats(b, a) {
+    if (a === b) return 1;
+    var v = 0; [a, b].forEach(function (r) { v += Math.pow(r.rent * ERR, 2) + Math.pow(r.timeCost * ERR, 2); });
+    var z = (a.total - b.total) / Math.sqrt(v || 1), t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+    var tail = 0.5 * t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z / 2);
+    return z > 0 ? 1 - tail : tail;
+  }
+  function tied(b, a) { return beats(b, a) >= TIE; }
 
   function evaluate(nil, prof, P, places, sports) {
     var vot = prof.valueOfTimeHour;
@@ -193,7 +222,7 @@
       if (!leg) return null;
       var legsPerMonth = t.perMonth * 2; // andata e ritorno
       minutes += leg.min * legsPerMonth;
-      if (evo && evo.long && !(typeof t.place === "string" && places[t.place] && places[t.place].hub)) extraMin += Math.max(0, leg.min - LONG) * evo.long * legsPerMonth;
+      if (evo && evo.long && !(typeof t.place === "string" && places[t.place] && places[t.place].hub)) extraMin += longMin(leg.min, evo.long) * legsPerMonth;
       if (leg.ticket) ticketLegs += legsPerMonth;
       otherEur += (leg.eur - (leg.ticket ? P.ticket : 0)) * legsPerMonth;
       trips.push({ label: t.label || (typeof t.place === "string" ? (root.placeLabel ? root.placeLabel(t.place) : t.place) : t.place.sport && root.sportLabel ? root.sportLabel(t.place.sport) : (t.place.name ? (root.placeLabel ? root.placeLabel(t.place.name) : t.place.name) : "Luogo")), place: typeof t.place === "string" ? t.place : (t.place.name || "punto"),
@@ -206,23 +235,21 @@
     var transport = transitEur + otherEur;
     var hours = minutes / 60;
     var timeCost = (hours + extraMin / 60) * vot;
-    var w = prof.prefs || {};
+    var w = prof.prefs || {}, m = evo && P.market || null;
+    // con P.evo le preferenze seguono i prezzi della città (1 = 1.000 al mese di affitto medio per quella metratura)
+    var k = m ? m.mean * prof.sqm / 1000 : 1;
     var prefParts = {
-      verde: (nil.green - 3) * (w.green || 0),
-      movida: (nil.nightlife - 3) * (w.nightlife || 0),
-      quiete: (nil.quiet - 3) * (w.quiet || 0),
-      sicurezza: ((nil.safety || 3) - 3) * (w.safety || 0)
+      verde: (nil.green - 3) * (w.green || 0) * k,
+      movida: (nil.nightlife - 3) * (w.nightlife || 0) * k,
+      quiete: (nil.quiet - 3) * (w.quiet || 0) * k,
+      sicurezza: (m ? SAFE_U[nil.safety || 3] * evo.safe * k : (nil.safety || 3) - 3) * (w.safety || 0)
     };
     var prefBonus = prefParts.verde + prefParts.movida + prefParts.quiete + prefParts.sicurezza;
     // zone escluse: segnate a mano da evitare, oppure poco sicure (1-2) se si sceglie di escluderle
     var avoided = (prof.avoid || []).indexOf(nil.id) >= 0;
     var unsafe = !!prof.excludeUnsafe && (nil.safety || 3) <= 2;
     var housing = rent + condo;
-    var place = 0;
-    if (evo && P.market && prof.trips.length) {
-      var m = P.market, exp = m.rent(nil);
-      place = (Math.max(0, m.rent(m.near) - exp) * (evo.city || 0) + Math.max(0, exp - nil.rentSqm) * (evo.cheap || 0)) * prof.sqm;
-    }
+    var place = m && prof.trips.length ? placeCost(nil, prof.sqm, m, evo) : 0;
     var total = housing + timeCost + transport - prefBonus + place;
     return {
       nil: nil, rent: rent, condo: condo, housing: housing, hours: hours, timeCost: timeCost,
@@ -367,10 +394,12 @@
       cheapest: ok.slice().sort(function (a, b) { return a.housing - b.housing; })[0],
       nearest: ok.slice().sort(function (a, b) { return a.hours - b.hours; })[0]
     };
+    // quasi pari alla 1ª (solo tra quelle mostrate)
+    var ties = P.evo && top.length ? top.filter(function (r) { return tied(r, top[0]); }) : top.slice(0, 1);
     top.forEach(function (r) { r.why = explain(r, ref); });
-    return { all: all, eligible: ok, top: top, ref: ref, params: P };
+    return { all: all, eligible: ok, top: top, ref: ref, tied: ties, params: P };
   }
 
-  var api = { setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, EVO: EVO, market: market, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
+  var api = { setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, EVO: EVO, market: market, beats: beats, tied: tied, longMin: longMin, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
   if (typeof module !== "undefined") module.exports = api; else root.OptimalModel = api;
 })(typeof window !== "undefined" ? window : globalThis);

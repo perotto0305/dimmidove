@@ -9,7 +9,7 @@ def table(rows):
     ok = [r for r in rows if r["n"]]; w = collections.Counter(r["top"] for r in ok); m = [max(r["main"]) for r in ok if r["main"]]
     return [("nessuna zona", share(rows, lambda r: not r["n"])), ("1a = affitto minimo", share(ok, lambda r: r["cheapest"])), ("1a nel 10% meno caro", share(ok, lambda r: r["rentPct"] <= .1)),
         ("1a nel 20% piu periferico", share(ok, lambda r: r["ctrPct"] >= .8)), ("sicurezza 1-2", share(ok, lambda r: r["safety"] <= 2)), ("tragitto mediano", q(m, .5)), ("tragitto>45", share(m, lambda x: x > 45)), ("tragitto>60", share(m, lambda x: x > 60)),
-        (">45 evitabile (-15')", share([r for r in ok if r["main"]], lambda r: max(r["main"]) > 45 and r["bestMain"] <= max(r["main"]) - 15)), ("zone in 3% (mediana)", q([r["tie"] for r in ok], .5)), ("1a stabile a +-10% affitti", share(ok, lambda r: r["noise1"])), ("resta tra le 5", share(ok, lambda r: r["noise5"])),
+        (">45 evitabile (-15')", share([r for r in ok if r["main"]], lambda r: max(r["main"]) > 45 and r["bestMain"] <= max(r["main"]) - 15)), ("zone in 3% (mediana)", q([r["tie"] for r in ok], .5)), ("1a stabile a +-10% affitti", share(ok, lambda r: r["noise1"])), ("vera 1a tra le quasi pari", share(ok, lambda r: r.get("noiseTied"))), ("zone quasi pari (media)", sum(r.get("tied", 1) for r in ok) / max(1, len(ok))), ("resta tra le 5", share(ok, lambda r: r["noise5"])),
         ("peso delle 5 zone piu vincenti", 100 * sum(n for _, n in w.most_common(5)) / max(1, len(ok))), ("zone mai prime usate", len(w))]
 def show(title, groups):
     print("\n##", title); T = {k: table(v) for k, v in groups.items() if v}; ks = list(T)
