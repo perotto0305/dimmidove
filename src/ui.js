@@ -19,7 +19,7 @@
   function snapshot() {
     const f = {};
     FIELDS.forEach((id) => { const el = $(id); f[id] = isCheck(el) ? el.checked : el.value; });
-    return { fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid };
+    return { guided: guided, votBlank: votBlank, fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid };
   }
   function applySnapshot(s) {
     if (!s || !s.fields) return;
@@ -199,7 +199,7 @@
     cityDefaults();
     state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.picking = -1; state.route = null; state.selected = null;
     renderTrips(); update();
-    if (typeof startWizard === "function") startWizard();
+    startWizard(true);
   };
 
   function readProfile() {
@@ -1177,27 +1177,40 @@
   }
   // ---------- casa: casa e banconota con spazio e budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
   const MODES = ["m_metro", "m_bus", "m_walk", "m_bike", "m_car"];
+  // prima volta: "La tua casa" parte vuota (guided) e il segnaposto indica la mossa successiva; chi salta riceve i valori di partenza della città
+  let guided = false, votBlank = false;
+  const homeTodo = () => !guided ? [] : [["sqm", +$("sqm").value < 10], ["budget", +$("budget").value < 100], ["modes", !MODES.some((id) => $(id).checked)], ["vot", votBlank]].filter((x) => x[1]).map((x) => x[0]);
+  function homeBlank() { guided = votBlank = true; $("sqm").value = $("budget").value = ""; MODES.forEach((id) => { $(id).checked = false; }); }
+  function homeFill() {
+    if (!(+$("sqm").value > 0)) $("sqm").value = defaultsHTML.sqm;
+    if (!(+$("budget").value > 0)) $("budget").value = C.defaultBudget || 1500;
+    if (!MODES.some((id) => $(id).checked)) MODES.forEach((id) => { $(id).checked = id === "m_bike" && C.bikeDefault ? true : defaultsHTML[id]; });
+    guided = votBlank = false;
+  }
   function syncHome() {
     const cur = C.currency || "€", sq = $("sqm"), bu = $("budget"), un = bu.parentElement.nextElementSibling;
     if (!$("artSqm").querySelector("svg")) { $("artSqm").insertAdjacentHTML("afterbegin", CARD_ART.home); $("artBudget").insertAdjacentHTML("afterbegin", CARD_ART.note); }
     $("lbSqm").textContent = L("Spazio"); $("lbBudget").textContent = L("Budget al mese");
     un.textContent = cur; un.classList.toggle("pre", cur !== "€");
-    [sq, bu].forEach((el) => { el.style.width = Math.max(2, el.value.length) + 0.2 + "ch"; el.classList.toggle("lng", el.value.length > 4); });
+    [sq, bu].forEach((el) => { el.style.width = Math.max(2, el.value.length) + 0.2 + "ch"; el.classList.toggle("lng", el.value.length > 4); el.placeholder = guided ? "?" : ""; });
     MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
     const box = $("tline"), v = $("vot"), DO = { 8: L("leggo un libro"), 15: L("ascolto musica"), 25: L("guardo l'ora"), 40: L("è tempo perso") };
     if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("");
-    [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex && !votBlank; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    if (guided) wizRender();
   }
   $("tline").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-v]"); if (!b || $("vot").value === b.dataset.v) return;
+    const b = e.target.closest("[data-v]"); if (!b || ($("vot").value === b.dataset.v && !votBlank)) return;
+    votBlank = false;
     $("vot").value = b.dataset.v; $("vot").dispatchEvent(new Event("change", { bubbles: true })); syncHome();
   });
   // toccando il campo il numero si seleziona: si scrive subito sopra; Invio chiude la tastiera; se resta vuoto torna il numero di prima
   ["sqm", "budget"].forEach((id) => {
     const el = $(id); let before = el.value;
     el.addEventListener("focus", () => { before = el.value || before; el.select(); });
-    el.addEventListener("blur", () => { if (!(+el.value > 0)) { el.value = before; el.dispatchEvent(new Event("change", { bubbles: true })); } });
-    el.addEventListener("keydown", (e) => { if (e.key === "Enter") el.blur(); });
+    el.addEventListener("blur", () => { if (!(+el.value > 0) && !guided) { el.value = before; el.dispatchEvent(new Event("change", { bubbles: true })); } });
+    el.addEventListener("keydown", (e) => { if (e.key !== "Enter") return; if (id === "sqm" && homeTodo().includes("budget") && !homeTodo().includes("sqm")) $("budget").focus(); else el.blur(); });
+    ["input", "focus", "blur"].forEach((ev) => el.addEventListener(ev, () => { if (guided) wizRender(); }));
   });
   // ---------- preferenze: sei cuori da attaccare a quattro cartoline (i <select> nascosti tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40)
   const HEARTS = 6, H_IDS = ["p_green", "p_night", "p_quiet", "p_safe"];
@@ -1735,7 +1748,7 @@
   });
   function update() {
     const prof = readProfile();
-    if (!Object.values(prof.modes).some(Boolean)) { $("m_metro").checked = true; $("m_bus").checked = true; prof.modes.metro = prof.modes.bus = true; }
+    if (!Object.values(prof.modes).some(Boolean)) { if (!guided) { $("m_metro").checked = true; $("m_bus").checked = true; } prof.modes.metro = prof.modes.bus = true; }
     state.result = M.rank(prof, C.nils, readParams(), C.places, C.sports);
     groupAreas();
     renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); renderTime(); evalAd(); syncSegs(); setHeader(); renderPsum();
@@ -1784,6 +1797,7 @@
     cityDefaults();
     state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.picking = -1; state.selected = null; state.area = null; hover = null;
     applySnapshot(saved);
+    if (saved && saved.guided) { guided = true; votBlank = !!saved.votBlank; } else if (guided) homeBlank(); else homeFill(); // chi ricarica a metà ritrova quello che ha già scelto
     renderTrips(); update();
   }
   $("city").addEventListener("change", () => {
@@ -1814,6 +1828,7 @@
   const wizCards = () => Array.prototype.slice.call(document.querySelectorAll("#v-profile > .card"), 0, 3);
   function wizEnd() {
     document.body.classList.remove("wiz");
+    if (guided) homeFill();
     try { localStorage.setItem(WIZ_KEY, "1"); } catch (e) { /* storage non disponibile */ }
     wizCards().forEach((c) => c.classList.remove("wizcur"));
   }
@@ -1851,7 +1866,7 @@
   }
   function wizAct(k) {
     if (k === "back") { if (wizStep > 0) { wizStep--; wizRender(); } }
-    else if (k === "next") { if (wizStep === 1 && !wizHasPlace()) return; if (wizStep < 2) { wizStep++; wizRender(); } else { wizFind(); } }
+    else if (k === "next") { if ((wizStep === 1 && !wizHasPlace()) || (wizStep === 0 && homeTodo().length)) return; if (wizStep < 2) { wizStep++; wizRender(); } else { wizFind(); } }
     else if (k === "skip") { wizEnd(); show("v-profile"); update(); }
     window.scrollTo(0, 0);
   }
@@ -1864,12 +1879,42 @@
     t.querySelector(".wt-k").textContent = L("Passo {n} di 3", undefined, { n: wizStep + 1 });
     t.querySelector("h2").textContent = tx[0]; t.querySelector("p").textContent = tx[1];
     wizCards().forEach((c, i) => { const on = i === wizStep; if (on && !c.classList.contains("wizcur")) setTimeout(() => { c.scrollTop = 0; }); c.classList.toggle("wizcur", on); });
-    const n = wizNav(), block = wizStep === 1 && !wizHasPlace(), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
+    const n = wizNav(), todo = wizStep === 0 ? homeTodo() : [], block = !!todo.length || (wizStep === 1 && !wizHasPlace()), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
     go.textContent = wizStep === 2 ? L("Trova la mia zona") : L("Avanti");
     go.disabled = block;
-    hint.textContent = block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
-    hint.style.display = block ? "block" : "none";
+    const next = guideHome(todo);
+    t.classList.toggle("guide", wizStep === 0 && guided); if (wizStep === 0 && guided) t.querySelector("p").textContent = next ? HOME_ASK[next]() : L("Tutto pronto: tocca Avanti");
+    const say = block && wizStep === 1;
+    hint.textContent = say ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
+    hint.style.display = say ? "block" : "none";
     wizFit();
+  }
+  const HOME_ASK = { sqm: () => L("Scrivi quanti metri quadri ti servono"), budget: () => L("Scrivi quanto puoi spendere al mese"), modes: () => L("Tocca i mezzi che usi, anche più di uno"), vot: () => L("Scegli quanto ti pesa il viaggio") };
+  // segnaposto che salta sulla prossima cosa da fare; mentre si scrive un numero resta su quel numero. Restituisce la mossa indicata
+  let guideAt = null;
+  if (document.fonts) document.fonts.ready.then(() => { if (guideAt) guidePin(guideAt.next); });
+  function guideHome(todo) {
+    const card = wizCards()[0], foc = document.activeElement && ["sqm", "budget"].includes(document.activeElement.id) ? document.activeElement.id : null;
+    const next = !todo.length ? null : foc || todo[0], G = { sqm: $("sqm").closest(".szc"), budget: $("budget").closest(".szc"), modes: card.querySelector(".mvs"), vot: $("tline") };
+    Object.keys(G).forEach((k) => { G[k].classList.toggle("off", todo.includes(k)); G[k].classList.toggle("ask", k === next && todo.includes(k)); });
+    let pin = $("wpin");
+    if (!next) { if (pin) { pin.remove(); if (wizStep === 0 && guided) document.querySelector(".wn-go").animate([{ transform: "none" }, { transform: "scale(1.035)" }, { transform: "none" }], { duration: 420, easing: "ease-out" }); } guideAt = null; return null; }
+    if (!pin) { pin = document.createElement("div"); pin.id = "wpin"; pin.setAttribute("aria-hidden", "true"); pin.innerHTML = '<svg viewBox="0 0 40 54" width="30" height="40.5"><path d="M20 2C9.5 2 2 10 2 20c0 13.5 18 32 18 32s18-18.5 18-32C38 10 30.5 2 20 2z" fill="#2c2218" stroke="#fffaf1" stroke-width="3"/><circle cx="20" cy="19.5" r="6.2" fill="#fffaf1"/></svg>'; card.appendChild(pin); }
+    guidePin(next);
+    return next;
+  }
+  // punta del segnaposto: sul numero da scrivere, o accanto alla domanda
+  function guidePin(next) {
+    const pin = $("wpin"), card = wizCards()[0]; if (!pin || !card.classList.contains("wizcur")) return;
+    const c = card.getBoundingClientRect(), num = next === "sqm" || next === "budget"; let x, y;
+    if (num) { const r = $(next).getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + 3; }
+    else { const h = next === "vot" ? $("tlQ") : card.querySelector(".cq"), g = document.createRange(); g.selectNodeContents(h); const rs = g.getClientRects(), r = rs[rs.length - 1]; x = r.right + 16; y = r.bottom + 1; }
+    x += card.scrollLeft - c.left; y += card.scrollTop - c.top;
+    const old = guideAt, z = num ? 1 : 0.7, to = `translate(${x}px,${y}px) scale(${z})`; if (old && old.next === next && Math.abs(old.x - x) + Math.abs(old.y - y) < 1) return;
+    pin.style.transform = to; guideAt = { next: next, x: x, y: y, z: z };
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches || !pin.animate || (old && old.next === next)) return;
+    const from = old || { x: x, y: y - 70, z: z };
+    pin.animate([{ transform: `translate(${from.x}px,${from.y}px) scale(${from.z})`, opacity: old ? 1 : 0, easing: "cubic-bezier(.2,.7,.5,1)" }, { transform: `translate(${(from.x + x) / 2}px,${Math.min(from.y, y) - (old ? 34 : 10)}px) scale(${(from.z + z) / 2})`, opacity: 1, offset: 0.5, easing: "cubic-bezier(.5,0,.8,.4)" }, { transform: to, opacity: 1 }], { duration: 480 });
   }
   function wizNav() {
     let n = document.querySelector(".wiznav"); if (n) return n;
@@ -1885,10 +1930,12 @@
     if (!document.body.classList.contains("wiz")) return;
     const s = document.documentElement.style;
     s.setProperty("--wt", wizTop().offsetHeight + "px"); s.setProperty("--wn", document.querySelector(".wiznav").offsetHeight + "px");
+    if (guideAt) guidePin(guideAt.next);
   }
   // sport della scorciatoia: il primo che ha centri in questa città (palestra, poi tennis…); null se la città non ne ha
   function quickSport() { return ["palestra", "tennis", "calcio", "nuoto", "padel"].find((k) => C.sports.some((f) => f.c === k)) || null; }
-  function startWizard() {
+  function startWizard(blank) {
+    if (blank) { homeBlank(); update(); }
     wizStep = 0; wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
     window.scrollTo(0, 0);
   }
@@ -2074,7 +2121,7 @@
     $("lang").value = DD_LANG; ddTranslateDom(); renderCity(); renderTrips(); update();
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
     let seen = true; try { seen = !!localStorage.getItem(WIZ_KEY); } catch (e) { /* niente storage */ }
-    const intro = () => { if (!seen) startWizard(); showSplash(() => {}); };
+    const intro = () => { if (!seen) startWizard(!guided); else if (guided) { homeFill(); update(); } showSplash(() => {}); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
     if (shared) { shared.onClose = () => { clean(); intro(); }; DayStory.open(shared); }
     else { intro(); if (location.hash.startsWith("#g=")) { clean(); dayBad(); } }

@@ -533,3 +533,8 @@ Quante volte a settimana? ||| How many times a week? ||| Combien de fois par sem
 Aggiungi ||| Add ||| Ajouter ||| Añadir
 Spazio ||| Space ||| Surface ||| Espacio
 Che cos'è Posizione? ||| What is Location? ||| Qu'est-ce que « Emplacement » ? ||| ¿Qué es Ubicación?
+Scrivi quanti metri quadri ti servono ||| Type the square metres you need ||| Écrivez les mètres carrés voulus ||| Escribe cuántos m² necesitas
+Scrivi quanto puoi spendere al mese ||| Type your monthly budget ||| Écrivez votre budget par mois ||| Escribe cuánto puedes gastar al mes
+Tocca i mezzi che usi, anche più di uno ||| Tap the ways you travel, one or more ||| Touchez un ou plusieurs transports ||| Toca uno o varios medios
+Scegli quanto ti pesa il viaggio ||| Choose how travel time feels ||| Indiquez si le trajet vous pèse ||| Elige cuánto te pesa el viaje
+Tutto pronto: tocca Avanti ||| All set: tap Next ||| Tout est prêt : touchez Suivant ||| Todo listo: toca Siguiente
