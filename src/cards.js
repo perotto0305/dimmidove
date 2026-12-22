@@ -1,9 +1,9 @@
 // Cartoline di casa, mezzi e luoghi: solo disegni, la logica è in ui.js (syncHome, renderTrips).
 var CARD_ART = (function () {
-  var FLOOR = '<rect y="90" width="160" height="10" fill="#7d3321"/>';
+  var FLOOR = '<rect y="90" width="160" height="10" fill="#2c2218" opacity=".17"/>';
   function man(x, y, c, h, z) { return '<g transform="translate(' + x + " " + y + ") scale(" + (z || 1) + ')"><path d="M-6 0v-13q0-7 6-7t6 7V0z" fill="' + c + '"/><circle cy="-25" r="5" fill="' + h + '"/></g>'; }
   function rep(n, f) { var s = ""; for (var i = 0; i < n; i++) s += f(i); return s; }
-  function svg(bg, d, box) { return '<svg viewBox="' + (box || "0 0 160 100") + '" aria-hidden="true"><rect width="160" height="100" fill="' + bg + '"/>' + d + "</svg>"; }
+  function svg(bg, d, box) { return '<svg viewBox="' + (box || "0 0 160 100") + '" aria-hidden="true"><rect x="-60" width="280" height="100" fill="' + bg + '"/>' + d + "</svg>"; }
   function wheel(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#2c2218"/><circle cx="' + x + '" cy="' + y + '" r="' + r * 0.4 + '" fill="#fffaf1"/>'; }
   var places = {
     work: ["#cfe6e4", '<rect x="52" y="14" width="56" height="78" fill="#4f8094"/>' + rep(12, function (i) { return '<rect x="' + (59 + i % 3 * 15) + '" y="' + (21 + Math.floor(i / 3) * 16) + '" width="10" height="10" fill="' + (i % 4 ? "#ffd98a" : "#8fb4c2") + '"/>'; }) + '<path d="M0 92V56h40v36zM120 92V44h40v48z" fill="#8fb4c2"/>' + FLOOR + man(30, 92, "#2b3447", "#e8b48f") + '<rect x="35" y="80" width="12" height="9" rx="2" fill="#a8551b"/>'],
@@ -14,7 +14,7 @@ var CARD_ART = (function () {
     other: ["#cfe6e4", '<path d="M0 60l50-14 50 18 60-20v56H0z" fill="#b5d3c0"/><path d="M0 84q40-24 70-8t90-20" fill="none" stroke="#fffaf1" stroke-width="7"/><path d="M80 78C58 52 60 20 80 20s22 32 0 58z" fill="#c4572e"/><circle cx="80" cy="40" r="8" fill="#fffaf1"/>']
   };
   var modes = {
-    m_metro: ["#cfe6e4", '<path d="M0 84h160v16H0z" fill="#7d3321"/><path d="M52 86V34q0-18 28-18t28 18v52z" fill="#c4572e"/><rect x="60" y="32" width="40" height="24" rx="4" fill="#2b3447"/><circle cx="64" cy="70" r="5" fill="#ffd766"/><circle cx="96" cy="70" r="5" fill="#ffd766"/><path d="M52 86h56" stroke="#2c2218" stroke-width="6"/>'],
+    m_metro: ["#cfe6e4", '<path d="M0 84h160v16H0z" fill="#2c2218" opacity=".17"/><path d="M52 86V34q0-18 28-18t28 18v52z" fill="#c4572e"/><rect x="60" y="32" width="40" height="24" rx="4" fill="#2b3447"/><circle cx="64" cy="70" r="5" fill="#ffd766"/><circle cx="96" cy="70" r="5" fill="#ffd766"/><path d="M52 86h56" stroke="#2c2218" stroke-width="6"/>'],
     m_bus: ["#f3dfb0", FLOOR + '<rect x="30" y="28" width="100" height="54" rx="9" fill="#2f6f5e"/><path d="M38 38h20v18H38zM64 38h20v18H64zM90 38h32v18H90z" fill="#fffaf1"/><path d="M30 66h100" stroke="#ffd766" stroke-width="4"/>' + wheel(54, 84, 10) + wheel(108, 84, 10)],
     m_walk: ["#bfe3d9", '<path d="M0 100V78q44-22 84-6t76-8v36z" fill="#7fb069"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M80 62l-14 26M80 62l12 12 2 18" stroke="#2b3447" stroke-width="9"/><path d="M82 38l-3 24" stroke="#c4572e" stroke-width="15"/><path d="M82 38l-15 14M83 38l16 12" stroke="#c4572e" stroke-width="6"/></g><circle cx="86" cy="18" r="10" fill="#e8b48f"/>'],
     m_bike: ["#f4c9a4", FLOOR + '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="70" r="20" stroke="#2c2218" stroke-width="5"/><circle cx="112" cy="70" r="20" stroke="#2c2218" stroke-width="5"/><path d="M50 70l16-32h34l12 32M66 38l14 32h-30M80 70l20-32-4-12h12" stroke="#c4572e" stroke-width="6"/><path d="M58 32h16" stroke="#2c2218" stroke-width="7"/></g>'],
@@ -31,8 +31,8 @@ var CARD_ART = (function () {
   function week(d) { return '<g transform="translate(6 6)"><rect width="88" height="20" rx="10" fill="#fffaf1" opacity=".95"/>' + rep(7, function (i) { return '<circle cx="' + (11 + i * 11) + '" cy="10" r="4.2" fill="' + (i < d ? "#d6336c" : "#e3d3ba") + '"/>'; }) + "</g>"; }
   return {
     // casa e banconota col numero dentro (campo vero sopra il disegno, vedi .szn); terreno e pavimento escono ai lati per coprire ogni larghezza
-    home: '<svg viewBox="0 0 154 92" aria-hidden="true"><path d="M-150 92V74q75-14 150-4 40-20 80-6t74-10q75-6 150 6v32z" fill="#7fb069"/><rect x="22" y="33" width="110" height="52" fill="#fffaf1"/><path d="M9 35L77 4l68 31z" fill="#c4572e"/><rect x="-150" y="84" width="454" height="8" fill="#7d3321"/></svg>',
-    note: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#7d3321"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
+    home: '<svg viewBox="0 0 154 92" aria-hidden="true"><path d="M-150 92V74q75-14 150-4 40-20 80-6t74-10q75-6 150 6v32z" fill="#7fb069"/><rect x="22" y="33" width="110" height="52" fill="#fffaf1"/><path d="M9 35L77 4l68 31z" fill="#c4572e"/><rect x="-150" y="84" width="454" height="8" fill="#2c2218" opacity=".17"/></svg>',
+    note: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#2c2218" opacity=".17"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
     mode: function (id) { return svg(modes[id][0], modes[id][1], "20 0 120 100"); },
     place: function (k, days) { var p = places[k] || places.other; return svg(p[0], p[1] + (days == null ? "" : week(days))); },
     stop: function (v) { return svg(stops[v][0], stops[v][1], "0 0 100 100"); }
