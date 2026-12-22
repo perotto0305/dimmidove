@@ -420,7 +420,7 @@
     ctx.beginPath(); ctx.arc(x, y - 19, 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
   }
 
-  // ---------- città in rilievo: ogni zona è alta quanto è adatta (la quota di zone che batte), sempre: toccarla non cambia l'altezza
+  // ---------- città in rilievo: si alzano solo le prime cinque zone e quella toccata, ognuna alta quanto è adatta (la quota di zone che batte)
   // Il piano della mappa è ruotato e inclinato (iso); linee, tragitti e segnaposto restano su quel piano.
   // Con metro, sport, tragitti o la scelta di un punto i blocchi si abbassano, così tutto resta leggibile.
   const TILT = 0.68, SLAB = 6;
@@ -561,14 +561,14 @@
     const off = (x) => !x || x.overBudget || x.excluded;
     if (!byArea) { C.nils.forEach((n) => {
       const x = byNil(n.id), s = n.id === state.selected, dim = state.selected != null && !s;
-      zone(n, x, off(x) ? grey : dim ? soft(ramp(pct(x.total))) : ramp(pct(x.total)), off(x) ? 0 : t(pct(x.total)));
+      zone(n, x, off(x) ? grey : dim ? soft(ramp(pct(x.total))) : ramp(pct(x.total)), off(x) || !(s || r.top.includes(x)) ? 0 : t(pct(x.total)));
     }); return out; }
     const at = AREAS.ok.map((g) => g.best.total), apct = (v) => (at.length > 1 ? at.findIndex((q) => q >= v) / (at.length - 1) : 0);
     AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys,
-      fill: act ? idle : g.best ? ramp(apct(g.best.total)) : grey, t: act || !g.best ? 0 : t(apct(g.best.total)), line: !act && hover != null && AREA_OF[hover] === g.a ? "rgba(19,36,46,.6)" : null, lw: 2 }); });
+      fill: act ? idle : g.best ? ramp(apct(g.best.total)) : grey, t: act || !AREAS.ok.slice(0, 5).includes(g) ? 0 : t(apct(g.best.total)), line: !act && hover != null && AREA_OF[hover] === g.a ? "rgba(19,36,46,.6)" : null, lw: 2 }); });
     if (act) { const zt = act.zones.map((x) => x.total); act.a.ids.forEach((id) => {
       const n = C.nils.find((q) => q.id === id), x = byNil(id), s = id === state.selected, dim = state.selected != null && !s, p = zt.length > 1 ? zt.indexOf(x ? x.total : 0) / (zt.length - 1) : 0;
-      zone(n, x, off(x) ? grey : dim ? soft(ramp(p)) : ramp(p), off(x) ? 0 : t(pct(x.total)) * 0.6);
+      zone(n, x, off(x) ? grey : dim ? soft(ramp(p)) : ramp(p), off(x) || !(s || act.zones.indexOf(x) < 3) ? 0 : t(pct(x.total)) * 0.6);
     }); }
     return out;
   }
@@ -817,10 +817,11 @@
     state.selected = n ? n.id : null;
     renderSheet();
     // sul telefono il pannello copre la metà bassa: la zona scelta si sposta in alto
-    if (n && mapFull()) { const p = proj(n.lat, n.lon); if (p[1] > H * 0.36) OY -= p[1] - H * 0.28; }
+    if (n && mapFull()) { const p = proj(n.lat, n.lon); if (p[1] > H * 0.3) OY -= p[1] - H * 0.27; }
     drawMap();
   });
   cv.addEventListener("mousemove", (e) => {
+    if (matchMedia("(hover:none)").matches) return; // sul telefono il nome è già nel pannello: il riquadro coprirebbe la zona toccata
     const xy = canvasXY(e), tip = $("tip"), n = nilAt(xy[0], xy[1]), x = n && byNil(n.id);
     const h = n ? n.id : null;
     if (h !== hover) { hover = h; drawMap(); }

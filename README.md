@@ -114,7 +114,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 
 ## Mappa in rilievo
 
-- `drawRelief()` in `src/ui.js`: piano ruotato e inclinato (`iso`), un blocco per zona o area, alto quanto è adatta (1 − percentile del costo totale, fuori budget = piatto). `bestTurn()` sceglie il verso di ogni città; la freccia N indica il nord.
+- `drawRelief()` in `src/ui.js`: piano ruotato e inclinato (`iso`), una lastra piatta da cui escono le prime cinque zone o aree e quella toccata, alte quanto sono adatte (1 − percentile del costo totale, fuori budget = piatto). `bestTurn()` sceglie il verso di ogni città; la freccia N indica il nord.
 - Con metro, centri sportivi, tragitti, scelta di un punto i blocchi si abbassano, così linee e nomi restano leggibili. Il tocco (`blockAt`) parte dal blocco più vicino a chi guarda.
 - Forme: `python3 tools/build_map3d.py <cartella>` → `src/map3d.js` (NIL di Milano dal Comune, rive del Tamigi). La mappa classica resta piatta.
 
