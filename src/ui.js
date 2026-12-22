@@ -1948,7 +1948,20 @@
     return `<svg viewBox="0 0 300 160" aria-hidden="true">${g.join("")}</svg>`;
   }
   const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"], ["parigi", "Parigi", "#24524a", "#4a8a7a", "Francia"], ["londra", "Londra", "#2b3447", "#55658a", "Regno Unito"], ["amsterdam", "Amsterdam", "#8a4210", "#c9752c", "Paesi Bassi"]];
-  const PIN = (c) => `<svg viewBox="0 0 32 32" class="sp-pin"><path d="M16 4c-5 0-9 4-9 9 0 6.500 9 16 9 16s9-9.500 9-16c0-5-4-9-9-9z" fill="#fbf0de"/><circle cx="16" cy="13" r="3.4" fill="${c}"/></svg>`;
+  // il simbolo di Dimmi Dove: i sei ciottoli si uniscono, il segnaposto cade e poi salta su un ciottolo diverso per ogni città
+  const MARK_P = [["M70 150c10-50 70-70 110-50 30 15 30 60 5 85-30 30-120 35-115-35z", "#5f9b6e", 130, 190], ["M200 96c40-24 100-10 120 28 14 28-6 62-40 66-44 6-90-30-80-94z", "#b8c36a", 266, 146], ["M340 120c40-20 100 10 100 60 0 40-40 60-80 50-40-10-50-90-20-110z", "#e9b85c", 386, 178],
+    ["M66 250c40-30 110-30 130 10 18 36-10 86-60 90-50 4-100-60-70-100z", "#d97b3f", 128, 300], ["M216 232c40-24 100-10 110 36 8 40-30 90-80 86-50-4-70-96-30-122z", "#b5472a", 266, 296], ["M350 270c30-20 90-10 98 40 6 40-40 90-90 80-40-8-40-100-8-120z", "#8a2f1e", 398, 334]];
+  const MARK = (still) => `<svg viewBox="36 60 440 350" class="sp-pin mk${still ? " still" : ""}" aria-hidden="true">${MARK_P.map((q, i) => `<path class="mk-s" style="--x:${(q[2] - 256) * 1.5}px;--y:${(q[3] - 240) * 1.7}px;--r:${i % 2 ? 50 : -50}deg;--d:${i * 70}ms" d="${q[0]}" fill="${q[1]}"/>`).join("")}` +
+    `<g class="mk-drop"><g class="mk-pin"><path d="M256 92c-46 0-80 34-80 78 0 60 80 144 80 144s80-84 80-144c0-44-34-78-80-78z" fill="#2c2218"/><circle cx="256" cy="166" r="26" fill="#fff4e4" stroke="none"/></g></g></svg>`;
+  function markHop(root, k) {
+    const pin = root.querySelector(".mk-pin"), peb = root.querySelectorAll(".mk-s")[k % 6], q = MARK_P[k % 6]; if (!pin || !peb) return;
+    const at = (x, y, z) => `translate(${x}px,${y}px) scale(${z})`, to = [q[2] - 256, q[3] - 314], from = pin._at || [0, 0], end = at(to[0], to[1], 0.7);
+    if (from[0] === to[0] && from[1] === to[1]) return;
+    const a = getComputedStyle(pin).transform; pin._at = to; pin.style.transform = end;
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches || !pin.animate) return;
+    pin.animate([{ transform: a === "none" ? at(0, 0, 1) : a, easing: "cubic-bezier(.2,.7,.5,1)" }, { transform: at((from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 90, 0.78), offset: 0.5, easing: "cubic-bezier(.5,0,.8,.4)" }, { transform: end }], { duration: 520 });
+    peb.animate([{ transform: "none" }, { transform: "scale(1.12,.86)", offset: 0.35 }, { transform: "scale(.96,1.06)", offset: 0.7 }, { transform: "none" }], { duration: 420, delay: 500, easing: "ease-out" });
+  }
   const SCENE_LANG = { milano: "it", barcellona: "es", newyork: "en", parigi: "fr", londra: "en", amsterdam: "en" }; // lingua delle scritte dello splash per città
   const TL = (it, lg) => (lg === "it" ? it : (DD_DICT[lg] && DD_DICT[lg][it] !== undefined ? DD_DICT[lg][it] : it));
   // niente zoom della pagina (pizzico / doppio tocco), come nelle app vere: la mappa gestisce il suo zoom da sola
@@ -1967,13 +1980,14 @@
     const scenes = SCENES;
     const ov = document.createElement("div"); ov.id = "splash";
     ov.innerHTML = scenes.map((s, i) => `<div class="sc" style="background:linear-gradient(165deg,${s[2]},${s[3]})" data-i="${i}"><div class="mon">${monumentSvg(s[0])}</div></div>`).join("") +
-      `<div class="sp-top">${PIN("#7d3321")}<h1>Dimmi Dove</h1><p>${esc(L("Trova il quartiere giusto in cui vivere"))}</p><div class="cn" id="spCity">&nbsp;</div></div>` +
+      `<div class="sp-top">${MARK()}<h1>Dimmi Dove</h1><p>${esc(L("Trova il quartiere giusto in cui vivere"))}</p><div class="cn" id="spCity">&nbsp;</div></div>` +
       `<button id="spGo"><span class="sw">${esc(L("Inizia"))}</span></button>`;
     document.body.appendChild(ov);
-    let i = 0, timer = null, closed = false;
+    let i = 0, timer = null, closed = false, first = true;
     const sc = ov.querySelectorAll(".sc"), cn = ov.querySelector("#spCity");
     const step = () => {
       const k = i; i = (i + 1) % sc.length;
+      if (first) { first = false; setTimeout(() => markHop(ov, k), 1500); } else markHop(ov, k); // prima il simbolo intero, poi i salti
       sc.forEach((e, j) => e.classList.toggle("on", j === k));
       const lg = SCENE_LANG[scenes[k][0]] || "en";
       const sw = [cn, ov.querySelector(".sp-top p"), ov.querySelector("#spGo .sw")];
@@ -1992,7 +2006,7 @@
   // scelta della città: rotella orizzontale di tondini con il monumento (scorre, si centra, scala a tante città)
   function showCityPicker(done) {
     const ov = document.createElement("div"); ov.id = "cpick"; ov.setAttribute("data-noi18n", "");
-    ov.innerHTML = `<div class="cp-head">${PIN("#7d3321")}<h2>${esc(L("Scegli la città"))}</h2><p>${esc(L("Scorri e tocca la tua città"))}</p></div>` +
+    ov.innerHTML = `<div class="cp-head">${MARK(true)}<h2>${esc(L("Scegli la città"))}</h2><p>${esc(L("Scorri e tocca la tua città"))}</p></div>` +
       `<div class="cp-wrap"><button class="cp-arr" data-d="-1" aria-label="‹">‹</button><div class="cp-wheel" role="listbox" tabindex="0">` +
       SCENES.map((s) => `<button class="cp-it" role="option" data-city="${s[0]}" style="--a:${s[2]};--b:${s[3]}"><span class="cp-dot">${monumentSvg(s[0])}</span></button>`).join("") +
       `</div><button class="cp-arr" data-d="1" aria-label="›">›</button></div>` +
@@ -2012,7 +2026,7 @@
       if (best !== cur || !ov.dataset.ready) {
         cur = best; ov.dataset.ready = 1; const s = SCENES[cur];
         items.forEach((it, j) => { it.classList.toggle("on", j === cur); it.setAttribute("aria-selected", j === cur); });
-        ov.style.setProperty("--a", s[2]); ov.style.setProperty("--b", s[3]);
+        ov.style.setProperty("--a", s[2]); ov.style.setProperty("--b", s[3]); markHop(ov, cur);
         ov.querySelector("#cpName").textContent = L(s[1]); ov.querySelector("#cpCountry").textContent = L(s[4]);
       }
     };
