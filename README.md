@@ -58,14 +58,13 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - `src/cities.js`: configurazione per città (quartieri, luoghi, comuni, sport, rete, tariffe, confini mappa, sfondo, note sulle fonti).
 - Affitti per barri STIMATI (media ~17,5 €/m² corretta per reddito e distanza dal centro).
 - Rete: `tools/build_bcn_metro.py` → `src/bcn_metro.js`. Sequenze delle fermate scritte a mano (metro L1-L5, L9, L10, L11; FGC L6, L7, L8, L12; Rodalies R1, R2, R4), matrice dei minuti con cambi. Tram escluso.
-- Sfondo classico: `src/pwa/basemap_bcn.jpg` (tasselli OSM z13, x 4141-4147, y 3056-3062).
 - Test: `node tests/test_bcn.js`.
 
 ## New York (dic 2026)
 - `tools/build_nyc.py <cartella download>` → `src/nyc_data.js`. Fonti: NYC Open Data (NTA 2020 9nt8-h7nd, MODZCTA pri4-ifjk, NYPD 5uac-w243, NYC Parks enfh-gkve + qnem-b8re), Zillow ZORI per ZIP, MTA GTFS subway (rrgtfsfeeds.s3.amazonaws.com).
 - Affitti: ZORI del ZIP / 65 m² (stima). Sicurezza: crimini violenti NYPD per abitante del ZIP, quintili 1-5 (dato reale, ma ZIP con pochi residenti penalizzati).
 - Subway: matrice minuti dagli orari reali (base64 di byte in nyc_data.js, decodificata in cities.js). Valuta in $ (`window.DD_CURRENCY`).
-- Sfondo classico: `src/pwa/basemap_nyc.jpg` (tasselli OSM z12, x 1202-1210, y 1536-1543). Test: `node tests/test_nyc.js`.
+- Test: `node tests/test_nyc.js`.
 
 ## Lingue: IT, EN, FR, ES (dic 2026)
 - Tutte le traduzioni stanno in `tools/i18n_table.txt` (righe `IT ||| EN ||| FR ||| ES`, chiave = testo italiano). `python3 tools/build_i18n.py` genera `src/i18n.js` (NON modificarlo a mano), poi `python3 build.py`.
@@ -76,12 +75,12 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 ## Parigi (dic 2026)
 - `tools/build_paris.py <cartella download>` → `src/paris_data.js`. Fonti (export Opendatasoft): opendata.paris.fr `quartier_paris` (80 quartieri) e `logement-encadrement-des-loyers` (loyer de référence 2025, 2 pièces non meublé); data.iledefrance-mobilites.fr `emplacement-des-gares-idf` e `traces-du-reseau-ferre-idf` (metro 1-14, RER A-E, tratti stazione-stazione); equipements.sports.gouv.fr `data-es` (dipartimento 75). Le risposte arrivano compresse gzip.
 - Sicurezza, verde, vita serale, quiete: STIME per arrondissement con correzioni per quartiere (in build_paris.py).
-- Sfondo classico: `src/pwa/basemap_par.jpg` (tasselli OSM z13, x 4146-4152, y 2815-2820). Test: `node tests/test_par.js`.
+- Test: `node tests/test_par.js`.
 
 ## Londra (dic 2026)
 - `tools/build_london.py <cartella download>` → `src/london_data.js`. Fonti: London Datastore (data.london.gov.uk) `20od9` confini MSOA 2021, `2jkxd` prezzi delle case per MSOA, `exy3m` reati MPS per LSOA (ultimi 12 mesi), `2z0yn` MSOA Atlas (popolazione, densità), `2w1g8` locali della night time economy, `29j80` affitti VOA per borough (Q1 2019); nomi dei quartieri House of Commons Library (raw.githubusercontent.com/houseofcommonslibrary/houseofcommonslibrary.github.io/.../MSOA-Names-Latest2.csv); rete da github.com/oobrien/vis (tubecreature/data/tfl_lines.json, tfl_stations.json).
 - 552 MSOA entro 13 km da Charing Cross. Affitti STIMATI: mediana VOA 2 camere del borough × (2.350 £ ONS ott. 2026 / media VOA Londra 2019) / 62 m², variata per MSOA con la radice del rapporto dei prezzi delle case. Sicurezza = reati violenti per residente (quintili su tutta Londra). Verde = STIMA dalla distanza dai grandi parchi.
-- Centri sportivi non inclusi (Overpass non risponde da qui). Sfondo classico: `src/pwa/basemap_lon.jpg` (OSM z13, x 4088-4097, y 2719-2728). Test: `node tests/test_lon.js`.
+- Centri sportivi non inclusi (Overpass non risponde da qui). Test: `node tests/test_lon.js`.
 
 ## Aree di Londra (dic 2026)
 - I 552 MSOA sono raggruppati in 89 aree riconoscibili: nomi, parte di città, riferimento in 4 lingue e id in `tools/london_areas.txt`. `tools/build_london_areas.py` genera `src/london_areas.js` (contorni delle aree e Tamigi, ricavato dallo sfondo OSM).
@@ -100,7 +99,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Affitti STIMATI: 28,56 €/m² (Pararius Q3 2026) × (prezzo di vendita al m² della zona / media)^0,6. Sicurezza, verde, vita serale e quiete sono quintili di dati veri (vedi le note in `cities.js`).
 - Rete: tram sui tracciati ufficiali, metro in sequenza, treni NS tra le stazioni in città. `C.tramNet` cambia i nomi dei mezzi ("Tram e metro", "Bus"); `C.bikeDefault` accende la bici in partenza; `params.ferry` aggiunge i minuti del traghetto a piedi e in bici quando si attraversa l'IJ.
 - Controllo del 21/12: tempi entro 4 min da quelli pubblicati (Wikipedia, Rome2rio) su metro 52 e 53 e tram 2, 17, 19, 25 e 26; affitti per distretto entro il 10% dagli annunci di buurtje.nl (ott. 2026) riportati alla stessa media, tranne Oost (+28%: lì gli annunci comprendono molte case grandi a IJburg).
-- Palestre private e padel mancano (Overpass non risponde). Sfondo classico: `src/pwa/basemap_ams.jpg` (OSM z13, x 4203-4210, y 2689-2695). Test: `node tests/test_ams.js`.
+- Palestre private e padel mancano (Overpass non risponde). Test: `node tests/test_ams.js`.
 
 ## Giornata tipo (dic 2026)
 - `src/day.js` (`DayStory.open`): storia a card dalla sveglia al rientro, più una serie per ogni altro luogo (massimo 3) e il riepilogo. Si apre dopo la card delle 3 zone e dalla pagina di ogni zona. `dayData()` in `ui.js` prepara i tragitti veri; i minuti sommano sempre a quelli del modello.
@@ -143,3 +142,9 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 ## Preferenze con i cuori (dic 2026)
 - Sei cuori da mettere su quattro cartoline (`src/hearts.js` disegni, `syncHearts()` in `ui.js`), al massimo tre per cartolina. I `<select>` nascosti `p_green/p_night/p_quiet/p_safe` tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40. Il modello non cambia.
 - Di partenza un solo cuore, sulla sicurezza (prima verde "Abbastanza" e quiete "Un po'" erano già scelti). Un profilo salvato con più di sei cuori resta com'è: si può solo togliere.
+
+## Fonti, licenze e privacy (dic 2026)
+- La mappa classica (immagini da tile.openstreetmap.org) è stata tolta: le regole di OSM vietano di scaricarle in blocco e usarle offline. Resta solo la mappa in rilievo. `tools/build_london_areas.py` vuole ancora `basemap_lon.jpg` per il Tamigi: è nella storia di git (commit 8ef68b5), prima di rigenerare le aree va trovata una fonte diversa.
+- `src/credits.js`: chi pubblica i dati e con quale licenza, città per città (pagina "Da dove vengono i numeri"). Dove la licenza non è dichiarata c'è solo il nome: aggiornare quando si chiarisce.
+- Pagina Privacy (`#v-priv`): se si aggiungono contatori, account o server, il testo va cambiato.
+- Carattere Overpass dentro la pagina (`src/overpass.woff2`, SIL OFL 1.1): l'app non chiama più server esterni.

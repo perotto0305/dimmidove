@@ -1,5 +1,5 @@
 // Configurazione delle città. Ogni città ha quartieri, luoghi, comuni vicini, centri sportivi,
-// rete di metro/treni, parametri (tariffe), confini della mappa e sfondo classico.
+// rete di metro/treni, parametri (tariffe), confini della mappa.
 
 var PLACES_BCN = {
   "Plaça de Catalunya": { lat: 41.3870, lon: 2.1701, egressMin: 2 },
@@ -39,7 +39,6 @@ var CITIES = {
     metro: { stations: METRO_STATIONS, min: METRO_MIN, paths: METRO_PATHS },
     params: {}, defaultPlace: "Duomo", stationWord: "metro", metroToggle: "Mostra le linee della metro",
     bounds: { latMin: 45.400, latMax: 45.542, lonMin: 9.060, lonMax: 9.290 },
-    base: { file: "basemap.jpg", x0: 4301, y0: 2929, nx: 7, ny: 6, z: 13 },
     areaWord: "quartieri (NIL)",
     notes: {
       rent: "quotazioni OMI dell'Agenzia delle Entrate, 2° semestre 2025 (canoni di locazione, abitazioni civili), nostra elaborazione dalle 43 zone OMI ai quartieri. L'OMI sta sotto i prezzi degli annunci: tutti i valori sono alzati dell'11% (stima). Quartieri della stessa zona OMI hanno lo stesso affitto.",
@@ -60,7 +59,6 @@ var CITIES = {
     metro: { stations: BCN_METRO.stations, min: BCN_METRO.min, paths: BCN_METRO.paths, colors: BCN_METRO.colors },
     params: { ticket: 1.26, monthlyPass: 21.35, busKmh: 12 }, defaultPlace: "Plaça de Catalunya", stationWord: "stazione", metroToggle: "Mostra le linee di metro e treni",
     bounds: { latMin: 41.314, latMax: 41.471, lonMin: 2.064, lonMax: 2.232 },
-    base: { file: "basemap_bcn.jpg", x0: 4141, y0: 3056, nx: 7, ny: 7, z: 13 },
     areaWord: "barris",
     notes: {
       rent: "stima per barri: media cittadina dei contratti registrati (circa 17,5 €/m², Incasòl 2025) corretta con il reddito disponibile del barri (Open Data BCN 2023) e la distanza dal centro. Non sono ancora gli affitti medi ufficiali per barri.",
@@ -144,7 +142,6 @@ CITIES.newyork = {
   params: { ticket: 3.0, monthlyPass: 136, busKmh: 12, condoPerSqm: 2.5, carPerKm: 0.45, metroWait: 4 },
   defaultPlace: "Times Square", stationWord: "subway", metroToggle: "Mostra le linee della subway",
   bounds: { latMin: 40.49, latMax: 40.92, lonMin: -74.26, lonMax: -73.70 },
-  base: { file: "basemap_nyc.jpg", x0: 1202, y0: 1536, nx: 9, ny: 8, z: 12 },
   areaWord: "quartieri (NTA)", areas: NYC_AREAS,
   notes: {
     rent: "affitto tipico Zillow (ZORI, " + NYC_DATA.zoriMonth.slice(0, 7) + ") del codice postale in cui cade il centro del quartiere, diviso per 65 m² (alloggio tipico stimato). Dove Zillow non ha dati: mediana del borough. In dollari.",
@@ -206,7 +203,6 @@ CITIES.parigi = {
   params: { ticket: 2.55, monthlyPass: 90.8, busKmh: 11, condoPerSqm: 2.5 },
   defaultPlace: "Châtelet-Les Halles", stationWord: "stazione", metroToggle: "Mostra le linee di metro e RER",
   bounds: { latMin: 48.79, latMax: 48.935, lonMin: 2.20, lonMax: 2.50 },
-  base: { file: "basemap_par.jpg", x0: 4146, y0: 2815, nx: 7, ny: 6, z: 13 },
   areaWord: "quartieri",
   notes: {
     rent: "loyer de référence 2025 della Ville de Paris per quartiere (2 locali, non arredato, media delle epoche di costruzione): è il riferimento ufficiale dell'encadrement des loyers, calcolato sugli affitti osservati. Spese stimate a parte (2,5 €/m²).",
@@ -274,7 +270,6 @@ CITIES.londra = {
   params: { ticket: 3.6, monthlyPass: 171.7, busKmh: 11, condoPerSqm: 2.5 },
   defaultPlace: "Charing Cross / Trafalgar Square", stationWord: "stazione", metroToggle: "Mostra le linee di Tube, DLR, Overground ed Elizabeth line",
   bounds: { latMin: 51.385, latMax: 51.63, lonMin: -0.33, lonMax: 0.08 },
-  base: { file: "basemap_lon.jpg", x0: 4088, y0: 2719, nx: 10, ny: 10, z: 13 },
   areaWord: "quartieri (MSOA)", areas: LONDON_AREAS,
   notes: {
     rent: "stima: mediana VOA degli affitti di un bilocale (2 camere) per borough, aggiornata al 2026 con l'affitto medio ONS di Londra (£2.350 a ottobre 2026), divisa per 62 m² e variata tra i quartieri dello stesso borough secondo i prezzi delle case (Land Registry). In sterline. Council tax stimata a parte (2,5 £/m²).",
@@ -342,7 +337,6 @@ CITIES.amsterdam = {
             ferry: { min: 9, line: [[52.4260, 4.8000], [52.4140, 4.8500], [52.4030, 4.8780], [52.3960, 4.8900], [52.3870, 4.8935], [52.3822, 4.9010], [52.3805, 4.9100], [52.3818, 4.9250], [52.3805, 4.9450], [52.3815, 4.9600]] } },
   defaultPlace: "Dam (centro)", stationWord: "fermata", metroToggle: "Mostra le linee di tram, metro e treno",
   bounds: { latMin: 52.283, latMax: 52.430, lonMin: 4.735, lonMax: 5.025 },
-  base: { file: "basemap_ams.jpg", x0: 4203, y0: 2689, nx: 8, ny: 7, z: 13 },
   areaWord: "quartieri",
   notes: {
     rent: "stima: affitto medio di mercato ad Amsterdam (28,56 €/m², Pararius, terzo trimestre 2026) variato tra i quartieri secondo i prezzi di vendita al m² della mappa del Comune (Woningwaarde 2025). Vale per il mercato libero, non per le case popolari. Spese stimate a parte (1,5 €/m²).",

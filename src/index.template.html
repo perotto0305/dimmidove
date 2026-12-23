@@ -14,8 +14,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
   --bg:light-dark(#f8f0e2,#1b1612);--card:light-dark(#fffaf1,#262019);--ink:light-dark(#2c2218,#f4ebdf);
@@ -38,6 +36,7 @@ button,a,label,summary{touch-action:manipulation;-webkit-touch-callout:none}butt
 #wizTop .wt-back::after,#wizTop .wt-skip::after,.hc .hm::after,#zdet .zback::after,#psheet .phd button::after{content:"";position:absolute;inset:-5px}
 html:has(#psheet),html:has(#tedit),html:has(#duo),html:has(#zdet){overflow:hidden}
 /* in Overpass il punto mediano è un segno senza larghezza e finisce attaccato alla parola dopo: qui ha la sua larghezza */
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,__OVERPASS__) format("woff2")} /* Overpass, SIL Open Font License 1.1: src/overpass.LICENSE */
 @font-face{font-family:"DD Punto";src:url(data:font/woff2;base64,d09GMgABAAAAAAK4AA8AAAAABogAAAJhAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP0hWQVJMBmAANC9+EQgKLEswaAE2AiQDCAsGAAQgBYVaByAMBxubBSgehXEsLFkpx36doMbD/9tF3fermohGVjRrnJwhGRkRxGjG0YJsA851q8CJDrzyv0EWEYgv+IjK1WXxZYgH9cPDews0wPX8e+gJnnqcgnsBbatEskADivM07bYEINtZLvZK+s2c9EjaxwXoYwMAAm0JozBBSC97GayiQYBAQuxZhiTJ8zviWgUK/fxhXOdT0vMeSKdwEnzLumw71N9Tnip+/l+iUk+/IiD7v3AOGKWBhAx9mUBfbhRyucBTg4GNB1sQg/4+9FVUzz7t9DNkENeSXQghAidDVCPhbaIWGTGNqEdOXEs0okD8SjSjSDocohUl0vNEO8pko4hOVMguJLpCDAZaIIEcgTq6gBwQ9eMuPxDnHaxdsd+5+z6YveTRBQseW7L0OV33LEAgwBBJlmDiuUnbiHO9DPIqaHxdXxJC/vqdG+besee82o4dI3z6uDg/NWLHNUZUfxbVEbODerZljHTgwHf6U+JxBd8duIBAznNHf1Ec11r2Wzkr7YL3Rj41Et5btXDnX/ifXHmw/DeKEgg+GVcXwPp7GxDwZsp3eT1edSgCKX7RcwxOAIBcoOdrmcgrQZ0LoaxO0tcnUzWJXNMcCupWUdS2jZKyoynrOpmKqrOoGudcama5h7oJ9tEwxd80TYpxtEyLbbSNi3PomBG37NM1Id51mFytVNl8VWoD22WziEVEZLa3fI9dJ7a4yWVqu95HrlczjDrZiUqVt1exNdV6OOQWk9hq9TbqxQZqq85ka+Puqf6sYWhnXluhsxkX6p6IyP7j+9dGq2eUcBtYfppPx+Cih/OrAAAA) format("woff2");unicode-range:U+B7}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DD Punto",Overpass,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{display:grid;gap:14px;padding:14px 14px calc(90px + var(--safe-b));max-width:1500px;margin:0 auto}
@@ -92,7 +91,7 @@ ul.why{margin:8px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:3px 0}
 .est{color:var(--brown);font-size:13px}
 .sportbox{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--sea) 45%,var(--card));font-size:14px}.sportbox div{margin:2px 0}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 6px;text-align:left;border-bottom:1px solid var(--line)}
-.sources{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mut);line-height:1.45}.sources li{padding:12px 0;border-bottom:1px solid var(--line)}.sources li:last-child{border:0}.sources b{display:block;color:var(--ink)}
+.sources{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mut);line-height:1.45}.sources li{padding:12px 0;border-bottom:1px solid var(--line)}.sources li:last-child{border:0}.sources b{display:block;color:var(--ink)}.credits li a{display:block;padding:8px 0;margin:-8px 0;color:var(--ink);font-weight:700;text-underline-offset:3px;text-decoration-color:var(--line)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 nav.tabs button{border:0;border-radius:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut)}
 nav.tabs button svg{width:24px;height:24px}
@@ -168,7 +167,7 @@ nav.tabs button.on{color:var(--acc);font-weight:600}
 .lbar{height:4px;border-radius:2px;margin-top:5px}
 @media(max-width:480px){.lane{grid-template-columns:minmax(0,1fr) 104px;gap:8px}.linfo b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.act,.act svg,.legA,.legB,.armA,.armB,.wh,.ped{animation:none !important}.act{left:10px}}
-@media(min-width:1100px){#v-ad,#v-src{max-width:760px}}
+@media(min-width:1100px){#v-ad,#v-src,#v-priv{max-width:760px}}
 textarea{width:100%;font:inherit;border:1px solid transparent;border-radius:14px;padding:10px 12px;background:#f5ead6;color:var(--ink);font-size:16px;resize:none}
 .fit{display:flex;gap:16px;align-items:center;margin-bottom:10px}
 .ring{--p:50;--c:var(--acc);flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
@@ -391,7 +390,7 @@ main{margin-top:-50px;position:relative;z-index:2}
   body[data-view=v-map] header{padding-bottom:14px}
   body[data-view=v-map] header h1{font-size:23px;margin-top:2px}
   body[data-view=v-map] #hS{display:none}
-  :is(body[data-view=v-ad],body[data-view=v-src]) #hBack{display:inline-flex}:is(body[data-view=v-ad],body[data-view=v-src]) .hk{display:none}
+  :is(body[data-view=v-ad],body[data-view=v-src],body[data-view=v-priv]) #hBack{display:inline-flex}:is(body[data-view=v-ad],body[data-view=v-src],body[data-view=v-priv]) .hk{display:none}
   body[data-view=v-map] main{margin-top:0}
 }
 @media(min-width:1100px){
@@ -544,9 +543,9 @@ body.routeon .msearch,body.routeon .mapwrap .legend{display:none}
 #psheet .card details.help>summary{top:10px}
 /* Tempo, Annuncio, barra delle schede */
 @media(max-width:1099px){
-  #v-src .card>h2,#v-ad>.card:first-child>h2,#v-ad>.card:first-child>p.small:first-of-type{display:none}
-  .hero,#v-src>.card,#v-ad>.card,.list{border-radius:22px}
-  #v-src>.card:first-child,#v-ad>.card:first-child{box-shadow:0 10px 30px rgba(60,30,10,.10)}
+  #v-src .card>h2,#v-priv .card>h2,#v-ad>.card:first-child>h2,#v-ad>.card:first-child>p.small:first-of-type{display:none}
+  .hero,#v-src>.card,#v-priv>.card,#v-ad>.card,.list{border-radius:22px}
+  #v-src>.card:first-child,#v-priv>.card,#v-ad>.card:first-child{box-shadow:0 10px 30px rgba(60,30,10,.10)}
 }
 .tt b{font-size:40px;letter-spacing:-.02em}
 #ad_text{min-height:96px;font-size:15px;border-radius:14px}
@@ -720,8 +719,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
     <div class="mapwrap"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Ingrandisci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Riduci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="zreset" aria-label="Vista intera" title="Vista intera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="layersBtn" aria-label="Livelli della mappa" title="Livelli della mappa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button></div><button type="button" id="north" aria-label="Bussola: trascina per girare la mappa, tocca per il nord in alto"><svg viewBox="-22 -22 44 44" width="44" height="44" aria-hidden="true"><path d="M0-15 5.5 1h-11z" fill="#b03430"/><path d="M0 15 5.5 1h-11z" fill="#d8cbb4"/></svg></button><div class="msearch" data-noi18n><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="msq" autocomplete="off" enterkeyhint="search"><div class="msres" id="msres"></div></div><div id="banner"><span></span><button type="button" id="pickX" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="tip"></div>
       <div class="legend"><span>più adatta</span><span class="ramp"></span><span>meno adatta</span></div>
       <div id="layers">
-        <label for="map_style">Stile della mappa</label><select id="map_style"><option value="illustrata">In rilievo</option><option value="classica">Classica (OpenStreetMap)</option></select>
-        <div class="chips" style="margin-top:8px"><label><input type="checkbox" id="show_metro"><span id="metroLabel">Mostra le linee della metro</span></label>
+        <div class="chips"><label><input type="checkbox" id="show_metro"><span id="metroLabel">Mostra le linee della metro</span></label>
           <label><input type="checkbox" id="show_sport">Mostra i centri sportivi</label>
           <label><input type="checkbox" id="show_names">Mostra i nomi delle zone migliori</label></div>
       </div>
@@ -761,6 +759,23 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
     <div class="card">
       <h2>Da dove vengono i numeri</h2>
       <ul class="sources" id="sources"></ul>
+    </div>
+    <div class="card">
+      <h3>Fonti e licenze</h3>
+      <ul class="sources credits" id="credits"></ul>
+      <p class="small">Abbiamo rielaborato i dati. Chi li pubblica non approva né sostiene Dimmi Dove.</p>
+    </div>
+  </section>
+  <section class="view" id="v-priv" aria-label="Privacy">
+    <div class="card">
+      <h2>Privacy</h2>
+      <ul class="sources">
+        <li><b>I tuoi dati restano qui</b><span>Luoghi, budget e preferenze si salvano solo in questo browser. Non li riceviamo e non li vediamo.</span></li>
+        <li><b>Niente account, pubblicità o tracciamento</b><span>Non ti registri, non usiamo cookie e non contiamo le visite.</span></li>
+        <li><b>Quando condividi</b><span>Il link contiene quello che scegli di mandare, per esempio luoghi e budget. Chi riceve il link può leggerlo.</span></li>
+        <li><b>Chi ospita il sito</b><span>Il sito è su GitHub Pages, che registra l'indirizzo IP di chi lo visita per motivi di sicurezza.</span></li>
+        <li><b>Cancellare tutto</b><span>Cancella i dati di questo sito dalle impostazioni del browser.</span></li>
+      </ul>
     </div>
   </section>
 </main>
@@ -814,6 +829,9 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
 <script>
 /*__MAP3D__*/
 /*__CITIES__*/
+</script>
+<script>
+/*__CREDITS__*/
 </script>
 <script>
 /*__MODEL__*/

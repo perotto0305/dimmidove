@@ -8,7 +8,7 @@
   let C = CITIES[cityKey];
   const storeKey = () => cityKey === "milano" ? "optimal-milano-v1" : "dimmidove-" + cityKey + "-v1";
   const FIELDS = ["sqm", "budget", "vot", "m_metro", "m_bus", "m_walk", "m_bike", "m_car", "p_green", "p_night", "p_quiet", "p_safe", "safe_excl",
-                  "k_ticket", "k_pass", "k_tkmh", "k_condo", "k_car", "k_park", "show_metro", "show_sport", "show_names", "map_style"];
+                  "k_ticket", "k_pass", "k_tkmh", "k_condo", "k_car", "k_park", "show_metro", "show_sport", "show_names"];
   let placeNames = [], comuneNames = [];
   const EXAMPLE_TRIPS = []; // si parte senza luoghi: li aggiunge chi usa l'app
   const state = { avoid: [], trips: JSON.parse(JSON.stringify(EXAMPLE_TRIPS)), picking: -1, result: null, view: "v-profile", selected: null, route: null };
@@ -41,7 +41,7 @@
   }
 
   // ---------- navigazione a schede
-  const SUB_VIEWS = ["v-ad", "v-src"]; // pagine aperte dalla scheda Zone, con "Indietro"
+  const SUB_VIEWS = ["v-ad", "v-src", "v-priv"]; // pagine aperte dalla scheda Zone, con "Indietro"
   function show(view) {
     if (document.body.classList.contains("wiz") && view !== "v-profile") return;
     if (SUB_VIEWS.includes(view) && matchMedia("(min-width:1100px)").matches) { closeZone(); $(view).scrollIntoView({ behavior: "smooth", block: "center" }); return; } // sul computer sono già nella pagina
@@ -326,15 +326,14 @@
     });
     shapeCache = {}; tall = {}; BLOCKS = []; HULL = hullOf(CELLS.flat()); bestTurn(); stopCam();
     RAD = CELLS.map((c, i) => Math.max(R_CELL, ...c.map((q) => Math.hypot(q[0] - SITES[i][0], q[1] - SITES[i][1]))));
-    BASE = C.base; baseImg = null; baseReady = false;
     placeNames = Object.keys(C.places).filter((k) => !C.places[k].comune);
     comuneNames = Object.keys(C.comuni).sort((x, y) => x.localeCompare(y, "it"));
     W = 0; // forza il ricalcolo della scala
   }
 
   let W = 0, H = 0, S = 1, OX = 0, OY = 0, hover = null;
-  const proj = (lat, lon) => { const k = relief() ? iso(toKm(lat, lon)) : toKm(lat, lon); return [OX + k[0] * S, OY + k[1] * S]; };
-  const unproj = (x, y) => { const p = [(x - OX) / S, (y - OY) / S], k = relief() ? unIso(p) : p; return fromKm(k[0], k[1]); };
+  const proj = (lat, lon) => { const k = iso(toKm(lat, lon)); return [OX + k[0] * S, OY + k[1] * S]; };
+  const unproj = (x, y) => { const p = [(x - OX) / S, (y - OY) / S], k = unIso(p); return fromKm(k[0], k[1]); };
   function mapFull() { return !matchMedia("(min-width:1100px)").matches && state.view === "v-map"; }
   let moving = false, stillT = 0;
   const inMotion = () => { moving = true; clearTimeout(stillT); stillT = setTimeout(() => { moving = false; drawMap(); }, 160); };
@@ -351,16 +350,12 @@
   }
   // ---------- zoom e spostamento (rotella, pizzico con due dita, trascinamento, pulsanti)
   let S0 = 1, home = true; // home: inquadratura di partenza, non ancora toccata da chi guarda
-  let fitAvail = 0, flatFit = null;
+  let fitAvail = 0;
   // sul telefono la città sta nello spazio libero tra la ricerca e il pannello in basso
   const freeBox = () => { const f = mapFull(), sh = $("msheet"); return f && H < 300 ? [10, H * 0.62] : f ? [H < 430 ? 66 : 110, Math.max(H * 0.42, H - (sh ? sh.offsetHeight : 0) - 6)] : [Math.min(62, H * 0.12), H - 12]; };
   function fitView() {
     const pad = Math.max(10, W * 0.02);
-    flatFit = !relief(); home = true;
-    if (flatFit) {
-      S0 = S = Math.min((W - 2 * pad) / EXT.w, (H - 2 * pad) / EXT.h);
-      OX = (W - EXT.w * S) / 2; OY = (H - EXT.h * S) / 2; return;
-    }
+    home = true;
     const [x0, x1, y0, y1] = cityBox();
     const [t, b] = freeBox(), up = reliefUp(); fitAvail = b;
     document.querySelector(".mapwrap .legend").style.display = mapFull() && H < 430 ? "none" : ""; // su schermi bassi lo spazio va alla città
@@ -376,13 +371,12 @@
     const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), side = (l) => { const h = []; l.forEach((p) => { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (p[1] - h[h.length - 2][1]) <= (h[h.length - 1][1] - h[h.length - 2][1]) * (p[0] - h[h.length - 2][0])) h.pop(); h.push(p); }); return h.slice(0, -1); };
     return side(s).concat(side(s.reverse()));
   }
-  const toPlane = (k) => (relief() ? iso(k) : k), fromPlane = (p) => (relief() ? unIso(p) : p);
-  function cityBox() { const v = HULL.map(toPlane), xs = v.map((p) => p[0]), ys = v.map((p) => p[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; }
+    function cityBox() { const v = HULL.map(iso), xs = v.map((p) => p[0]), ys = v.map((p) => p[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; }
   // muove la mappa: il punto sotto (mx, my) finisce sotto (nx, ny), ingrandito di f e girato di da
   function moveView(mx, my, nx, ny, f, da) {
-    const k = fromPlane([(mx - OX) / S, (my - OY) / S]), old = [OX, OY];
-    S = Math.max(S0 * 0.7, Math.min(S0 * 12, S * f)); if (da && relief()) setTurn(TURN + da);
-    const v = toPlane(k); OX = nx - v[0] * S; OY = ny - v[1] * S;
+    const k = unIso([(mx - OX) / S, (my - OY) / S]), old = [OX, OY];
+    S = Math.max(S0 * 0.7, Math.min(S0 * 12, S * f)); if (da) setTurn(TURN + da);
+    const v = iso(k); OX = nx - v[0] * S; OY = ny - v[1] * S;
     // la città non esce mai dallo schermo: il centro libero resta sopra di lei
     const [x0, x1, y0, y1] = cityBox(), cx = W / 2, cy = midY(), hold = (o, prev, a, b) => Math.max(Math.min(a, prev), Math.min(Math.max(b, prev), o));
     const free = f !== 1 || da; // zoom e giro non portano fuori da soli: si corregge subito
@@ -397,29 +391,29 @@
   const wrapA = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
   function stopCam(jump) { const on = !!camRaf; cancelAnimationFrame(camRaf); camRaf = 0; if (jump && camEnd) camEnd(); camEnd = null; return on; }
   function glide(fn, ms) {
-    const a = { S: S, S0: S0, T: TURN, W: W, H: H, st: relief(), c: cityKey }, c = [W / 2, midY()], at = () => fromPlane([(c[0] - OX) / S, (c[1] - OY) / S]);
+    const a = { S: S, S0: S0, T: TURN, W: W, H: H, c: cityKey }, c = [W / 2, midY()], at = () => unIso([(c[0] - OX) / S, (c[1] - OY) / S]);
     if (!W || calmMotion()) { stopCam(true); fn(); drawMap(); return; }
     const ka = at(); stopCam(true); fn(); const z = { S: S, S0: S0, T: TURN, OX: OX, OY: OY }, kz = at(), dT = wrapA(z.T - a.T), t0 = performance.now();
-    if (a.W !== W || a.H !== H || a.st !== relief() || a.c !== cityKey) { drawMap(); return; }
+    if (a.W !== W || a.H !== H || a.c !== cityKey) { drawMap(); return; }
     camEnd = () => { S = z.S; S0 = z.S0; setTurn(z.T); OX = z.OX; OY = z.OY; };
     const step = (now) => {
       const p = Math.max(0, Math.min(1, (now - t0) / (ms || 380))), e = 1 - Math.pow(1 - p, 3);
       if (p >= 1) { camRaf = 0; camEnd(); camEnd = null; drawMap(); return; }
       S = a.S * Math.pow(z.S / a.S, e); S0 = a.S0 + (z.S0 - a.S0) * e; setTurn(a.T + dT * e);
-      const v = toPlane([ka[0] + (kz[0] - ka[0]) * e, ka[1] + (kz[1] - ka[1]) * e]); OX = c[0] - v[0] * S; OY = c[1] - v[1] * S;
+      const v = iso([ka[0] + (kz[0] - ka[0]) * e, ka[1] + (kz[1] - ka[1]) * e]); OX = c[0] - v[0] * S; OY = c[1] - v[1] * S;
       camRaf = requestAnimationFrame(step); inMotion(); drawMap();
     };
     step(t0);
   }
-  const midY = () => (relief() ? (freeBox()[0] + freeBox()[1]) / 2 : H / 2);
+  const midY = () => (freeBox()[0] + freeBox()[1]) / 2;
   $("zin").onclick = () => glide(() => zoomAt(W / 2, midY(), 1.6), 260);
   $("zout").onclick = () => glide(() => zoomAt(W / 2, midY(), 1 / 1.6), 260);
   $("zreset").onclick = () => { if (C.areas && !routeData()) { state.area = null; state.selected = null; renderSheet(); } glide(() => { setTurn(homeTurn); fitView(); }); };
   // inquadra un'area nella parte di mappa non coperta dai pannelli
   function fitArea(a) {
     if (!W) return;
-    const ks = a.polys.flat().map((q) => (relief() ? iso(toKm(q[0], q[1])) : toKm(q[0], q[1]))), xs = ks.map((k) => k[0]), ys = ks.map((k) => k[1]);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), full = mapFull(), top = (full ? 100 : 60) + (relief() ? 26 : 0), h = (full ? H * (relief() ? 0.47 : 0.56) : H) - top - (relief() ? 10 : 20);
+    const ks = a.polys.flat().map((q) => iso(toKm(q[0], q[1]))), xs = ks.map((k) => k[0]), ys = ks.map((k) => k[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), full = mapFull(), top = (full ? 126 : 86), h = (full ? H * 0.47 : H) - top - 10;
     S = Math.max(S0, Math.min(S0 * 8, (W - (full ? 110 : 70)) / (x1 - x0), h / (y1 - y0)));
     OX = W / 2 - (full ? 20 : 0) - (x0 + x1) / 2 * S; OY = top + h / 2 - (y0 + y1) / 2 * S;
   }
@@ -438,7 +432,7 @@
   // il piano è inclinato: l'angolo tra le dita si misura "raddrizzandolo", così la mappa segue le dita
   function fingers() {
     const [a, b] = [...ptrs.values()], r = cv.getBoundingClientRect(), dx = b[0] - a[0], dy = b[1] - a[1];
-    return { x: (a[0] + b[0]) / 2 - r.left, y: (a[1] + b[1]) / 2 - r.top, d: Math.max(20, Math.hypot(dx, dy)), a: Math.atan2(dy / (relief() ? TILT : 1), dx) };
+    return { x: (a[0] + b[0]) / 2 - r.left, y: (a[1] + b[1]) / 2 - r.top, d: Math.max(20, Math.hypot(dx, dy)), a: Math.atan2(dy / TILT, dx) };
   }
   cv.addEventListener("pointerdown", (e) => {
     dragged = stopCam(); // toccare la mappa mentre scorre la ferma soltanto
@@ -502,12 +496,6 @@
   const byNil = (id) => state.result && state.result.all.find((q) => q.nil.id === id);
   const isDark = () => document.documentElement.dataset.theme === "dark"; // tema chiaro fisso (come le schermate), scuro solo se richiesto
 
-  function pathCell(i) {
-    const c = CELLS[i]; if (c.length < 3) return false;
-    ctx.beginPath(); ctx.moveTo(OX + c[0][0] * S, OY + c[0][1] * S);
-    for (let k = 1; k < c.length; k++) ctx.lineTo(OX + c[k][0] * S, OY + c[k][1] * S);
-    ctx.closePath(); return true;
-  }
   function roundRect(x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
@@ -546,11 +534,10 @@
     homeTurn = best; setTurn(best);
   }
   function drawNorth() {
-    const f = mapFull(), on = relief(); north.style.display = on ? "" : "none"; if (!on) return;
+    const f = mapFull();
     north.style.left = (f ? 34 : W - 30) + "px"; north.style.top = (f ? Math.min(freeBox()[1], H - $("msheet").offsetHeight - 6) - 26 : H - 34) + "px";
     north.firstElementChild.style.transform = `rotate(${Math.atan2(TS, TC * TILT)}rad)`;
   }
-  const relief = () => $("map_style").value !== "classica";
   const iso = (k) => { const x = k[0] - EXT.w / 2, y = k[1] - EXT.h / 2; return [x * TC - y * TS + EXT.w / 2, (x * TS + y * TC) * TILT + EXT.h / 2]; };
   const unIso = (p) => { const x = p[0] - EXT.w / 2, y = (p[1] - EXT.h / 2) / TILT; return [x * TC + y * TS + EXT.w / 2, -x * TS + y * TC + EXT.h / 2]; };
   const isLow = () => !!routeData() || state.picking >= 0 || $("show_metro").checked || $("show_sport").checked;
@@ -615,13 +602,13 @@
   const rgbOf = (c) => (c[0] === "#" ? [1, 3, 5].map((i) => parseInt(c.length === 4 ? c[(i + 1) / 2] + c[(i + 1) / 2] : c.slice(i, i + 2), 16)) : c.match(/\d+/g).slice(0, 3).map(Number));
   const shade = (c, t) => "rgb(" + rgbOf(c).map((v, i) => Math.round(v * (1 - t) + [30, 22, 34][i] * t)).join(",") + ")";
   // punto sopra il blocco di una zona o di un'area
-  const topOf = (key, p) => (relief() ? [p[0], p[1] - (tall[key] || 0) * reliefMax()] : p);
+  const topOf = (key, p) => [p[0], p[1] - (tall[key] || 0) * reliefMax()];
   const zonePt = (n) => topOf("z" + n.id, proj(n.lat, n.lon));
   const areaPt = (a) => topOf("a" + a.id, proj(a.lat, a.lon));
   // un luogo qualsiasi poggia sul tetto del blocco che ha sotto
   const cellOf = {};
   function placePt(pl) {
-    const p = proj(pl.lat, pl.lon); if (!relief()) return p;
+    const p = proj(pl.lat, pl.lon);
     const key = cityKey + pl.lat + "," + pl.lon;
     if (cellOf[key] === undefined) { const k = toKm(pl.lat, pl.lon), i = CELLS.findIndex((c) => c.length > 2 && inPoly(k, c)); cellOf[key] = i < 0 ? null : C.nils[i].id; }
     const id = cellOf[key]; if (id == null) return p;
@@ -635,27 +622,6 @@
       for (let d = h; ; d = Math.max(0, d - 4)) { if (inPoly([px, (y - OY + d) / S], g.q)) return C.nils.find((n) => n.id === b.id); if (d <= 0) break; }
     }
     return null;
-  }
-
-  // sfondo "classico": tasselli OpenStreetMap z13 uniti in un'unica immagine (Web Mercator)
-  let BASE = null;
-  const tileLat = (y) => { const n = Math.PI - 2 * Math.PI * y / 2 ** BASE.z; return 180 / Math.PI * Math.atan(Math.sinh(n)); };
-  const tileLon = (x) => x / 2 ** BASE.z * 360 - 180;
-  let baseImg = null, baseReady = false;
-  function loadBase() {
-    if (baseImg) return;
-    baseImg = new Image();
-    baseImg.onload = () => { baseReady = true; drawMap(); };
-    baseImg.src = BASE.file;
-  }
-  function drawBase() {
-    const strips = 30, ih = baseImg.naturalHeight, iw = baseImg.naturalWidth;
-    const xL = proj(MID.lat, tileLon(BASE.x0))[0], xR = proj(MID.lat, tileLon(BASE.x0 + BASE.nx))[0];
-    for (let k = 0; k < strips; k++) {
-      const ty0 = BASE.y0 + BASE.ny * k / strips, ty1 = BASE.y0 + BASE.ny * (k + 1) / strips;
-      const yT = proj(tileLat(ty0), MID.lon)[1], yB = proj(tileLat(ty1), MID.lon)[1];
-      ctx.drawImage(baseImg, 0, ih * k / strips, iw, ih / strips, xL, yT, xR - xL, yB - yT + 0.5);
-    }
   }
 
   // i blocchi da disegnare: terreno, aree intere oppure zone; t = altezza da 0 a 1 (1 = la più adatta, 0 = fuori budget)
@@ -683,57 +649,16 @@
   function drawMap() {
     const r = state.result;
     if (!r || !resize()) return;
-    const dark = isDark(), bg = dark ? "#1f3a3d" : "#cfe6e4", gap = dark ? "#1b1612" : "#f8f0e2";
+    const dark = isDark(), bg = dark ? "#1f3a3d" : "#cfe6e4";
     const sorted = r.eligible.map((x) => x.total).sort((a, b) => a - b);
     const pct = (v) => { let lo = 0, hi = sorted.length; while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < v) lo = m + 1; else hi = m; } return sorted.length > 1 ? lo / (sorted.length - 1) : 0; };
     ctx.clearRect(0, 0, W, H);
-    const classic = !relief();
-    if (flatFit !== classic) fitView(); // cambiato lo stile: altra inquadratura
-    else if (!classic && home && !camRaf && S === S0 && mapFull() && state.selected == null && state.area == null && !routeData() && Math.abs(freeBox()[1] - fitAvail) > 10) fitView();
-    if (classic) loadBase();
-    ctx.fillStyle = classic ? "#f2efe9" : bg; ctx.fillRect(0, 0, W, H);
-    if (classic && baseReady) drawBase();
+    if (home && !camRaf && S === S0 && mapFull() && state.selected == null && state.area == null && !routeData() && Math.abs(freeBox()[1] - fitAvail) > 10) fitView();
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     // aree (se la città le ha): prima le aree intere, poi le zone della sola area aperta
     const byArea = !!AREAS && !routeData(), act = byArea && state.area != null ? groupOf(state.area) : null;
-    const tracePolys = (polys) => { ctx.beginPath(); polys.forEach((p) => { p.forEach((q, i) => { const s = proj(q[0], q[1]); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]); }); ctx.closePath(); }); };
-    if (!classic) drawRelief(reliefList(r, act, byArea, pct, dark), dark);
-    if (!classic) outlineSelected();
-    if (byArea && classic) {
-      const at = AREAS.ok.map((g) => g.best.total), apct = (v) => (at.length > 1 ? at.findIndex((q) => q >= v) / (at.length - 1) : 0);
-      ctx.lineJoin = "round";
-      AREAS.all.forEach((g) => {
-        tracePolys(g.a.polys);
-        ctx.fillStyle = act ? "#ebe1cd" : g.best ? ramp(apct(g.best.total)) : "#d3d3cb";
-        ctx.globalAlpha = classic ? (act ? 0.3 : 0.42) : 1; ctx.fill(); ctx.globalAlpha = 1;
-        ctx.lineWidth = classic ? 1.4 : Math.max(1.6, W / 330); ctx.strokeStyle = classic ? "rgba(19,36,46,.45)" : gap; ctx.stroke();
-      });
-      if (!act && hover != null) { tracePolys(AREA_OF[hover].polys); ctx.lineWidth = 2.5; ctx.strokeStyle = "rgba(19,36,46,.6)"; ctx.stroke(); }
-    }
-    // quartieri
-    const gw = Math.max(1.5, W / 420);
-    const inAct = act && new Set(act.a.ids), zt = act ? act.zones.map((x) => x.total) : null;
-    const zcol = (x) => (act ? ramp(zt.length > 1 ? zt.indexOf(x.total) / (zt.length - 1) : 0) : ramp(pct(x.total)));
-    if (classic) C.nils.forEach((n, i) => {
-      if (byArea && !(inAct && inAct.has(n.id))) return;
-      const x = byNil(n.id); if (!pathCell(i)) return;
-      const dim = state.selected != null && n.id !== state.selected; // con una zona scelta, le altre restano neutre
-      ctx.fillStyle = dim ? (dark ? "#2e2820" : "#ebe1cd") : !x ? "#999" : (x.overBudget || x.excluded) ? (dark ? "#3b4c55" : "#c9cdc8") : zcol(x);
-      ctx.globalAlpha = classic ? (dim ? 0.3 : 0.42) : 1; ctx.fill(); ctx.globalAlpha = 1;
-      if (!dim && x && (x.overBudget || x.excluded)) { // tratteggio leggero per "fuori budget"
-        ctx.save(); ctx.clip(); ctx.strokeStyle = dark ? "rgba(255,255,255,.08)" : "rgba(19,36,46,.08)"; ctx.lineWidth = 1;
-        const c = proj(n.lat, n.lon), R = RAD[i] * S;
-        for (let d = -R * 2; d < R * 2; d += 6) { ctx.beginPath(); ctx.moveTo(c[0] + d - R, c[1] - R); ctx.lineTo(c[0] + d + R, c[1] + R); ctx.stroke(); }
-        ctx.restore(); pathCell(i);
-      }
-      ctx.lineJoin = "round"; ctx.lineWidth = classic ? 1 : gw; ctx.strokeStyle = classic ? "rgba(19,36,46,.35)" : gap; ctx.stroke();
-    });
-    if (act && classic) { tracePolys(act.a.polys); ctx.lineWidth = 3; ctx.strokeStyle = "#13242e"; ctx.stroke(); }
-    // evidenziazioni
-    if (classic) [[byArea && !act ? null : hover, "rgba(19,36,46,.55)", 2], [state.selected, ACC(), 3.5]].forEach(([id, col, lw]) => {
-      if (id == null) return;
-      const i = C.nils.findIndex((n) => n.id === id); if (i < 0 || !pathCell(i)) return;
-      ctx.lineJoin = "round"; ctx.lineWidth = lw; ctx.strokeStyle = dark && col.startsWith("rgba") ? "rgba(255,255,255,.7)" : col; ctx.stroke();
-    });
+    drawRelief(reliefList(r, act, byArea, pct, dark), dark);
+    outlineSelected();
     const fs = W < 500 ? 12 : 13;
     // linee metro (reali, ATM) con i colori ufficiali
     const LC = C.metro.colors || { "1": "#e2231a", "2": "#00a650", "3": "#fcbe00", "4": "#0072bc", "5": "#9b8ac4" };
@@ -805,7 +730,6 @@
       ctx.strokeText(g.lab, g.x, g.y); ctx.fillStyle = duo() ? DUO_COL[g.who] : ACC(); ctx.fillText(g.lab, g.x, g.y);
     });
     drawNorth();
-    attribution();
   }
 
   // nomi dei luoghi: uno solo per punto, accorciati se lunghi, senza coprirsi né uscire dalla mappa
@@ -878,13 +802,6 @@
     [...known, ...rest].forEach((a, i, l) => { if (l.indexOf(a) === i && !top.some((g) => g.a === a)) text(a.names[0], areaPt(a), [0], R, "#3c342a"); });
   }
 
-  function attribution() {
-    if ($("map_style").value !== "classica") return;
-    ctx.font = "11px system-ui"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
-    const tx = "© OpenStreetMap contributors", tw = ctx.measureText(tx).width;
-    ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(W - tw - 10, H - 18, tw + 10, 18);
-    ctx.fillStyle = "#13242e"; ctx.fillText(tx, W - 5, H - 3);
-  }
   function canvasXY(e) {
     const rect = cv.getBoundingClientRect();
     return [e.clientX - rect.left, e.clientY - rect.top, rect];
@@ -898,13 +815,7 @@
     return inside;
   }
   function nilAt(x, y) {
-    if (relief()) return blockAt(x, y);
-    const k = [(x - OX) / S, (y - OY) / S];
-    const hit = C.nils.findIndex((n, i) => n.poly && CELLS[i].length > 2 && inPoly(k, CELLS[i]));
-    if (hit >= 0) return C.nils[hit];
-    let best = -1, bd = 1e9;
-    SITES.forEach((s, i) => { if (C.nils[i].poly) return; const d = Math.hypot(s[0] - k[0], s[1] - k[1]); if (d < bd) { bd = d; best = i; } });
-    return bd <= R_CELL ? C.nils[best] : null;
+    return blockAt(x, y);
   }
   cv.addEventListener("click", (e) => {
     if (dragged) { dragged = false; return; } // era uno spostamento, non un tocco
@@ -1363,6 +1274,7 @@
       else if (v === "v-map") t = L("Mappa");
       else if (v === "v-ad") { t = L("Valuta un annuncio"); s = L("Scopri se fa per te e quanto costa davvero"); }
       else if (v === "v-src") { t = L("Da dove vengono i numeri"); s = L("Fonti e stime usate per questa città"); }
+      else if (v === "v-priv") { t = "Privacy"; s = L("Che fine fanno i tuoi dati"); }
     }
     $("hT").textContent = t; $("hS").textContent = s; $("hBackT").textContent = L("Zone");
     $("msq").placeholder = L("Cerca un quartiere");
@@ -1430,7 +1342,7 @@
   const altHead = (h) => `<div class="sh tsh">${h}<small>${duo() ? L("dalla più adatta a voi") : L("dalla più adatta a te")}</small></div>`;
   const altSub = (x) => (x.people ? `<small>${duoMins(x)}</small>` : x.hours > 0 ? `<small>${hoursTxt(x.hours)} ${L("al mese in viaggio")}</small>` : "");
   const ZFOOT = () => duoInvite() + `<div class="zactions"><button class="pri" data-go="v-ad">${L("Valuta un annuncio")}</button><button id="shareBtn">${L("Condividi")}</button></div>` +
-    `<div class="zlinks"><button id="wizAgain">${L("Rifai il percorso guidato")}</button><button data-go="v-src">${L("Da dove vengono i numeri")}</button></div>`;
+    `<div class="zlinks"><button id="wizAgain">${L("Rifai il percorso guidato")}</button><button data-go="v-src">${L("Da dove vengono i numeri")}</button><button data-go="v-priv">Privacy</button></div>`;
 
   const mainTrip = (x) => { if (x.people) return duoMins(x) + " · "; const t = x.trips.filter((q) => q.perMonth > 0).sort((p, q) => q.perMonth - p.perMonth)[0]; return t ? `${esc(t.label)} ${t.oneWayMin} min · ` : ""; };
   const zoneRow = (x) => `<button class="li" data-zdet="${x.nil.id}"><span class="nm">${esc(x.nil.name)}<small>${mainTrip(x)}${L("Casa")} ${M.fmtEur(x.housing)}</small></span><span class="pr">${M.fmtEur(spend(x))}</span><i class="chev"></i></button>`;
@@ -2017,8 +1929,9 @@
     const N = cloc() ? cloc().notes : C.notes;
     $("lab_metro").textContent = modeName("Metro"); $("lab_bus").textContent = modeName("Bus/tram").replace("/", "/\u200b");
     $("sources").innerHTML = [[L("Affitti", "Rents"), N.rent], [L("Quartieri", "Neighbourhoods"), N.areas], [L("Metro e treni", "Metro and trains"), N.metro], ["Bus", N.bus], [L("Tariffe", "Fares"), N.fares],
-      [L("Sicurezza", "Safety"), N.safety], [L("Centri sportivi", "Sports centres"), N.sports], [L("Mappa classica", "Classic map"), "© OpenStreetMap contributors (ODbL)."], [L("Preferenze", "Preferences"), N.prefs || L("punteggi 1-5 soggettivi per verde, vita serale e quiete.", "subjective 1-5 scores for green space, nightlife and quiet.")]]
+      [L("Sicurezza", "Safety"), N.safety], [L("Centri sportivi", "Sports centres"), N.sports], [L("Preferenze", "Preferences"), N.prefs || L("punteggi 1-5 soggettivi per verde, vita serale e quiete.", "subjective 1-5 scores for green space, nightlife and quiet.")]]
       .filter((r) => r[1]).map((r) => `<li><b>${r[0]}</b>${esc(r[1][0].toUpperCase() + r[1].slice(1))}</li>`).join("");
+    $("credits").innerHTML = CREDITS[cityKey].concat(CREDITS_APP).map(([n, lic, url]) => `<li>${url ? `<a href="${url}" target="_blank" rel="noopener">${esc(n)}</a>` : `<b>${esc(n)}</b>`}${esc(lic)}</li>`).join("");
   }
   function enterCity(saved) {
     setupCity(); renderCity();
@@ -2179,7 +2092,7 @@
       { on: [mapSpot], demo: true, t: L("Muovila come vuoi"), d: mouse ? L("Trascina per spostarla, usa la rotella per ingrandirla e il tasto destro per girarla.") : L("Un dito per spostarla, due dita per ingrandirla e girarla.") },
       { on: [north], round: true, t: L("La bussola"), d: L("Trascinala per girare la mappa. Toccala per rimettere il nord in alto.") },
       { on: [$("msheet")], t: L("Le zone migliori"), d: L("Qui trovi la prima in classifica e, accanto, le altre. Toccane una per vedere i costi.") }
-    ].filter((s) => (s.on[0] !== north || relief()) && (s.on[0] === mapSpot || seen(s.on[0])));
+    ].filter((s) => (s.on[0] === mapSpot || seen(s.on[0])));
   }
   function mapTour() {
     if (mapTold() || !W || !state.result || !state.result.top.length || ["tour", "tedit", "day", "psheet", "splash", "cpick", "finder"].some((id) => $(id))) return;
@@ -2195,13 +2108,13 @@
     if (!on || calmMotion()) return;
     const ov = $("tour"), el = document.createElement("div"), [t, b] = freeBox(), m = [W / 2, (t + b) / 2]; el.className = "tr-fing"; el.innerHTML = matchMedia("(hover:hover) and (pointer:fine)").matches ? "" : "<i></i><i></i>"; ov.insertBefore(el, ov.querySelector(".tr-card"));
     demo = { el: el, S: S, T: TURN, OX: OX, OY: OY, home: home, raf: 0 };
-    const c = fromPlane([(m[0] - OX) / S, (m[1] - OY) / S]), R = Math.min(W * 0.16, (b - t) * 0.26) / S, ends = [[1, 0.35], [-1, -0.35]].map((v) => { const p = toPlane(c); return fromPlane([p[0] + v[0] * R, p[1] + v[1] * R * 0.8]); }), t0 = performance.now(), d = demo;
+    const c = unIso([(m[0] - OX) / S, (m[1] - OY) / S]), R = Math.min(W * 0.16, (b - t) * 0.26) / S, ends = [[1, 0.35], [-1, -0.35]].map((v) => { const p = iso(c); return unIso([p[0] + v[0] * R, p[1] + v[1] * R * 0.8]); }), t0 = performance.now(), d = demo;
     const step = (now) => {
       if (demo !== d || !$("tour")) return;
       const k = Math.max(0, now - t0 - 500) / 5200 * 2 * Math.PI, w = Math.sin(k); // va e viene con calma
-      S = d.S * (1 + 0.32 * (1 - Math.cos(k)) / 2); if (relief()) setTurn(d.T + 0.55 * w);
-      const v = toPlane(c); OX = m[0] - v[0] * S; OY = m[1] - v[1] * S; inMotion(); drawMap();
-      const r = cv.getBoundingClientRect(); [...el.children].forEach((f, i) => { const p = toPlane(ends[i]); f.style.transform = `translate(${r.left + OX + p[0] * S}px,${r.top + OY + p[1] * S}px)`; });
+      S = d.S * (1 + 0.32 * (1 - Math.cos(k)) / 2); setTurn(d.T + 0.55 * w);
+      const v = iso(c); OX = m[0] - v[0] * S; OY = m[1] - v[1] * S; inMotion(); drawMap();
+      const r = cv.getBoundingClientRect(); [...el.children].forEach((f, i) => { const p = iso(ends[i]); f.style.transform = `translate(${r.left + OX + p[0] * S}px,${r.top + OY + p[1] * S}px)`; });
       d.raf = requestAnimationFrame(step);
     };
     d.raf = requestAnimationFrame(step);

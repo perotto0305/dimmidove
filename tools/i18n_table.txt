@@ -48,9 +48,6 @@ Ricomincia da zero ||| Start over ||| Tout recommencer ||| Empezar de cero
 @aria-label:Vista intera ||| @aria-label:Whole view ||| @aria-label:Vue d'ensemble ||| @aria-label:Vista completa
 @title:Vista intera ||| @title:Whole view ||| @title:Vue d'ensemble ||| @title:Vista completa
 · grigio = fuori budget o esclusa · pin = i tuoi luoghi · tocca una zona per i dettagli ||| · grey = over budget or excluded · pin = your places · tap a zone for details ||| · gris = hors budget ou exclue · épingle = vos lieux · touchez une zone pour les détails ||| · gris = fuera de presupuesto o excluida · pin = tus lugares · toca una zona para ver los detalles
-Stile della mappa ||| Map style ||| Style de la carte ||| Estilo del mapa
-In rilievo ||| 3D relief ||| En relief ||| En relieve
-Classica (OpenStreetMap) ||| Classic (OpenStreetMap) ||| Classique (OpenStreetMap) ||| Clásico (OpenStreetMap)
 Mostra i centri sportivi ||| Show sports centres ||| Afficher les centres sportifs ||| Mostrar los centros deportivos
 Mostra i nomi delle zone migliori ||| Show the names of the best zones ||| Afficher les noms des meilleures zones ||| Mostrar los nombres de las mejores zonas
 @aria-label:Zone ||| @aria-label:Zones ||| @aria-label:Zones ||| @aria-label:Zonas
@@ -109,7 +106,6 @@ Quartieri ||| Neighbourhoods ||| Quartiers ||| Barrios
 Metro e treni ||| Metro and trains ||| Métro et trains ||| Metro y trenes
 Tariffe ||| Fares ||| Tarifs ||| Tarifas
 Centri sportivi ||| Sports centres ||| Centres sportifs ||| Centros deportivos
-Mappa classica ||| Classic map ||| Carte classique ||| Mapa clásico
 punteggi 1-5 soggettivi per verde, vita serale e quiete. ||| subjective 1-5 scores for green space, nightlife and quiet. ||| notes subjectives de 1 à 5 pour les espaces verts, la vie nocturne et le calme. ||| notas subjetivas de 1 a 5 para zonas verdes, vida nocturna y tranquilidad.
 evitata da te ||| avoided by you ||| évitée par vous ||| evitada por ti
 poco sicura ||| unsafe ||| peu sûre ||| poco segura
@@ -626,3 +622,16 @@ Vedi le vostre zone ||| See your areas ||| Voir vos quartiers ||| Ver vuestras z
 {n} cerca casa con te a {c} ||| {n} is looking for a home with you in {c} ||| {n} cherche un logement avec vous à {c} ||| {n} busca casa contigo en {c}
 Aggiungi i tuoi luoghi e quello che ti piace: alla fine vedete le zone giuste per entrambi. ||| Add your places and what you like: at the end you both see the right areas. ||| Ajoutez vos lieux et ce qui vous plaît : à la fin, vous voyez les quartiers qui vous conviennent à tous deux. ||| Añade tus lugares y lo que te gusta: al final veis las zonas adecuadas para los dos.
 I tuoi spostamenti ||| How you get around ||| Vos déplacements ||| Tus desplazamientos
+Che fine fanno i tuoi dati ||| What happens to your data ||| Ce que deviennent vos données ||| Qué pasa con tus datos
+Fonti e licenze ||| Sources and licences ||| Sources et licences ||| Fuentes y licencias
+Abbiamo rielaborato i dati. Chi li pubblica non approva né sostiene Dimmi Dove. ||| We have reworked the data. Its publishers do not endorse Dimmi Dove. ||| Nous avons retravaillé les données. Leurs éditeurs n'approuvent ni ne soutiennent Dimmi Dove. ||| Hemos reelaborado los datos. Quienes los publican no avalan Dimmi Dove.
+I tuoi dati restano qui ||| Your data stays here ||| Vos données restent ici ||| Tus datos se quedan aquí
+Luoghi, budget e preferenze si salvano solo in questo browser. Non li riceviamo e non li vediamo. ||| Places, budget and preferences are saved only in this browser. We never receive or see them. ||| Lieux, budget et préférences sont enregistrés uniquement dans ce navigateur. Nous ne les recevons pas et ne les voyons pas. ||| Los lugares, el presupuesto y las preferencias se guardan solo en este navegador. No los recibimos ni los vemos.
+Niente account, pubblicità o tracciamento ||| No account, ads or tracking ||| Ni compte, ni publicité, ni suivi ||| Sin cuenta, publicidad ni seguimiento
+Non ti registri, non usiamo cookie e non contiamo le visite. ||| You don't sign up, we use no cookies and we don't count visits. ||| Aucune inscription, aucun cookie, aucun comptage des visites. ||| No hay registro, no usamos cookies y no contamos las visitas.
+Quando condividi ||| When you share ||| Quand vous partagez ||| Cuando compartes
+Il link contiene quello che scegli di mandare, per esempio luoghi e budget. Chi riceve il link può leggerlo. ||| The link contains what you choose to send, such as places and budget. Anyone with the link can read it. ||| Le lien contient ce que vous choisissez d'envoyer, par exemple lieux et budget. Toute personne qui a le lien peut le lire. ||| El enlace contiene lo que eliges enviar, por ejemplo lugares y presupuesto. Quien tenga el enlace puede leerlo.
+Chi ospita il sito ||| Who hosts the site ||| Qui héberge le site ||| Quién aloja el sitio
+Il sito è su GitHub Pages, che registra l'indirizzo IP di chi lo visita per motivi di sicurezza. ||| The site is on GitHub Pages, which logs visitors' IP addresses for security reasons. ||| Le site est sur GitHub Pages, qui enregistre l'adresse IP des visiteurs pour des raisons de sécurité. ||| El sitio está en GitHub Pages, que registra la dirección IP de quienes lo visitan por motivos de seguridad.
+Cancellare tutto ||| Deleting everything ||| Tout effacer ||| Borrarlo todo
+Cancella i dati di questo sito dalle impostazioni del browser. ||| Clear this site's data in your browser settings. ||| Effacez les données de ce site dans les réglages du navigateur. ||| Borra los datos de este sitio en los ajustes del navegador.
