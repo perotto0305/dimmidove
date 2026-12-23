@@ -398,7 +398,7 @@ Andata e ritorno: <b>{d}</b> al giorno. ||| Round trip: <b>{d}</b> a day. ||| Al
 {n} volte al mese ||| {n} times a month ||| {n} fois par mois ||| {n} veces al mes
 Con {x} ||| With {x} ||| Avec {x} ||| Con {x}
 Suona la sveglia ||| The alarm rings ||| Le réveil sonne ||| Suena el despertador
-Per arrivare alle {a} esci alle {b}. ||| To arrive by {a}, leave at {b}. ||| Pour arriver à {a}, pars à {b}. ||| Para llegar a las {a}, sal a las {b}.
+Per arrivare alle {a} esci alle {b}. ||| To arrive by {a}, leave at {b}. ||| Pour arriver à {a}, partez à {b}. ||| Para llegar a las {a}, sal a las {b}.
 {h} ore e 1 di pausa ||| {h} hours plus a 1-hour break ||| {h} heures et 1 de pause ||| {h} horas y 1 de descanso
 {h} ore ||| {h} hours ||| {h} heures ||| {h} horas
 Rientri a casa alle <b>{a}</b>, dopo {d} di viaggio. ||| Back home at <b>{a}</b>, after travelling {d}. ||| Retour à la maison à <b>{a}</b>, après {d} de trajet. ||| Vuelves a casa a las <b>{a}</b>, tras {d} de viaje.
@@ -457,7 +457,7 @@ Salva il video ||| Save the video ||| Enregistrer la vidéo ||| Guardar el víde
 Invio non riuscito: salva il video e mandalo dalla chat. ||| Sending failed: save the video and send it from your chat. ||| Échec de l’envoi : enregistrez la vidéo et envoyez-la depuis votre messagerie. ||| No se ha podido enviar: guarda el vídeo y mándalo desde el chat.
 Il video si è interrotto ||| The video was interrupted ||| La vidéo a été interrompue ||| El vídeo se ha interrumpido
 Chiudi e riprova, tenendo aperta la pagina. ||| Close and try again, keeping the page open. ||| Fermez et réessayez en gardant la page ouverte. ||| Cierra e inténtalo de nuevo, con la página abierta.
-Questo browser non riesce a creare il video: prova con il link. ||| This browser cannot make the video: try the link. ||| Ce navigateur ne peut pas créer la vidéo : essaie avec le lien. ||| Este navegador no puede crear el vídeo: prueba con el enlace.
+Questo browser non riesce a creare il video: prova con il link. ||| This browser cannot make the video: try the link. ||| Ce navigateur ne peut pas créer la vidéo : essayez avec le lien. ||| Este navegador no puede crear el vídeo: prueba con el enlace.
 Non riesco a creare il video. ||| The video could not be created. ||| Impossible de créer la vidéo. ||| No se puede crear el vídeo.
 Aperitivo sui Navigli ||| Aperitivo by the Navigli canals ||| Aperitivo au bord des Navigli ||| Aperitivo en los Navigli
 Tapas e vermut ||| Tapas and vermouth ||| Tapas et vermouth ||| Tapas y vermut
