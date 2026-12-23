@@ -455,6 +455,9 @@ button.li:active,button.trow:active,button.prow:active{transform:none;background
 .tic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center}.tic svg{width:20px;height:20px}
 .trow .t{text-align:right;font-weight:800;white-space:nowrap;line-height:1.25}.trow .t small{display:block;font-weight:600;font-size:11.5px;color:var(--mut)}
 .lnc{display:inline-block;padding:0 6px;border-radius:5px;color:#fff;font-size:11px;font-weight:800;margin-right:3px;line-height:17px;vertical-align:1px}
+.fq{display:inline-flex;align-items:flex-end;gap:1.5px;height:10px;margin-right:4px;vertical-align:-1px;color:#2f6f5e}.fq i{width:3px;height:4px;border-radius:1px;background:currentColor;opacity:.25}.fq i:nth-child(2){height:7px}.fq i:nth-child(3){height:10px}
+.fql{display:block;margin-top:2px}
+.fq i:nth-child(1),.fq2 i:nth-child(2),.fq3 i{opacity:1}.fq2{color:#b9770e}.fq1{color:#b03430}
 .whyl{padding:4px 14px}
 .whyl div{display:flex;gap:10px;font-size:14px;padding:9px 0;line-height:1.4;border-bottom:1px solid var(--line)}.whyl div:last-child{border:0}
 .whyl i{color:#2f6f5e;font-style:normal;font-weight:800}
@@ -689,7 +692,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
           <div><label for="k_pass">Abbonamento <span class="cur">€</span></label><input type="number" id="k_pass" step="1"></div>
         </div>
         <div class="row">
-          <div><label for="k_tkmh">Bus/tram km/h</label><input type="number" id="k_tkmh" step="1"></div>
+          <div hidden><label for="k_tkmh">Bus/tram km/h</label><input type="number" id="k_tkmh" step="1"></div>
           <div><label for="k_condo">Spese <span class="cur">€</span>/m²</label><input type="number" id="k_condo" step="0.1"></div>
         </div>
         <div class="row">
@@ -794,6 +797,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
 </script>
 <script>
 /*__OSM__*/
+/*__ORARI__*/
 </script>
 <script>
 /*__MAP3D__*/

@@ -16,7 +16,7 @@ const r = M.rank(prof, C.nils, P, C.places, C.sports);
 assert.strictEqual(r.top.length, 5);
 r.top.forEach((x, i) => { assert(!x.overBudget); if (i) assert(x.total >= r.top[i - 1].total); });
 const leg = M.metroLeg({ lat: 48.8620, lon: 2.3470 }, { lat: 48.8920, lon: 2.2380 }, P);
-assert(leg && leg.min > 12 && leg.min < 35, "Châtelet -> La Défense " + (leg && leg.min));
+assert(leg && leg.min > 10 && leg.min < 35, "Châtelet -> La Défense " + (leg && leg.min));
 const leg2 = M.metroLeg({ lat: 48.8809, lon: 2.3553 }, { lat: 48.8414, lon: 2.3207 }, P);
 assert(leg2 && leg2.min > 12 && leg2.min < 40, "Gare du Nord -> Montparnasse " + (leg2 && leg2.min));
 console.log("Top:", r.top.map((x) => x.nil.name + " " + Math.round(x.total) + "€").join(", "));

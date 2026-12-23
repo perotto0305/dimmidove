@@ -72,12 +72,58 @@
     return best;
   }
 
+  // minuti porta a porta con la sola metro (null se non ci si arriva)
+  function metroMinutes(o, dest, P) { var m = metroLeg(o, dest, P); return m ? m.min : null; }
+
   function haversineKm(a, b) {
     var R = 6371, toR = Math.PI / 180;
     var dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
     var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
             Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 2 * R * Math.asin(Math.sqrt(x));
+  }
+
+  // ---------- orari veri (src/orari.js): minuti porta a porta del mattino dai quartieri a molti punti della città
+  // P.orari = { t: ORARI[città], nils: i quartieri nello stesso ordine del file, places: i luoghi }. Senza orari, bus e tram si stimano dalla distanza.
+  var ABC = "#$%&'()*+,-./0123456789:;=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+  var ttMemo = new WeakMap();
+  function timetable(P) {
+    if (!P.orari) return null;
+    var O = P.orari.t;
+    var m = ttMemo.get(O);
+    if (!m) {
+      var row = {}, all = P.orari.nils; all.forEach(function (n, i) { row[n.id] = i; });
+      var pts = (O.z || all.map(function (n, i) { return i; })).map(function (i) { return all[i]; }).concat(O.p.map(function (k) { return P.orari.places[k]; }));
+      ttMemo.set(O, m = { O: O, row: row, pts: pts, near: {} });
+    }
+    return m;
+  }
+  function ttCell(T, i, j, times, lines) {
+    var k = i * T.pts.length + j, v = ABC.indexOf(T.O[times].charAt(k)); if (v < 0) return null;
+    var s = T.O[lines], l = ABC.indexOf(s.charAt(2 * k)) * ABC.length + ABC.indexOf(s.charAt(2 * k + 1)), q = l >= 0 && T.O.lines[Math.floor(l / 3)];
+    return { min: v, line: q ? { n: q[0], k: q[1], h: q[2], ch: l % 3 } : null };
+  }
+  // Da un quartiere a un punto qualunque: media dei 3 punti calcolati più vicini, corretta per la distanza in più o in meno.
+  // Restituisce { bus, mix } = { min, line } oppure null; line = linea principale { n: nome, k: 0 bus 1 tram 2 treno, h: minuti tra una corsa e l'altra, ch: cambi }
+  function realTimes(o, dest, P) {
+    var T = timetable(P), i = T && T.row[o.id]; if (i === undefined || i === null) return null;
+    var key = dest.lat + "," + dest.lon, N = T.near[key];
+    if (!N) {
+      N = T.pts.map(function (p, j) { return { j: j, d: haversineKm(p, dest) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
+      T.near[key] = N = N[0].d < 0.05 ? N.slice(0, 1) : N;
+    }
+    if (N[0].d > 3) return null;
+    var d = haversineKm(o, dest), perKm = P.detour / P.busKmh * 60;
+    function read(times, lines, list) {
+      var s = 0, w = 0, line = null;
+      list.forEach(function (n) {
+        var c = ttCell(T, i, n.j, times, lines); if (!c) return;
+        var k = 1 / Math.max(0.05, n.d); s += k * (c.min + (n.d < 0.05 ? 0 : (d - haversineKm(o, T.pts[n.j])) * perKm)); w += k; line = line || c.line;
+      });
+      return w ? { min: Math.max(5, s / w), line: line } : null;
+    }
+    // bus e metro insieme cambia molto da un punto all'altro: vale solo il punto più vicino
+    return { bus: read("b", "bl", N), mix: N[0].d < 1.2 ? read("m", "ml", N.slice(0, 1)) : null };
   }
 
   // Risolve una destinazione: nome di PLACES oppure {lat, lon, egressMin}
@@ -99,13 +145,17 @@
       return opts;
     }
     var useMetro = prof.modes.metro || prof.modes.transit, useBus = prof.modes.bus || prof.modes.transit;
-    if (useMetro) {
-      var m = metroLeg(nil, dest, P);
-      if (m) opts.push({ mode: "metro (" + m.from + " → " + m.to + ")", km: d, eur: P.ticket, ticket: true, min: m.min, route: { fi: m.fi, ti: m.ti } });
-    }
+    var real = useMetro || useBus ? realTimes(nil, dest, P) : null, m = useMetro ? metroLeg(nil, dest, P) : null;
+    if (m) opts.push({ mode: "metro (" + m.from + " → " + m.to + ")", km: d, eur: P.ticket, ticket: true, min: m.min, route: { fi: m.fi, ti: m.ti } });
     if (useBus) {
-      opts.push({ mode: "bus/tram", km: d, eur: P.ticket, ticket: true,
-        min: P.busAccess + P.busWait + d * P.detour / P.busKmh * 60 + (d > 4 ? P.busTransfer : 0) + Math.min(dest.egressMin || 4, 4) });
+      var est = P.busAccess + P.busWait + d * P.detour / P.busKmh * 60 + (d > 4 ? P.busTransfer : 0) + Math.min(dest.egressMin || 4, 4);
+      // con gli orari veri, dove i soli bus non arrivano entro un'ora e mezza la stima non può promettere meno
+      opts.push({ mode: "bus/tram", km: d, eur: P.ticket, ticket: true, min: real ? (real.bus ? real.bus.min : Math.max(92, est)) : est, line: real && real.bus ? real.bus.line : null });
+    }
+    // bus e metro insieme, o un treno che la rete metro dell'app non ha: solo se fa risparmiare almeno 3 minuti
+    if (real && real.mix && real.mix.line) {
+      var train = real.mix.line.k === 2, alone = Math.min(m ? m.min : 1e9, useBus && real.bus ? real.bus.min : 1e9);
+      if (useMetro && (useBus || train) && real.mix.min <= alone - 3) opts.push({ mode: train ? "treno" : "bus + metro", km: d, eur: P.ticket, ticket: true, min: real.mix.min, line: real.mix.line });
     }
     if (prof.modes.walk) {
       var w = d * 1.25 / P.walkKmh * 60 + ferry;
@@ -236,7 +286,7 @@
       trips.push({ label: t.label || (typeof t.place === "string" ? (root.placeLabel ? root.placeLabel(t.place) : t.place) : t.place.sport && root.sportLabel ? root.sportLabel(t.place.sport) : (t.place.name ? (root.placeLabel ? root.placeLabel(t.place.name) : t.place.name) : "Luogo")), place: typeof t.place === "string" ? t.place : (t.place.name || "punto"),
         facility: leg.facility ? leg.facility.n + ", " + leg.facility.a : null, facilityRef: leg.facility || null,
         mode: leg.mode, oneWayMin: Math.round(leg.min), perMonth: t.perMonth,
-        dest: leg.facility ? { lat: leg.facility.lat, lon: leg.facility.lon } : (leg.destPt || null), route: leg.route || null });
+        dest: leg.facility ? { lat: leg.facility.lat, lon: leg.facility.lon } : (leg.destPt || null), route: leg.route || null, line: leg.line || null });
     }
     var transitEur = Math.min(ticketLegs * P.ticket, ticketLegs > 0 ? P.monthlyPass : 0);
     var usePass = ticketLegs * P.ticket > P.monthlyPass;
@@ -409,6 +459,6 @@
     return { all: all, eligible: ok, top: top, ref: ref, tied: ties, params: P };
   }
 
-  var api = { setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, EVO: EVO, market: market, beats: beats, tied: tied, longMin: longMin, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
+  var api = { metroMinutes: metroMinutes, setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, EVO: EVO, market: market, beats: beats, tied: tied, longMin: longMin, evaluate: evaluate, rank: rank, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
   if (typeof module !== "undefined") module.exports = api; else root.OptimalModel = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -44,8 +44,8 @@ var CITIES = {
     notes: {
       rent: "quotazioni OMI dell'Agenzia delle Entrate, 2° semestre 2025 (canoni di locazione, abitazioni civili), nostra elaborazione dalle 43 zone OMI ai quartieri. L'OMI sta sotto i prezzi degli annunci: tutti i valori sono alzati dell'11% (stima). Quartieri della stessa zona OMI hanno lo stesso affitto.",
       areas: "79 NIL residenziali con i confini ufficiali del Comune di Milano (PGT 2030, semplificati).",
-      metro: "rete reale ATM (130 stazioni, linee M1-M5, open data Comune di Milano), con fermate e cambi di linea. Il passante ferroviario non è ancora incluso.",
-      bus: "stima a distanza con velocità media 13 km/h, attesa e un cambio sui tragitti lunghi. Non usa ancora gli orari GTFS.",
+      metro: "rete ATM M1-M5 (130 stazioni) e treni di Trenord, Passante compreso (linee S e regionali). Tempi medi dagli orari ufficiali (Comune di Milano e Regione Lombardia, dicembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
+      bus: "orari ufficiali (Comune di Milano e Regione Lombardia, dicembre 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
       fares: "biglietto 2,20 €, mensile 39 € (verificare su atm.it). Malpensa Express e bus Orio sono stime.",
       safety: "stima (1-5): non esistono dati aperti sui reati per quartiere a Milano; costruita da cronaca e indagini sulla percezione.",
       sports: "open data del Comune di Milano (impianti censiti e impianti comunali in concessione). Mancano molte palestre e circoli privati, soprattutto di padel."
@@ -65,8 +65,8 @@ var CITIES = {
     notes: {
       rent: "stima per barri: media cittadina dei contratti registrati (circa 17,5 €/m², Incasòl 2025) corretta con il reddito disponibile del barri (Open Data BCN 2023) e la distanza dal centro. Non sono ancora gli affitti medi ufficiali per barri.",
       areas: "73 barris con i confini ufficiali (Open Data BCN).",
-      metro: "stazioni reali (Open Data BCN) collegate con le sequenze delle fermate delle mappe ufficiali: metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) e le linee Rodalies principali in città (R1, R2, R4). Il tragitto conta fermate e cambi di linea; il tram non è ancora incluso.",
-      bus: "stima a distanza con velocità media 12 km/h, attesa e un cambio sui tragitti lunghi (TMB).",
+      metro: "metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) e linee Rodalies R1, R2, R4. Tempi medi dagli orari ufficiali (TMB, FGC, Renfe, TRAM e AMB, aprile e giugno 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
+      bus: "orari ufficiali (TMB, FGC, Renfe, TRAM e AMB, aprile e giugno 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
       fares: "T-casual circa 1,26 € a viaggio e T-usual 21,35 € al mese, con lo sconto del 50% (verificare su tmb.cat).",
       safety: "stima (1-5): l'Enquesta de Victimització del Comune arriva solo ai 10 distretti (Ciutat Vella ha il tasso più alto); rivista per alcuni barris.",
       sports: "centri sportivi da Open Data BCN (equipaggiamenti sportivi) più i circoli di padel di OpenStreetMap (© OpenStreetMap contributors, ODbL)."
@@ -149,8 +149,8 @@ CITIES.newyork = {
   notes: {
     rent: "affitto tipico Zillow (ZORI, " + NYC_DATA.zoriMonth.slice(0, 7) + ") del codice postale in cui cade il centro del quartiere, diviso per 65 m² (alloggio tipico stimato). Dove Zillow non ha dati: mediana del borough. In dollari.",
     areas: "197 quartieri residenziali (Neighborhood Tabulation Areas 2020, NYC Open Data) con i confini ufficiali, raggruppati nelle 59 Community District Tabulation Areas ufficiali. Un'area vale quanto la sua zona migliore nel budget.",
-    metro: "rete reale della subway (orari ufficiali MTA GTFS, 485 stazioni, tutte le linee incluse le express e la Staten Island Railway): tempi tra fermate dagli orari, cambi e corridoi tra stazioni. Treni regionali (LIRR, Metro-North, PATH, NJ Transit) non inclusi.",
-    bus: "stima a distanza con velocità media 12 km/h, attesa e un cambio sui tragitti lunghi.",
+    metro: "subway (485 stazioni, linee express e Staten Island Railway comprese). Treni regionali (LIRR, Metro-North, PATH, NJ Transit) non inclusi. Tempi medi dagli orari ufficiali (MTA, ottobre e novembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
+    bus: "orari ufficiali (MTA, ottobre e novembre 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi. Esclusi i bus express, che hanno un biglietto più caro.",
     fares: "corsa $3,00 (dal 2026), abbonamento 30 giorni circa $136 (verificare su mta.info). AirTrain JFK e treni per Newark sono stime.",
     sports: "impianti all'aperto dei parchi cittadini (NYC Parks: tennis, basket/volley, calcio, atletica). Palestre, piscine e padel privati non inclusi.",
     safety: "dati veri: crimini violenti denunciati alla NYPD nell'anno in corso (aggressioni gravi, rapine, violenze sessuali, omicidi) per abitante del codice postale, divisi in 5 fasce. Nei codici postali con pochi residenti (es. Midtown, Long Island City) il voto risulta più basso del reale."
@@ -211,8 +211,8 @@ CITIES.parigi = {
   notes: {
     rent: "loyer de référence 2025 della Ville de Paris per quartiere (2 locali, non arredato, media delle epoche di costruzione): è il riferimento ufficiale dell'encadrement des loyers, calcolato sugli affitti osservati. Spese stimate a parte (2,5 €/m²).",
     areas: "80 quartieri amministrativi con i confini ufficiali (opendata.paris.fr).",
-    metro: "stazioni e tracciati ufficiali di Île-de-France Mobilités: metro 1-14 (con 3bis e 7bis) e RER A-E nella prima cintura. Tempi stimati dalla lunghezza dei binari e dalle soste, più 4 minuti a ogni cambio. Tram e Transilien non inclusi.",
-    bus: "stima a distanza con velocità media 11 km/h, attesa e un cambio sui tragitti lunghi.",
+    metro: "metro 1-14 (con 3bis e 7bis) e RER A-E nella prima cintura. Tempi medi dagli orari ufficiali (Île-de-France Mobilités, giugno 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
+    bus: "orari ufficiali (Île-de-France Mobilités, giugno 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
     fares: "biglietto metro-treno-RER 2,55 €, Navigo mensile 90,80 € (tariffe 2026, iledefrance-mobilites.fr). Biglietto per gli aeroporti 14 €.",
     safety: "stima (1-5) per arrondissement, rivista per alcuni quartieri (Goutte-d'Or, La Chapelle, Les Halles…): non esistono dati aperti sui reati per quartiere a Parigi.",
     sports: "censimento nazionale degli impianti sportivi Data ES (Ministero dello Sport), dipartimento 75: comprende anche palestre e circoli privati."
@@ -279,8 +279,8 @@ CITIES.londra = {
   notes: {
     rent: "stima: mediana VOA degli affitti di un bilocale (2 camere) per borough, aggiornata al 2026 con l'affitto medio ONS di Londra (£2.350 a ottobre 2026), divisa per 62 m² e variata tra i quartieri dello stesso borough secondo i prezzi delle case (Land Registry). In sterline. Council tax stimata a parte (2,5 £/m²).",
     areas: "552 quartieri (MSOA 2021) entro 13 km da Charing Cross, con i confini ufficiali (London Datastore) e i nomi della House of Commons Library. Li raggruppiamo in 89 aree più riconoscibili: sono una nostra scelta, non un confine ufficiale; l'area vale quanto la sua zona migliore nel budget.",
-    metro: "Tube (11 linee), DLR, London Overground ed Elizabeth line: tracciati da dati TfL e OpenStreetMap (raccolti da Oliver O'Brien). Tempi stimati dalla lunghezza dei binari e dalle soste, più 4 minuti a ogni cambio. Treni nazionali e tram non inclusi.",
-    bus: "stima a distanza con velocità media 11 km/h, attesa e un cambio sui tragitti lunghi.",
+    metro: "Tube (11 linee) e DLR dagli orari; London Overground ed Elizabeth line con tempi e frequenza stimati. Tracciati da TfL e OpenStreetMap (Oliver O'Brien). Treni nazionali non inclusi. Tempi medi dagli orari ufficiali (Bus Open Data Service, dicembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
+    bus: "orari ufficiali (Bus Open Data Service, dicembre 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
     fares: "corsa Tube zone 1-2 £3,60 (ora di punta, marzo 2026), Travelcard mensile zone 1-2 £171,70 (tfl.gov.uk). Gatwick e Stansted Express sono stime.",
     safety: "dati veri: reati violenti (violenza alla persona, rapine, reati sessuali) denunciati alla Metropolitan Police negli ultimi 12 mesi, per abitante del quartiere, divisi in 5 fasce su tutta Londra. Nelle zone con pochi residenti e molti visitatori (West End, City, Canary Wharf) il voto risulta più basso del reale.",
     sports: "a Londra i centri sportivi non sono ancora inclusi."
@@ -347,8 +347,8 @@ CITIES.amsterdam = {
   notes: {
     rent: "stima: affitto medio di mercato ad Amsterdam (28,56 €/m², Pararius, terzo trimestre 2026) variato tra i quartieri secondo i prezzi di vendita al m² della mappa del Comune (Woningwaarde 2025). Vale per il mercato libero, non per le case popolari. Spese stimate a parte (1,5 €/m²).",
     areas: "101 quartieri (wijken) con i confini ufficiali del Comune. Fuori Weesp, Driemond e la campagna di Waterland, lontani dal centro, e le zone portuali quasi senza abitanti.",
-    metro: "tram e metro (5 linee) dalle mappe 2026 del Comune, più i treni NS tra le stazioni della città. Tempi stimati dalla lunghezza dei tracciati e tarati sugli orari veri di alcune linee, più 4 minuti a ogni cambio.",
-    bus: "stima a distanza con velocità media 16 km/h, attesa e un cambio sui tragitti lunghi.",
+    metro: "tram, metro (5 linee) e treni NS tra le stazioni della città. Tempi medi dagli orari ufficiali (GVB, NS e altri gestori, giugno 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
+    bus: "orari ufficiali (GVB, NS e altri gestori, giugno 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
     fares: "corsa media 2,40 € (1,16 € di base più 0,217 € al km), abbonamento mensile GVB 129 € (tariffe 2026). I treni per Schiphol, Utrecht, Haarlem e Almere sono stime. A piedi e in bici, per passare l'IJ si contano 9 minuti di traghetto gratuito.",
     safety: "dati veri: reati registrati dalla polizia per 1.000 abitanti (media degli ultimi 3 anni) e voto dei residenti alla sicurezza la sera (2025), dal Comune (BBGA). Le due classifiche pesano uguale e danno 5 fasce. In centro i molti visitatori alzano i reati per abitante.",
     prefs: "voti 1-5 da dati del Comune (BBGA): verde = giudizio dei residenti, distanza da un parco e superficie verde; vita serale = bar, ristoranti e hotel per km²; quiete = rumore del traffico, dei locali e del vicinato secondo i residenti.",
@@ -375,24 +375,24 @@ CITIES.milano.loc = {
   en: { name: "Milan", station: "metro station", toggle: "Show the metro lines", notes: {
     rent: "OMI quotations from Agenzia delle Entrate, 2nd half of 2025 (rents, ordinary homes), our processing from the 43 OMI zones to neighbourhoods. OMI sits below listing prices, so all values are raised by 11% (estimate). Neighbourhoods in the same OMI zone share the same rent.",
     areas: "79 residential NILs (neighbourhoods) with the official City of Milan boundaries (PGT 2030, simplified).",
-    metro: "the real ATM network (130 stations, lines M1-M5, City of Milan open data), with stops and line changes. The suburban rail link (Passante) is not included yet.",
-    bus: "distance-based estimate at an average 13 km/h, with waiting time and one change on long trips. It does not use GTFS timetables yet.",
+    metro: "ATM network M1-M5 (130 stations) and Trenord trains, Passante included (S and regional lines). Average times from official timetables (City of Milan and Lombardy Region, December 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
+    bus: "official timetables (City of Milan and Lombardy Region, December 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
     fares: "single ticket €2.20, monthly pass €39 (check atm.it). Malpensa Express and Orio bus are estimates.",
     safety: "estimate (1-5): there is no open data on crime by neighbourhood in Milan; built from news coverage and perception surveys.",
     sports: "City of Milan open data (listed facilities and municipal facilities under concession). Many private gyms and clubs are missing, especially padel." } },
   fr: { name: "Milan", station: "station de métro", toggle: "Afficher les lignes de métro", notes: {
     rent: "cotations OMI de l’Agenzia delle Entrate, 2e semestre 2025 (loyers, logements ordinaires), notre calcul des 43 zones OMI vers les quartiers. L’OMI est inférieur aux prix des annonces : toutes les valeurs sont relevées de 11 % (estimation). Les quartiers d’une même zone OMI ont le même loyer.",
     areas: "79 NIL résidentiels (quartiers) avec les limites officielles de la Ville de Milan (PGT 2030, simplifiées).",
-    metro: "le vrai réseau ATM (130 stations, lignes M1-M5, données ouvertes de la Ville de Milan), avec les arrêts et les correspondances. Le Passante (liaison ferroviaire suburbaine) n'est pas encore inclus.",
-    bus: "estimation selon la distance à 13 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets. Elle n'utilise pas encore les horaires GTFS.",
+    metro: "réseau ATM M1-M5 (130 stations) et trains Trenord, Passante compris (lignes S et régionales). Temps moyens d'après les horaires officiels (Ville de Milan et Région Lombardie, décembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
+    bus: "horaires officiels (Ville de Milan et Région Lombardie, décembre 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
     fares: "billet simple 2,20 €, abonnement mensuel 39 € (voir atm.it). Malpensa Express et bus d'Orio sont des estimations.",
     safety: "estimation (1-5) : il n'existe pas de données ouvertes sur la criminalité par quartier à Milan ; construite à partir de la presse et d'enquêtes de perception.",
     sports: "données ouvertes de la Ville de Milan (équipements recensés et équipements municipaux en concession). Beaucoup de salles et clubs privés manquent, surtout le padel." } },
   es: { name: "Milán", station: "estación de metro", toggle: "Mostrar las líneas de metro", notes: {
     rent: "cotizaciones OMI de la Agenzia delle Entrate, 2.º semestre de 2025 (alquileres, viviendas ordinarias), elaboración propia de las 43 zonas OMI a los barrios. La OMI queda por debajo de los anuncios: todos los valores se suben un 11 % (estimación). Los barrios de una misma zona OMI tienen el mismo alquiler.",
     areas: "79 NIL residenciales (barrios) con los límites oficiales del Ayuntamiento de Milán (PGT 2030, simplificados).",
-    metro: "la red real de ATM (130 estaciones, líneas M1-M5, datos abiertos del Ayuntamiento de Milán), con paradas y trasbordos. El Passante (enlace ferroviario suburbano) aún no está incluido.",
-    bus: "estimación según la distancia a 13 km/h de media, con tiempo de espera y un trasbordo en trayectos largos. Aún no usa los horarios GTFS.",
+    metro: "red ATM M1-M5 (130 estaciones) y trenes de Trenord, Passante incluido (líneas S y regionales). Tiempos medios de los horarios oficiales (Ayuntamiento de Milán y Región de Lombardía, diciembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
+    bus: "horarios oficiales (Ayuntamiento de Milán y Región de Lombardía, diciembre de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
     fares: "billete sencillo 2,20 €, abono mensual 39 € (consulta atm.it). Malpensa Express y el autobús de Orio son estimaciones.",
     safety: "estimación (1-5): no hay datos abiertos de criminalidad por barrio en Milán; construida a partir de la prensa y encuestas de percepción.",
     sports: "datos abiertos del Ayuntamiento de Milán (instalaciones censadas e instalaciones municipales en concesión). Faltan muchos gimnasios y clubes privados, sobre todo de pádel." } }
@@ -401,24 +401,24 @@ CITIES.barcellona.loc = {
   en: { name: "Barcelona", station: "station", toggle: "Show the metro and train lines", notes: {
     rent: "estimate per barri: the city average of registered contracts (about €17.5/m², Incasòl 2025) adjusted for the barri's disposable household income (Open Data BCN 2023) and distance from the centre. These are not yet the official average rents per barri.",
     areas: "73 barris with official boundaries (Open Data BCN).",
-    metro: "real stations (Open Data BCN) linked with the stop sequences of the official maps: metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) and the main Rodalies lines in the city (R1, R2, R4). The journey counts stops and line changes; trams are not included yet.",
-    bus: "distance-based estimate at an average 12 km/h, with waiting time and one change on long trips (TMB).",
+    metro: "metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) and Rodalies lines R1, R2, R4. Average times from official timetables (TMB, FGC, Renfe, TRAM and AMB, April and June 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
+    bus: "official timetables (TMB, FGC, Renfe, TRAM and AMB, April and June 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
     fares: "T-casual about €1.26 a trip and T-usual €21.35 a month, with the 50% discount (check tmb.cat).",
     safety: "estimate (1-5): the City's Enquesta de Victimització only goes down to the 10 districts (Ciutat Vella has the highest rate); reviewed for some barris.",
     sports: "sports centres from Open Data BCN (sports facilities) plus the padel clubs from OpenStreetMap (© OpenStreetMap contributors, ODbL)." } },
   fr: { name: "Barcelone", station: "station", toggle: "Afficher les lignes de métro et de train", notes: {
     rent: "estimation par barri : la moyenne de la ville des contrats enregistrés (environ 17,5 €/m², Incasòl 2025) ajustée selon le revenu disponible des ménages du barri (Open Data BCN 2023) et la distance au centre. Ce ne sont pas encore les loyers moyens officiels par barri.",
     areas: "73 barris avec leurs limites officielles (Open Data BCN).",
-    metro: "stations réelles (Open Data BCN) reliées par les séquences d'arrêts des plans officiels : métro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) et les principales lignes Rodalies de la ville (R1, R2, R4). Le trajet compte les arrêts et les correspondances ; les tramways ne sont pas encore inclus.",
-    bus: "estimation selon la distance à 12 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets (TMB).",
+    metro: "métro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) et lignes Rodalies R1, R2, R4. Temps moyens d'après les horaires officiels (TMB, FGC, Renfe, TRAM et AMB, avril et juin 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
+    bus: "horaires officiels (TMB, FGC, Renfe, TRAM et AMB, avril et juin 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
     fares: "T-casual environ 1,26 € le trajet et T-usual 21,35 € par mois, avec la réduction de 50 % (voir tmb.cat).",
     safety: "estimation (1-5) : l'Enquesta de Victimització de la Ville ne descend qu'aux 10 districts (Ciutat Vella a le taux le plus élevé) ; revue pour certains barris.",
     sports: "centres sportifs d'Open Data BCN (équipements sportifs) et clubs de padel d'OpenStreetMap (© contributeurs OpenStreetMap, ODbL)." } },
   es: { name: "Barcelona", station: "estación", toggle: "Mostrar las líneas de metro y tren", notes: {
     rent: "estimación por barrio: la media de la ciudad de los contratos registrados (unos 17,5 €/m², Incasòl 2025) ajustada según la renta disponible de los hogares del barrio (Open Data BCN 2023) y la distancia al centro. Aún no son los alquileres medios oficiales por barrio.",
     areas: "73 barrios con límites oficiales (Open Data BCN).",
-    metro: "estaciones reales (Open Data BCN) unidas con las secuencias de paradas de los planos oficiales: metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) y las principales líneas de Rodalies de la ciudad (R1, R2, R4). El trayecto cuenta paradas y trasbordos; los tranvías aún no están incluidos.",
-    bus: "estimación según la distancia a 12 km/h de media, con tiempo de espera y un trasbordo en trayectos largos (TMB).",
+    metro: "metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) y líneas de Rodalies R1, R2, R4. Tiempos medios de los horarios oficiales (TMB, FGC, Renfe, TRAM y AMB, abril y junio de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
+    bus: "horarios oficiales (TMB, FGC, Renfe, TRAM y AMB, abril y junio de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
     fares: "T-casual unos 1,26 € por viaje y T-usual 21,35 € al mes, con el descuento del 50 % (consulta tmb.cat).",
     safety: "estimación (1-5): la Enquesta de Victimització del Ayuntamiento solo llega a los 10 distritos (Ciutat Vella tiene la tasa más alta); revisada en algunos barrios.",
     sports: "centros deportivos de Open Data BCN (equipamientos deportivos) más los clubes de pádel de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL)." } }
@@ -427,24 +427,24 @@ CITIES.newyork.loc = {
   en: { name: "New York", station: "subway station", toggle: "Show the subway lines", notes: {
     rent: "typical Zillow rent (ZORI, " + _zm + ") of the ZIP code containing the neighbourhood's centre, divided by 65 m² (an assumed typical flat). Where Zillow has no data: the borough median. In dollars.",
     areas: "197 residential neighbourhoods (2020 Neighborhood Tabulation Areas, NYC Open Data) with official boundaries, grouped into the 59 official Community District Tabulation Areas. An area scores as its best zone within budget.",
-    metro: "the real subway network (official MTA GTFS timetables, 485 stations, all lines including express services and the Staten Island Railway): times between stops from the timetables, plus transfers and passages between stations. Regional trains (LIRR, Metro-North, PATH, NJ Transit) are not included.",
-    bus: "distance-based estimate at an average 12 km/h, with waiting time and one change on long trips.",
+    metro: "subway (485 stations, express lines and Staten Island Railway included). Regional trains (LIRR, Metro-North, PATH, NJ Transit) not included. Average times from official timetables (MTA, October and November 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
+    bus: "official timetables (MTA, October and November 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included. Express buses are excluded: they cost more.",
     fares: "single ride $3.00 (from 2026), 30-day pass about $136 (check mta.info). AirTrain JFK and trains to Newark are estimates.",
     safety: "real data: violent crimes reported to the NYPD this year (felony assault, robbery, sexual offences, homicide) per resident of the ZIP code, split into 5 bands. In ZIP codes with few residents (e.g. Midtown, Long Island City) the score is lower than reality.",
     sports: "outdoor facilities in city parks (NYC Parks: tennis, basketball/volleyball, football, athletics). Private gyms, pools and padel are not included." } },
   fr: { name: "New York", station: "station de métro", toggle: "Afficher les lignes du subway", notes: {
     rent: "loyer Zillow typique (ZORI, " + _zm + ") du code postal contenant le centre du quartier, divisé par 65 m² (un appartement type supposé). Sans donnée Zillow : la médiane de l'arrondissement. En dollars.",
     areas: "197 quartiers résidentiels (Neighborhood Tabulation Areas 2020, NYC Open Data) avec leurs limites officielles, regroupés dans les 59 Community District Tabulation Areas officielles. Un secteur vaut autant que sa meilleure zone dans le budget.",
-    metro: "le vrai réseau du subway (horaires GTFS officiels de la MTA, 485 stations, toutes les lignes y compris les express et le Staten Island Railway) : durées entre arrêts issues des horaires, plus correspondances et passages entre stations. Les trains régionaux (LIRR, Metro-North, PATH, NJ Transit) ne sont pas inclus.",
-    bus: "estimation selon la distance à 12 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
+    metro: "subway (485 stations, lignes express et Staten Island Railway compris). Trains régionaux (LIRR, Metro-North, PATH, NJ Transit) non inclus. Temps moyens d'après les horaires officiels (MTA, octobre et novembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
+    bus: "horaires officiels (MTA, octobre et novembre 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus. Bus express exclus : ils coûtent plus cher.",
     fares: "trajet simple 3,00 $ (dès 2026), pass 30 jours environ 136 $ (voir mta.info). AirTrain JFK et les trains vers Newark sont des estimations.",
     safety: "données réelles : crimes violents signalés au NYPD cette année (agressions graves, vols avec violence, infractions sexuelles, homicides) par habitant du code postal, répartis en 5 tranches. Dans les codes postaux peu peuplés (Midtown, Long Island City) la note est inférieure à la réalité.",
     sports: "équipements de plein air des parcs de la ville (NYC Parks : tennis, basket/volley, football, athlétisme). Salles privées, piscines et padel ne sont pas inclus." } },
   es: { name: "Nueva York", station: "estación de metro", toggle: "Mostrar las líneas del subway", notes: {
     rent: "alquiler típico de Zillow (ZORI, " + _zm + ") del código postal que contiene el centro del barrio, dividido entre 65 m² (un piso típico supuesto). Donde Zillow no tiene datos: la mediana del distrito. En dólares.",
     areas: "197 barrios residenciales (Neighborhood Tabulation Areas 2020, NYC Open Data) con límites oficiales, agrupados en las 59 Community District Tabulation Areas oficiales. Un área vale lo que su mejor zona dentro del presupuesto.",
-    metro: "la red real del subway (horarios GTFS oficiales de la MTA, 485 estaciones, todas las líneas incluidas las exprés y el Staten Island Railway): tiempos entre paradas según los horarios, más trasbordos y pasos entre estaciones. Los trenes regionales (LIRR, Metro-North, PATH, NJ Transit) no están incluidos.",
-    bus: "estimación según la distancia a 12 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
+    metro: "subway (485 estaciones, líneas exprés y Staten Island Railway incluidos). Trenes regionales (LIRR, Metro-North, PATH, NJ Transit) no incluidos. Tiempos medios de los horarios oficiales (MTA, octubre y noviembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
+    bus: "horarios oficiales (MTA, octubre y noviembre de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos. Sin los autobuses exprés, que cuestan más.",
     fares: "viaje sencillo 3,00 $ (desde 2026), abono de 30 días unos 136 $ (consulta mta.info). AirTrain JFK y los trenes a Newark son estimaciones.",
     safety: "datos reales: delitos violentos denunciados al NYPD este año (agresión grave, robo con violencia, delitos sexuales, homicidio) por habitante del código postal, en 5 tramos. En códigos postales con pocos residentes (Midtown, Long Island City) la nota es inferior a la realidad.",
     sports: "instalaciones al aire libre de los parques de la ciudad (NYC Parks: tenis, baloncesto/voleibol, fútbol, atletismo). No incluye gimnasios privados, piscinas ni pádel." } }
@@ -453,24 +453,24 @@ CITIES.parigi.loc = {
   en: { name: "Paris", station: "station", toggle: "Show the metro and RER lines", notes: {
     rent: "Ville de Paris 2025 reference rent per quartier (2 rooms, unfurnished, average over construction periods): the official benchmark of the rent cap, computed from observed rents. Service charges estimated separately (€2.5/m²).",
     areas: "80 administrative quartiers with official boundaries (opendata.paris.fr).",
-    metro: "official Île-de-France Mobilités stations and tracks: metro 1-14 (with 3bis and 7bis) and RER A-E in the inner ring. Times estimated from track length and stops, plus 4 minutes per change. Tram and Transilien not included.",
-    bus: "distance-based estimate at an average 11 km/h, with waiting time and one change on long trips.",
+    metro: "metro 1-14 (with 3bis and 7bis) and RER A-E in the inner ring. Average times from official timetables (Île-de-France Mobilités, June 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
+    bus: "official timetables (Île-de-France Mobilités, June 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
     fares: "metro-train-RER ticket €2.55, monthly Navigo €90.80 (2026 fares, iledefrance-mobilites.fr). Airport ticket €14.",
     safety: "estimate (1-5) per arrondissement, reviewed for some quartiers (Goutte-d'Or, La Chapelle, Les Halles…): there is no open crime data by neighbourhood in Paris.",
     sports: "national sports facilities census Data ES (Ministry of Sport), département 75: it includes private gyms and clubs." } },
   fr: { name: "Paris", station: "station", toggle: "Afficher les lignes de métro et de RER", notes: {
     rent: "loyer de référence 2025 de la Ville de Paris par quartier (2 pièces, non meublé, moyenne des époques de construction) : la référence officielle de l'encadrement des loyers, calculée à partir des loyers observés. Charges estimées à part (2,5 €/m²).",
     areas: "80 quartiers administratifs avec leurs limites officielles (opendata.paris.fr).",
-    metro: "gares et tracés officiels d'Île-de-France Mobilités : métro 1-14 (avec 3bis et 7bis) et RER A-E en petite couronne. Temps estimés selon la longueur des voies et les arrêts, plus 4 minutes par correspondance. Tram et Transilien non inclus.",
-    bus: "estimation selon la distance à 11 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
+    metro: "métro 1-14 (avec 3bis et 7bis) et RER A-E en petite couronne. Temps moyens d'après les horaires officiels (Île-de-France Mobilités, juin 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
+    bus: "horaires officiels (Île-de-France Mobilités, juin 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
     fares: "ticket métro-train-RER 2,55 €, Navigo mensuel 90,80 € (tarifs 2026, iledefrance-mobilites.fr). Billet aéroports 14 €.",
     safety: "estimation (1-5) par arrondissement, revue pour certains quartiers (Goutte-d'Or, La Chapelle, Les Halles…) : il n'existe pas de données ouvertes sur la délinquance par quartier à Paris.",
     sports: "recensement national des équipements sportifs Data ES (ministère des Sports), département 75 : il comprend aussi les salles et clubs privés." } },
   es: { name: "París", station: "estación", toggle: "Mostrar las líneas de metro y RER", notes: {
     rent: "alquiler de referencia 2025 de la Ville de Paris por quartier (2 piezas, sin amueblar, media de las épocas de construcción): la referencia oficial del tope de alquileres, calculada con alquileres observados. Gastos estimados aparte (2,5 €/m²).",
     areas: "80 quartiers administrativos con sus límites oficiales (opendata.paris.fr).",
-    metro: "estaciones y trazados oficiales de Île-de-France Mobilités: metro 1-14 (con 3bis y 7bis) y RER A-E en la primera corona. Tiempos estimados por la longitud de las vías y las paradas, más 4 minutos por trasbordo. Tranvía y Transilien no incluidos.",
-    bus: "estimación según la distancia a 11 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
+    metro: "metro 1-14 (con 3bis y 7bis) y RER A-E en la primera corona. Tiempos medios de los horarios oficiales (Île-de-France Mobilités, junio de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
+    bus: "horarios oficiales (Île-de-France Mobilités, junio de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
     fares: "billete metro-tren-RER 2,55 €, Navigo mensual 90,80 € (tarifas 2026, iledefrance-mobilites.fr). Billete a los aeropuertos 14 €.",
     safety: "estimación (1-5) por arrondissement, revisada en algunos quartiers (Goutte-d'Or, La Chapelle, Les Halles…): no hay datos abiertos de criminalidad por barrio en París.",
     sports: "censo nacional de instalaciones deportivas Data ES (Ministerio de Deportes), departamento 75: incluye también gimnasios y clubes privados." } }
@@ -479,24 +479,24 @@ CITIES.londra.loc = {
   en: { name: "London", station: "station", toggle: "Show the Tube, DLR, Overground and Elizabeth line", notes: {
     rent: "estimate: VOA median rent of a two-bedroom flat per borough, updated to 2026 with the ONS London average rent (£2,350 in October 2026), divided by 62 m² and varied between neighbourhoods of the same borough using house prices (Land Registry). In pounds. Council tax estimated separately (£2.5/m²).",
     areas: "552 neighbourhoods (2021 MSOAs) within 13 km of Charing Cross, with official boundaries (London Datastore) and House of Commons Library names. We group them into 89 more recognisable areas: this is our own choice, not an official boundary; an area scores as its best zone within budget.",
-    metro: "Tube (11 lines), DLR, London Overground and Elizabeth line: tracks from TfL and OpenStreetMap data (compiled by Oliver O'Brien). Times estimated from track length and stops, plus 4 minutes per change. National Rail and trams not included.",
-    bus: "distance-based estimate at an average 11 km/h, with waiting time and one change on long trips.",
+    metro: "Tube (11 lines) and DLR from timetables; London Overground and Elizabeth line with estimated times and frequency. Tracks from TfL and OpenStreetMap (Oliver O'Brien). National Rail not included. Average times from official timetables (Bus Open Data Service, December 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
+    bus: "official timetables (Bus Open Data Service, December 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
     fares: "Tube single zones 1-2 £3.60 (peak, March 2026), monthly Travelcard zones 1-2 £171.70 (tfl.gov.uk). Gatwick and Stansted Express are estimates.",
     safety: "real data: violent crimes (violence against the person, robbery, sexual offences) reported to the Metropolitan Police in the last 12 months, per resident, in 5 bands across London. In areas with few residents and many visitors (West End, City, Canary Wharf) the score is lower than reality.",
     sports: "sports centres are not included in London yet." } },
   fr: { name: "Londres", station: "station", toggle: "Afficher le Tube, le DLR, l'Overground et l'Elizabeth line", notes: {
     rent: "estimation : loyer médian VOA d'un deux-chambres par borough, actualisé en 2026 avec le loyer moyen ONS de Londres (2 350 £ en octobre 2026), divisé par 62 m² et modulé entre quartiers d'un même borough selon les prix immobiliers (Land Registry). En livres. Council tax estimée à part (2,5 £/m²).",
     areas: "552 quartiers (MSOA 2021) à moins de 13 km de Charing Cross, avec les limites officielles (London Datastore) et les noms de la House of Commons Library. Nous les regroupons en 89 secteurs plus reconnaissables : c'est notre choix, pas une limite officielle ; un secteur vaut autant que sa meilleure zone dans le budget.",
-    metro: "Tube (11 lignes), DLR, London Overground et Elizabeth line : tracés issus des données TfL et OpenStreetMap (compilés par Oliver O'Brien). Temps estimés selon la longueur des voies et les arrêts, plus 4 minutes par correspondance. Trains nationaux et tram non inclus.",
-    bus: "estimation selon la distance à 11 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
+    metro: "Tube (11 lignes) et DLR d'après les horaires ; London Overground et Elizabeth line avec temps et fréquence estimés. Tracés TfL et OpenStreetMap (Oliver O'Brien). Trains nationaux non inclus. Temps moyens d'après les horaires officiels (Bus Open Data Service, décembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
+    bus: "horaires officiels (Bus Open Data Service, décembre 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
     fares: "trajet Tube zones 1-2 3,60 £ (heure de pointe, mars 2026), Travelcard mensuelle zones 1-2 171,70 £ (tfl.gov.uk). Gatwick et Stansted Express sont des estimations.",
     safety: "données réelles : crimes violents (atteintes aux personnes, vols avec violence, infractions sexuelles) signalés à la Metropolitan Police sur les 12 derniers mois, par habitant, en 5 tranches sur tout Londres. Dans les zones avec peu d'habitants et beaucoup de visiteurs (West End, City, Canary Wharf) la note est inférieure à la réalité.",
     sports: "les équipements sportifs ne sont pas encore inclus à Londres." } },
   es: { name: "Londres", station: "estación", toggle: "Mostrar el Tube, el DLR, el Overground y la Elizabeth line", notes: {
     rent: "estimación: alquiler mediano VOA de un piso de dos dormitorios por borough, actualizado a 2026 con el alquiler medio ONS de Londres (2.350 £ en octubre de 2026), dividido entre 62 m² y ajustado entre barrios del mismo borough según los precios de la vivienda (Land Registry). En libras. Council tax estimada aparte (2,5 £/m²).",
     areas: "552 barrios (MSOA 2021) a menos de 13 km de Charing Cross, con límites oficiales (London Datastore) y nombres de la House of Commons Library. Los agrupamos en 89 áreas más reconocibles: es una elección nuestra, no un límite oficial; un área vale lo que su mejor zona dentro del presupuesto.",
-    metro: "Tube (11 líneas), DLR, London Overground y Elizabeth line: trazados de datos de TfL y OpenStreetMap (recopilados por Oliver O'Brien). Tiempos estimados por la longitud de las vías y las paradas, más 4 minutos por trasbordo. Trenes nacionales y tranvía no incluidos.",
-    bus: "estimación según la distancia a 11 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
+    metro: "Tube (11 líneas) y DLR según los horarios; London Overground y Elizabeth line con tiempos y frecuencia estimados. Trazados de TfL y OpenStreetMap (Oliver O'Brien). Trenes nacionales no incluidos. Tiempos medios de los horarios oficiales (Bus Open Data Service, diciembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
+    bus: "horarios oficiales (Bus Open Data Service, diciembre de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
     fares: "viaje Tube zonas 1-2 3,60 £ (hora punta, marzo de 2026), Travelcard mensual zonas 1-2 171,70 £ (tfl.gov.uk). Gatwick y Stansted Express son estimaciones.",
     safety: "datos reales: delitos violentos (violencia contra las personas, robos con violencia, delitos sexuales) denunciados a la Metropolitan Police en los últimos 12 meses, por habitante, en 5 tramos en todo Londres. En zonas con pocos residentes y muchos visitantes (West End, City, Canary Wharf) la nota es inferior a la realidad.",
     sports: "las instalaciones deportivas aún no están incluidas en Londres." } }
@@ -505,8 +505,8 @@ CITIES.amsterdam.loc = {
   en: { name: "Amsterdam", station: "stop", toggle: "Show tram, metro and train lines", notes: {
     rent: "estimate: average market rent in Amsterdam (€28.56/m², Pararius, third quarter 2026) varied between neighbourhoods using sale prices per m² from the city's map (Woningwaarde 2025). It applies to the free market, not to social housing. Service charges estimated separately (€1.5/m²).",
     areas: "101 neighbourhoods (wijken) with the city's official boundaries. Weesp, Driemond and rural Waterland, far from the centre, and port areas with almost no residents are left out.",
-    metro: "trams and metro (5 lines) from the city's 2026 maps, plus NS trains between stations within the city. Times estimated from track length and calibrated on the real timetables of some lines, plus 4 minutes per change.",
-    bus: "distance-based estimate at an average 16 km/h, with waiting time and one change on long trips.",
+    metro: "trams, metro (5 lines) and NS trains between stations within the city. Average times from official timetables (GVB, NS and other operators, June 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
+    bus: "official timetables (GVB, NS and other operators, June 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
     fares: "average ride €2.40 (€1.16 base plus €0.217 per km), GVB monthly pass €129 (2026 fares). Trains to Schiphol, Utrecht, Haarlem and Almere are estimates. On foot and by bike, crossing the IJ counts 9 minutes for the free ferry.",
     safety: "real data: crimes recorded by the police per 1,000 residents (average of the last 3 years) and residents' own rating of evening safety (2025), from the city (BBGA). Both rankings weigh the same and give 5 bands. In the centre, the many visitors push up crime per resident.",
     prefs: "1-5 scores from city data (BBGA): green = residents' rating, distance to a park and green surface; nightlife = bars, restaurants and hotels per km²; quiet = noise from traffic, venues and the neighbourhood according to residents.",
@@ -514,8 +514,8 @@ CITIES.amsterdam.loc = {
   fr: { name: "Amsterdam", station: "arrêt", toggle: "Afficher les lignes de tram, de métro et de train", notes: {
     rent: "estimation : loyer moyen du marché à Amsterdam (28,56 €/m², Pararius, troisième trimestre 2026) modulé entre quartiers selon les prix de vente au m² de la carte de la Ville (Woningwaarde 2025). Vaut pour le marché libre, pas pour le logement social. Charges estimées à part (1,5 €/m²).",
     areas: "101 quartiers (wijken) avec les limites officielles de la Ville. Sans Weesp, Driemond et la campagne de Waterland, loin du centre, ni les zones portuaires presque sans habitants.",
-    metro: "tram et métro (5 lignes) d'après les cartes 2026 de la Ville, plus les trains NS entre les gares de la ville. Temps estimés selon la longueur des voies et calés sur les horaires réels de quelques lignes, plus 4 minutes par correspondance.",
-    bus: "estimation selon la distance à 16 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
+    metro: "tram, métro (5 lignes) et trains NS entre les gares de la ville. Temps moyens d'après les horaires officiels (GVB, NS et autres exploitants, juin 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
+    bus: "horaires officiels (GVB, NS et autres exploitants, juin 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
     fares: "trajet moyen 2,40 € (1,16 € de base plus 0,217 € par km), abonnement mensuel GVB 129 € (tarifs 2026). Les trains pour Schiphol, Utrecht, Haarlem et Almere sont des estimations. À pied et à vélo, la traversée de l'IJ compte 9 minutes de ferry gratuit.",
     safety: "données réelles : délits enregistrés par la police pour 1 000 habitants (moyenne des 3 dernières années) et note des habitants sur la sécurité le soir (2025), fournis par la Ville (BBGA). Les deux classements pèsent autant et donnent 5 tranches. Dans le centre, les nombreux visiteurs font monter les délits par habitant.",
     prefs: "notes de 1 à 5 issues des données de la Ville (BBGA) : espaces verts = avis des habitants, distance d'un parc et surface verte ; vie nocturne = bars, restaurants et hôtels par km² ; calme = bruit de la circulation, des établissements et du voisinage selon les habitants.",
@@ -523,11 +523,16 @@ CITIES.amsterdam.loc = {
   es: { name: "Ámsterdam", station: "parada", toggle: "Mostrar las líneas de tranvía, metro y tren", notes: {
     rent: "estimación: alquiler medio de mercado en Ámsterdam (28,56 €/m², Pararius, tercer trimestre de 2026) ajustado entre barrios según los precios de venta por m² del mapa del Ayuntamiento (Woningwaarde 2025). Vale para el mercado libre, no para la vivienda social. Gastos estimados aparte (1,5 €/m²).",
     areas: "101 barrios (wijken) con los límites oficiales del Ayuntamiento. Quedan fuera Weesp, Driemond y la zona rural de Waterland, lejos del centro, y las zonas portuarias casi sin habitantes.",
-    metro: "tranvía y metro (5 líneas) de los mapas de 2026 del Ayuntamiento, más los trenes NS entre estaciones de la ciudad. Tiempos estimados por la longitud de las vías y ajustados a los horarios reales de algunas líneas, más 4 minutos por trasbordo.",
-    bus: "estimación según la distancia a 16 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
+    metro: "tranvía, metro (5 líneas) y trenes NS entre estaciones de la ciudad. Tiempos medios de los horarios oficiales (GVB, NS y otros operadores, junio de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
+    bus: "horarios oficiales (GVB, NS y otros operadores, junio de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
     fares: "viaje medio 2,40 € (1,16 € de base más 0,217 € por km), abono mensual GVB 129 € (tarifas 2026). Los trenes a Schiphol, Utrecht, Haarlem y Almere son estimaciones. A pie y en bici, cruzar el IJ cuenta 9 minutos de ferry gratuito.",
     safety: "datos reales: delitos registrados por la policía por cada 1.000 habitantes (media de los últimos 3 años) y nota de los residentes a la seguridad por la noche (2025), del Ayuntamiento (BBGA). Las dos clasificaciones pesan igual y dan 5 tramos. En el centro, los muchos visitantes elevan los delitos por habitante.",
     prefs: "notas de 1 a 5 con datos del Ayuntamiento (BBGA): zonas verdes = opinión de los residentes, distancia a un parque y superficie verde; vida nocturna = bares, restaurantes y hoteles por km²; tranquilidad = ruido del tráfico, de los locales y del vecindario según los residentes.",
     sports: "instalaciones municipales (tenis, fútbol, atletismo, pabellones, piscinas). Los gimnasios privados y el pádel aún no están incluidos." } }
 };
+// orari veri (src/orari.js, tools/build_orari.js): tempi dei mezzi porta a porta e frequenza delle linee
+Object.keys(CITIES).forEach(function (k) {
+  var C = CITIES[k], o = typeof ORARI !== "undefined" && ORARI[k];
+  if (o) C.params.orari = { t: o, nils: C.nils, places: C.places };
+});
 if (typeof module !== "undefined") module.exports = { CITIES: CITIES };

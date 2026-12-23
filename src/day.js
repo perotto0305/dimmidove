@@ -33,22 +33,25 @@ var DayStory = (function () {
   // ---- passi di un tragitto: [{k, min, ti, su, leg}]
   function steps(t, back) {
     if (!t.legs) {
-      return [{ k: t.mode, min: t.min, via: back ? t.via.map(function (v) { return { n: v.n, f: 1 - v.f }; }).reverse() : t.via, ti: esc(back ? T("Verso casa") : T("Verso {p}", { p: t.at })), su: esc(t.modeText) + " · " + dur(t.min) }];
+      return [{ k: t.mode, min: t.min, via: back ? t.via.map(function (v) { return { n: v.n, f: 1 - v.f }; }).reverse() : t.via, ti: esc(back ? T("Verso casa") : T("Verso {p}", { p: t.at })), su: esc(t.modeText) + (t.fq ? " · " + esc(t.fq) : "") + " · " + dur(t.min) }];
     }
     var ls = t.legs.map(function (l) { return Object.assign({}, l, l.st ? { st: l.st.slice(), ids: l.ids.slice() } : {}); });
     if (back) {
       ls.reverse(); ls.forEach(function (l) { if (l.st) { l.st.reverse(); l.ids.reverse(); } });
-      var w = ls.findIndex(function (l) { return l.t === "wait"; }); ls.splice(1, 0, ls.splice(w, 1)[0]); // l'attesa resta prima del treno
+      var w = ls.findIndex(function (l) { return l.t === "wait"; }); ls.splice(ls[0].t === "walk" ? 1 : 0, 0, ls.splice(w, 1)[0]); // l'attesa resta prima del treno
+      // al ritorno si aspetta la prima linea e si cambia verso la successiva: la frequenza segue la linea
+      var rs = ls.filter(function (l) { return l.t === "ride"; }), ws = ls.filter(function (l) { return l.t === "wait" || l.t === "change"; }), fs = ws.map(function (l) { return l.fq; }).slice(1).concat(ws[0] ? ws[0].fq : "");
+      if (rs.length === ws.length) ws.forEach(function (l, i) { l.fq = fs[i]; });
     }
     var out = [];
     ls.forEach(function (l, i) {
       var nx = ls.slice(i + 1).find(function (r) { return r.t === "ride"; });
       if (!(l.min > 0)) return;
       if (l.t === "ride") out.push({ k: "ride", min: l.min, leg: l, ti: badge(l) + esc(l.st[0]) + " → " + esc(l.st[l.st.length - 1]),
-        su: l.direct ? l.min + " min" : (l.st.length === 2 ? T("1 fermata") : T("{n} fermate", { n: l.st.length - 1 })) + " · " + l.min + " min" });
+        su: l.direct ? l.min + " min" + (l.note ? ", " + esc(l.note) : "") : (l.st.length === 2 ? T("1 fermata") : T("{n} fermate", { n: l.st.length - 1 })) + " · " + l.min + " min" });
       else if (l.t === "walk") out.push({ k: "walk", min: l.min, ti: esc(nx ? T("A piedi fino a {s}", { s: nx.st[0] }) : back ? T("A piedi fino a casa") : T("A piedi fino a {s}", { s: t.at })), su: l.min + " min" });
-      else if (l.t === "change") out.push({ k: "change", min: l.min, ti: esc(T("Cambio a {s}", { s: nx.st[0] })), su: badge(nx) + l.min + " min" });
-      else out.push({ k: "wait", min: l.min, ti: esc(T("Aspetti alla fermata")), su: T("Circa {m} min", { m: l.min }) });
+      else if (l.t === "change") out.push({ k: "change", min: l.min, ti: esc(T("Cambio a {s}", { s: nx.st[0] })), su: badge(nx) + l.min + " min" + (l.fq ? " · " + esc(l.fq) : "") });
+      else out.push({ k: "wait", min: l.min, ti: esc(T("Aspetti alla fermata")), su: T("Circa {m} min", { m: l.min }) + (l.fq ? " · " + esc(l.fq) : "") });
     });
     return out;
   }

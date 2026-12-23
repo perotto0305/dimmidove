@@ -29,7 +29,7 @@ rispetto alla zona migliore, a quella con l'affitto più basso e a quella con me
 Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, ATM, OpenStreetMap) non erano raggiungibili, quindi:
 - **Affitti**: quotazioni OMI 2025/2 (Agenzia delle Entrate) per zona, riportate sui quartieri con `tools/build_milano_rents.py`; il livello generale è tarato sugli annunci (stima).
 - **Quartieri**: 79 NIL residenziali su 88 (esclusi i NIL solo parco/agricoli), confini ufficiali del Comune (ds964) semplificati, centri messi a mano.
-- **Tempi**: modello a distanza (linea d'aria × 1,3, mezzi 20 km/h effettivi, attesa 5 min, accesso alla metro stimato per NIL). Non usa ancora gli orari GTFS.
+- **Tempi**: orari ufficiali dei mezzi (GTFS) in tutte le città, vedi "Orari veri". Restano stimati Overground ed Elizabeth a Londra, bici, auto e piedi.
 - **Tariffe**: biglietto 2,20 €, mensile 39 €, Malpensa Express ~13 €, bus Orio ~10 € (da verificare).
 - **Preferenze**: punteggi 1-5 soggettivi.
 - **Centri sportivi**: dati reali del Comune (ds34 impianti sportivi, ds2941 impianti in concessione), ma mancano molte palestre e circoli privati, soprattutto di padel (solo 17 censiti).
@@ -37,8 +37,15 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 ## Sostituire le stime con dati reali (prossimo passo)
 1. **Confini NIL**: dataset ds964 "NIL vigenti PGT 2030" su dati.comune.milano.it (GeoJSON, ora raggiungibile da qui) → centroidi veri e poligoni sulla mappa.
 2. **Affitti** (fatto il 22/12, vedi `tools/build_milano_rents.py`): quotazioni OMI semestrali (Agenzia Entrate, zone OMI → NIL per sovrapposizione geografica), canone di locazione min/max.
-3. **Tempi**: fermate metro ds535 (Comune) per l'accesso a piedi reale; poi GTFS ATM (+ Trenord) con un router (es. OpenTripPlanner o r5py) per calcolare matrici origine-destinazione nell'ora di punta.
+3. **Tempi** (fatto il 23/12, vedi "Orari veri").
 4. **Verde / vita serale**: OpenStreetMap (parchi, bar/ristoranti per km²) invece dei punteggi manuali.
+
+## Orari veri (dic 2026)
+- `tools/orari_gtfs.js` legge un GTFS (giorno feriale, 7:00-10:30, solo l'area della città); `tools/build_orari.js <cartella zip> [città]` calcola i tempi porta a porta partendo ogni 3 minuti tra le 8 e le 9 e scrive `src/orari.js`, più i minuti tra stazioni nei file di rete. Per calcolare più città insieme: `OUT=file.js`, poi si uniscono.
+- Nomi degli zip: `m` (dati.comune.milano.it ds929), `lomb` (dati.lombardia.it 3z4k-mxz9), `tmb fgc cercanias tbx tbs amb`, `idfm`, `nl` (OVapi), `nysub nym nyb nybx nyq nysi nybusco` (MTA), quasi tutti dalle copie di Mobility Database; `lon` da data.bus-data.dft.gov.uk (`/timetable/download/gtfs-file/london/`). I siti di TfL rifiutano il download automatico: non usarli.
+- Nel modello `C.params.orari`: strato `b` solo bus e tram, strato `m` bus e metro insieme o treni (solo se fa risparmiare 3 minuti). Punti qualunque: media dei 3 punti calcolati più vicini. Senza `orari` si torna alla stima a distanza.
+- Frequenza: minuti tra due corse nella stessa direzione tra le 7:30 e le 9:30. Alta fino a 8, media fino a 15, bassa oltre (soglie scelte da noi). Con più linee conta la più rara.
+- New York: esclusi i bus express (biglietto più caro). Londra: Overground ed Elizabeth non sono nel file, corse ricostruite (`est` in build_orari.js).
 
 ## Barcellona (dic 2026)
 - Selettore città nell'intestazione; ogni città ha il suo salvataggio (localStorage) e le sue tariffe.

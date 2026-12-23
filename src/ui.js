@@ -87,6 +87,25 @@
     if (DD_LANG !== "it") return DD_X("short", k === "metro" ? metroKey() : k, k);
     return k.replace(/^(piedi)/, "a piedi").replace(/^metro/, C.tramNet ? "tram/metro" : "metro").replace(/^(bici|auto|metro|tram\/metro|bus\/tram|bus)/, "in $1");
   }
+  // ---------- frequenza delle linee: minuti tra una corsa e l'altra nell'ora di punta -> Alta (fino a 8), Media (fino a 15), Bassa
+  const lineFreq = (ln) => { const o = C.params.orari, h = o && o.t.rail[ln]; return h ? { h: Math.abs(h), est: h < 0 } : null; };
+  const freqLvl = (f) => (f.h <= 8 ? 3 : f.h <= 15 ? 2 : 1);
+  const freqWord = (f) => L(["", "frequenza bassa", "frequenza media", "frequenza alta"][freqLvl(f)]) + (f.est ? " (" + L("stima") + ")" : "");
+  const freqHTML = (f) => (f ? `<span class="fq fq${freqLvl(f)}"><i></i><i></i><i></i></span>${esc(freqWord(f))}` : "");
+  // frequenza di un tragitto: con più linee conta la più rara, che decide quanto si aspetta
+  function tripFreq(t) {
+    if (isHub(t)) return null;
+    if (t.line) return { h: t.line.h, est: false };
+    const mp = t.route && metroPath(t.route.fi, t.route.ti), fs = (mp || []).filter((s) => s.st.length > 1).map((s) => lineFreq(s.ln));
+    return fs.length && fs.every(Boolean) ? fs.reduce((a, b) => (b.h > a.h ? b : a)) : null;
+  }
+  // "Bus 90", "Tram 3", "Treno", con la metro o con i cambi: solo dagli orari veri
+  function lineText(t) {
+    const l = t.line; if (!l) return "";
+    return L(["Bus", "Tram", "Treno"][l.k]) + (l.n ? " " + l.n : "") + (/^bus \+ metro/.test(t.mode) ? " + " + (cityKey === "newyork" ? "subway" : L(C.tramNet ? "tram/metro" : "metro")) : l.ch ? " + " + L(l.ch > 1 ? "{n} cambi" : "1 cambio", undefined, { n: l.ch }) : "");
+  }
+  const isHub = (t) => !!(C.places[t.place] && C.places[t.place].hub); // aeroporti: conta il mezzo che esce dalla città
+  const tripMode = (t) => (isHub(t) || !t.line ? modeShort(t.mode) : lineText(t));
   const labelOf = (t) => t.label || (typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) : placeLabel(t.place.name || "Luogo"));
   // ---------- luoghi
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -940,18 +959,19 @@
   function metroPath(fi, ti) {
     const key = cityKey + fi + ">" + ti; if (routeCache[key] !== undefined) return routeCache[key];
     const MSt = C.metro.stations, MP = C.metro.paths, MM = C.metro.min; if (!MP) return (routeCache[key] = null);
+    const HP = C.params.orari && C.params.orari.t.hop, half = (ln) => { const f = lineFreq(ln); return f ? f.h / 2 : 3; };
     const adj = {}, add = (a, b, w) => { (adj[a] = adj[a] || []).push([b, w]); };
     const byStation = {};
-    Object.keys(MP).forEach((ln) => MP[ln].forEach((path) => path.forEach((s, k) => {
+    Object.keys(MP).forEach((ln) => MP[ln].forEach((path, pi) => path.forEach((s, k) => {
       (byStation[s] = byStation[s] || new Set()).add(ln);
-      if (k) { const a = path[k - 1], b = s, d = M.haversineKm(MSt[a], MSt[b]), w = Math.max(1, (MM && MM[a][b] < 99 ? MM[a][b] : d / 0.5 * 60 / 60 * 2)); add(a + "|" + ln, b + "|" + ln, w); add(b + "|" + ln, a + "|" + ln, w); }
+      if (k) { const a = path[k - 1], b = s, d = M.haversineKm(MSt[a], MSt[b]), w = HP && HP[ln] ? HP[ln][pi][k - 1] : Math.max(1, (MM && MM[a][b] < 99 ? MM[a][b] : d / 0.5 * 60 / 60 * 2)); add(a + "|" + ln, b + "|" + ln, w); add(b + "|" + ln, a + "|" + ln, w); }
     })));
     const ids = Object.keys(byStation).map(Number);
-    ids.forEach((s) => { const ls = [...byStation[s]]; ls.forEach((l1) => ls.forEach((l2) => { if (l1 !== l2) add(s + "|" + l1, s + "|" + l2, 4); })); });
+    ids.forEach((s) => { const ls = [...byStation[s]]; ls.forEach((l1) => ls.forEach((l2) => { if (l1 !== l2) add(s + "|" + l1, s + "|" + l2, 2 + half(l2)); })); });
     // stazioni vicine con nomi/indici diversi (complessi): cambio a piedi
-    ids.forEach((s) => ids.forEach((t) => { if (s < t && M.haversineKm(MSt[s], MSt[t]) < 0.3) { byStation[s].forEach((l1) => byStation[t].forEach((l2) => { add(s + "|" + l1, t + "|" + l2, 5); add(t + "|" + l2, s + "|" + l1, 5); })); } }));
+    ids.forEach((s) => ids.forEach((t) => { if (s < t && M.haversineKm(MSt[s], MSt[t]) < 0.3) { byStation[s].forEach((l1) => byStation[t].forEach((l2) => { add(s + "|" + l1, t + "|" + l2, 3 + half(l2)); add(t + "|" + l2, s + "|" + l1, 3 + half(l1)); })); } }));
     const dist = {}, prev = {}, todo = new Set();
-    (byStation[fi] || []).forEach((l) => { dist[fi + "|" + l] = 0; todo.add(fi + "|" + l); });
+    (byStation[fi] || []).forEach((l) => { dist[fi + "|" + l] = half(l); todo.add(fi + "|" + l); });
     let endNode = null;
     while (todo.size) {
       let u0 = null; todo.forEach((n) => { if (u0 === null || dist[n] < dist[u0]) u0 = n; }); todo.delete(u0);
@@ -965,8 +985,8 @@
       const [s, l] = n.split("|"), last = segs[segs.length - 1];
       if (last && last.ln === l) last.st.push(+s); else segs.push({ ln: l, st: [+s] });
     });
-    // segmenti senza fermate (solo cambio dentro la stessa stazione) vengono uniti
-    const out = segs.filter((sg, i) => sg.st.length > 1 || i === 0 || i === segs.length - 1);
+    // segmenti senza fermate (solo un cambio, o un corridoio fino alla stazione accanto): non sono corse
+    const rides = segs.filter((sg) => sg.st.length > 1), out = rides.length ? rides : segs.slice(0, 1);
     return (routeCache[key] = out);
   }
   function routeData() {
@@ -1014,7 +1034,7 @@
       const col = /^bus/.test(t.mode) ? "#e0a43a" : /^bici/.test(t.mode) ? "#2f6f5e" : /^auto/.test(t.mode) ? "#6e6150" : "#2c2218";
       dash(o, de, col, 5, /^piedi/.test(t.mode) ? [2, 7] : /^bus/.test(t.mode) ? [14, 8] : [1, 0]);
       const mid = [(o[0] + de[0]) / 2, (o[1] + de[1]) / 2];
-      tag(mid, modeShort(t.mode) + " · " + t.oneWayMin + " min", col);
+      tag(mid, tripMode(t) + " · " + t.oneWayMin + " min", col);
     }
     dot(o, ACC());
     ctx.beginPath(); ctx.arc(de[0], de[1], 8, 0, 7); ctx.fillStyle = "#2c2218"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
@@ -1027,9 +1047,10 @@
     const { x, t } = d, MSt = C.metro.stations;
     const head = `${esc(x.nil.name)} → <b>${esc(t.label)}</b> · ${t.oneWayMin} min`;
     const metro = t.route && /^metro/.test(t.mode) && metroPath(t.route.fi, t.route.ti);
-    if (!metro) return head + ` · ${esc(modeShort(t.mode))}`;
+    const fq = tripFreq(t), freq = fq ? " · " + freqHTML(fq) : "";
+    if (!metro) return head + ` · ${esc(tripMode(t))}${freq}`;
     const steps = metro.map((sg, i) => `<span class="rl" style="background:${lineCol(sg.ln)};color:${inkFor(lineCol(sg.ln))}">${esc(lineName(sg.ln))}</span> ${esc(MSt[sg.st[0]].n)} → ${esc(MSt[sg.st[sg.st.length - 1]].n)} <span class="small">(${sg.st.length === 2 ? L("1 fermata") : L("{n} fermate", undefined, { n: sg.st.length - 1 })})</span>`);
-    return head + `<br>${L("A piedi fino a {s}", undefined, { s: esc(MSt[t.route.fi].n) })} → ` + steps.join(` → ${L("cambio")} → `) + ` → ${L("a piedi fino a destinazione")}`;
+    return head + freq + `<br>${L("A piedi fino a {s}", undefined, { s: esc(MSt[t.route.fi].n) })} → ` + steps.join(` → ${L("cambio")} → `) + ` → ${L("a piedi fino a destinazione")}`;
   }
   function renderRouteInfo() {
     const box = $("routeInfo"); if (!box) return;
@@ -1068,7 +1089,7 @@
     car: '<svg viewBox="0 0 64 44"><path d="M3 32v-8l8-2 8-9h22l9 9 8 2v8z" fill="#6e6150"/><path d="M21 15h9v8H15zM33 15h8l6 8H33z" fill="#fbf0de"/><g fill="var(--ink)"><circle cx="17" cy="33" r="5"/><circle cx="48" cy="33" r="5"/></g></svg>'
   };
   const MODE_META = { metro: ["Metro", "var(--acc)"], bus: ["Bus/tram", "#e0a43a"], walk: ["A piedi", "#2f6f5e"], bike: ["Bici", "#3f8fa8"], car: ["Auto", "#6e6150"] };
-  const modeCat = (m) => (/^piedi/.test(m) ? "walk" : /^bici/.test(m) ? "bike" : /^auto/.test(m) ? "car" : /^metro/.test(m) ? "metro" : "bus");
+  const modeCat = (m) => (/^piedi/.test(m) ? "walk" : /^bici/.test(m) ? "bike" : /^auto/.test(m) ? "car" : /^(metro|treno)/.test(m) ? "metro" : "bus");
   function fmtDur(min) {
     min = Math.round(min); const h = Math.floor(min / 60), m = min % 60;
     return h ? h + " h" + (m ? " " + m + " min" : "") : m + " min";
@@ -1495,9 +1516,9 @@
     const trips = x.trips.map((t, ti) => {
       if (!(t.perMonth > 0)) return "";
       const c = modeCat(t.mode), mp = t.route && c === "metro" && metroPath(t.route.fi, t.route.ti);
-      let sub = mp ? mp.map((sg) => `<span class="lnc" style="background:${lineCol(sg.ln)};color:${inkFor(lineCol(sg.ln))}">${esc(lineName(sg.ln))}</span>`).join("") + "→ " + esc(MSt[t.route.ti].n) : esc(modeShort(t.mode));
+      let sub = mp ? mp.map((sg) => `<span class="lnc" style="background:${lineCol(sg.ln)};color:${inkFor(lineCol(sg.ln))}">${esc(lineName(sg.ln))}</span>`).join("") + "→ " + esc(MSt[t.route.ti].n) : esc(tripMode(t));
       if (t.facility) sub = esc(facText(t.facility)) + " · " + sub;
-      sub += " · " + L("{n} volte", undefined, { n: t.perMonth });
+      const fq = tripFreq(t); if (fq) sub += `<span class="fql">${freqHTML(fq)}</span>`;
       const tag = t.dest ? `button class="trow" data-route="${x.nil.id}:${ti}"` : `div class="trow"`;
       return `<${tag}>${icoHTML(t.facility ? "sport" : c, MODE_META[c][1])}<span class="nm">${esc(t.label)}<small>${sub}</small></span><span class="t">${t.oneWayMin} min<small>${L("andata")}</small></span>${t.dest ? '<i class="chev"></i>' : ""}</${t.dest ? "button" : "div"}>`;
     }).join("");
@@ -1574,7 +1595,8 @@
     const P = state.result.params, m = modeCat(t.mode), S = C.metro.stations, MM = C.metro.min;
     const kind = t.facilityRef ? "sport" : DAY_WORK.test(t.label) ? "work" : DAY_STUDY.test(t.label) ? "study" : DAY_FRIENDS.test(t.label) ? "friends" : "other";
     const fac = t.facility ? facText(t.facility).replace(/,\s*$/, "") : "", pl = t.place && t.place !== "punto" ? placeLabel(t.place) : t.label;
-    const o = { label: t.label, kind: kind, sport: t.facilityRef ? t.facilityRef.c : null, per: t.perMonth, min: t.oneWayMin, mode: m, modeText: modeShort(t.mode), at: t.facilityRef ? facText(t.facilityRef.n) : pl.split(" (")[0], fac: fac, pin: !t.facilityRef && !C.places[t.place] };
+    const o = { label: t.label, kind: kind, sport: t.facilityRef ? t.facilityRef.c : null, per: t.perMonth, min: t.oneWayMin, mode: m, modeText: tripMode(t), at: t.facilityRef ? facText(t.facilityRef.n) : pl.split(" (")[0], fac: fac, pin: !t.facilityRef && !C.places[t.place] };
+    const fq = tripFreq(t); if (fq) o.fq = freqWord(fq);
     // i tratti con una sola stazione sono cambi a piedi tra stazioni vicine, non corse
     const path = m === "metro" && t.route && (metroPath(t.route.fi, t.route.ti) || []).filter((s) => s.st.length > 1);
     if (m === "metro" && t.route && !(path && path.length)) {
@@ -1583,6 +1605,10 @@
       const down = Math.round(M.haversineKm(t.dest, b) * wk), up = Math.round(M.haversineKm(x.nil, a) * wk), ride = t.oneWayMin - wait - down - up;
       if (ride > 0) o.legs = [{ t: "walk", min: up }, { t: "wait", min: wait }, { t: "ride", min: ride, direct: true, name: modeShort(t.mode), col: "#c4572e", ink: "#fff", st: [cleanSt(a.n), cleanSt(b.n)], ids: [a.n, b.n] }, { t: "walk", min: down }];
     }
+    if (/^treno/.test(t.mode) && t.line) { // treno fuori dalla rete disegnata: attesa e un solo tratto, camminate comprese
+      const wait = Math.max(1, Math.min(10, Math.round(t.line.h / 2))), nm = (AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name).split(" - ")[0];
+      o.legs = [{ t: "wait", min: wait, fq: o.fq }, { t: "ride", min: Math.max(1, t.oneWayMin - wait), direct: true, note: L("a piedi compreso"), name: L("Treno"), col: "#c4572e", ink: "#fff", st: [nm, o.at], ids: [nm, o.at] }];
+    }
     if (m !== "metro" || !o.legs && !(path && path.length)) {
       if (m === "metro") o.mode = "bus"; // solo il disegno: il testo resta quello del mezzo vero
       o.via = dayVia(x, t);
@@ -1590,16 +1616,17 @@
     }
     if (path && path.length) {
       // minuti: quelli del modello; il tratto in treno è diviso tra le linee in proporzione alla distanza
-      const wk = 1.25 / P.walkKmh * 60, wait = Math.round(P.metroWait), CH = 4, nCh = path.length - 1;
+      const f0 = lineFreq(path[0].ln), wk = 1.25 / P.walkKmh * 60, wait = f0 ? Math.max(1, Math.min(10, Math.round(f0.h / 2))) : Math.round(P.metroWait), CH = 4, nCh = path.length - 1;
       const net = MM && MM[t.route.fi][t.route.ti] < 999 ? MM[t.route.fi][t.route.ti] : 0;
       const down = Math.min(Math.round(M.haversineKm(t.dest, S[t.route.ti]) * wk), Math.max(0, t.oneWayMin - wait - 1));
-      let ride = net ? Math.round(net) : t.oneWayMin - wait - down - Math.round(M.haversineKm(x.nil, S[t.route.fi]) * wk);
+      let ride = net ? Math.round(net + P.metroWait - wait) : t.oneWayMin - wait - down - Math.round(M.haversineKm(x.nil, S[t.route.fi]) * wk);
       ride = Math.max(path.length, Math.min(ride, t.oneWayMin - wait - down));
       const up = Math.max(0, t.oneWayMin - wait - down - ride), change = nCh && ride - nCh * CH >= path.length ? CH : 0, run = ride - nCh * change;
       const km = path.map((s) => s.st.slice(1).reduce((q, v, i) => q + M.haversineKm(S[s.st[i]], S[v]) + 0.4, 0.1)), tot = km.reduce((a, b) => a + b, 0);
-      let left = run; o.legs = [{ t: "walk", min: up }, { t: "wait", min: wait }];
+      let left = run; const fw = (ln) => { const f = lineFreq(ln); return f ? freqWord(f) : ""; };
+      o.legs = [{ t: "walk", min: up }, { t: "wait", min: wait, fq: fw(path[0].ln) }];
       path.forEach((s, i) => {
-        if (i) o.legs.push({ t: "change", min: change });
+        if (i) o.legs.push({ t: "change", min: change, fq: fw(s.ln) });
         const mn = i === path.length - 1 ? left : Math.max(1, Math.min(left - (path.length - 1 - i), Math.round(run * km[i] / tot))); left -= mn;
         o.legs.push({ t: "ride", min: mn, name: lineName(s.ln), col: lineCol(s.ln), ink: inkFor(lineCol(s.ln)), st: s.st.map((v) => cleanSt(S[v].n)), ids: s.st.map((v) => S[v].n) });
       });
@@ -1626,10 +1653,10 @@
   function openDay(id) { const x = byNil(id), d = x && dayData(x); if (d) { d.onShare = (what, ids, P, msg, box) => shareDay(x, what, ids, P, msg, box); DayStory.open(d); } }
   // ---- giornata condivisa: il link contiene solo zona, orari e luoghi scelti (dopo il #, quindi non arriva al server)
   const APP_URL = "https://perotto0305.github.io/dimmidove/";
-  const DAY_MODES = ["metro", "bus", "walk", "bike", "car"];
+  const DAY_MODES = ["metro", "bus", "walk", "bike", "car", "mix"]; // mix = bus e metro insieme, o treno
   function dayPack(x, ids, P) {
     const r4 = (v) => Math.round(v * 1e4) / 1e4;
-    const ts = ids.map((i) => x.trips[i]).map((t) => [Math.max(0, DAY_MODES.indexOf(modeCat(t.mode))), t.perMonth, t.label,
+    const ts = ids.map((i) => x.trips[i]).map((t) => [Math.max(0, DAY_MODES.indexOf(/^(treno|bus \+)/.test(t.mode) ? "mix" : modeCat(t.mode))), t.perMonth, t.label,
       t.facilityRef ? [t.facilityRef.c] : C.places[t.place] ? t.place : [r4(t.dest.lat), r4(t.dest.lon)]]);
     const s = JSON.stringify([1, cityKey, x.nil.id, P.start, P.hours, state.result.params.busKmh, ts]);
     return btoa(String.fromCharCode.apply(null, new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -1657,7 +1684,7 @@
     try {
       let x = null;
       u.trips.forEach((q) => {
-        const r = M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: { [q.mode]: true }, trips: [q.trip], prefs: {}, avoid: [] }, [u.nil], P, C.places, C.sports), y = r.all[0];
+        const r = M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: q.mode === "mix" ? { metro: true, bus: true } : { [q.mode]: true }, trips: [q.trip], prefs: {}, avoid: [] }, [u.nil], P, C.places, C.sports), y = r.all[0];
         if (!x) { x = y; state.result = r; } else x.trips = x.trips.concat(y.trips);
       });
       const d = x && dayData(x); if (d) { d.fix = u.fix; d.compare = []; }

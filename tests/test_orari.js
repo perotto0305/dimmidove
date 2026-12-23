@@ -1,0 +1,28 @@
+// Orari veri (src/orari.js): dati coerenti con le città, tempi sensati, ripiego sulla stima quando mancano.
+const assert = require("assert"), { M, CITIES, params } = require("../tools/sim/load.js");
+Object.keys(CITIES).forEach((c) => {
+  const C = CITIES[c], O = C.params.orari && C.params.orari.t; assert(O, c + ": mancano gli orari");
+  const n = C.nils.length, a = (O.z ? O.z.length : n) + O.p.length;
+  assert.strictEqual(O.b.length, n * a, c + " b"); assert.strictEqual(O.m.length, n * a); assert.strictEqual(O.bl.length, 2 * n * a); assert.strictEqual(O.ml.length, 2 * n * a);
+  O.p.forEach((k) => assert(C.places[k], c + ": luogo sparito " + k));
+  Object.keys(C.metro.paths).forEach((l) => { assert(O.hop[l], c + ": tratte " + l); C.metro.paths[l].forEach((q, i) => assert.strictEqual(O.hop[l][i].length, q.length - 1)); });
+  const P = params(c), seen = { bus: 0, line: 0, mix: 0 }, prof = (modes) => ({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: modes, trips: O.p.slice(0, 6).map((k) => ({ label: k, place: k, perMonth: 20 })), prefs: {} });
+  const run = (modes, Q) => M.rank(prof(modes), C.nils, Q || P, C.places, C.sports).all, by = {}; run({ metro: true }).forEach((x) => { by[x.nil.id] = x; });
+  const both = {}; run({ metro: true, bus: true }).forEach((x) => { both[x.nil.id] = x; });
+  run({ bus: true }).forEach((x) => x.trips.forEach((t, i) => {
+    assert(t.oneWayMin >= 1 && t.oneWayMin < 400, c + " " + x.nil.name + " " + t.label + " " + t.oneWayMin);
+    if (/^bus/.test(t.mode)) { seen.bus++; if (t.line) { seen.line++; assert(t.line.h >= 1 && t.line.h <= 60 && t.line.k <= 1 && t.line.n); } }
+    const b = both[x.nil.id].trips[i]; if (/^(bus \+|treno)/.test(b.mode)) seen.mix++;
+    assert(b.oneWayMin <= t.oneWayMin && b.oneWayMin <= by[x.nil.id].trips[i].oneWayMin, "più mezzi non possono allungare: " + c + " " + x.nil.name + " " + t.label);
+  }));
+  assert(seen.line > seen.bus * 0.2 && seen.mix > 0, c + JSON.stringify(seen));
+  // punto qualunque, vicino a un luogo noto: tempo simile; senza orari: stima
+  const k = O.p[0], p = C.places[k], one = (pl, Q) => M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: { bus: true }, trips: [{ label: "x", place: pl, perMonth: 20 }], prefs: {} }, C.nils, Q || P, C.places, C.sports).all.slice().sort((q, r) => (q.nil.id < r.nil.id ? -1 : 1)).map((x) => x.trips[0].oneWayMin);
+  const e = one(k), f = one({ lat: p.lat + 0.001, lon: p.lon, name: "punto" }), d = e.map((v, i) => Math.abs(v - f[i])).sort((q, r) => q - r);
+  assert(d[d.length >> 1] <= 8, c + ": punto vicino, differenza mediana " + d[d.length >> 1]);
+  assert(one(k, Object.assign({}, P, { orari: null })).every((v) => v > 0));
+  console.log(c, "bus con linea", seen.line, "su", seen.bus, "| bus e metro o treno", seen.mix, "| punto vicino ±" + d[d.length >> 1]);
+});
+const mi = CITIES.milano, t = (z, k) => M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: { metro: true, bus: true }, trips: [{ label: "x", place: k, perMonth: 20 }], prefs: {} }, mi.nils.filter((n) => n.name.includes(z)), params("milano"), mi.places, mi.sports).all[0].trips[0];
+const pas = t("Rogoredo", "Porta Garibaldi FS"); assert(pas.oneWayMin >= 15 && pas.oneWayMin <= 32, "Passante Rogoredo -> Garibaldi " + pas.oneWayMin);
+console.log("OK");

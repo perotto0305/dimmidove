@@ -566,3 +566,15 @@ Come nasce la classifica ||| How the ranking works ||| Comment naît le classeme
 più adatta ||| better match ||| plus adaptée ||| más adecuada
 meno adatta ||| weaker match ||| moins adaptée ||| menos adecuada
 Le prime {n} sono quasi pari: scegli quella che ti piace di più. ||| The top {n} are nearly tied: pick the one you like most. ||| Les {n} premières sont presque à égalité : choisissez celle que vous préférez. ||| Las {n} primeras están casi empatadas: elige la que más te guste.
+frequenza alta ||| high frequency ||| fréquence élevée ||| frecuencia alta
+frequenza media ||| medium frequency ||| fréquence moyenne ||| frecuencia media
+frequenza bassa ||| low frequency ||| fréquence faible ||| frecuencia baja
+Tram ||| Tram ||| Tram ||| Tranvía
+Treno ||| Train ||| Train ||| Tren
+1 cambio ||| 1 change ||| 1 correspondance ||| 1 transbordo
+{n} cambi ||| {n} changes ||| {n} correspondances ||| {n} transbordos
+metro ||| metro ||| métro ||| metro
+tram/metro ||| tram/metro ||| tram/métro ||| tranvía/metro
+short:treno ||| by train ||| en train ||| en tren
+short:bus + metro ||| by bus and metro ||| en bus et métro ||| en bus y metro
+a piedi compreso ||| walking included ||| marche comprise ||| a pie incluido
