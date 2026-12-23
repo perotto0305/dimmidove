@@ -288,19 +288,20 @@
   function explain(r, ref) {
     var lines = [];
     var b = ref.best, cheap = ref.cheapest, near = ref.nearest;
+    if (!b) return lines; // nessuna zona nel budget: niente con cui confrontare
     if (r === b) {
-      lines.push(T("Miglior equilibrio complessivo: {h} di casa e {t} al mese in viaggio (valore {v}).",
-        { h: fmtEur(r.housing), t: fmtH(r.hours), v: fmtEur(r.timeCost) }));
+      lines.push(T("Miglior equilibrio complessivo: {h} di casa e {t} al mese in viaggio.",
+        { h: fmtEur(r.housing), t: fmtH(r.hours) }));
     } else {
       var dH = r.housing - b.housing, dT = r.hours - b.hours;
-      lines.push(T("Rispetto a {z}: casa {dh}, viaggi {dt} al mese; costa {dc} in più nel complesso.",
-        { z: zoneName(b.nil), dh: (dH >= 0 ? "+" : "") + fmtEur(dH), dt: (dT >= 0 ? "+" : "−") + fmtH(Math.abs(dT)), dc: fmtEur(r.total - b.total) }));
+      lines.push(T("Rispetto a {z}: casa {dh}, viaggi {dt} al mese.",
+        { z: zoneName(b.nil), dh: (dH >= 0 ? "+" : "") + fmtEur(dH), dt: (dT >= 0 ? "+" : "−") + fmtH(Math.abs(dT)) }));
     }
     if (cheap && r !== cheap) {
       var extra = r.housing - cheap.housing, saved = cheap.hours - r.hours;
       if (extra > 0 && saved > 0) {
-        lines.push(T("Paghi {e} in più di casa rispetto a {z} (affitto più basso) ma recuperi {s} al mese, cioè {v} del tuo tempo.",
-          { e: fmtEur(extra), z: zoneName(cheap.nil), s: fmtH(saved), v: fmtEur(saved * ref.vot) }));
+        lines.push(T("Paghi {e} in più di casa rispetto a {z} (affitto più basso) ma recuperi {s} al mese.",
+          { e: fmtEur(extra), z: zoneName(cheap.nil), s: fmtH(saved) }));
       }
     }
     if (near && r !== near && near.hours < r.hours && near.housing > r.housing) {
@@ -312,8 +313,8 @@
     if (p.movida > 0) pref.push(T("vita serale"));
     if (p.quiete > 0) pref.push(T("quiete"));
     if (p.sicurezza > 0) pref.push(T("sicurezza"));
-    if (pref.length) lines.push(T("Punti a favore per le tue preferenze: {p} ({b}).", { p: pref.join(", "), b: fmtEur(r.prefBonus) }));
-    else if (r.prefBonus < 0) lines.push(T("Penalità preferenze: {b}.", { b: fmtEur(-r.prefBonus) }));
+    if (pref.length) lines.push(T("Punti a favore per te: {p}.", { p: pref.join(", ") }));
+    else if (r.prefBonus < 0) lines.push(T("Qui trovi meno di quello che ti piace."));
     return lines;
   }
 

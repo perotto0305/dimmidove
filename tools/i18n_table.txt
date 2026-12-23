@@ -32,7 +32,7 @@ Non mi preoccupa ||| I don't worry about it ||| Cela ne m'inquiète pas ||| No m
 Preferisco zone più sicure ||| I prefer safer zones ||| Je préfère les zones plus sûres ||| Prefiero zonas más seguras
 Conta molto ||| It matters a lot ||| Cela compte beaucoup ||| Me importa mucho
 Escludi le zone meno sicure ||| Exclude the less safe zones ||| Exclure les zones les moins sûres ||| Excluir las zonas menos seguras
-La sicurezza è un voto da 1 a 5: a Milano, Barcellona e Parigi è una mia <b>stima</b> (non esistono dati ufficiali per quartiere), a New York e Londra viene dalle denunce alla polizia (NYPD, Metropolitan Police); ad Amsterdam unisce i reati registrati e quanto si sentono sicuri i residenti la sera. Con la spunta “Escludi” spariscono dalla classifica le zone con 1 o 2. Puoi anche escludere a mano qualsiasi zona: tocca la zona sulla mappa e premi “Evita questa zona”. ||| Safety is a score from 1 to 5: in Milan, Barcelona and Paris it is my own <b>estimate</b> (there is no official data by neighbourhood), in New York and London it comes from police reports (NYPD, Metropolitan Police); in Amsterdam it combines recorded crime with how safe residents feel in the evening. With “Exclude” ticked, zones scoring 1 or 2 disappear from the ranking. You can also exclude any zone by hand: tap the zone on the map and press “Avoid this zone”. ||| La sécurité est une note de 1 à 5 : à Milan, Barcelone et Paris c'est une <b>estimation</b> de ma part (il n'existe pas de données officielles par quartier), à New York et Londres elle provient des plaintes enregistrées par la police (NYPD, Metropolitan Police) ; à Amsterdam elle combine les délits enregistrés et le sentiment de sécurité des habitants le soir. Avec la case « Exclure » cochée, les zones notées 1 ou 2 disparaissent du classement. Vous pouvez aussi exclure une zone à la main : touchez-la sur la carte et appuyez sur « Éviter cette zone ». ||| La seguridad es una nota de 1 a 5: en Milán, Barcelona y París es una <b>estimación</b> mía (no existen datos oficiales por barrio), en Nueva York y Londres procede de las denuncias a la policía (NYPD, Metropolitan Police); en Ámsterdam combina los delitos registrados y lo seguros que se sienten los residentes por la noche. Con la casilla «Excluir» marcada, las zonas con 1 o 2 desaparecen de la clasificación. También puedes excluir a mano cualquier zona: toca la zona en el mapa y pulsa «Evitar esta zona».
+La sicurezza è un voto da 1 a 5: a Milano, Barcellona e Parigi è una <b>stima</b> (non esistono dati ufficiali per quartiere), a New York e Londra viene dalle denunce alla polizia (NYPD, Metropolitan Police); ad Amsterdam unisce i reati registrati e quanto si sentono sicuri i residenti la sera. Con la spunta “Escludi” spariscono dalla classifica le zone con 1 o 2. Puoi anche escludere a mano qualsiasi zona: tocca la zona sulla mappa e premi “Evita questa zona”. ||| Safety is a score from 1 to 5: in Milan, Barcelona and Paris it is an <b>estimate</b> (there is no official data by neighbourhood), in New York and London it comes from police reports (NYPD, Metropolitan Police); in Amsterdam it combines recorded crime with how safe residents feel in the evening. With “Exclude” ticked, zones scoring 1 or 2 disappear from the ranking. You can also exclude any zone by hand: tap the zone on the map and press “Avoid this zone”. ||| La sécurité est une note de 1 à 5 : à Milan, Barcelone et Paris c'est une <b>estimation</b> (il n'existe pas de données officielles par quartier), à New York et Londres elle provient des plaintes enregistrées par la police (NYPD, Metropolitan Police) ; à Amsterdam elle combine les délits enregistrés et le sentiment de sécurité des habitants le soir. Avec la case « Exclure » cochée, les zones notées 1 ou 2 disparaissent du classement. Vous pouvez aussi exclure une zone à la main : touchez-la sur la carte et appuyez sur « Éviter cette zone ». ||| La seguridad es una nota de 1 a 5: en Milán, Barcelona y París es una <b>estimación</b> (no existen datos oficiales por barrio), en Nueva York y Londres procede de las denuncias a la policía (NYPD, Metropolitan Police); en Ámsterdam combina los delitos registrados y lo seguros que se sienten los residentes por la noche. Con la casilla «Excluir» marcada, las zonas con 1 o 2 desaparecen de la clasificación. También puedes excluir a mano cualquier zona: toca la zona en el mapa y pulsa «Evitar esta zona».
 Come funziona: ogni quartiere ha un punteggio da 1 a 5 per ciascun aspetto (3 è la media). Con “Un po'” ogni punto sopra o sotto la media vale l'1% dell'affitto medio in città per i tuoi metri quadri, con “Abbastanza” il 2%, con “Molto” il 4%. Così un quartiere molto verde (5) con “Molto” conta come se l'affitto fosse più basso dell'8%. La sicurezza pesa circa quattro volte tanto e le zone sotto la media perdono più di quanto guadagnino quelle sopra. ||| How it works: each neighbourhood has a score from 1 to 5 for every aspect (3 is average). With “A bit”, each point above or below average is worth 1% of the city’s average rent for your square metres, with “Fairly” 2%, with “Very” 4%. So a very green neighbourhood (5) with “Very” counts as if its rent were 8% lower. Safety weighs about four times as much, and areas below average lose more than areas above it gain. ||| Comment ça marche : chaque quartier a une note de 1 à 5 pour chaque aspect (3 est la moyenne). Avec « Un peu », chaque point au-dessus ou en dessous de la moyenne vaut 1 % du loyer moyen de la ville pour votre surface, avec « Assez » 2 %, avec « Très » 4 %. Ainsi un quartier très vert (5) avec « Très » compte comme si son loyer était 8 % plus bas. La sécurité pèse environ quatre fois plus, et les zones sous la moyenne perdent plus que ne gagnent celles au-dessus. ||| Cómo funciona: cada barrio tiene una nota de 1 a 5 en cada aspecto (3 es la media). Con «Algo», cada punto por encima o por debajo de la media vale el 1 % del alquiler medio de la ciudad para tus metros cuadrados, con «Bastante» el 2 %, con «Mucho» el 4 %. Así un barrio muy verde (5) con «Mucho» cuenta como si su alquiler fuera un 8 % más bajo. La seguridad pesa unas cuatro veces más, y las zonas por debajo de la media pierden más de lo que ganan las que están por encima.
 Parametri avanzati ||| Advanced settings ||| Paramètres avancés ||| Ajustes avanzados
 Biglietto <span class="cur">€</span> ||| Single fare <span class="cur">€</span> ||| Billet <span class="cur">€</span> ||| Billete <span class="cur">€</span>
@@ -47,8 +47,6 @@ Ricomincia da zero ||| Start over ||| Tout recommencer ||| Empezar de cero
 @aria-label:Riduci ||| @aria-label:Zoom out ||| @aria-label:Réduire ||| @aria-label:Alejar
 @aria-label:Vista intera ||| @aria-label:Whole view ||| @aria-label:Vue d'ensemble ||| @aria-label:Vista completa
 @title:Vista intera ||| @title:Whole view ||| @title:Vue d'ensemble ||| @title:Vista completa
-meno caro ||| cheaper ||| moins cher ||| más barato
-più caro ||| more expensive ||| plus cher ||| más caro
 · grigio = fuori budget o esclusa · pin = i tuoi luoghi · tocca una zona per i dettagli ||| · grey = over budget or excluded · pin = your places · tap a zone for details ||| · gris = hors budget ou exclue · épingle = vos lieux · touchez une zone pour les détails ||| · gris = fuera de presupuesto o excluida · pin = tus lugares · toca una zona para ver los detalles
 Stile della mappa ||| Map style ||| Style de la carte ||| Estilo del mapa
 In rilievo ||| 3D relief ||| En relief ||| En relieve
@@ -79,7 +77,6 @@ Totale ||| Total ||| Total ||| Total
 /mese ||| /month ||| /mois ||| /mes
 esclusa ||| excluded ||| exclue ||| excluida
 fuori budget ||| over budget ||| hors budget ||| fuera de presupuesto
-al mese, tutto compreso ||| per month, all included ||| par mois, tout compris ||| al mes, todo incluido
 Fuori budget: la casa costa ||| Over budget: housing costs ||| Hors budget : le logement coûte ||| Fuera de presupuesto: la vivienda cuesta
 Esclusa dalla classifica ||| Excluded from the ranking ||| Exclue du classement ||| Excluida de la clasificación
 casa · tempo · trasporti ||| housing · time · transport ||| logement · temps · transports ||| vivienda · tiempo · transporte
@@ -117,16 +114,11 @@ punteggi 1-5 soggettivi per verde, vita serale e quiete. ||| subjective 1-5 scor
 evitata da te ||| avoided by you ||| évitée par vous ||| evitada por ti
 poco sicura ||| unsafe ||| peu sûre ||| poco segura
 # --- spiegazioni del modello
-Miglior equilibrio complessivo: {h} di casa e {t} al mese in viaggio (valore {v}). ||| Best overall balance: {h} of housing and {t} a month travelling (worth {v}). ||| Meilleur équilibre global : {h} de logement et {t} par mois en déplacement (valeur {v}). ||| Mejor equilibrio global: {h} de vivienda y {t} al mes de viaje (valor {v}).
-Rispetto a {z}: casa {dh}, viaggi {dt} al mese; costa {dc} in più nel complesso. ||| Compared with {z}: housing {dh}, travel {dt} a month; costs {dc} more overall. ||| Par rapport à {z} : logement {dh}, trajets {dt} par mois ; coûte {dc} de plus au total. ||| En comparación con {z}: vivienda {dh}, viajes {dt} al mes; cuesta {dc} más en total.
-Paghi {e} in più di casa rispetto a {z} (affitto più basso) ma recuperi {s} al mese, cioè {v} del tuo tempo. ||| You pay {e} more for housing than in {z} (lowest rent) but save {s} a month, i.e. {v} of your time. ||| Vous payez {e} de plus de logement qu'à {z} (loyer le plus bas) mais vous gagnez {s} par mois, soit {v} de votre temps. ||| Pagas {e} más de vivienda que en {z} (alquiler más bajo) pero recuperas {s} al mes, es decir {v} de tu tiempo.
 La zona con meno viaggi è {z} ({t}), ma la casa costa {e} in più. ||| The zone with the least travel is {z} ({t}), but housing costs {e} more. ||| La zone avec le moins de trajets est {z} ({t}), mais le logement coûte {e} de plus. ||| La zona con menos viajes es {z} ({t}), pero la vivienda cuesta {e} más.
 verde ||| green space ||| espaces verts ||| zonas verdes
 vita serale ||| nightlife ||| vie nocturne ||| vida nocturna
 quiete ||| quiet ||| calme ||| tranquilidad
 sicurezza ||| safety ||| sécurité ||| seguridad
-Punti a favore per le tue preferenze: {p} ({b}). ||| Points in favour for your preferences: {p} ({b}). ||| Points en faveur selon vos préférences : {p} ({b}). ||| Puntos a favor según tus preferencias: {p} ({b}).
-Penalità preferenze: {b}. ||| Preference penalty: {b}. ||| Pénalité de préférences : {b}. ||| Penalización por preferencias: {b}.
 # --- sport, luoghi, trasporti (chiave = id o nome)
 sport:palestra ||| Gym / fitness ||| Salle de sport / fitness ||| Gimnasio / fitness
 sport:tennis ||| Tennis ||| Tennis ||| Tenis
@@ -175,7 +167,6 @@ facility:Impianto NYC Parks ||| NYC Parks facility ||| Installation NYC Parks ||
 Condividi il risultato ||| Share the result ||| Partager le résultat ||| Compartir el resultado
 Le mie zone migliori a {c} ||| My best zones in {c} ||| Mes meilleures zones à {c} ||| Mis mejores zonas en {c}
 al mese ||| per month ||| par mois ||| al mes
-Stime: casa + tempo sui mezzi + trasporti, al mese ||| Estimates: housing + time on transit + transport, per month ||| Estimations : logement + temps dans les transports + transports, par mois ||| Estimaciones: vivienda + tiempo en transporte + transporte, al mes
 Tieni premuta l'immagine (o clic destro) per salvarla. ||| Press and hold the image (or right-click) to save it. ||| Appuyez longuement sur l'image (ou clic droit) pour l'enregistrer. ||| Mantén pulsada la imagen (o clic derecho) para guardarla.
 Copia il testo ||| Copy the text ||| Copier le texte ||| Copiar el texto
 Chiudi ||| Close ||| Fermer ||| Cerrar
@@ -210,12 +201,10 @@ Tempo ||| Time ||| Temps ||| Tiempo
 Zona ||| Area ||| Zone ||| Zona
 al mese in viaggio ||| a month travelling ||| par mois en déplacement ||| al mes de viaje
 ≈ {d} giornate di lavoro ||| ≈ {d} working days ||| ≈ {d} journées de travail ||| ≈ {d} jornadas de trabajo
-vale ||| worth ||| vaut ||| vale
 {n} viaggi · {m} min ciascuno ||| {n} trips · {m} min each ||| {n} trajets · {m} min chacun ||| {n} viajes · {m} min cada uno
 Aggiungi dei luoghi nel Profilo per vedere quanto tempo passi in viaggio. ||| Add places in Profile to see how much time you spend travelling. ||| Ajoutez des lieux dans Profil pour voir combien de temps vous passez en déplacement. ||| Añade lugares en Perfil para ver cuánto tiempo pasas viajando.
 Conta andata e ritorno, per tutte le volte al mese che hai indicato. ||| Counts round trips, for all the times a month you entered. ||| Compte les allers-retours, pour toutes les fois par mois indiquées. ||| Cuenta ida y vuelta, por todas las veces al mes que has indicado.
 Esempio ||| Example ||| Exemple ||| Ejemplo
-Annuncio ||| Listing ||| Annonce ||| Anuncio
 Questo annuncio fa per te? ||| Is this listing right for you? ||| Cette annonce est-elle faite pour vous ? ||| ¿Es este anuncio para ti?
 Inserisci i dati dell'annuncio (Idealista, Immobiliare, Zillow…) e l'app li confronta con il tuo profilo: budget, luoghi, mezzi e preferenze. ||| Enter the listing details (Idealista, Zillow…) and the app compares them with your profile: budget, places, transport and preferences. ||| Saisissez les données de l'annonce (Idealista, SeLoger, Zillow…) et l'appli les compare à votre profil : budget, lieux, transports et préférences. ||| Introduce los datos del anuncio (Idealista, Zillow…) y la app los compara con tu perfil: presupuesto, lugares, transporte y preferencias.
 Incolla il testo dell'annuncio (facoltativo) ||| Paste the listing text (optional) ||| Collez le texte de l'annonce (facultatif) ||| Pega el texto del anuncio (opcional)
@@ -231,14 +220,11 @@ Meglio del {p}% delle zone per il tuo profilo ||| Better than {p}% of zones for 
 Zona poco sicura: l'hai esclusa dal profilo. ||| Unsafe zone: you excluded it in your profile. ||| Zone peu sûre : vous l'avez exclue dans votre profil. ||| Zona poco segura: la has excluido en tu perfil.
 Zona che hai chiesto di evitare. ||| A zone you asked to avoid. ||| Une zone que vous avez demandé d'éviter. ||| Una zona que pediste evitar.
 Sopra il tuo budget casa. ||| Above your housing budget. ||| Au-dessus de votre budget logement. ||| Por encima de tu presupuesto de vivienda.
-Costo reale al mese ||| Real monthly cost ||| Coût réel par mois ||| Coste real al mes
 in linea con il prezzo tipico della zona ||| in line with the typical price of the area ||| dans la ligne du prix habituel de la zone ||| en línea con el precio típico de la zona
 {p}% sopra il prezzo tipico della zona ||| {p}% above the typical price of the area ||| {p} % au-dessus du prix habituel de la zone ||| un {p} % por encima del precio típico de la zona
 {p}% sotto il prezzo tipico della zona ||| {p}% below the typical price of the area ||| {p} % en dessous du prix habituel de la zone ||| un {p} % por debajo del precio típico de la zona
 L'affitto è ||| The rent is ||| Le loyer est ||| El alquiler es
 tipico ||| typical ||| habituel ||| típico
-Costa {d} al mese più della zona migliore per te ({z}). ||| It costs {d} a month more than your best zone ({z}). ||| Cela coûte {d} de plus par mois que votre meilleure zone ({z}). ||| Cuesta {d} más al mes que tu mejor zona ({z}).
-È al livello della zona migliore per te ({z}). ||| It is on a par with your best zone ({z}). ||| C'est au niveau de votre meilleure zone ({z}). ||| Está al nivel de tu mejor zona ({z}).
 Vedi la zona sulla mappa ||| See the area on the map ||| Voir la zone sur la carte ||| Ver la zona en el mapa
 Letto ||| Read ||| Lu ||| Leído
 Non ho trovato né prezzo né zona: compila i campi a mano. ||| I found neither price nor area: fill in the fields by hand. ||| Je n'ai trouvé ni prix ni zone : remplissez les champs à la main. ||| No he encontrado ni precio ni zona: rellena los campos a mano.
@@ -278,7 +264,6 @@ La tua zona migliore ||| Your best area ||| Votre meilleure zone ||| Tu mejor zo
 budget ||| budget ||| budget ||| presupuesto
 Il tuo profilo ||| Your profile ||| Votre profil ||| Tu perfil
 Tocca una voce per cambiarla: la classifica si aggiorna subito. ||| Tap an item to change it: the ranking updates instantly. ||| Touchez une ligne pour la modifier : le classement se met à jour aussitôt. ||| Toca una opción para cambiarla: la clasificación se actualiza al momento.
-Quanto tempo passi sui mezzi ogni mese ||| How much time you spend travelling each month ||| Le temps que vous passez dans les transports chaque mois ||| Cuánto tiempo pasas en transporte cada mes
 Valuta un annuncio ||| Check a listing ||| Évaluer une annonce ||| Evalúa un anuncio
 Scopri se fa per te e quanto costa davvero ||| Find out if it suits you and what it really costs ||| Découvrez s'il vous convient et ce qu'il coûte vraiment ||| Descubre si te conviene y cuánto cuesta de verdad
 sui mezzi ||| travelling ||| en transport ||| en transporte
@@ -287,7 +272,6 @@ al mese sui mezzi ||| a month travelling ||| par mois en transport ||| al mes en
 {pos}ª di {n} zone nel budget ||| #{pos} of {n} areas in budget ||| n°{pos} sur {n} zones dans le budget ||| {pos}.ª de {n} zonas en presupuesto
 Sulla mappa ||| On the map ||| Sur la carte ||| En el mapa
 Le alternative ||| The alternatives ||| Les alternatives ||| Las alternativas
-{n} zone su {m} rientrano nel budget. ||| {n} of {m} areas fit the budget. ||| {n} zones sur {m} rentrent dans le budget. ||| {n} de {m} zonas entran en el presupuesto.
 {n} volte ||| {n} times ||| {n} fois ||| {n} veces
 andata ||| one way ||| aller ||| ida
 I tuoi tragitti ||| Your trips ||| Vos trajets ||| Tus trayectos
@@ -324,7 +308,6 @@ note:Gatwick Express da Victoria (~32 min, ~£22; stima) ||| Gatwick Express fro
 note:Stansted Express da Liverpool Street (~50 min, ~£24; stima) ||| Stansted Express from Liverpool Street (~50 min, ~£24; estimate) ||| Stansted Express depuis Liverpool Street (~50 min, ~24 £ ; estimation) ||| Stansted Express desde Liverpool Street (~50 min, ~24 £; estimación)
 # --- compromessi (scheda Zone)
 Compromessi possibili ||| Possible trade-offs ||| Compromis possibles ||| Compromisos posibles
-Calcolati sui tuoi dati ||| Based on your data ||| Calculés avec vos données ||| Calculados con tus datos
 Se… ||| If… ||| Si… ||| Si…
 Ottieni ||| You get ||| Vous obtenez ||| Obtienes
 +{d} di budget ||| +{d} budget ||| +{d} de budget ||| +{d} de presupuesto
@@ -350,7 +333,6 @@ di casa ||| on rent ||| de loyer ||| de alquiler
 {m} min in meno a tragitto ||| {m} min less per trip ||| {m} min de moins par trajet ||| {m} min menos por trayecto
 {m} min ||| {m} min ||| {m} min ||| {m} min
 {z} diventa la 1ª ||| {z} becomes #1 ||| {z} devient 1re ||| {z} pasa a ser la 1.ª
-{z} diventa la 1ª: {s} in meno al mese, tutto compreso ||| {z} becomes #1: {s} less a month, all in ||| {z} devient 1re : {s} de moins par mois, tout compris ||| {z} pasa a ser la 1.ª: {s} menos al mes, todo incluido
 Annulla ||| Undo ||| Annuler ||| Deshacer
 Budget portato a {b} ||| Budget set to {b} ||| Budget passé à {b} ||| Presupuesto cambiado a {b}
 Poco ||| Not much ||| Peu ||| Poco
@@ -361,9 +343,7 @@ a tragitto ||| per trip ||| par trajet ||| por trayecto
 La tua area migliore ||| Your best area ||| Votre meilleur secteur ||| Tu mejor área
 1ª di {n} aree nel budget ||| #1 of {n} areas within budget ||| 1er sur {n} secteurs dans le budget ||| 1.ª de {n} áreas dentro del presupuesto
 da ||| from ||| dès ||| desde
-Le zone migliori qui dentro ||| Best spots inside it ||| Les meilleures zones à l'intérieur ||| Las mejores zonas dentro
 Le altre aree ||| Other areas ||| Les autres secteurs ||| Otras áreas
-{n} aree su {m} hanno zone nel budget. ||| {n} of {m} areas have spots within budget. ||| {n} secteurs sur {m} ont des zones dans le budget. ||| {n} de {m} áreas tienen zonas dentro del presupuesto.
 {m} min dal centro ||| {m} min from the centre ||| {m} min du centre ||| {m} min del centro
 In {a} ||| In {a} ||| Secteur : {a} ||| En {a}
 Sblocchi zone a {z} ||| You unlock spots in {z} ||| Débloque des zones à {z} ||| Desbloqueas zonas en {z}
@@ -504,9 +484,6 @@ Fonte: Regione Lombardia, stima 2020. Non è il dato della tua linea. ||| Source
 {s}, dalle {a} alle {b}: circa il <b>{p}%</b> dell’ora più affollata. ||| {s}, {a} to {b}: about <b>{p}%</b> of its busiest hour. ||| {s}, de {a} à {b} : environ <b>{p} %</b> de l’heure la plus chargée. ||| {s}, de {a} a {b}: cerca del <b>{p}%</b> de su hora más concurrida.
 Dato stimato dalle stazioni dei treni vicine (Renfe, 2018). ||| Estimated from nearby train stations (Renfe, 2018). ||| Donnée estimée à partir des gares voisines (Renfe, 2018). ||| Dato estimado a partir de las estaciones de tren cercanas (Renfe, 2018).
 Posizione ||| Location ||| Emplacement ||| Ubicación
-Posizione non è una spesa: stima quanto perdi (o guadagni, se è negativa) rispetto a un quartiere medio della città, per la distanza dal centro e per un affitto insolito per quella zona. ||| Location isn’t an expense: it estimates what you lose (or gain, if negative) compared with an average neighbourhood in the city, because of distance from the centre and a rent that is unusual for that spot. ||| L’emplacement n’est pas une dépense : il estime ce que vous perdez (ou gagnez, s’il est négatif) par rapport à un quartier moyen de la ville, selon la distance du centre et un loyer inhabituel pour cet endroit. ||| La ubicación no es un gasto: estima lo que pierdes (o ganas, si es negativa) frente a un barrio medio de la ciudad, por la distancia al centro y por un alquiler poco habitual para ese lugar.
-quasi pari ||| nearly tied ||| presque à égalité ||| casi empatada
-Quasi pari con {z}: la differenza è più piccola dell'errore delle nostre stime. ||| Nearly tied with {z}: the gap is smaller than the error in our estimates. ||| Presque à égalité avec {z} : l’écart est plus petit que l’erreur de nos estimations. ||| Casi empatada con {z}: la diferencia es menor que el error de nuestras estimaciones.
 Hai sei cuori: mettili su quello che conta di più. ||| You have six hearts: put them on what matters most. ||| Vous avez six cœurs : placez-les sur ce qui compte le plus. ||| Tienes seis corazones: ponlos en lo que más te importa.
 Aggiungi un cuore ||| Add a heart ||| Ajouter un cœur ||| Añadir un corazón
 Togli un cuore ||| Remove a heart ||| Retirer un cœur ||| Quitar un corazón
@@ -532,7 +509,6 @@ Dove si trova? ||| Where is it? ||| Où est-ce ? ||| ¿Dónde está?
 Quante volte a settimana? ||| How many times a week? ||| Combien de fois par semaine ? ||| ¿Cuántas veces por semana?
 Aggiungi ||| Add ||| Ajouter ||| Añadir
 Spazio ||| Space ||| Surface ||| Espacio
-Che cos'è Posizione? ||| What is Location? ||| Qu'est-ce que « Emplacement » ? ||| ¿Qué es Ubicación?
 Indica i mezzi che usi, anche più di uno. ||| Choose the ways you travel, one or more. ||| Indiquez vos moyens de transport, un ou plusieurs. ||| Indica los medios que usas, uno o varios.
 Ti aiuto a trovare dove vivere ||| Let me help you find where to live ||| Je vous aide à trouver où vivre ||| Te ayudo a encontrar dónde vivir
 Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte. ||| Answer on three screens: your home, your places and what matters to you. Then I'll show you the areas that suit you best. ||| Répondez en trois écrans : votre logement, vos lieux et ce qui compte pour vous. Ensuite, je vous montre les zones les plus adaptées. ||| Responde en tres pantallas: tu casa, tus lugares y lo que te importa. Al final te muestro las zonas más adecuadas.
@@ -557,7 +533,6 @@ Ultimo tocco ||| Last tap ||| Dernière étape ||| Último paso
 Quando i cuori sono a posto, tocca qui e cerco le zone più adatte a te. ||| When your hearts are in place, tap here and I'll look for the areas that suit you best. ||| Quand vos cœurs sont placés, touchez ici et je cherche les zones qui vous conviennent le mieux. ||| Cuando tengas los corazones en su sitio, toca aquí y busco las zonas más adecuadas para ti.
 @aria-label:Bussola: trascina per girare la mappa, tocca per il nord in alto ||| @aria-label:Compass: drag to turn the map, tap to put north at the top ||| @aria-label:Boussole : faites glisser pour tourner la carte, touchez pour mettre le nord en haut ||| @aria-label:Brújula: arrastra para girar el mapa, toca para poner el norte arriba
 La tua mappa ||| Your map ||| Votre carte ||| Tu mapa
-Verde costa meno, rosso di più, grigio è fuori budget. Le zone migliori per te sono in rilievo: toccane una. ||| Green costs less, red costs more, grey is over budget. The best areas for you are raised: tap one. ||| Vert : moins cher, rouge : plus cher, gris : hors budget. Les meilleures zones pour vous sont en relief : touchez-en une. ||| Verde cuesta menos, rojo más, gris está fuera de presupuesto. Las mejores zonas para ti están en relieve: toca una.
 Muovila come vuoi ||| Move it as you like ||| Déplacez-la à votre guise ||| Muévelo como quieras
 Un dito per spostarla, due dita per ingrandirla e girarla. ||| One finger to move it, two fingers to zoom and turn it. ||| Un doigt pour la déplacer, deux doigts pour zoomer et la tourner. ||| Un dedo para moverlo, dos dedos para ampliarlo y girarlo.
 Trascina per spostarla, usa la rotella per ingrandirla e il tasto destro per girarla. ||| Drag to move it, use the wheel to zoom and the right button to turn it. ||| Faites glisser pour la déplacer, utilisez la molette pour zoomer et le bouton droit pour la tourner. ||| Arrastra para moverlo, usa la rueda para ampliarlo y el botón derecho para girarlo.
@@ -565,3 +540,29 @@ La bussola ||| The compass ||| La boussole ||| La brújula
 Trascinala per girare la mappa. Toccala per rimettere il nord in alto. ||| Drag it to turn the map. Tap it to put north back at the top. ||| Faites-la glisser pour tourner la carte. Touchez-la pour remettre le nord en haut. ||| Arrástrala para girar el mapa. Tócala para volver a poner el norte arriba.
 Le zone migliori ||| The best areas ||| Les meilleures zones ||| Las mejores zonas
 Qui trovi la prima in classifica e, accanto, le altre. Toccane una per vedere i costi. ||| Here's the top-ranked area, with the others next to it. Tap one to see the costs. ||| Voici la première du classement et, à côté, les autres. Touchez-en une pour voir les coûts. ||| Aquí está la primera de la clasificación y, al lado, las demás. Toca una para ver los costes.
+# --- "less is more" (v47): prezzo = casa + trasporti, tre schede
+Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime cinque sono in rilievo: toccane una. ||| Green suits you more, red less, grey is over budget. The top five are raised: tap one. ||| Vert : plus adaptée pour vous, rouge : moins, gris : hors budget. Les cinq premières sont en relief : touchez-en une. ||| Verde: más adecuada para ti; rojo: menos; gris: fuera de presupuesto. Las cinco primeras están en relieve: toca una.
+Miglior equilibrio complessivo: {h} di casa e {t} al mese in viaggio. ||| Best overall balance: {h} of housing and {t} a month travelling. ||| Meilleur équilibre global : {h} de logement et {t} par mois en déplacement. ||| Mejor equilibrio global: {h} de vivienda y {t} al mes de viaje.
+Rispetto a {z}: casa {dh}, viaggi {dt} al mese. ||| Compared with {z}: housing {dh}, travel {dt} a month. ||| Par rapport à {z} : logement {dh}, trajets {dt} par mois. ||| En comparación con {z}: vivienda {dh}, viajes {dt} al mes.
+Paghi {e} in più di casa rispetto a {z} (affitto più basso) ma recuperi {s} al mese. ||| You pay {e} more for housing than in {z} (lowest rent) but save {s} a month. ||| Vous payez {e} de plus de logement qu'à {z} (loyer le plus bas) mais vous gagnez {s} par mois. ||| Pagas {e} más de vivienda que en {z} (alquiler más bajo) pero recuperas {s} al mes.
+Punti a favore per te: {p}. ||| Points in its favour for you: {p}. ||| Points forts pour vous : {p}. ||| Puntos a favor para ti: {p}.
+Qui trovi meno di quello che ti piace. ||| It has less of what you like. ||| Vous y trouverez moins de ce que vous aimez. ||| Aquí encuentras menos de lo que te gusta.
+Spesa al mese ||| Monthly spend ||| Dépense par mois ||| Gasto al mes
+Spendi {d} al mese in più che nella zona migliore per te ({z}). ||| You spend {d} a month more than in your best zone ({z}). ||| Vous dépensez {d} de plus par mois que dans votre meilleure zone ({z}). ||| Gastas {d} más al mes que en tu mejor zona ({z}).
+Non spendi più che nella zona migliore per te ({z}). ||| You don't spend more than in your best zone ({z}). ||| Vous ne dépensez pas plus que dans votre meilleure zone ({z}). ||| No gastas más que en tu mejor zona ({z}).
+Stime: casa e trasporti, al mese ||| Estimates: housing and transport, per month ||| Estimations : logement et transports, par mois ||| Estimaciones: vivienda y transporte, al mes
+Fonti e stime usate per questa città ||| Sources and estimates used for this city ||| Sources et estimations utilisées pour cette ville ||| Fuentes y estimaciones usadas para esta ciudad
+@aria-label:Da dove vengono i numeri ||| @aria-label:Where the numbers come from ||| @aria-label:D'où viennent les chiffres ||| @aria-label:De dónde salen los números
+Per mettere in ordine le zone diamo un valore in {c} anche al tempo e a quello che ti piace. Solo casa e trasporti sono soldi che spendi. ||| To rank the zones we also give a value in {c} to your time and to what you like. Only housing and transport are money you spend. ||| Pour classer les zones, nous donnons aussi une valeur en {c} à votre temps et à ce que vous aimez. Seuls le logement et les transports sont de l'argent dépensé. ||| Para ordenar las zonas también damos un valor en {c} a tu tiempo y a lo que te gusta. Solo la vivienda y el transporte son dinero que gastas.
+Posizione confronta la zona con un quartiere medio della città: distanza dal centro e affitto insolito per quella zona. ||| Location compares the zone with an average neighbourhood in the city: distance from the centre and a rent that is unusual for that area. ||| Emplacement compare la zone à un quartier moyen de la ville : distance au centre et loyer inhabituel pour ce secteur. ||| Ubicación compara la zona con un barrio medio de la ciudad: distancia al centro y alquiler inusual para esa zona.
+Quasi pari alla prima ||| Nearly tied with the first ||| Presque à égalité avec la première ||| Casi empatadas con la primera
+Per ora conta solo l'affitto: aggiungi nel Profilo i luoghi dove vai di solito. ||| For now only rent counts: add the places you usually go to in Profile. ||| Pour l'instant, seul le loyer compte : ajoutez dans Profil les lieux où vous allez d'habitude. ||| Por ahora solo cuenta el alquiler: añade en Perfil los lugares a los que sueles ir.
+La casa costa {e} in più che a {z}, ma passi {h} al mese in meno in viaggio. ||| Housing costs {e} more than in {z}, but you spend {h} less a month travelling. ||| Le logement coûte {e} de plus qu'à {z}, mais vous passez {h} de moins par mois en déplacement. ||| La vivienda cuesta {e} más que en {z}, pero pasas {h} menos al mes de viaje.
+A {z} viaggeresti {h} in meno al mese, ma la casa costa {e} in più. ||| In {z} you would travel {h} less a month, but housing costs {e} more. ||| À {z}, vous passeriez {h} de moins par mois en déplacement, mais le logement coûte {e} de plus. ||| En {z} viajarías {h} menos al mes, pero la vivienda cuesta {e} más.
+È il miglior equilibrio tra casa, viaggi e quello che ti piace. ||| It is the best balance between housing, travel and what you like. ||| C'est le meilleur équilibre entre logement, trajets et ce que vous aimez. ||| Es el mejor equilibrio entre vivienda, viajes y lo que te gusta.
+dalla più adatta a te ||| best match first ||| de la plus adaptée ||| de más a menos adecuada
+Condividi ||| Share ||| Partager ||| Compartir
+Come nasce la classifica ||| How the ranking works ||| Comment naît le classement ||| Cómo se hace la clasificación
+più adatta ||| better match ||| plus adaptée ||| más adecuada
+meno adatta ||| weaker match ||| moins adaptée ||| menos adecuada
+Le prime {n} sono quasi pari: scegli quella che ti piace di più. ||| The top {n} are nearly tied: pick the one you like most. ||| Les {n} premières sont presque à égalité : choisissez celle que vous préférez. ||| Las {n} primeras están casi empatadas: elige la que más te guste.

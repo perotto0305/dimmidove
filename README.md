@@ -11,6 +11,7 @@ Le zone con casa oltre il budget sono escluse (grigie sulla mappa). Per le prime
 rispetto alla zona migliore, a quella con l'affitto più basso e a quella con meno ore di viaggio.
 
 ## Come usarlo
+- Il prezzo mostrato è sempre la spesa vera, casa + trasporti (`spend` in `src/ui.js`). Il totale del modello (`x.total`, con tempo, preferenze e posizione) serve solo a ordinare e a colorare la mappa; si vede nella pagina zona, voce "Come nasce la classifica".
 - È un'app a schede (Profilo, Mappa, Zone) con barra in basso su telefono e tre colonne su computer. Salva i dati inseriti nel browser.
 - Apri `dist/index.html` in un browser (file unico, funziona offline).
 - Per installarla sul telefono come app vera (icona, schermo intero, offline): pubblica la cartella `dist/` su un hosting https (es. GitHub Pages, Netlify) e usa "Aggiungi a schermata Home". `manifest.webmanifest`, icone e `sw.js` sono già pronti.

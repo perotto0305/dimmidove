@@ -47,7 +47,7 @@ var CITIES = {
       metro: "rete reale ATM (130 stazioni, linee M1-M5, open data Comune di Milano), con fermate e cambi di linea. Il passante ferroviario non è ancora incluso.",
       bus: "stima a distanza con velocità media 13 km/h, attesa e un cambio sui tragitti lunghi. Non usa ancora gli orari GTFS.",
       fares: "biglietto 2,20 €, mensile 39 € (verificare su atm.it). Malpensa Express e bus Orio sono stime.",
-      safety: "stima mia (1-5): non esistono dati aperti sui reati per quartiere a Milano; costruita da cronaca e indagini sulla percezione.",
+      safety: "stima (1-5): non esistono dati aperti sui reati per quartiere a Milano; costruita da cronaca e indagini sulla percezione.",
       sports: "open data del Comune di Milano (impianti censiti e impianti comunali in concessione). Mancano molte palestre e circoli privati, soprattutto di padel."
     }
   },
@@ -68,7 +68,7 @@ var CITIES = {
       metro: "stazioni reali (Open Data BCN) collegate con le sequenze delle fermate delle mappe ufficiali: metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) e le linee Rodalies principali in città (R1, R2, R4). Il tragitto conta fermate e cambi di linea; il tram non è ancora incluso.",
       bus: "stima a distanza con velocità media 12 km/h, attesa e un cambio sui tragitti lunghi (TMB).",
       fares: "T-casual circa 1,26 € a viaggio e T-usual 21,35 € al mese, con lo sconto del 50% (verificare su tmb.cat).",
-      safety: "stima mia (1-5): l'Enquesta de Victimització del Comune arriva solo ai 10 distretti (Ciutat Vella ha il tasso più alto); corretta a mano per alcuni barris.",
+      safety: "stima (1-5): l'Enquesta de Victimització del Comune arriva solo ai 10 distretti (Ciutat Vella ha il tasso più alto); rivista per alcuni barris.",
       sports: "centri sportivi da Open Data BCN (equipaggiamenti sportivi) più i circoli di padel di OpenStreetMap (© OpenStreetMap contributors, ODbL)."
     }
   }
@@ -214,7 +214,7 @@ CITIES.parigi = {
     metro: "stazioni e tracciati ufficiali di Île-de-France Mobilités: metro 1-14 (con 3bis e 7bis) e RER A-E nella prima cintura. Tempi stimati dalla lunghezza dei binari e dalle soste, più 4 minuti a ogni cambio. Tram e Transilien non inclusi.",
     bus: "stima a distanza con velocità media 11 km/h, attesa e un cambio sui tragitti lunghi.",
     fares: "biglietto metro-treno-RER 2,55 €, Navigo mensile 90,80 € (tariffe 2026, iledefrance-mobilites.fr). Biglietto per gli aeroporti 14 €.",
-    safety: "stima mia (1-5) per arrondissement, corretta a mano per alcuni quartieri (Goutte-d'Or, La Chapelle, Les Halles…): non esistono dati aperti sui reati per quartiere a Parigi.",
+    safety: "stima (1-5) per arrondissement, rivista per alcuni quartieri (Goutte-d'Or, La Chapelle, Les Halles…): non esistono dati aperti sui reati per quartiere a Parigi.",
     sports: "censimento nazionale degli impianti sportivi Data ES (Ministero dello Sport), dipartimento 75: comprende anche palestre e circoli privati."
   }
 };
@@ -378,7 +378,7 @@ CITIES.milano.loc = {
     metro: "the real ATM network (130 stations, lines M1-M5, City of Milan open data), with stops and line changes. The suburban rail link (Passante) is not included yet.",
     bus: "distance-based estimate at an average 13 km/h, with waiting time and one change on long trips. It does not use GTFS timetables yet.",
     fares: "single ticket €2.20, monthly pass €39 (check atm.it). Malpensa Express and Orio bus are estimates.",
-    safety: "my own estimate (1-5): there is no open data on crime by neighbourhood in Milan; built from news coverage and perception surveys.",
+    safety: "estimate (1-5): there is no open data on crime by neighbourhood in Milan; built from news coverage and perception surveys.",
     sports: "City of Milan open data (listed facilities and municipal facilities under concession). Many private gyms and clubs are missing, especially padel." } },
   fr: { name: "Milan", station: "station de métro", toggle: "Afficher les lignes de métro", notes: {
     rent: "cotations OMI de l’Agenzia delle Entrate, 2e semestre 2025 (loyers, logements ordinaires), notre calcul des 43 zones OMI vers les quartiers. L’OMI est inférieur aux prix des annonces : toutes les valeurs sont relevées de 11 % (estimation). Les quartiers d’une même zone OMI ont le même loyer.",
@@ -386,7 +386,7 @@ CITIES.milano.loc = {
     metro: "le vrai réseau ATM (130 stations, lignes M1-M5, données ouvertes de la Ville de Milan), avec les arrêts et les correspondances. Le Passante (liaison ferroviaire suburbaine) n'est pas encore inclus.",
     bus: "estimation selon la distance à 13 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets. Elle n'utilise pas encore les horaires GTFS.",
     fares: "billet simple 2,20 €, abonnement mensuel 39 € (voir atm.it). Malpensa Express et bus d'Orio sont des estimations.",
-    safety: "ma propre estimation (1-5) : il n'existe pas de données ouvertes sur la criminalité par quartier à Milan ; construite à partir de la presse et d'enquêtes de perception.",
+    safety: "estimation (1-5) : il n'existe pas de données ouvertes sur la criminalité par quartier à Milan ; construite à partir de la presse et d'enquêtes de perception.",
     sports: "données ouvertes de la Ville de Milan (équipements recensés et équipements municipaux en concession). Beaucoup de salles et clubs privés manquent, surtout le padel." } },
   es: { name: "Milán", station: "estación de metro", toggle: "Mostrar las líneas de metro", notes: {
     rent: "cotizaciones OMI de la Agenzia delle Entrate, 2.º semestre de 2025 (alquileres, viviendas ordinarias), elaboración propia de las 43 zonas OMI a los barrios. La OMI queda por debajo de los anuncios: todos los valores se suben un 11 % (estimación). Los barrios de una misma zona OMI tienen el mismo alquiler.",
@@ -394,7 +394,7 @@ CITIES.milano.loc = {
     metro: "la red real de ATM (130 estaciones, líneas M1-M5, datos abiertos del Ayuntamiento de Milán), con paradas y trasbordos. El Passante (enlace ferroviario suburbano) aún no está incluido.",
     bus: "estimación según la distancia a 13 km/h de media, con tiempo de espera y un trasbordo en trayectos largos. Aún no usa los horarios GTFS.",
     fares: "billete sencillo 2,20 €, abono mensual 39 € (consulta atm.it). Malpensa Express y el autobús de Orio son estimaciones.",
-    safety: "estimación propia (1-5): no hay datos abiertos de criminalidad por barrio en Milán; construida a partir de la prensa y encuestas de percepción.",
+    safety: "estimación (1-5): no hay datos abiertos de criminalidad por barrio en Milán; construida a partir de la prensa y encuestas de percepción.",
     sports: "datos abiertos del Ayuntamiento de Milán (instalaciones censadas e instalaciones municipales en concesión). Faltan muchos gimnasios y clubes privados, sobre todo de pádel." } }
 };
 CITIES.barcellona.loc = {
@@ -404,7 +404,7 @@ CITIES.barcellona.loc = {
     metro: "real stations (Open Data BCN) linked with the stop sequences of the official maps: metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) and the main Rodalies lines in the city (R1, R2, R4). The journey counts stops and line changes; trams are not included yet.",
     bus: "distance-based estimate at an average 12 km/h, with waiting time and one change on long trips (TMB).",
     fares: "T-casual about €1.26 a trip and T-usual €21.35 a month, with the 50% discount (check tmb.cat).",
-    safety: "my own estimate (1-5): the City's Enquesta de Victimització only goes down to the 10 districts (Ciutat Vella has the highest rate); adjusted by hand for some barris.",
+    safety: "estimate (1-5): the City's Enquesta de Victimització only goes down to the 10 districts (Ciutat Vella has the highest rate); reviewed for some barris.",
     sports: "sports centres from Open Data BCN (sports facilities) plus the padel clubs from OpenStreetMap (© OpenStreetMap contributors, ODbL)." } },
   fr: { name: "Barcelone", station: "station", toggle: "Afficher les lignes de métro et de train", notes: {
     rent: "estimation par barri : la moyenne de la ville des contrats enregistrés (environ 17,5 €/m², Incasòl 2025) ajustée selon le revenu disponible des ménages du barri (Open Data BCN 2023) et la distance au centre. Ce ne sont pas encore les loyers moyens officiels par barri.",
@@ -412,7 +412,7 @@ CITIES.barcellona.loc = {
     metro: "stations réelles (Open Data BCN) reliées par les séquences d'arrêts des plans officiels : métro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) et les principales lignes Rodalies de la ville (R1, R2, R4). Le trajet compte les arrêts et les correspondances ; les tramways ne sont pas encore inclus.",
     bus: "estimation selon la distance à 12 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets (TMB).",
     fares: "T-casual environ 1,26 € le trajet et T-usual 21,35 € par mois, avec la réduction de 50 % (voir tmb.cat).",
-    safety: "ma propre estimation (1-5) : l'Enquesta de Victimització de la Ville ne descend qu'aux 10 districts (Ciutat Vella a le taux le plus élevé) ; ajustée à la main pour certains barris.",
+    safety: "estimation (1-5) : l'Enquesta de Victimització de la Ville ne descend qu'aux 10 districts (Ciutat Vella a le taux le plus élevé) ; revue pour certains barris.",
     sports: "centres sportifs d'Open Data BCN (équipements sportifs) et clubs de padel d'OpenStreetMap (© contributeurs OpenStreetMap, ODbL)." } },
   es: { name: "Barcelona", station: "estación", toggle: "Mostrar las líneas de metro y tren", notes: {
     rent: "estimación por barrio: la media de la ciudad de los contratos registrados (unos 17,5 €/m², Incasòl 2025) ajustada según la renta disponible de los hogares del barrio (Open Data BCN 2023) y la distancia al centro. Aún no son los alquileres medios oficiales por barrio.",
@@ -420,7 +420,7 @@ CITIES.barcellona.loc = {
     metro: "estaciones reales (Open Data BCN) unidas con las secuencias de paradas de los planos oficiales: metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) y las principales líneas de Rodalies de la ciudad (R1, R2, R4). El trayecto cuenta paradas y trasbordos; los tranvías aún no están incluidos.",
     bus: "estimación según la distancia a 12 km/h de media, con tiempo de espera y un trasbordo en trayectos largos (TMB).",
     fares: "T-casual unos 1,26 € por viaje y T-usual 21,35 € al mes, con el descuento del 50 % (consulta tmb.cat).",
-    safety: "estimación propia (1-5): la Enquesta de Victimització del Ayuntamiento solo llega a los 10 distritos (Ciutat Vella tiene la tasa más alta); ajustada a mano en algunos barrios.",
+    safety: "estimación (1-5): la Enquesta de Victimització del Ayuntamiento solo llega a los 10 distritos (Ciutat Vella tiene la tasa más alta); revisada en algunos barrios.",
     sports: "centros deportivos de Open Data BCN (equipamientos deportivos) más los clubes de pádel de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL)." } }
 };
 CITIES.newyork.loc = {
@@ -456,7 +456,7 @@ CITIES.parigi.loc = {
     metro: "official Île-de-France Mobilités stations and tracks: metro 1-14 (with 3bis and 7bis) and RER A-E in the inner ring. Times estimated from track length and stops, plus 4 minutes per change. Tram and Transilien not included.",
     bus: "distance-based estimate at an average 11 km/h, with waiting time and one change on long trips.",
     fares: "metro-train-RER ticket €2.55, monthly Navigo €90.80 (2026 fares, iledefrance-mobilites.fr). Airport ticket €14.",
-    safety: "my own estimate (1-5) per arrondissement, adjusted by hand for some quartiers (Goutte-d'Or, La Chapelle, Les Halles…): there is no open crime data by neighbourhood in Paris.",
+    safety: "estimate (1-5) per arrondissement, reviewed for some quartiers (Goutte-d'Or, La Chapelle, Les Halles…): there is no open crime data by neighbourhood in Paris.",
     sports: "national sports facilities census Data ES (Ministry of Sport), département 75: it includes private gyms and clubs." } },
   fr: { name: "Paris", station: "station", toggle: "Afficher les lignes de métro et de RER", notes: {
     rent: "loyer de référence 2025 de la Ville de Paris par quartier (2 pièces, non meublé, moyenne des époques de construction) : la référence officielle de l'encadrement des loyers, calculée à partir des loyers observés. Charges estimées à part (2,5 €/m²).",
@@ -464,7 +464,7 @@ CITIES.parigi.loc = {
     metro: "gares et tracés officiels d'Île-de-France Mobilités : métro 1-14 (avec 3bis et 7bis) et RER A-E en petite couronne. Temps estimés selon la longueur des voies et les arrêts, plus 4 minutes par correspondance. Tram et Transilien non inclus.",
     bus: "estimation selon la distance à 11 km/h en moyenne, avec temps d'attente et une correspondance sur les longs trajets.",
     fares: "ticket métro-train-RER 2,55 €, Navigo mensuel 90,80 € (tarifs 2026, iledefrance-mobilites.fr). Billet aéroports 14 €.",
-    safety: "ma propre estimation (1-5) par arrondissement, corrigée à la main pour certains quartiers (Goutte-d'Or, La Chapelle, Les Halles…) : il n'existe pas de données ouvertes sur la délinquance par quartier à Paris.",
+    safety: "estimation (1-5) par arrondissement, revue pour certains quartiers (Goutte-d'Or, La Chapelle, Les Halles…) : il n'existe pas de données ouvertes sur la délinquance par quartier à Paris.",
     sports: "recensement national des équipements sportifs Data ES (ministère des Sports), département 75 : il comprend aussi les salles et clubs privés." } },
   es: { name: "París", station: "estación", toggle: "Mostrar las líneas de metro y RER", notes: {
     rent: "alquiler de referencia 2025 de la Ville de Paris por quartier (2 piezas, sin amueblar, media de las épocas de construcción): la referencia oficial del tope de alquileres, calculada con alquileres observados. Gastos estimados aparte (2,5 €/m²).",
@@ -472,7 +472,7 @@ CITIES.parigi.loc = {
     metro: "estaciones y trazados oficiales de Île-de-France Mobilités: metro 1-14 (con 3bis y 7bis) y RER A-E en la primera corona. Tiempos estimados por la longitud de las vías y las paradas, más 4 minutos por trasbordo. Tranvía y Transilien no incluidos.",
     bus: "estimación según la distancia a 11 km/h de media, con tiempo de espera y un trasbordo en trayectos largos.",
     fares: "billete metro-tren-RER 2,55 €, Navigo mensual 90,80 € (tarifas 2026, iledefrance-mobilites.fr). Billete a los aeropuertos 14 €.",
-    safety: "estimación propia (1-5) por arrondissement, corregida a mano en algunos quartiers (Goutte-d'Or, La Chapelle, Les Halles…): no hay datos abiertos de criminalidad por barrio en París.",
+    safety: "estimación (1-5) por arrondissement, revisada en algunos quartiers (Goutte-d'Or, La Chapelle, Les Halles…): no hay datos abiertos de criminalidad por barrio en París.",
     sports: "censo nacional de instalaciones deportivas Data ES (Ministerio de Deportes), departamento 75: incluye también gimnasios y clubes privados." } }
 };
 CITIES.londra.loc = {

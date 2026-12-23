@@ -92,8 +92,8 @@ ul.why{margin:8px 0 0;padding-left:18px;font-size:14px}ul.why li{margin:3px 0}
 .est{color:var(--brown);font-size:13px}
 .sportbox{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--sea) 45%,var(--card));font-size:14px}.sportbox div{margin:2px 0}
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 6px;text-align:left;border-bottom:1px solid var(--line)}
-.sources li{margin:4px 0}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.sources{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mut);line-height:1.45}.sources li{padding:12px 0;border-bottom:1px solid var(--line)}.sources li:last-child{border:0}.sources b{display:block;color:var(--ink)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 nav.tabs button{border:0;border-radius:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut)}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button.on{color:var(--acc);font-weight:600}
@@ -168,7 +168,7 @@ nav.tabs button.on{color:var(--acc);font-weight:600}
 .lbar{height:4px;border-radius:2px;margin-top:5px}
 @media(max-width:480px){.lane{grid-template-columns:minmax(0,1fr) 104px;gap:8px}.linfo b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.act,.act svg,.legA,.legB,.armA,.armB,.wh,.ped{animation:none !important}.act{left:10px}}
-@media(min-width:1100px){#v-ad{max-width:760px}}
+@media(min-width:1100px){#v-ad,#v-src{max-width:760px}}
 textarea{width:100%;font:inherit;border:1px solid transparent;border-radius:14px;padding:10px 12px;background:#f5ead6;color:var(--ink);font-size:16px;resize:none}
 .fit{display:flex;gap:16px;align-items:center;margin-bottom:10px}
 .ring{--p:50;--c:var(--acc);flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
@@ -177,8 +177,6 @@ textarea{width:100%;font:inherit;border:1px solid transparent;border-radius:14px
 .fit h3{margin:0;font-size:21px}.fit p{margin:2px 0 0;color:var(--mut);font-size:14px}
 .adkv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;margin:8px 0}.adkv span:nth-child(even){text-align:right;font-weight:700}
 .adnote{font-size:14px;margin:6px 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}
-#timeBox.demo .tt,#timeBox.demo .tseg,#timeBox.demo .lane{opacity:.5;filter:saturate(.6)}
-#timeBox.demo .tt b::after{content:" *";color:var(--acc)}
 .legend-note{margin:8px 2px 0}
 #layers{margin-top:12px}
 @media(min-width:1100px){#layers{position:static}}
@@ -393,6 +391,7 @@ main{margin-top:-50px;position:relative;z-index:2}
   body[data-view=v-map] header{padding-bottom:14px}
   body[data-view=v-map] header h1{font-size:23px;margin-top:2px}
   body[data-view=v-map] #hS{display:none}
+  :is(body[data-view=v-ad],body[data-view=v-src]) #hBack{display:inline-flex}:is(body[data-view=v-ad],body[data-view=v-src]) .hk{display:none}
   body[data-view=v-map] main{margin-top:0}
 }
 @media(min-width:1100px){
@@ -412,7 +411,6 @@ main{margin-top:-50px;position:relative;z-index:2}
 .hero .zn{font-size:26px;font-weight:800;margin:10px 0 0;line-height:1.15;letter-spacing:-.01em}
 .hero .price{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
 .hero .price small{font-size:14px;font-weight:600;color:var(--mut);margin-left:6px;letter-spacing:0}
-.cbar{display:flex;height:12px;border-radius:8px;overflow:hidden;margin:14px 0 10px;background:var(--line)}.cbar span{display:block}
 .cleg{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:13.5px}.cleg div{display:flex;align-items:center;gap:7px}.cleg i{width:10px;height:10px;border-radius:3px;flex:none}.cleg b{margin-left:auto;font-weight:700}
 .facts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:14px}
 .fact{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center}.fact b{display:block;font-size:17px;line-height:1.2}.fact span{display:block;font-size:11.5px;color:var(--mut);line-height:1.25;margin-top:3px}
@@ -434,9 +432,15 @@ button.li:active,button.trow:active,button.prow:active{transform:none;background
 .peek .pr{font-size:20px}.peek .pr small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
 .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--mut);border-top:2px solid var(--mut);transform:rotate(45deg);opacity:.55;margin:0 2px 0 0}
 .zfoot{margin:10px 6px 0}
-.zactions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}.zactions button{border-radius:18px}
-.li .pr small.tie{color:light-dark(#2f6f5e,#8fcfb3)}
-@media(max-width:359px){.li .pr small.tie{white-space:normal;max-width:72px;margin-left:auto}}
+.zactions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}.zactions button{border-radius:18px;flex:1 1 auto;min-height:48px;font-weight:700}
+.zlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:0 0 8px}.zlinks button{border:0;background:none;padding:0 4px;font-size:13.5px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.split{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--mut);margin-top:6px}.split span{display:inline-flex;align-items:center;gap:6px}.split i{width:10px;height:10px;border-radius:3px}.split b{color:var(--ink)}
+.why1{margin:12px 0 0;font-size:15px;line-height:1.4}
+.tieline{margin:0 6px 10px;font-size:14px;line-height:1.4}
+.more{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin:22px 0 12px}
+.more details+details{border-top:1px solid var(--line)}.more summary{list-style:none;gap:12px;min-height:54px;padding:0 16px;font-weight:700}.more summary::-webkit-details-marker{display:none}.more summary span{flex:1}.more summary .chev{transform:rotate(135deg);margin-top:-4px;transition:transform .2s}.more details[open] summary .chev{transform:rotate(-45deg);margin-top:4px}
+.mbody{padding:0 16px 14px}.mbody p{margin:0 0 10px}.mbody .cleg+p{margin:12px 0 0}.mbody .ttab{margin:0 -16px -14px;border:0;border-radius:0}
+#hBack{display:none;position:relative;margin-bottom:6px}#hBack::after{content:"";position:absolute;inset:-5px}.loc+.price{margin-top:12px !important}.tsh{flex-wrap:wrap}
 .hint{font-size:14px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}
 /* pagina della zona */
 #zdet{position:fixed;left:0;right:0;top:0;bottom:calc(61px + var(--safe-b));z-index:5;background:var(--bg);overflow:auto;overscroll-behavior:contain;animation:zdin .22s ease-out}
@@ -525,9 +529,9 @@ body.routeon .msearch,body.routeon .mapwrap .legend{display:none}
 #psheet .card details.help>summary{top:10px}
 /* Tempo, Annuncio, barra delle schede */
 @media(max-width:1099px){
-  #v-time .card>h2,#v-ad>.card:first-child>h2,#v-ad>.card:first-child>p.small:first-of-type{display:none}
-  .hero,#v-time>.card,#v-ad>.card,.list{border-radius:22px}
-  #v-time>.card:first-child,#v-ad>.card:first-child{box-shadow:0 10px 30px rgba(60,30,10,.10)}
+  #v-src .card>h2,#v-ad>.card:first-child>h2,#v-ad>.card:first-child>p.small:first-of-type{display:none}
+  .hero,#v-src>.card,#v-ad>.card,.list{border-radius:22px}
+  #v-src>.card:first-child,#v-ad>.card:first-child{box-shadow:0 10px 30px rgba(60,30,10,.10)}
 }
 .tt b{font-size:40px;letter-spacing:-.02em}
 #ad_text{min-height:96px;font-size:15px;border-radius:14px}
@@ -585,8 +589,6 @@ button.pri{border-radius:18px}
 details.help>summary::before{content:"";position:absolute;inset:-7px;border-radius:50%}
 .hero .price{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}.hero .price small{margin-left:0;line-height:1.3}
 .cleg b{white-space:nowrap}
-.pxp{margin-top:2px}.pxp summary{min-height:44px;font-size:13px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.pxp p{margin:0}
-#v-time select{margin-bottom:14px}
 .zsub .sbar{background:#fbf0de;padding:4px 5px;border-radius:6px}
 #ttoast{left:12px;right:12px;transform:none;margin:0 auto;width:fit-content}
 #psheet .phd .pi{margin-left:auto;margin-right:8px;width:38px;padding:0;display:grid;place-items:center;background:var(--card);color:var(--mut);border:1px solid var(--line)}#psheet .phd .pi.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -633,7 +635,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
 <body>
 <header>
   <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#f3e3c8"/><g stroke="#fff4e4" stroke-width="8"><path d="M70 150c10-50 70-70 110-50 30 15 30 60 5 85-30 30-120 35-115-35z" fill="#5f9b6e"/><path d="M200 96c40-24 100-10 120 28 14 28-6 62-40 66-44 6-90-30-80-94z" fill="#b8c36a"/><path d="M340 120c40-20 100 10 100 60 0 40-40 60-80 50-40-10-50-90-20-110z" fill="#e9b85c"/><path d="M66 250c40-30 110-30 130 10 18 36-10 86-60 90-50 4-100-60-70-100z" fill="#d97b3f"/><path d="M216 232c40-24 100-10 110 36 8 40-30 90-80 86-50-4-70-96-30-122z" fill="#b5472a"/><path d="M350 270c30-20 90-10 98 40 6 40-40 90-90 80-40-8-40-100-8-120z" fill="#8a2f1e"/></g><path d="M256 92c-46 0-80 34-80 78 0 60 80 144 80 144s80-84 80-144c0-44-34-78-80-78z" fill="#2c2218" stroke="#fff4e4" stroke-width="10"/><circle cx="256" cy="166" r="26" fill="#fff4e4"/></svg>
-  <div class="htxt" data-noi18n><span class="hk" id="hK"></span><h1 id="hT">Dimmi Dove</h1><p id="hS"></p></div>
+  <div class="htxt" data-noi18n><button type="button" class="zback" id="hBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span id="hBackT"></span></button><span class="hk" id="hK"></span><h1 id="hT">Dimmi Dove</h1><p id="hS"></p></div>
   <select id="city" aria-label="Città" tabindex="-1" hidden><option value="milano">Milano</option><option value="barcellona">Barcellona</option><option value="newyork">New York</option><option value="parigi">Parigi</option><option value="londra">Londra</option><option value="amsterdam">Amsterdam</option></select>
   <div class="best" id="best"></div>
   <label class="langw" aria-label="Lingua / Language"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="lang" aria-label="Lingua / Language"><option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option></select></label>
@@ -673,7 +675,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
 
     <div class="card">
       <h2>Preferenze</h2>
-      <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Quanto conta per te ogni aspetto del quartiere? Più conta, più salgono in classifica le zone forti in quell'aspetto e scendono quelle deboli.</p><p class="small">Come funziona: ogni quartiere ha un punteggio da 1 a 5 per ciascun aspetto (3 è la media). Con “Un po'” ogni punto sopra o sotto la media vale l'1% dell'affitto medio in città per i tuoi metri quadri, con “Abbastanza” il 2%, con “Molto” il 4%. Così un quartiere molto verde (5) con “Molto” conta come se l'affitto fosse più basso dell'8%. La sicurezza pesa circa quattro volte tanto e le zone sotto la media perdono più di quanto guadagnino quelle sopra.</p><p class="small">La sicurezza è un voto da 1 a 5: a Milano, Barcellona e Parigi è una mia <b>stima</b> (non esistono dati ufficiali per quartiere), a New York e Londra viene dalle denunce alla polizia (NYPD, Metropolitan Police); ad Amsterdam unisce i reati registrati e quanto si sentono sicuri i residenti la sera. Con la spunta “Escludi” spariscono dalla classifica le zone con 1 o 2. Puoi anche escludere a mano qualsiasi zona: tocca la zona sulla mappa e premi “Evita questa zona”.</p></div></details>
+      <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Quanto conta per te ogni aspetto del quartiere? Più conta, più salgono in classifica le zone forti in quell'aspetto e scendono quelle deboli.</p><p class="small">Come funziona: ogni quartiere ha un punteggio da 1 a 5 per ciascun aspetto (3 è la media). Con “Un po'” ogni punto sopra o sotto la media vale l'1% dell'affitto medio in città per i tuoi metri quadri, con “Abbastanza” il 2%, con “Molto” il 4%. Così un quartiere molto verde (5) con “Molto” conta come se l'affitto fosse più basso dell'8%. La sicurezza pesa circa quattro volte tanto e le zone sotto la media perdono più di quanto guadagnino quelle sopra.</p><p class="small">La sicurezza è un voto da 1 a 5: a Milano, Barcellona e Parigi è una <b>stima</b> (non esistono dati ufficiali per quartiere), a New York e Londra viene dalle denunce alla polizia (NYPD, Metropolitan Police); ad Amsterdam unisce i reati registrati e quanto si sentono sicuri i residenti la sera. Con la spunta “Escludi” spariscono dalla classifica le zone con 1 o 2. Puoi anche escludere a mano qualsiasi zona: tocca la zona sulla mappa e premi “Evita questa zona”.</p></div></details>
       <select id="p_green" class="hsel" aria-label="Verde e parchi"><option value="0" selected>Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
       <select id="p_night" class="hsel" aria-label="Vita serale"><option value="0" selected>Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
       <select id="p_quiet" class="hsel" aria-label="Quiete"><option value="0" selected>Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
@@ -701,7 +703,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
 
   <section class="view" id="v-map" aria-label="Mappa">
     <div class="mapwrap"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Ingrandisci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Riduci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="zreset" aria-label="Vista intera" title="Vista intera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="layersBtn" aria-label="Livelli della mappa" title="Livelli della mappa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button></div><button type="button" id="north" aria-label="Bussola: trascina per girare la mappa, tocca per il nord in alto"><svg viewBox="-22 -22 44 44" width="44" height="44" aria-hidden="true"><path d="M0-15 5.5 1h-11z" fill="#b03430"/><path d="M0 15 5.5 1h-11z" fill="#d8cbb4"/></svg></button><div class="msearch" data-noi18n><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="msq" autocomplete="off" enterkeyhint="search"><div class="msres" id="msres"></div></div><div id="banner"><span></span><button type="button" id="pickX" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="tip"></div>
-      <div class="legend"><span>meno caro</span><span class="ramp"></span><span>più caro</span></div>
+      <div class="legend"><span>più adatta</span><span class="ramp"></span><span>meno adatta</span></div>
       <div id="layers">
         <label for="map_style">Stile della mappa</label><select id="map_style"><option value="illustrata">In rilievo</option><option value="classica">Classica (OpenStreetMap)</option></select>
         <div class="chips" style="margin-top:8px"><label><input type="checkbox" id="show_metro"><span id="metroLabel">Mostra le linee della metro</span></label>
@@ -718,16 +720,8 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
 
   <section class="view" id="v-zones" aria-label="Zone">
     <div id="results"></div>
-    <div class="card">
-      <h2>Da dove vengono i numeri</h2>
-      <ul class="small sources" id="sources"></ul>
-    </div>
   </section>
   </div>
-
-  <section class="view" id="v-time" aria-label="Tempo">
-    <div class="card"><h2>Il tuo mese in viaggio</h2><div id="timeBox"></div></div>
-  </section>
 
   <section class="view" id="v-ad" aria-label="Annuncio">
     <div class="card">
@@ -747,14 +741,19 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
     </div>
     <div class="card" id="adOut" style="display:none"></div>
   </section>
+
+  <section class="view" id="v-src" aria-label="Da dove vengono i numeri">
+    <div class="card">
+      <h2>Da dove vengono i numeri</h2>
+      <ul class="sources" id="sources"></ul>
+    </div>
+  </section>
 </main>
 
 <nav class="tabs" aria-label="Sezioni">
   <button data-v="v-profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profilo</button>
   <button data-v="v-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Mappa</button>
   <button data-v="v-zones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Zone</button>
-  <button data-v="v-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tempo</button>
-  <button data-v="v-ad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Annuncio</button>
 </nav>
 
 <script>

@@ -11,7 +11,7 @@
                   "k_ticket", "k_pass", "k_tkmh", "k_condo", "k_car", "k_park", "show_metro", "show_sport", "show_names", "map_style"];
   let placeNames = [], comuneNames = [];
   const EXAMPLE_TRIPS = []; // si parte senza luoghi: li aggiunge chi usa l'app
-  const state = { avoid: [], trips: JSON.parse(JSON.stringify(EXAMPLE_TRIPS)), picking: -1, result: null, view: "v-profile", selected: null, route: null, timeZone: null };
+  const state = { avoid: [], trips: JSON.parse(JSON.stringify(EXAMPLE_TRIPS)), picking: -1, result: null, view: "v-profile", selected: null, route: null };
   const defaultsHTML = {};
 
   // ---------- salvataggio (nel browser di chi usa l'app)
@@ -25,7 +25,7 @@
     if (!s || !s.fields) return;
     FIELDS.forEach((id) => { const el = $(id); if (id in s.fields) { if (isCheck(el)) el.checked = !!s.fields[id]; else if (s.fields[id] !== "" || !["sqm", "budget"].includes(id)) el.value = s.fields[id]; } }); // spazio e budget vuoti: restano i valori di partenza
     if (Array.isArray(s.trips)) state.trips = s.trips.filter((t) => t && (typeof t.place === "string" ? C.places[t.place] : t.place && (t.place.sport ? SPORT_LABELS[t.place.sport] : isFinite(t.place.lat))));
-    if (s.view) state.view = s.view;
+    if (["v-profile", "v-map", "v-zones"].includes(s.view)) state.view = s.view; else if (s.view) state.view = "v-zones";
     if (Array.isArray(s.avoid)) state.avoid = s.avoid.slice();
     // vecchi salvataggi con un numero libero: scegli il livello più vicino
     const vo = [...$("vot").options].map((o) => +o.value);
@@ -40,19 +40,22 @@
   }
 
   // ---------- navigazione a schede
+  const SUB_VIEWS = ["v-ad", "v-src"]; // pagine aperte dalla scheda Zone, con "Indietro"
   function show(view) {
     if (document.body.classList.contains("wiz") && view !== "v-profile") return;
+    if (SUB_VIEWS.includes(view) && matchMedia("(min-width:1100px)").matches) { closeZone(); $(view).scrollIntoView({ behavior: "smooth", block: "center" }); return; } // sul computer sono già nella pagina
     closeZone(); closePsheet();
     state.view = view;
     document.body.dataset.view = view;
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view));
-    document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === (SUB_VIEWS.includes(view) ? "v-zones" : view)));
     setHeader();
     if (view === "v-map") { setHdr(); drawMap(); mapTourSoon(); }
-    if (view === "v-time" && typeof renderTime === "function") renderTime();
     save();
   }
   document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => { show(b.dataset.v); window.scrollTo(0, 0); }));
+  $("hBack").onclick = () => { show("v-zones"); window.scrollTo(0, 0); };
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("[data-go]"); if (!t) return; show(t.dataset.go); if (SUB_VIEWS.includes(state.view)) window.scrollTo(0, 0); });
 
   // nome mostrato di un luogo: quello scritto, altrimenti il luogo scelto
   // testi della città nella lingua scelta (it = campi base, altrimenti C.loc[lingua])
@@ -910,7 +913,7 @@
     if (h !== hover) { hover = h; drawMap(); }
     if (!x) { tip.style.display = "none"; return; }
     const ag = AREAS && !routeData() && AREA_OF[n.id].id !== state.area && groupOf(AREA_OF[n.id].id);
-    tip.innerHTML = ag ? `<b>${esc(areaName(ag.a))}</b><br>${partName(ag.a)}, ${esc(areaRef(ag.a))}<br>${ag.best ? fromHTML(ag.best.total) + L("/mese", "/month") : `<span class='est'>${L("fuori budget", "over budget")}</span>`}` : `<b>${esc(x.nil.name)}</b><br>${L("Totale", "Total")} ${M.fmtEur(x.total)}${L("/mese", "/month")}${x.excluded ? ` · <span class='est'>${L("esclusa", "excluded")} (${exclText(x.excluded)})</span>` : x.overBudget ? ` · <span class='est'>${L("fuori budget", "over budget")}</span>` : ""}`;
+    tip.innerHTML = ag ? `<b>${esc(areaName(ag.a))}</b><br>${partName(ag.a)}, ${esc(areaRef(ag.a))}<br>${ag.best ? M.fmtEur(spend(ag.best)) + L("/mese", "/month") : `<span class='est'>${L("fuori budget", "over budget")}</span>`}` : `<b>${esc(x.nil.name)}</b><br>${M.fmtEur(spend(x))}${L("/mese", "/month")}${x.excluded ? ` · <span class='est'>${L("esclusa", "excluded")} (${exclText(x.excluded)})</span>` : x.overBudget ? ` · <span class='est'>${L("fuori budget", "over budget")}</span>` : ""}`;
     tip.style.display = "block";
     tip.style.left = Math.min(xy[0] + 14, xy[2].width - 210) + "px";
     tip.style.top = (xy[1] + 14) + "px";
@@ -1056,7 +1059,7 @@
     show("v-map"); renderRouteInfo(); renderSheet(); renderResults();
     resize(); fitRoute(); drawMap(); window.scrollTo(0, 0);
   });
-  // ---------- tab "Tempo": ore al mese per mezzo, con corsie animate
+  // ---------- il mese in viaggio (pagina zona): ore per mezzo, con corsie animate
   const ACT_SVG = {
     walk: '<svg viewBox="0 0 40 44"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="20" cy="7" r="5" fill="currentColor" stroke="none"/><path d="M20 13v14"/><path class="armA" d="M20 15v11"/><path class="armB" d="M20 15v11"/><path class="legA" d="M20 26v15"/><path class="legB" d="M20 26v15"/></g></svg>',
     bike: '<svg viewBox="0 0 60 44"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><g class="wh" style="transform-origin:12px 33px"><circle cx="12" cy="33" r="9"/><path d="M12 24v18M3 33h18" stroke-width="1.2"/></g><g class="wh" style="transform-origin:48px 33px"><circle cx="48" cy="33" r="9"/><path d="M48 24v18M39 33h18" stroke-width="1.2"/></g><path d="M12 33l14-12h14l8 12M26 21l6 12h-6M38 21l-2-7"/><circle cx="31" cy="6" r="4.5" fill="currentColor" stroke="none"/><path d="M31 11l-6 11M30 14l10 2"/><path class="ped" d="M26 22l4 11"/></g></svg>',
@@ -1070,38 +1073,19 @@
     min = Math.round(min); const h = Math.floor(min / 60), m = min % 60;
     return h ? h + " h" + (m ? " " + m + " min" : "") : m + " min";
   }
-  function renderTime() {
-    const box = $("timeBox"); if (!box || !state.result) return;
-    const r = state.result, cand = r.top.slice();
-    const selZ = state.selected != null ? byNil(state.selected) : null;
-    if (selZ && !cand.includes(selZ)) cand.unshift(selZ);
-    const tz = state.timeZone != null && cand.find((q) => q.nil.id === state.timeZone) ? state.timeZone : (selZ ? selZ.nil.id : (cand[0] && cand[0].nil.id));
-    const x = cand.find((q) => q.nil.id === tz);
-    if (!x) { box.innerHTML = "<p class=\"small\">" + L("Nessuna zona nel budget") + "</p>"; return; }
+  function timeHTML(x) {
     const agg = {}; let total = 0;
     x.trips.forEach((t) => { if (!(t.perMonth > 0)) return; const c = modeCat(t.mode), min = t.oneWayMin * t.perMonth * 2; const a = (agg[c] = agg[c] || { min: 0, n: 0 }); a.min += min; a.n += t.perMonth * 2; total += min; });
-    const opts = cand.map((q) => `<option value="${q.nil.id}"${q.nil.id === tz ? " selected" : ""}>${esc(zoneLabel(q.nil))}</option>`).join("");
-    const head = `<label>${L("Zona")}</label><select id="timeZone">${opts}</select>`;
-    const demo = false;
-    if (!total) { // senza luoghi: niente numeri, solo l'invito ad aggiungerli
-      box.classList.remove("demo");
-      box.innerHTML = `<div class="adnote" style="text-align:center;padding:18px 12px"><p style="margin:0 0 12px">${L("Aggiungi dei luoghi nel Profilo per vedere quanto tempo passi in viaggio.")}</p><button class="pri" id="timeAdd">${L("Aggiungi un luogo")}</button></div>`;
-      $("timeAdd").onclick = () => { show("v-profile"); window.scrollTo(0, 0); };
-      return;
-    }
+    if (!total) return "";
     const cats = Object.keys(agg).sort((a, b) => agg[b].min - agg[a].min);
-    const days = total / 60 / 8, dtxt = days.toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 });
-    box.classList.toggle("demo", demo);
-    box.innerHTML = (demo ? `<p class="est" style="font-size:14px;margin:0 0 8px"><b>${L("Esempio")}</b>: ${L("Aggiungi dei luoghi nel Profilo per vedere quanto tempo passi in viaggio.")}</p>` : head) +
-      `<div class="tt" style="margin-top:12px"><b>${esc(fmtDur(total))}</b><span>${L("al mese in viaggio")} · ${L("≈ {d} giornate di lavoro", undefined, { d: dtxt })} · ${L("vale")} ${M.fmtEur(demo ? total / 60 * 15 : x.timeCost)}</span></div>` +
+    const dtxt = (total / 60 / 8).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 });
+    return `<p class="small">${L("≈ {d} giornate di lavoro", undefined, { d: dtxt })}. ${L("Conta andata e ritorno, per tutte le volte al mese che hai indicato.")}</p>` +
       `<div class="tseg">${cats.map((c) => `<span style="width:${(agg[c].min / total * 100).toFixed(1)}%;background:${MODE_META[c][1]}"></span>`).join("")}</div>` +
       cats.map((c) => { const a = agg[c], per = Math.round(a.min / a.n);
         return `<div class="lane"><div><div class="scene"><div class="act a-${c}">${ACT_SVG[c]}</div></div><div class="lbar" style="width:${Math.max(4, a.min / total * 100).toFixed(0)}%;background:${MODE_META[c][1]}"></div></div>` +
-          `<div class="linfo"><b>${esc(fmtDur(a.min))}</b><span>${esc(modeName(MODE_META[c][0]))}</span><small>${L("{n} viaggi · {m} min ciascuno", undefined, { n: a.n, m: per })}</small></div></div>`; }).join("") +
-      `<p class="small" style="margin-top:10px">${L("Conta andata e ritorno, per tutte le volte al mese che hai indicato.")}</p>`;
-    const tzs = $("timeZone"); if (tzs) tzs.onchange = (e) => { state.timeZone = +e.target.value; renderTime(); };
+          `<div class="linfo"><b>${esc(fmtDur(a.min))}</b><span>${esc(modeName(MODE_META[c][0]))}</span><small>${L("{n} viaggi · {m} min ciascuno", undefined, { n: a.n, m: per })}</small></div></div>`; }).join("");
   }
-  // ---------- tab "Annuncio": quanto un annuncio si adatta al tuo profilo
+  // ---------- pagina "Annuncio": quanto un annuncio si adatta al tuo profilo
   const noAcc = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const nilCore = (n) => noAcc(n.name.split(" - ")[0].replace(/\s*\(.*\)\s*$/, "").trim());
   function fillAdZones() {
@@ -1184,20 +1168,18 @@
     let verdict = pct >= 85 ? "Ottimo fit" : pct >= 65 ? "Buon fit" : pct >= 40 ? "Nella media" : "Poco adatto";
     if (base.excluded) verdict = "Poco adatto";
     const col = pct >= 65 ? "#2f6f5e" : pct >= 40 ? "#e0a43a" : "#b03430";
-    const dBest = best ? Math.round(me.total - best.total) : 0;
+    const dBest = best ? Math.round(spend(me) - spend(best)) : 0;
     const rentTxt = dRent === 0 ? L("in linea con il prezzo tipico della zona") : (dRent > 0 ? L("{p}% sopra il prezzo tipico della zona", undefined, { p: dRent }) : L("{p}% sotto il prezzo tipico della zona", undefined, { p: -dRent }));
     out.style.display = "block";
     const html = `<div class="fit"><div class="ring" style="--p:${Math.max(4, pct)};--c:${col}"><b>${pct}</b></div><div><h3>${esc(L(verdict))}</h3><p>${L("Meglio del {p}% delle zone per il tuo profilo", undefined, { p: pct })}</p></div></div>` +
       (prof.trips.length ? "" : `<div class="adnote">${L("Non hai ancora aggiunto luoghi: il fit guarda solo affitto e preferenze.")}</div>`) +
       flags.map((f) => `<div class="adnote warn">${esc(f)}</div>`).join("") +
-      `<div class="adkv"><span>${L("Costo reale al mese")}</span><span>${M.fmtEur(me.total)}</span>` +
+      `<div class="adkv"><span>${L("Spesa al mese")}</span><span>${M.fmtEur(spend(me))}</span>` +
       `<span>${L("Casa")}</span><span>${M.fmtEur(me.housing)}</span>` +
-      `<span>${L("Tempo")} (${M.fmtH(me.hours)})</span><span>${M.fmtEur(me.timeCost)}</span>` +
       `<span>${L("Trasporti")}</span><span>${M.fmtEur(me.transport)}</span>` +
-      `<span>${L("Preferenze")}</span><span>${M.fmtEur(-me.prefBonus)}</span>` +
-      (Math.abs(me.place || 0) >= 1 ? `<span>${L("Posizione")}</span><span>${M.fmtEur(me.place)}</span>` : "") + `</div>` +
+      (me.hours > 0 ? `<span>${L("In viaggio")}</span><span>${M.fmtH(me.hours)}</span>` : "") + `</div>` +
       `<p style="margin:6px 0">${L("L'affitto è")} <b>${esc(rentTxt)}</b> (${L("tipico")} ${M.fmtEur(typical)}).</p>` +
-      (best ? `<p style="margin:6px 0">${dBest > 0 ? L("Costa {d} al mese più della zona migliore per te ({z}).", undefined, { d: M.fmtEur(dBest), z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) }) : L("È al livello della zona migliore per te ({z}).", undefined, { z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) })}</p>` : "") +
+      (best ? `<p style="margin:6px 0">${dBest > 0 ? L("Spendi {d} al mese in più che nella zona migliore per te ({z}).", undefined, { d: M.fmtEur(dBest), z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) }) : L("Non spendi più che nella zona migliore per te ({z}).", undefined, { z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) })}</p>` : "") +
       `<p style="margin:6px 0" class="small">${L("Sicurezza")} ${safetyHTML(nil)} · ${cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : cityKey === "amsterdam" ? L("dati del Comune") : L("stima")}</p>` +
       `<p style="margin:10px 0 0"><button class="pri" id="adMap">${L("Vedi la zona sulla mappa")}</button></p>`;
     if (evalAd.html !== html || !$("adMap")) { out.innerHTML = html; evalAd.html = html; }
@@ -1307,7 +1289,7 @@
     g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
     g.fillStyle = "#fff"; g.font = "800 64px " + F; g.fillText("Dimmi Dove", 70, 105);
     g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText(L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }), 70, 180);
-    const mt = Math.max.apply(null, top.map((x) => x.total)), bx = 70, bw = W - 140;
+    const mt = Math.max.apply(null, top.map(spend)), bx = 70, bw = W - 140;
     top.forEach((x, i) => {
       const y = 290 + i * 330;
       g.fillStyle = "#fff"; g.beginPath(); g.roundRect(50, y - 30, W - 100, 300, 28); g.fill();
@@ -1315,14 +1297,13 @@
       g.fillStyle = "#2c2218"; g.font = "800 52px " + F;
       const full = title(x); let nm = full; while (g.measureText(nm).width > bw - 110 && nm.length > 4) nm = nm.slice(0, -2);
       g.fillText(nm === full ? nm : nm + "…", bx + 70, y + 60);
-      g.font = "800 46px " + F; g.fillText(M.fmtEur(x.total) + " " + L("al mese"), bx, y + 135);
-      const tot = x.housing + x.timeCost + x.transport + Math.max(0, x.place || 0) || 1, sc = (bw * x.total / mt) / tot;
-      let cx = bx; [[x.housing, "#2f6f5e"], [x.timeCost, "#e0a43a"], [x.transport, "#3f8fa8"], [Math.max(0, x.place || 0), COLS.posto]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
+      g.font = "800 46px " + F; g.fillText(M.fmtEur(spend(x)) + " " + L("al mese"), bx, y + 135);
+      const sc = bw / mt; let cx = bx; [[x.housing, COLS.casa], [x.transport, COLS.trasp]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
       g.fillStyle = "#555"; g.font = "30px " + F;
-      g.fillText(L("Casa", "Housing") + " " + M.fmtEur(x.housing) + "  ·  " + L("Tempo", "Time") + " " + M.fmtH(x.hours) + "  ·  " + L("Trasporti", "Transport") + " " + M.fmtEur(x.transport), bx, y + 238);
+      g.fillText(L("Casa", "Housing") + " " + M.fmtEur(x.housing) + "  ·  " + L("Trasporti", "Transport") + " " + M.fmtEur(x.transport) + (x.hours > 0 ? "  ·  " + L("In viaggio") + " " + M.fmtH(x.hours) : ""), bx, y + 238);
     });
-    g.fillStyle = "#777"; g.font = "28px " + F; g.fillText(L("Stime: casa + tempo sui mezzi + trasporti, al mese", "Estimates: housing + time on transit + transport, per month"), 70, H - 50);
-    const text = L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }) + ": " + top.map((x, i) => (i + 1) + ". " + title(x) + " (" + M.fmtEur(x.total) + ")").join(" · ");
+    g.fillStyle = "#777"; g.font = "28px " + F; g.fillText(L("Stime: casa e trasporti, al mese"), 70, H - 50);
+    const text = L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }) + ": " + top.map((x, i) => (i + 1) + ". " + title(x) + " (" + M.fmtEur(spend(x)) + ")").join(" · ");
     return { cv: cv, text: text };
   }
   function shareResult() {
@@ -1358,31 +1339,41 @@
       if (v === "v-zones") { t = C.areas ? L("La tua area migliore") : L("La tua zona migliore"); s = (+$("sqm").value || 50) + " m² · " + L("budget") + " " + M.fmtEur(+$("budget").value || 0); }
       else if (v === "v-profile") { t = L("Il tuo profilo"); s = L("Tocca una voce per cambiarla: la classifica si aggiorna subito."); }
       else if (v === "v-map") t = L("Mappa");
-      else if (v === "v-time") { t = L("Il tuo mese in viaggio"); s = L("Quanto tempo passi sui mezzi ogni mese"); }
       else if (v === "v-ad") { t = L("Valuta un annuncio"); s = L("Scopri se fa per te e quanto costa davvero"); }
+      else if (v === "v-src") { t = L("Da dove vengono i numeri"); s = L("Fonti e stime usate per questa città"); }
     }
-    $("hT").textContent = t; $("hS").textContent = s;
+    $("hT").textContent = t; $("hS").textContent = s; $("hBackT").textContent = L("Zone");
     $("msq").placeholder = L("Cerca un quartiere");
     if (v === "v-map") setHdr();
   }
   // ---------- pezzi comuni: costo spiegato, numeri chiave, icone dei mezzi
   const COLS = { casa: "#2f6f5e", tempo: "#e0a43a", trasp: "#3f8fa8", pref: "#c9b89c", posto: "#9c5a7c" };
-  function costHTML(x) {
-    const parts = [[x.housing, COLS.casa], [x.timeCost, COLS.tempo], [x.transport, COLS.trasp], [x.place || 0, COLS.posto]];
-    const tot = parts.reduce((a, p) => a + Math.max(0, p[0]), 0) || 1;
-    return `<div class="cbar">${parts.map((p) => `<span style="width:${(Math.max(0, p[0]) / tot * 100).toFixed(1)}%;background:${p[1]}"></span>`).join("")}</div>` +
-      `<div class="cleg"><div><i style="background:${COLS.casa}"></i>${L("Casa")}<b>${M.fmtEur(x.housing)}</b></div><div><i style="background:${COLS.tempo}"></i>${L("Tempo")}<b>${M.fmtEur(x.timeCost)}</b></div>` +
-      `<div><i style="background:${COLS.trasp}"></i>${L("Trasporti")}<b>${M.fmtEur(x.transport)}</b></div><div><i style="background:${COLS.pref}"></i>${L("Preferenze")}<b>${M.fmtEur(-x.prefBonus)}</b></div>` +
-      (Math.abs(x.place || 0) >= 1 ? `<div><i style="background:${COLS.posto}"></i>${L("Posizione")}<b>${M.fmtEur(x.place)}</b></div>` : "") + `</div>` +
-      (Math.abs(x.place || 0) >= 1 ? `<details class="pxp"><summary>${L("Che cos'è Posizione?")}</summary><p class="small">${L("Posizione non è una spesa: stima quanto perdi (o guadagni, se è negativa) rispetto a un quartiere medio della città, per la distanza dal centro e per un affitto insolito per quella zona.")}</p></details>` : "");
+  // la spesa vera (casa + trasporti): è il prezzo mostrato ovunque. x.total aggiunge il valore di tempo, preferenze e posizione e serve solo a ordinare
+  const spend = (x) => x.housing + x.transport;
+  const priceHTML = (x) => `<div class="price">${M.fmtEur(spend(x))}<small>${L("al mese")}</small></div>` + (nPlaces() ? `<div class="split"><span><i style="background:${COLS.casa}"></i>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span><span><i style="background:${COLS.trasp}"></i>${L("Trasporti")} <b>${M.fmtEur(x.transport)}</b></span></div>` : "");
+  // come nasce l'ordine della classifica: valori, non spese
+  function scoreHTML(x) {
+    const row = (c, n, v) => `<div><i style="background:${c}"></i>${n}<b>${M.fmtEur(v)}</b></div>`;
+    return `<p class="small">${L("Per mettere in ordine le zone diamo un valore in {c} anche al tempo e a quello che ti piace. Solo casa e trasporti sono soldi che spendi.", undefined, { c: C.currency || "€" })}</p>` +
+      `<div class="cleg">${row(COLS.casa, L("Casa"), x.housing)}${row(COLS.trasp, L("Trasporti"), x.transport)}${row(COLS.tempo, L("Tempo"), x.timeCost)}${row(COLS.pref, L("Preferenze"), -x.prefBonus)}` +
+      (Math.abs(x.place || 0) >= 1 ? row(COLS.posto, L("Posizione"), x.place) : "") + `</div>` +
+      (Math.abs(x.place || 0) >= 1 ? `<p class="small">${L("Posizione confronta la zona con un quartiere medio della città: distanza dal centro e affitto insolito per quella zona.")}</p>` : "");
   }
-  // zone quasi pari alla prima: la differenza è più piccola dell'errore delle stime
-  const tieNote = (names) => (names.length ? `<p class="hint">${L("Quasi pari con {z}: la differenza è più piccola dell'errore delle nostre stime.", undefined, { z: esc(names.length > 1 ? L("{a} e {b}", undefined, { a: names.slice(0, -1).join(", "), b: names[names.length - 1] }) : names[0]) })}</p>` : "");
-  const gapHTML = (x, b) => (M.tied(x, b) ? `<small class="tie">${L("quasi pari")}</small>` : `<small>+${M.fmtEur(Math.max(0, x.total - b.total))}</small>`);
+  const andList = (n) => (n.length > 1 ? L("{a} e {b}", undefined, { a: n.slice(0, -1).join(", "), b: n[n.length - 1] }) : n[0]);
+  // zone quasi pari alla prima: la differenza è più piccola dell'errore delle stime. Una riga sola, sopra l'elenco
+  const tieNote = (names, all) => (names.length && names.length === all && all > 1 && nPlaces() ? `<p class="tieline">${L("Le prime {n} sono quasi pari: scegli quella che ti piace di più.", undefined, { n: all + 1 })}</p>` : names.length && nPlaces() ? `<p class="tieline"><b>${L("Quasi pari alla prima")}:</b> ${esc(andList(names))}.</p>` : "");
+  // una frase sul perché la prima è prima, con i numeri veri delle rivali
+  function whyShort(b) {
+    if (!nPlaces()) return L("Per ora conta solo l'affitto: aggiungi nel Profilo i luoghi dove vai di solito.");
+    const c = state.result.ref.cheapest, n = state.result.ref.nearest;
+    if (c && c !== b && c.hours - b.hours >= 1 && b.housing - c.housing >= 1) return L("La casa costa {e} in più che a {z}, ma passi {h} al mese in meno in viaggio.", undefined, { e: M.fmtEur(b.housing - c.housing), z: tradeName(c.nil), h: hoursTxt(c.hours - b.hours) });
+    if (n && n !== b && b.hours - n.hours >= 1 && n.housing - b.housing >= 1) return L("A {z} viaggeresti {h} in meno al mese, ma la casa costa {e} in più.", undefined, { z: tradeName(n.nil), h: hoursTxt(b.hours - n.hours), e: M.fmtEur(n.housing - b.housing) });
+    return L("È il miglior equilibrio tra casa, viaggi e quello che ti piace.");
+  }
   const hoursTxt = (h) => (h >= 10 ? Math.round(h) + " h" : M.fmtH(h));
   function factsHTML(x) {
     const tr = x.trips.filter((t) => t.perMonth > 0); if (!tr.length) return "";
-    const f = [[hoursTxt(x.hours), L("al mese") + "<br>" + L("sui mezzi")]];
+    const f = [[hoursTxt(x.hours), L("al mese in viaggio")]];
     const byF = tr.slice().sort((a, b) => b.perMonth - a.perMonth), pick = [byF[0]];
     const two = tr.find((t) => t.facility && t !== byF[0]) || byF[1]; if (two) pick.push(two);
     pick.forEach((t) => f.push([t.oneWayMin + " min", esc(modeShort(t.mode)) + "<br>" + esc(t.label)]));
@@ -1403,39 +1394,31 @@
   // ---------- scheda Zone: la migliore in evidenza, le altre in elenco
   function renderResults() {
     const r = state.result, box = $("results");
-    const noPlaces = !nPlaces();
-    if (!r.top.length) { box.innerHTML = `<div class="hero"><span class="badge off">${L("Nessuna zona nel budget")}</span><p style="margin:12px 0 0">${L("Nessuna zona rientra nel budget. Prova ad alzarlo o a ridurre i metri quadri.")}</p></div>` + tradeHTML(); return; }
+    if (!r.top.length) { box.innerHTML = `<div class="hero"><span class="badge off">${L("Nessuna zona nel budget")}</span><p style="margin:12px 0 0">${L("Nessuna zona rientra nel budget. Prova ad alzarlo o a ridurre i metri quadri.")}</p></div>`; const tr = tradeHTML(); if (tr) box.innerHTML += `<div class="sh">${L("Compromessi possibili")}</div>${tr}`; return; }
     if (AREAS) { renderAreaResults(); return; }
-    const b = r.top[0];
+    const b = r.top[0], rest = r.top.slice(1);
     box.innerHTML = `<div class="hero"><span class="badge">★ ${L("1ª di {n} zone nel budget", undefined, { n: r.eligible.length })}</span>` +
-      `<div class="zn">${esc(b.nil.name)}</div><div class="price">${M.fmtEur(b.total)}<small>${L("al mese, tutto compreso")}</small></div>` +
-      costHTML(b) + factsHTML(b) + (noPlaces ? "" : tieNote(r.top.slice(1).filter((x) => M.tied(x, b)).map((x) => x.nil.name))) +
-      (noPlaces ? `<p class="hint">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo affitto e preferenze. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).")}</p>` : "") +
+      `<div class="zn">${esc(b.nil.name)}</div>${priceHTML(b)}${factsHTML(b)}<p class="why1">${esc(whyShort(b))}</p>` +
       `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-zmap="${b.nil.id}">${L("Sulla mappa")}</button></div></div>` +
-      tradeHTML() +
-      (r.top.length > 1 ? `<div class="sh">${L("Le alternative")}</div><div class="list">` + r.top.slice(1).map((x, i) =>
-        `<button class="li" data-zdet="${x.nil.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(x.nil.name)}<small>${L("Casa")} ${M.fmtEur(x.housing)}${x.hours > 0 ? " · " + M.fmtH(x.hours) : ""}</small></span>` +
-        `<span class="pr">${M.fmtEur(x.total)}${gapHTML(x, b)}</span><i class="chev"></i></button>`).join("") + `</div>` : "") +
-      `<p class="small zfoot">${L("{n} zone su {m} rientrano nel budget.", undefined, { n: r.eligible.length, m: r.all.length })}</p>` +
-      `<div class="zactions"><button class="pri" id="shareBtn">${L("Condividi il risultato")}</button><button id="wizAgain">${L("Rifai il percorso guidato")}</button></div>`;
+      (rest.length ? altHead(L("Le alternative")) + tieNote(rest.filter((x) => M.tied(x, b)).map((x) => x.nil.name), rest.length) + `<div class="list">` + rest.map((x, i) =>
+        `<button class="li" data-zdet="${x.nil.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(x.nil.name)}${altSub(x)}</span><span class="pr">${M.fmtEur(spend(x))}</span><i class="chev"></i></button>`).join("") + `</div>` : "") + ZFOOT();
   }
+  const altHead = (h) => `<div class="sh tsh">${h}<small>${L("dalla più adatta a te")}</small></div>`;
+  const altSub = (x) => (x.hours > 0 ? `<small>${hoursTxt(x.hours)} ${L("al mese in viaggio")}</small>` : "");
+  const ZFOOT = () => `<div class="zactions"><button class="pri" data-go="v-ad">${L("Valuta un annuncio")}</button><button id="shareBtn">${L("Condividi")}</button></div>` +
+    `<div class="zlinks"><button id="wizAgain">${L("Rifai il percorso guidato")}</button><button data-go="v-src">${L("Da dove vengono i numeri")}</button></div>`;
 
-  const fromHTML = (v) => `<span class="da">${L("da")}</span> ${M.fmtEur(v)}`;
   const mainTrip = (x) => { const t = x.trips.filter((q) => q.perMonth > 0).sort((p, q) => q.perMonth - p.perMonth)[0]; return t ? `${esc(t.label)} ${t.oneWayMin} min · ` : ""; };
-  const zoneRow = (x) => `<button class="li" data-zdet="${x.nil.id}"><span class="nm">${esc(x.nil.name)}<small>${mainTrip(x)}${L("Casa")} ${M.fmtEur(x.housing)}</small></span><span class="pr">${M.fmtEur(x.total)}</span><i class="chev"></i></button>`;
+  const zoneRow = (x) => `<button class="li" data-zdet="${x.nil.id}"><span class="nm">${esc(x.nil.name)}<small>${mainTrip(x)}${L("Casa")} ${M.fmtEur(x.housing)}</small></span><span class="pr">${M.fmtEur(spend(x))}</span><i class="chev"></i></button>`;
   // scheda Zone nelle città con le aree: l'area migliore con le sue zone, poi le altre aree
   function renderAreaResults() {
-    const g = AREAS.ok[0], b = g.best, box = $("results");
-    box.innerHTML = `<div class="hero"><span class="badge">★ ${L("1ª di {n} aree nel budget", undefined, { n: AREAS.ok.length })}</span>` +
-      `<div class="zn">${esc(areaName(g.a))}</div><div class="price">${fromHTML(b.total)}<small>${L("al mese")}</small></div>` + locHTML(g.a, b.nil.id) + costHTML(b) + factsHTML(b) + (nPlaces() ? tieNote(AREAS.ok.slice(1, 6).filter((q) => M.tied(q.best, b)).map((q) => areaName(q.a))) : "") +
-      (nPlaces() ? "" : `<p class="hint">${L("Non hai ancora aggiunto luoghi: la classifica guarda solo affitto e preferenze. Aggiungi nel Profilo dove vai di solito (lavoro, sport, famiglia…).")}</p>`) +
-      `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-area="${g.a.id}">${L("Sulla mappa")}</button></div>` +
-      `<p class="inh">${L("Le zone migliori qui dentro")}</p><div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div></div>` + tradeHTML() +
-      (AREAS.ok.length > 1 ? `<div class="sh">${L("Le altre aree")}</div><div class="list">` + AREAS.ok.slice(1, 6).map((q, i) =>
-        `<button class="li" data-area="${q.a.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(areaName(q.a))}<small>${partName(q.a)}, ${esc(areaRef(q.a))}</small><small>${mainTrip(q.best)}${L("Casa")} ${M.fmtEur(q.best.housing)}</small></span>` +
-        `<span class="pr">${fromHTML(q.best.total)}${gapHTML(q.best, b)}</span><i class="chev"></i></button>`).join("") + `</div>` : "") +
-      `<p class="small zfoot">${L("{n} aree su {m} hanno zone nel budget.", undefined, { n: AREAS.ok.length, m: AREAS.all.length })}</p>` +
-      `<div class="zactions"><button class="pri" id="shareBtn">${L("Condividi il risultato")}</button><button id="wizAgain">${L("Rifai il percorso guidato")}</button></div>`;
+    const g = AREAS.ok[0], b = g.best, rest = AREAS.ok.slice(1, 5);
+    $("results").innerHTML = `<div class="hero"><span class="badge">★ ${L("1ª di {n} aree nel budget", undefined, { n: AREAS.ok.length })}</span>` +
+      `<div class="zn">${esc(areaName(g.a))}</div>${priceHTML(b)}${locHTML(g.a, b.nil.id)}${factsHTML(b)}<p class="why1">${esc(whyShort(b))}</p>` +
+      `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-area="${g.a.id}">${L("Sulla mappa")}</button></div></div>` +
+      (rest.length ? altHead(L("Le altre aree")) + tieNote(rest.filter((q) => M.tied(q.best, b)).map((q) => areaName(q.a)), rest.length) + `<div class="list">` + rest.map((q, i) =>
+        `<button class="li" data-area="${q.a.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(areaName(q.a))}<small>${partName(q.a)}, ${esc(areaRef(q.a))}</small>${altSub(q.best)}</span>` +
+        `<span class="pr">${M.fmtEur(spend(q.best))}</span><i class="chev"></i></button>`).join("") + `</div>` : "") + ZFOOT();
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-area]"); if (!t) return;
@@ -1443,7 +1426,7 @@
     openArea(+t.dataset.area); window.scrollTo(0, 0);
   });
 
-  // ---------- compromessi (scheda Zone): calcolati da M.tradeoffs con il modello vero
+  // ---------- compromessi (pagina della prima zona): calcolati da M.tradeoffs con il modello vero
   const T_ICO = {
     budget: '<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-4 1 4"/><circle cx="16.5" cy="14" r="1.4"/>',
     time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -1461,7 +1444,7 @@
   function tradeText(t) {
     const mm = (m) => L("{m} min", undefined, { m: m });
     if (t.kind === "budget") return { k: "budget", ifs: L("+{d} di budget", undefined, { d: M.fmtEur(t.delta) }), get: AREAS ? L("Sblocchi zone a {z}", undefined, { z: [...new Set(t.zones.map((z) => areaName(AREA_OF[z.nil.id])))].join(", ") }) : L("Sblocchi {z}", undefined, { z: zlist(t.zones, t.more) }),
-      sub: t.newBest ? (t.saveTotal > 0 ? L("{z} diventa la 1ª: {s} in meno al mese, tutto compreso", undefined, { z: tradeName(t.newBest.nil), s: M.fmtEur(t.saveTotal) }) : L("{z} diventa la 1ª", undefined, { z: tradeName(t.newBest.nil) })) : L("Entrano tra le prime 5"),
+      sub: t.newBest ? L("{z} diventa la 1ª", undefined, { z: tradeName(t.newBest.nil) }) : L("Entrano tra le prime 5"),
       big: "+" + (t.zones.length + t.more), bigS: (t.zones.length + t.more) === 1 ? L("zona") : L("zone"), good: true, data: `data-tbud="${t.budget}"` };
     if (t.kind === "time") return { k: "time", ifs: L("+{m} min a tragitto", undefined, { m: t.delta }), get: L("Risparmi {s} al mese di casa", undefined, { s: M.fmtEur(t.save) }),
       sub: L("con {z}", undefined, { z: tradeName(t.zone.nil) }) + " · " + L("{h} al mese sui mezzi", undefined, { h: sgn(t.extraHours, M.fmtH) }),
@@ -1485,8 +1468,7 @@
     state.trade = list;
     if (!list.length) return "";
     const tx = list.map(tradeText);
-    const head = `<div class="sh tsh">${L("Compromessi possibili")}<small>${L("Calcolati sui tuoi dati")}</small></div>`;
-    return head + `<div class="list ttab"><div class="tthd"><span>${L("Se…")}</span><span>${L("Ottieni")}</span></div>` + tx.map((t) =>
+    return `<div class="list ttab"><div class="tthd"><span>${L("Se…")}</span><span>${L("Ottieni")}</span></div>` + tx.map((t) =>
       `<button class="trw" ${t.data}><span class="tif t-${t.k}">${tIco(t.k)}<b>${esc(t.ifs)}</b></span><span class="tget"><b>${esc(t.get)}</b><small>${esc(t.sub)}</small></span><span class="tbig${t.good ? " ok" : ""}">${esc(t.big)}<small>${esc(t.bigS)}</small></span><i class="chev"></i></button>`).join("") + `</div>`;
   }
   // azioni: "Prova" cambia budget o peso del tempo nel profilo, con Annulla
@@ -1499,12 +1481,14 @@
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-tbud],[data-tvot]"); if (!t) return;
+    if (state.zdet != null) { show("v-zones"); window.scrollTo(0, 0); } // cambia la classifica: si torna a vederla
     if (t.dataset.tbud) { const old = $("budget").value; $("budget").value = t.dataset.tbud; update(); tToast(L("Budget portato a {b}", undefined, { b: M.fmtEur(+t.dataset.tbud) }), () => { $("budget").value = old; update(); }); }
     else if (t.dataset.tvot) { const old = $("vot").value; $("vot").value = t.dataset.tvot; update(); tToast(L("Peso del viaggio: {v}", undefined, { v: L(VOT_NAME[t.dataset.tvot]) }), () => { $("vot").value = old; update(); }); }
   });
   // ---------- pagina di una zona
+  const more = (on, title, val, body) => (on && body ? `<details><summary><span>${title}</span>${val ? `<b>${val}</b>` : ""}<i class="chev"></i></summary><div class="mbody">${body}</div></details>` : "");
   function zoneDetailHTML(x) {
-    const r = state.result, pos = r.eligible.indexOf(x) + 1, why = x.why || M.explain(x, r.ref);
+    const r = state.result, pos = r.eligible.indexOf(x) + 1, why = nPlaces() ? x.why || M.explain(x, r.ref) : [], less = L("Qui trovi meno di quello che ti piace.");
     const kick = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª di {n} zone nel budget", undefined, { pos: pos, n: r.eligible.length });
     const src = cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : cityKey === "amsterdam" ? L("dati del Comune") : L("stima");
     const MSt = C.metro.stations;
@@ -1520,30 +1504,32 @@
     const st = M.nearestMetro(x.nil, r.params);
     return `<div class="zwrap"><div class="zband"><button class="zback"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>${L("Indietro")}</button>` +
       `<span class="hk">${esc(kick)}</span><h1>${esc(x.nil.name)}</h1><p class="zsub">${L("Sicurezza")} ${safetyHTML(x.nil)} <span style="opacity:.75">(${src})</span></p></div><div class="zin">` +
-      `<div class="hero">${C.areas ? `<p class="inarea">${L("In {a}", undefined, { a: esc(areaName(AREA_OF[x.nil.id])) })}</p>${locHTML(AREA_OF[x.nil.id], x.nil.id)}` : ""}<div class="price">${M.fmtEur(x.total)}<small>${L("al mese, tutto compreso")}</small></div>${costHTML(x)}` +
+      `<div class="hero">${C.areas ? `<p class="inarea">${L("In {a}", undefined, { a: esc(areaName(AREA_OF[x.nil.id])) })}</p>${locHTML(AREA_OF[x.nil.id], x.nil.id)}` : ""}${priceHTML(x)}` +
       (x.overBudget ? `<p class="hint">${L("Fuori budget: la casa costa")} ${M.fmtEur(x.housing)}.</p>` : "") +
       (x.excluded ? `<p class="hint">${L("Esclusa dalla classifica")}: ${esc(exclText(x.excluded))}.</p>` : "") + `</div>` +
       dayRow(x) +
       (trips ? `<div class="sh">${L("I tuoi tragitti")}</div><div class="list">${trips}</div>` : "") +
-      (why.length ? `<div class="sh">${pos === 1 ? L("Perché è prima") : L("Perché questa zona")}</div><div class="list whyl">${why.map((l) => `<div><i>✓</i><span>${esc(l)}</span></div>`).join("")}</div>` : "") +
+      (why.length ? `<div class="sh">${pos === 1 ? L("Perché è prima") : L("Perché questa zona")}</div><div class="list whyl">${why.map((l) => `<div><i>${l === less ? "–" : "✓"}</i><span>${esc(l)}</span></div>`).join("")}</div>` : "") +
+      `<div class="more">${more(x.hours > 0, L("Il tuo mese in viaggio"), M.fmtH(x.hours), timeHTML(x))}${pos === 1 ? more(true, L("Compromessi possibili"), "", tradeHTML()) : ""}${more(true, L("Come nasce la classifica"), "", scoreHTML(x))}</div>` +
       `<p class="znote">${L("Affitto stimato")} ${(+x.nil.rentSqm).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 })} ${C.currency}/m²${st ? " · " + L("{w} {name} a ~{min} min a piedi", undefined, { w: cloc() ? cloc().station : C.stationWord, name: esc(st.name), min: st.min }) : ""}</p>` +
       `<div class="btns"><button class="btn1" data-zmap="${x.nil.id}">${L("Mostra sulla mappa")}</button></div>` +
       `<button class="zavoid" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più questa zona") : L("Evita questa zona")}</button></div></div>`;
   }
   function openZone(id) {
     const x = byNil(id); if (!x) return;
+    let ov = $("zdet"); const same = state.zdet === id, open = same && ov ? [...ov.querySelectorAll(".more details")].map((d) => d.open) : [];
     state.zdet = id;
-    let ov = $("zdet");
     if (!ov) {
       ov = document.createElement("div"); ov.id = "zdet"; ov.setAttribute("data-noi18n", ""); document.body.appendChild(ov);
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".zback")) closeZone(); });
       ov.scrollTop = 0;
     }
     ov.innerHTML = zoneDetailHTML(x);
+    if (!same) ov.scrollTop = 0; else ov.querySelectorAll(".more details").forEach((d, i) => { d.open = !!open[i]; });
   }
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
   // tasto (o gesto) Indietro del telefono: chiude il pannello aperto o torna al passo prima, invece di uscire dall'app
-  const topLayer = () => $("tour") ? endTour : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick
+  const topLayer = () => $("tour") ? endTour : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
     : document.body.classList.contains("wiz") && wizStep > 0 ? () => wizAct("back") : null;
   const backGuard = () => { try { if (topLayer() && !(history.state && history.state.dd)) history.pushState({ dd: 1 }, ""); } catch (e) { /* pagina incorporata */ } };
   document.addEventListener("click", () => setTimeout(backGuard), true);
@@ -1717,21 +1703,21 @@
     if (!x && AREAS && AREAS.ok.length) {
       const ok = AREAS.ok, g = state.area != null ? groupOf(state.area) : ok[0], num = ok.indexOf(g) + 1, open = state.area != null;
       const near = open && !g.best && r.all.filter((q) => AREA_OF[q.nil.id] === g.a).sort((p, q) => p.total - q.total)[0]; // area tutta fuori budget: la sua zona meno cara
-      const head = `<span class="rk${num === 1 ? " one" : ""}">${num || "·"}</span><span class="nm">${esc(areaName(g.a))}<small>${partName(g.a)}, ${esc(areaRef(g.a))}</small></span><span class="pr">${g.best ? fromHTML(g.best.total) : L("fuori budget")}${g.best ? `<small>${L("al mese")}</small>` : ""}</span>`;
+      const head = `<span class="rk${num === 1 ? " one" : ""}">${num || "·"}</span><span class="nm">${esc(areaName(g.a))}<small>${partName(g.a)}, ${esc(areaRef(g.a))}</small></span><span class="pr">${g.best ? M.fmtEur(spend(g.best)) : L("fuori budget")}${g.best ? `<small>${L("al mese")}</small>` : ""}</span>`;
       box.innerHTML = open ? `<div class="peek">${head}</div>` + (g.best ? `<div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div>${dayRow(g.best, true)}` : `<p class="small" style="margin:10px 0 0">${L("Qui nessuna zona rientra nel tuo budget.")}</p>${near ? dayRow(near, true) : ""}`)
-        : `<button class="peek" data-area="${g.a.id}">${head}</button><div class="pchips">${ok.slice(1, 5).map((q, i) => `<button class="pchip" data-area="${q.a.id}">${i + 2} · ${esc(areaName(q.a))}<b>${fromHTML(q.best.total)}</b></button>`).join("")}</div>`;
+        : `<button class="peek" data-area="${g.a.id}">${head}</button><div class="pchips">${ok.slice(1, 5).map((q, i) => `<button class="pchip" data-area="${q.a.id}">${i + 2} · ${esc(areaName(q.a))}<b>${M.fmtEur(spend(q.best))}</b></button>`).join("")}</div>`;
       syncSheet(); return;
     }
     if (!x) {
       const b = r.top[0];
       if (!b) { box.innerHTML = `<p class="small" style="margin:6px 0">${L("Nessuna zona nel budget")}</p>`; syncSheet(); return; }
-      box.innerHTML = `<button class="peek" data-zdet="${b.nil.id}"><span class="rk one">1</span><span class="nm">${esc(b.nil.name)}<small>${b.hours > 0 ? hoursTxt(b.hours) + " " + L("al mese sui mezzi") + " · " : ""}${L("Casa")} ${M.fmtEur(b.housing)}</small></span><span class="pr">${M.fmtEur(b.total)}<small>${L("al mese")}</small></span></button>` +
-        (r.top.length > 1 ? `<div class="pchips">${r.top.slice(1, 5).map((q, i) => `<button class="pchip" data-zsel="${q.nil.id}">${i + 2} · ${esc(q.nil.name)}<b>${M.fmtEur(q.total)}</b></button>`).join("")}</div>` : "");
+      box.innerHTML = `<button class="peek" data-zdet="${b.nil.id}"><span class="rk one">1</span><span class="nm">${esc(b.nil.name)}<small>${b.hours > 0 ? hoursTxt(b.hours) + " " + L("al mese in viaggio") : ""}</small></span><span class="pr">${M.fmtEur(spend(b))}<small>${L("al mese")}</small></span></button>` +
+        (r.top.length > 1 ? `<div class="pchips">${r.top.slice(1, 5).map((q, i) => `<button class="pchip" data-zsel="${q.nil.id}">${i + 2} · ${esc(q.nil.name)}<b>${M.fmtEur(spend(q))}</b></button>`).join("")}</div>` : "");
       syncSheet(); return;
     }
     const rank = r.top.indexOf(x) + 1, pos = r.eligible.indexOf(x) + 1;
     const status = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª su {n} zone nel budget.", undefined, { pos: pos, n: r.eligible.length }).replace(/\.$/, "");
-    box.innerHTML = `<div class="peek"><span class="rk${rank === 1 ? " one" : ""}">${pos || "·"}</span><span class="nm">${esc(x.nil.name)}<small>${C.areas ? esc(areaName(AREA_OF[x.nil.id])) + " · " : ""}${esc(status)}</small></span><span class="pr">${M.fmtEur(x.total)}<small>${L("al mese")}</small></span></div>` +
+    box.innerHTML = `<div class="peek"><span class="rk${rank === 1 ? " one" : ""}">${pos || "·"}</span><span class="nm">${esc(x.nil.name)}<small>${C.areas ? esc(areaName(AREA_OF[x.nil.id])) + " · " : ""}${esc(status)}</small></span><span class="pr">${M.fmtEur(spend(x))}<small>${L("al mese")}</small></span></div>` +
       `<div class="smeta"><span>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span>${x.hours > 0 ? `<span>${L("Tempo")} <b>${M.fmtH(x.hours)}</b></span>` : ""}<span>${L("Sicurezza")} ${safetyHTML(x.nil)}</span></div>` +
       `<div class="btns"><button class="btn1" data-zdet="${x.nil.id}">${L("Dettagli")}</button><button class="btn2" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più") : L("Evita")}</button></div>` + dayRow(x);
     syncSheet();
@@ -1788,7 +1774,7 @@
   });
   function renderBest() {
     const b = state.result.top[0];
-    $("best").innerHTML = b ? `${L("Migliore per te", "Best for you")}<b>${esc(AREAS ? areaName(AREAS.ok[0].a) : b.nil.name)}</b>${M.fmtEur(b.total)}${L("/mese", "/month")}` : L("Nessuna zona nel budget", "No zone within budget");
+    $("best").innerHTML = b ? `${L("Migliore per te", "Best for you")}<b>${esc(AREAS ? areaName(AREAS.ok[0].a) : b.nil.name)}</b>${M.fmtEur(spend(b))}${L("/mese", "/month")}` : L("Nessuna zona nel budget", "No zone within budget");
   }
 
   function renderAvoid() {
@@ -1808,7 +1794,7 @@
     if (!Object.values(prof.modes).some(Boolean)) { $("m_metro").checked = true; $("m_bus").checked = true; prof.modes.metro = prof.modes.bus = true; }
     state.result = M.rank(prof, C.nils, readParams(), C.places, C.sports);
     groupAreas();
-    renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); renderTime(); evalAd(); syncSegs(); setHeader(); renderPsum();
+    renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); evalAd(); syncSegs(); setHeader(); renderPsum();
     if (state.zdet != null) { if (byNil(state.zdet)) openZone(state.zdet); else closeZone(); }
     drawMap(); save();
     window.claude?.hot?.snapshot?.(snapshot);
@@ -1845,7 +1831,7 @@
     $("lab_metro").textContent = modeName("Metro"); $("lab_bus").textContent = modeName("Bus/tram").replace("/", "/\u200b");
     $("sources").innerHTML = [[L("Affitti", "Rents"), N.rent], [L("Quartieri", "Neighbourhoods"), N.areas], [L("Metro e treni", "Metro and trains"), N.metro], ["Bus", N.bus], [L("Tariffe", "Fares"), N.fares],
       [L("Sicurezza", "Safety"), N.safety], [L("Centri sportivi", "Sports centres"), N.sports], [L("Mappa classica", "Classic map"), "© OpenStreetMap contributors (ODbL)."], [L("Preferenze", "Preferences"), N.prefs || L("punteggi 1-5 soggettivi per verde, vita serale e quiete.", "subjective 1-5 scores for green space, nightlife and quiet.")]]
-      .filter((r) => r[1]).map((r) => `<li><b>${r[0]}</b>: ${esc(r[1])}</li>`).join("");
+      .filter((r) => r[1]).map((r) => `<li><b>${r[0]}</b>${esc(r[1][0].toUpperCase() + r[1].slice(1))}</li>`).join("");
   }
   function enterCity(saved) {
     setupCity(); renderCity();
@@ -2001,7 +1987,7 @@
   function mapSteps() {
     const mouse = matchMedia("(hover:hover) and (pointer:fine)").matches, seen = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight + 1; };
     return [
-      { on: [mapSpot], t: L("La tua mappa"), d: L("Verde costa meno, rosso di più, grigio è fuori budget. Le zone migliori per te sono in rilievo: toccane una.") },
+      { on: [mapSpot], t: L("La tua mappa"), d: L("Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime cinque sono in rilievo: toccane una.") },
       { on: [mapSpot], demo: true, t: L("Muovila come vuoi"), d: mouse ? L("Trascina per spostarla, usa la rotella per ingrandirla e il tasto destro per girarla.") : L("Un dito per spostarla, due dita per ingrandirla e girarla.") },
       { on: [north], round: true, t: L("La bussola"), d: L("Trascinala per girare la mappa. Toccala per rimettere il nord in alto.") },
       { on: [$("msheet")], t: L("Le zone migliori"), d: L("Qui trovi la prima in classifica e, accanto, le altre. Toccane una per vedere i costi.") }
