@@ -598,7 +598,7 @@ body[data-view=v-map] #layers{z-index:7}
 @media(min-width:1100px){#banner{right:54px}}
 body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.picking nav.tabs{display:none}
 @media(max-width:1099px){body.picking[data-view=v-map] #v-map{bottom:0}body.picking[data-view=v-map] .zoom{top:70px}}
-#finder{overflow:auto;place-items:safe center}#finder .fimg{width:auto;max-width:100%;margin:0 auto}#finder .fbtns button{flex:1 1 auto;border-radius:18px}
+#finder{overflow:auto;place-items:safe center}#finder .fimg{width:auto;max-width:100%;margin:0 auto}#finder .fbtns button{flex:1 1 auto;border-radius:18px}#finder .fbtns .fday{flex:1 0 100%}
 .sp-lang button{padding:9px 10px}
 #wizTop .wt-skip{padding:10px 4px;margin-right:-4px}
 @media(max-width:400px){.ttab .tthd,.trw{grid-template-columns:108px 1fr}.trw{grid-template-columns:108px 1fr auto 8px}}
@@ -618,6 +618,7 @@ body.picking .msearch,body.picking .mapwrap .legend,body.picking .msheet,body.pi
   #splash .mon{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   #finder .fimg{max-height:58vh}
 }
+@media(max-height:600px){#finder.res{padding:14px 24px}#finder .fimg{max-height:50vh}#finder .fbtns{gap:8px;margin-top:12px}}
 @media(max-height:480px){
   .sp-pin{display:none}#splash .sp-top{top:18px}#splash h1{font-size:38px}#splash .cn{margin-top:6px}#splash .mon{width:min(46vw,250px);bottom:84px}#splash #spGo{bottom:18px}
   #cpick{gap:4px;padding-top:12px;padding-bottom:12px}#cpick .cp-head p{display:none}#cpick h2{font-size:26px;margin:0}#cpick .cp-wheel{padding-top:8px;padding-bottom:22px}#cpick #cpGo{padding:8px 34px}
