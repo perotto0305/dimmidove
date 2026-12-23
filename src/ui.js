@@ -193,13 +193,13 @@
     const el = document.body.classList.contains("wiz") && $("trips").querySelector(`[data-trip="${i}"]`); if (el) el.scrollIntoView({ block: "center" });
   }
   $("pickX").onclick = endPick;
-  $("reset").onclick = () => {
+  $("reset").onclick = (ev) => {
     FIELDS.forEach((id) => { const el = $(id); if (isCheck(el)) el.checked = defaultsHTML[id]; else el.value = defaultsHTML[id]; });
     if (C.bikeDefault) $("m_bike").checked = true;
     cityDefaults();
     state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.picking = -1; state.route = null; state.selected = null;
     renderTrips(); update();
-    if (typeof startWizard === "function") startWizard();
+    startWizard(); if (ev) startTour(true);
   };
 
   function readProfile() {
@@ -1472,7 +1472,7 @@
   }
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
   // tasto (o gesto) Indietro del telefono: chiude il pannello aperto o torna al passo prima, invece di uscire dall'app
-  const topLayer = () => $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick
+  const topLayer = () => $("tour") ? endTour : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick
     : document.body.classList.contains("wiz") && wizStep > 0 ? () => wizAct("back") : null;
   const backGuard = () => { try { if (topLayer() && !(history.state && history.state.dd)) history.pushState({ dd: 1 }, ""); } catch (e) { /* pagina incorporata */ } };
   document.addEventListener("click", () => setTimeout(backGuard), true);
@@ -1485,7 +1485,7 @@
     // i pannelli dal basso salgono solo se la tastiera coprirebbe il campo in cui si scrive
     if (!open) st.setProperty("--kbs", "0px"); else if (parseFloat(st.getPropertyValue("--kbs")) > 0 || (a && a.getBoundingClientRect().bottom + 12 > v.height)) st.setProperty("--kbs", kb + "px");
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("tedit")) { closeTrip(); return; } closeZone(); closePsheet(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("tour")) { endTour(); return; } if ($("tedit")) { closeTrip(); return; } closeZone(); closePsheet(); } });
   // ---------- "La tua giornata": prepara i tragitti veri della zona per le card di src/day.js
   const cleanSt = (n) => (cityKey === "milano" ? n.replace(/ Fieramilanocity$| M[1-5]$/, "").replace(/\bF([sn])$/, (m, c) => "F" + c.toUpperCase()).replace(/^Qt8$/, "QT8") : cityKey === "newyork" ? n.replace(/ \([^)]*\)$/, "") : n.replace(/ \((Rail|DLR|Rodalies)\)$/, ""));
   const DAY_WORK = /lavor|uffici|work|office|job|travail|bureau|trabaj|oficina/i, DAY_STUDY = /univers|scuol|studi|school|study|campus|écol|étud|escuela|politecnic|bocconi/i, DAY_FRIENDS = /amic|friend|\bamis?\b|amig|famigl|family|famill|genitor|parent|padres|fidanzat|ragazz[ao]/i;
@@ -1888,6 +1888,51 @@
   }
   // sport della scorciatoia: il primo che ha centri in questa città (palestra, poi tennis…); null se la città non ne ha
   function quickSport() { return ["palestra", "tennis", "calcio", "nuoto", "padel"].find((k) => C.sports.some((f) => f.c === k)) || null; }
+  // tutorial del primo ingresso: illumina un pezzo alla volta della prima schermata, senza cambiarla. Si vede una volta sola, o ripartendo da zero
+  const TOUR_KEY = "dimmidove-tour";
+  let tourAt = -1;
+  const tourSteps = () => { const c = wizCards()[0]; return [
+    { t: L("Ti aiuto a trovare dove vivere"), d: L("Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte.") },
+    { on: [c.querySelector(".szg")], t: L("Spazio e budget"), d: L("Questi numeri sono solo un esempio: toccali e scrivi i tuoi.") },
+    { on: [c.querySelector(".cq"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Quelli a colori pieni sono già scelti. Tocca un mezzo per accenderlo o spegnerlo.") },
+    { on: [$("tlQ"), $("tline")], t: L("Il tempo in viaggio"), d: L("Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi.") },
+    { on: [document.querySelector(".wn-go")], t: L("Poi tocca Avanti"), d: L("Mancano solo i tuoi luoghi e cosa conta per te. Potrai cambiare tutto dal Profilo.") }]; };
+  function startTour(again) {
+    let seen = false; try { seen = !!localStorage.getItem(TOUR_KEY); } catch (e) { /* niente storage */ }
+    if ((seen && !again) || $("tour") || !document.body.classList.contains("wiz") || wizStep !== 0) return;
+    const ov = document.createElement("div"); ov.id = "tour"; ov.setAttribute("data-noi18n", "");
+    ov.innerHTML = `<div class="tr-hole"></div><div class="tr-card" role="dialog" aria-modal="true" aria-labelledby="trT" aria-describedby="trD"></div>`;
+    document.body.appendChild(ov); tourAt = 0; drawTour();
+    ov.addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (!b) return; if (b.dataset.tr === "end" || tourAt === tourSteps().length - 1) endTour(); else { tourAt++; drawTour(); } });
+    ov.addEventListener("keydown", (e) => { if (e.key !== "Tab") return; const f = [...ov.querySelectorAll("button")], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); });
+  }
+  function endTour() {
+    const ov = $("tour"); if (!ov) return;
+    ov.removeAttribute("id"); ov.className = "tr-out"; ov.inert = true; setTimeout(() => ov.remove(), 220); wizCards()[0].scrollTop = 0; tourAt = -1;
+    try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) { /* niente storage */ }
+  }
+  function drawTour() {
+    const S = tourSteps(), s = S[tourAt], card = $("tour").querySelector(".tr-card"), first = !s.on, last = tourAt === S.length - 1;
+    card.classList.toggle("first", first);
+    card.innerHTML = (first ? MARK(true) : `<div class="tr-dots" role="img" aria-label="${tourAt} / ${S.length - 1}">${S.slice(1).map((x, i) => `<i${i < tourAt ? ' class="on"' : ""}></i>`).join("")}</div>`) + `<h3 id="trT">${esc(s.t)}</h3><p id="trD">${esc(s.d)}</p>` +
+      `<div class="tr-btns">${last ? "" : `<button type="button" data-tr="end">${esc(first ? L("Faccio da solo") : L("Chiudi"))}</button>`}<button type="button" class="go" data-tr="next">${esc(first ? L("Mostrami come si fa") : last ? L("Ho capito") : L("Continua"))}</button></div>`;
+    placeTour(); card.querySelector(".go").focus({ preventScroll: true });
+  }
+  // il foro sta attorno al pezzo da spiegare; il riquadro va sotto, sopra o, se non c'è posto, dove copre meno
+  function placeTour() {
+    const ov = $("tour"); if (!ov) return;
+    const s = tourSteps()[tourAt], hole = ov.querySelector(".tr-hole"), card = ov.querySelector(".tr-card"), W = innerWidth, H = innerHeight, ch = card.offsetHeight, cw = card.offsetWidth;
+    if (!s.on) { hole.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`; card.style.cssText = `left:${(W - cw) / 2}px;top:${Math.max(12, (H - ch) / 2)}px`; return; }
+    const box = wizCards()[0], inBox = box.contains(s.on[0]), rects = () => { const r = s.on.map((e) => e.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)), t: Math.min(...r.map((x) => x.top)), r: Math.max(...r.map((x) => x.right)), b: Math.max(...r.map((x) => x.bottom)) }; };
+    let q = rects(); const bb = box.getBoundingClientRect();
+    if (inBox && (q.b > bb.bottom || q.t < bb.top)) { box.scrollTop += q.t - bb.top - 12; q = rects(); }
+    const l = Math.max(6, q.l - 10), t = Math.max(6, inBox ? Math.max(q.t - 10, bb.top + 4) : q.t - 8), r = Math.min(W - 6, q.r + 10), b = Math.min(H - 6, inBox ? Math.min(q.b + 10, bb.bottom) : q.b + 8);
+    hole.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px`;
+    const y = b + 14 + ch <= H - 10 ? b + 14 : t - 14 - ch >= 10 ? t - 14 - ch : t > H - b ? 10 : H - ch - 10;
+    card.style.cssText = `left:${Math.min(Math.max(12, (l + r - cw) / 2), W - cw - 12)}px;top:${y}px`;
+  }
+  addEventListener("resize", () => placeTour());
+  if (document.fonts) document.fonts.ready.then(() => placeTour());
   function startWizard() {
     wizStep = 0; wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
     window.scrollTo(0, 0);
@@ -2074,14 +2119,14 @@
     $("lang").value = DD_LANG; ddTranslateDom(); renderCity(); renderTrips(); update();
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
     let seen = true; try { seen = !!localStorage.getItem(WIZ_KEY); } catch (e) { /* niente storage */ }
-    const intro = () => { if (!seen) startWizard(); showSplash(() => {}); };
+    const intro = () => { if (!seen) startWizard(); showSplash(() => { if (!seen) startTour(); }); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
     if (shared) { shared.onClose = () => { clean(); intro(); }; DayStory.open(shared); }
     else { intro(); if (location.hash.startsWith("#g=")) { clean(); dayBad(); } }
     addEventListener("hashchange", () => { if (location.hash.startsWith("#g=")) location.reload(); });
     const home = document.querySelector("header .logo");
     home.setAttribute("role", "button"); home.setAttribute("aria-label", "Dimmi Dove");
-    home.addEventListener("click", () => { if (document.getElementById("splash") || document.getElementById("cpick")) return; $("reset").onclick(); showSplash(() => {}, true); });
+    home.addEventListener("click", () => { if (document.getElementById("splash") || document.getElementById("cpick")) return; $("reset").onclick(); showSplash(() => startTour(true), true); });
   }
   if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 

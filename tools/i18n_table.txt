@@ -534,3 +534,16 @@ Aggiungi ||| Add ||| Ajouter ||| Añadir
 Spazio ||| Space ||| Surface ||| Espacio
 Che cos'è Posizione? ||| What is Location? ||| Qu'est-ce que « Emplacement » ? ||| ¿Qué es Ubicación?
 Indica i mezzi che usi, anche più di uno. ||| Choose the ways you travel, one or more. ||| Indiquez vos moyens de transport, un ou plusieurs. ||| Indica los medios que usas, uno o varios.
+Ti aiuto a trovare dove vivere ||| Let me help you find where to live ||| Je vous aide à trouver où vivre ||| Te ayudo a encontrar dónde vivir
+Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte. ||| Answer on three screens: your home, your places and what matters to you. Then I'll show you the areas that suit you best. ||| Répondez en trois écrans : votre logement, vos lieux et ce qui compte pour vous. Ensuite, je vous montre les zones les plus adaptées. ||| Responde en tres pantallas: tu casa, tus lugares y lo que te importa. Al final te muestro las zonas más adecuadas.
+Spazio e budget ||| Space and budget ||| Surface et budget ||| Espacio y presupuesto
+Questi numeri sono solo un esempio: toccali e scrivi i tuoi. ||| These numbers are just an example: tap them and type your own. ||| Ces chiffres ne sont qu'un exemple : touchez-les et écrivez les vôtres. ||| Estos números son solo un ejemplo: tócalos y escribe los tuyos.
+I mezzi che usi ||| How you travel ||| Vos moyens de transport ||| Los medios que usas
+Quelli a colori pieni sono già scelti. Tocca un mezzo per accenderlo o spegnerlo. ||| The ones in full colour are already on. Tap one to turn it on or off. ||| Ceux en couleurs vives sont déjà choisis. Touchez-en un pour l'activer ou le désactiver. ||| Los que tienen color intenso ya están elegidos. Toca uno para activarlo o desactivarlo.
+Il tempo in viaggio ||| Travel time ||| Le temps de trajet ||| El tiempo de viaje
+Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi. ||| Pick the answer that sounds like you. If travelling bothers you a lot, I'll look closer to your places. ||| Choisissez la réponse qui vous ressemble. Si les trajets vous pèsent beaucoup, je cherche plus près de vos lieux. ||| Elige la respuesta que más se parece a ti. Si viajar te pesa mucho, busco más cerca de tus lugares.
+Poi tocca Avanti ||| Then tap Next ||| Puis touchez Suivant ||| Luego toca Siguiente
+Mancano solo i tuoi luoghi e cosa conta per te. Potrai cambiare tutto dal Profilo. ||| Only your places and what matters to you are left. You can change everything later in Profile. ||| Il ne reste que vos lieux et ce qui compte pour vous. Vous pourrez tout modifier dans Profil. ||| Solo faltan tus lugares y lo que te importa. Podrás cambiarlo todo desde Perfil.
+Faccio da solo ||| I'll do it myself ||| Continuer sans aide ||| Lo hago por mi cuenta
+Mostrami come si fa ||| Show me how ||| Montrez-moi ||| Enséñame cómo
+Ho capito ||| Got it ||| Compris ||| Entendido
