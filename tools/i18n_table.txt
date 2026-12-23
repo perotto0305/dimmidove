@@ -543,7 +543,15 @@ Quelli a colori pieni sono già scelti. Tocca un mezzo per accenderlo o spegnerl
 Il tempo in viaggio ||| Travel time ||| Le temps de trajet ||| El tiempo de viaje
 Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi. ||| Pick the answer that sounds like you. If travelling bothers you a lot, I'll look closer to your places. ||| Choisissez la réponse qui vous ressemble. Si les trajets vous pèsent beaucoup, je cherche plus près de vos lieux. ||| Elige la respuesta que más se parece a ti. Si viajar te pesa mucho, busco más cerca de tus lugares.
 Poi tocca Avanti ||| Then tap Next ||| Puis touchez Suivant ||| Luego toca Siguiente
-Mancano solo i tuoi luoghi e cosa conta per te. Potrai cambiare tutto dal Profilo. ||| Only your places and what matters to you are left. You can change everything later in Profile. ||| Il ne reste que vos lieux et ce qui compte pour vous. Vous pourrez tout modifier dans Profil. ||| Solo faltan tus lugares y lo que te importa. Podrás cambiarlo todo desde Perfil.
 Faccio da solo ||| I'll do it myself ||| Continuer sans aide ||| Lo hago por mi cuenta
 Mostrami come si fa ||| Show me how ||| Montrez-moi ||| Enséñame cómo
 Ho capito ||| Got it ||| Compris ||| Entendido
+Nella prossima schermata aggiungi i tuoi luoghi. Potrai cambiare tutto dal Profilo. ||| On the next screen you'll add your places. You can change everything later in Profile. ||| À l'écran suivant, vous ajoutez vos lieux. Vous pourrez tout modifier dans Profil. ||| En la siguiente pantalla añades tus lugares. Podrás cambiarlo todo desde Perfil.
+Dove vai spesso ||| Where you often go ||| Là où vous allez souvent ||| Adónde vas a menudo
+Tocca una cartolina, poi scegli dove si trova e quanti giorni ci vai. ||| Tap a card, then choose where it is and how many days you go. ||| Touchez une carte, puis indiquez où c'est et combien de jours vous y allez. ||| Toca una tarjeta y elige dónde está y cuántos días vas.
+Per iniziare ne basta uno ||| One is enough to start ||| Un seul suffit pour commencer ||| Con uno basta para empezar
+Con più luoghi la ricerca è più precisa. Quando hai finito, tocca Avanti. ||| More places make the search more accurate. When you're done, tap Next. ||| Plus vous en ajoutez, plus la recherche est précise. Quand vous avez fini, touchez Suivant. ||| Con más lugares la búsqueda es más precisa. Cuando termines, toca Siguiente.
+I tuoi sei cuori ||| Your six hearts ||| Vos six cœurs ||| Tus seis corazones
+Tocca una cartolina per darle un cuore: più ne ha, più conta. Con il meno lo togli. ||| Tap a card to give it a heart: the more it has, the more it counts. Tap the minus to take one off. ||| Touchez une carte pour lui donner un cœur : plus elle en a, plus elle compte. Le moins en retire un. ||| Toca una tarjeta para darle un corazón: cuantos más tiene, más cuenta. Con el menos lo quitas.
+Ultimo tocco ||| Last tap ||| Dernière étape ||| Último paso
+Quando i cuori sono a posto, tocca qui e cerco le zone più adatte a te. ||| When your hearts are in place, tap here and I'll look for the areas that suit you best. ||| Quand vos cœurs sont placés, touchez ici et je cherche les zones qui vous conviennent le mieux. ||| Cuando tengas los corazones en su sitio, toca aquí y busco las zonas más adecuadas para ti.

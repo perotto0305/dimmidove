@@ -1813,6 +1813,7 @@
   let wizStep = 0;
   const wizCards = () => Array.prototype.slice.call(document.querySelectorAll("#v-profile > .card"), 0, 3);
   function wizEnd() {
+    tourStage(3);
     document.body.classList.remove("wiz");
     try { localStorage.setItem(WIZ_KEY, "1"); } catch (e) { /* storage non disponibile */ }
     wizCards().forEach((c) => c.classList.remove("wizcur"));
@@ -1851,7 +1852,7 @@
   }
   function wizAct(k) {
     if (k === "back") { if (wizStep > 0) { wizStep--; wizRender(); } }
-    else if (k === "next") { if (wizStep === 1 && !wizHasPlace()) return; if (wizStep < 2) { wizStep++; wizRender(); } else { wizFind(); } }
+    else if (k === "next") { if (wizStep === 1 && !wizHasPlace()) return; if (wizStep < 2) { wizStep++; wizRender(); setTimeout(startTour, 150); } else { wizFind(); } }
     else if (k === "skip") { wizEnd(); show("v-profile"); update(); }
     window.scrollTo(0, 0);
   }
@@ -1888,33 +1889,49 @@
   }
   // sport della scorciatoia: il primo che ha centri in questa città (palestra, poi tennis…); null se la città non ne ha
   function quickSport() { return ["palestra", "tennis", "calcio", "nuoto", "padel"].find((k) => C.sports.some((f) => f.c === k)) || null; }
-  // tutorial del primo ingresso: illumina un pezzo alla volta della prima schermata, senza cambiarla. Si vede una volta sola, o ripartendo da zero
+  // tutorial del primo ingresso: illumina un pezzo alla volta della schermata, senza cambiarla. Ogni passo si spiega quando ci si arriva, una volta sola; chiudendolo non torna più, a meno di ripartire da zero
+  // in memoria: "p1" o "p2" = prossimo passo da spiegare, "1" = finito o chiuso
   const TOUR_KEY = "dimmidove-tour";
   let tourAt = -1;
-  const tourSteps = () => { const c = wizCards()[0]; return [
+  const tourSteps = () => { const c = wizCards()[wizStep], go = document.querySelector(".wn-go"); return [[
     { t: L("Ti aiuto a trovare dove vivere"), d: L("Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte.") },
     { on: [c.querySelector(".szg")], t: L("Spazio e budget"), d: L("Questi numeri sono solo un esempio: toccali e scrivi i tuoi.") },
     { on: [c.querySelector(".cq"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Quelli a colori pieni sono già scelti. Tocca un mezzo per accenderlo o spegnerlo.") },
     { on: [$("tlQ"), $("tline")], t: L("Il tempo in viaggio"), d: L("Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi.") },
-    { on: [document.querySelector(".wn-go")], t: L("Poi tocca Avanti"), d: L("Mancano solo i tuoi luoghi e cosa conta per te. Potrai cambiare tutto dal Profilo.") }]; };
+    { on: [go], t: L("Poi tocca Avanti"), d: L("Nella prossima schermata aggiungi i tuoi luoghi. Potrai cambiare tutto dal Profilo.") }
+  ], [
+    { on: [c.querySelector(".pgrid")], t: L("Dove vai spesso"), d: L("Tocca una cartolina, poi scegli dove si trova e quanti giorni ci vai.") },
+    { on: [go], t: L("Per iniziare ne basta uno"), d: L("Con più luoghi la ricerca è più precisa. Quando hai finito, tocca Avanti.") }
+  ], [
+    { on: [...[...c.querySelectorAll(".hc")].slice(2), c.querySelector(".hl")], t: L("I tuoi sei cuori"), d: L("Tocca una cartolina per darle un cuore: più ne ha, più conta. Con il meno lo togli.") },
+    { on: [go], t: L("Ultimo tocco"), d: L("Quando i cuori sono a posto, tocca qui e cerco le zone più adatte a te.") }
+  ]][wizStep]; };
+  // senza memoria del telefono il tutorial vale comunque per questa visita
+  let tourNext = null;
+  function tourStage(v) {
+    if (v !== undefined) { tourNext = v; try { localStorage.setItem(TOUR_KEY, v > 2 ? "1" : "p" + v); } catch (e) { /* niente storage */ } }
+    else if (tourNext === null) { let s = null; try { s = localStorage.getItem(TOUR_KEY); } catch (e) { /* niente storage */ } tourNext = !s ? 0 : s[0] === "p" ? +s[1] : 3; }
+    return tourNext;
+  }
   function startTour(again) {
-    let seen = false; try { seen = !!localStorage.getItem(TOUR_KEY); } catch (e) { /* niente storage */ }
-    if ((seen && !again) || $("tour") || !document.body.classList.contains("wiz") || wizStep !== 0) return;
+    if (again) tourStage(0);
+    if (tourStage() !== wizStep || $("tour") || $("tedit") || !document.body.classList.contains("wiz")) return;
     const ov = document.createElement("div"); ov.id = "tour"; ov.setAttribute("data-noi18n", "");
     ov.innerHTML = `<div class="tr-hole"></div><div class="tr-card" role="dialog" aria-modal="true" aria-labelledby="trT" aria-describedby="trD"></div>`;
-    document.body.appendChild(ov); tourAt = 0; drawTour();
-    ov.addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (!b) return; if (b.dataset.tr === "end" || tourAt === tourSteps().length - 1) endTour(); else { tourAt++; drawTour(); } });
+    document.body.appendChild(ov); tourAt = 0; drawTour(); setTimeout(placeTour, 450); // di nuovo a schermata ferma: mentre entra le misure cambiano
+    ov.addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (!b) return; if (b.dataset.tr === "end") endTour(); else if (tourAt === tourSteps().length - 1) endTour(true); else { tourAt++; drawTour(); } });
     ov.addEventListener("keydown", (e) => { if (e.key !== "Tab") return; const f = [...ov.querySelectorAll("button")], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); });
   }
-  function endTour() {
+  // done = letto fino in fondo: si continua al passo dopo; altrimenti è stato chiuso e non torna
+  function endTour(done) {
     const ov = $("tour"); if (!ov) return;
-    ov.removeAttribute("id"); ov.className = "tr-out"; ov.inert = true; setTimeout(() => ov.remove(), 220); wizCards()[0].scrollTop = 0; tourAt = -1;
-    try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) { /* niente storage */ }
+    ov.removeAttribute("id"); ov.className = "tr-out"; ov.inert = true; setTimeout(() => ov.remove(), 220); wizCards()[wizStep].scrollTop = 0; tourAt = -1;
+    tourStage(done === true ? wizStep + 1 : 3);
   }
   function drawTour() {
-    const S = tourSteps(), s = S[tourAt], card = $("tour").querySelector(".tr-card"), first = !s.on, last = tourAt === S.length - 1;
+    const S = tourSteps(), s = S[tourAt], card = $("tour").querySelector(".tr-card"), first = !s.on, last = tourAt === S.length - 1, N = S.filter((x) => x.on).length, at = tourAt - (S.length - N);
     card.classList.toggle("first", first);
-    card.innerHTML = (first ? MARK(true) : `<div class="tr-dots" role="img" aria-label="${tourAt} / ${S.length - 1}">${S.slice(1).map((x, i) => `<i${i < tourAt ? ' class="on"' : ""}></i>`).join("")}</div>`) + `<h3 id="trT">${esc(s.t)}</h3><p id="trD">${esc(s.d)}</p>` +
+    card.innerHTML = (first ? MARK(true) : `<div class="tr-dots" role="img" aria-label="${at + 1} / ${N}">${Array.from({ length: N }, (_, i) => `<i${i <= at ? ' class="on"' : ""}></i>`).join("")}</div>`) + `<h3 id="trT">${esc(s.t)}</h3><p id="trD">${esc(s.d)}</p>` +
       `<div class="tr-btns">${last ? "" : `<button type="button" data-tr="end">${esc(first ? L("Faccio da solo") : L("Chiudi"))}</button>`}<button type="button" class="go" data-tr="next">${esc(first ? L("Mostrami come si fa") : last ? L("Ho capito") : L("Continua"))}</button></div>`;
     placeTour(); card.querySelector(".go").focus({ preventScroll: true });
   }
@@ -1923,7 +1940,7 @@
     const ov = $("tour"); if (!ov) return;
     const s = tourSteps()[tourAt], hole = ov.querySelector(".tr-hole"), card = ov.querySelector(".tr-card"), W = innerWidth, H = innerHeight, ch = card.offsetHeight, cw = card.offsetWidth;
     if (!s.on) { hole.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`; card.style.cssText = `left:${(W - cw) / 2}px;top:${Math.max(12, (H - ch) / 2)}px`; return; }
-    const box = wizCards()[0], inBox = box.contains(s.on[0]), rects = () => { const r = s.on.map((e) => e.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)), t: Math.min(...r.map((x) => x.top)), r: Math.max(...r.map((x) => x.right)), b: Math.max(...r.map((x) => x.bottom)) }; };
+    const box = wizCards()[wizStep], inBox = box.contains(s.on[0]), rects = () => { const r = s.on.map((e) => e.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)), t: Math.min(...r.map((x) => x.top)), r: Math.max(...r.map((x) => x.right)), b: Math.max(...r.map((x) => x.bottom)) }; };
     let q = rects(); const bb = box.getBoundingClientRect();
     if (inBox && (q.b > bb.bottom || q.t < bb.top)) { box.scrollTop += q.t - bb.top - 12; q = rects(); }
     const l = Math.max(6, q.l - 10), t = Math.max(6, inBox ? Math.max(q.t - 10, bb.top + 4) : q.t - 8), r = Math.min(W - 6, q.r + 10), b = Math.min(H - 6, inBox ? Math.min(q.b + 10, bb.bottom) : q.b + 8);
