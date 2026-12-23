@@ -48,7 +48,7 @@
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view));
     document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === view));
     setHeader();
-    if (view === "v-map") { setHdr(); drawMap(); }
+    if (view === "v-map") { setHdr(); drawMap(); mapTourSoon(); }
     if (view === "v-time" && typeof renderTime === "function") renderTime();
     save();
   }
@@ -301,7 +301,7 @@
       });
       return chaikin(poly, 3);
     });
-    shapeCache = {}; tall = {}; BLOCKS = []; bestTurn();
+    shapeCache = {}; tall = {}; BLOCKS = []; HULL = hullOf(CELLS.flat()); bestTurn(); stopCam();
     RAD = CELLS.map((c, i) => Math.max(R_CELL, ...c.map((q) => Math.hypot(q[0] - SITES[i][0], q[1] - SITES[i][1]))));
     BASE = C.base; baseImg = null; baseReady = false;
     placeNames = Object.keys(C.places).filter((k) => !C.places[k].comune);
@@ -313,32 +313,32 @@
   const proj = (lat, lon) => { const k = relief() ? iso(toKm(lat, lon)) : toKm(lat, lon); return [OX + k[0] * S, OY + k[1] * S]; };
   const unproj = (x, y) => { const p = [(x - OX) / S, (y - OY) / S], k = relief() ? unIso(p) : p; return fromKm(k[0], k[1]); };
   function mapFull() { return !matchMedia("(min-width:1100px)").matches && state.view === "v-map"; }
+  let moving = false, stillT = 0;
+  const inMotion = () => { moving = true; clearTimeout(stillT); stillT = setTimeout(() => { moving = false; drawMap(); }, 160); };
   function resize() {
     const w = Math.round(cv.clientWidth || cv.parentNode.clientWidth || 600);
     if (!w) return false;
     const full = mapFull() && cv.parentNode.clientHeight > 100;
-    const h = full ? Math.round(cv.parentNode.clientHeight) : Math.round(w * 0.82), dpr = window.devicePixelRatio || 1;
-    if (w !== W || h !== H || cv.width !== Math.round(w * dpr)) {
-      W = w; H = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + "px";
-      fitView();
-    }
+    const h = full ? Math.round(cv.parentNode.clientHeight) : Math.round(w * 0.82), sharp = window.devicePixelRatio || 1, dpr = moving ? Math.min(2, sharp) : sharp; // in movimento bastano 2 pixel per punto: più fluida sui telefoni lenti
+    const sized = w !== W || h !== H;
+    if (sized || cv.width !== Math.round(w * dpr)) { W = w; H = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + "px"; }
+    if (sized) fitView();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return true;
   }
   // ---------- zoom e spostamento (rotella, pizzico con due dita, trascinamento, pulsanti)
-  let S0 = 1;
+  let S0 = 1, home = true; // home: inquadratura di partenza, non ancora toccata da chi guarda
   let fitAvail = 0, flatFit = null;
   // sul telefono la città sta nello spazio libero tra la ricerca e il pannello in basso
   const freeBox = () => { const f = mapFull(), sh = $("msheet"); return f && H < 300 ? [10, H * 0.62] : f ? [H < 430 ? 66 : 110, Math.max(H * 0.42, H - (sh ? sh.offsetHeight : 0) - 6)] : [Math.min(62, H * 0.12), H - 12]; };
   function fitView() {
     const pad = Math.max(10, W * 0.02);
-    flatFit = !relief();
+    flatFit = !relief(); home = true;
     if (flatFit) {
       S0 = S = Math.min((W - 2 * pad) / EXT.w, (H - 2 * pad) / EXT.h);
       OX = (W - EXT.w * S) / 2; OY = (H - EXT.h * S) / 2; return;
     }
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    CELLS.forEach((c) => c.forEach((q) => { const v = iso(q); x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]); }));
+    const [x0, x1, y0, y1] = cityBox();
     const [t, b] = freeBox(), up = reliefUp(); fitAvail = b;
     document.querySelector(".mapwrap .legend").style.display = mapFull() && H < 430 ? "none" : ""; // su schermi bassi lo spazio va alla città
     S0 = S = Math.min((W - 2 * pad) / (x1 - x0), Math.max(60, b - t - up - SLAB) / (y1 - y0));
@@ -346,16 +346,52 @@
   }
   let drawRaf = 0;
   const drawSoon = () => { if (!drawRaf) drawRaf = requestAnimationFrame(() => { drawRaf = 0; drawMap(); }); }; // un solo disegno per fotogramma mentre si trascina
-  function zoomAt(mx, my, f) {
-    const ns = Math.max(S0, Math.min(S0 * 10, S * f)); f = ns / S; S = ns;
-    OX = mx - (mx - OX) * f; OY = my - (my - OY) * f;
-    if (S <= S0 * 1.001) fitView();
-    drawSoon();
+  const calmMotion = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+  // contorno della città (chilometri): basta per sapere quanto è larga da qualunque verso
+  let HULL = [];
+  function hullOf(pts) {
+    const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), side = (l) => { const h = []; l.forEach((p) => { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (p[1] - h[h.length - 2][1]) <= (h[h.length - 1][1] - h[h.length - 2][1]) * (p[0] - h[h.length - 2][0])) h.pop(); h.push(p); }); return h.slice(0, -1); };
+    return side(s).concat(side(s.reverse()));
+  }
+  const toPlane = (k) => (relief() ? iso(k) : k), fromPlane = (p) => (relief() ? unIso(p) : p);
+  function cityBox() { const v = HULL.map(toPlane), xs = v.map((p) => p[0]), ys = v.map((p) => p[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; }
+  // muove la mappa: il punto sotto (mx, my) finisce sotto (nx, ny), ingrandito di f e girato di da
+  function moveView(mx, my, nx, ny, f, da) {
+    const k = fromPlane([(mx - OX) / S, (my - OY) / S]), old = [OX, OY];
+    S = Math.max(S0 * 0.7, Math.min(S0 * 12, S * f)); if (da && relief()) setTurn(TURN + da);
+    const v = toPlane(k); OX = nx - v[0] * S; OY = ny - v[1] * S;
+    // la città non esce mai dallo schermo: il centro libero resta sopra di lei
+    const [x0, x1, y0, y1] = cityBox(), cx = W / 2, cy = midY(), hold = (o, prev, a, b) => Math.max(Math.min(a, prev), Math.min(Math.max(b, prev), o));
+    const free = f !== 1 || da; // zoom e giro non portano fuori da soli: si corregge subito
+    OX = free ? hold(OX, cx - x0 * S, cx - x1 * S, cx - x0 * S) : hold(OX, old[0], cx - x1 * S, cx - x0 * S);
+    OY = free ? hold(OY, cy - y0 * S, cy - y1 * S, cy - y0 * S) : hold(OY, old[1], cy - y1 * S, cy - y0 * S);
+    home = false; inMotion(); drawSoon();
+  }
+  const zoomAt = (mx, my, f) => moveView(mx, my, mx, my, f, 0);
+  const turnBy = (da) => moveView(W / 2, midY(), W / 2, midY(), 1, da);
+  // spostamenti morbidi: fn imposta l'inquadratura finale, la mappa ci arriva dolcemente
+  let camRaf = 0, camEnd = null;
+  const wrapA = (a) => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
+  function stopCam(jump) { const on = !!camRaf; cancelAnimationFrame(camRaf); camRaf = 0; if (jump && camEnd) camEnd(); camEnd = null; return on; }
+  function glide(fn, ms) {
+    const a = { S: S, S0: S0, T: TURN, W: W, H: H, st: relief(), c: cityKey }, c = [W / 2, midY()], at = () => fromPlane([(c[0] - OX) / S, (c[1] - OY) / S]);
+    if (!W || calmMotion()) { stopCam(true); fn(); drawMap(); return; }
+    const ka = at(); stopCam(true); fn(); const z = { S: S, S0: S0, T: TURN, OX: OX, OY: OY }, kz = at(), dT = wrapA(z.T - a.T), t0 = performance.now();
+    if (a.W !== W || a.H !== H || a.st !== relief() || a.c !== cityKey) { drawMap(); return; }
+    camEnd = () => { S = z.S; S0 = z.S0; setTurn(z.T); OX = z.OX; OY = z.OY; };
+    const step = (now) => {
+      const p = Math.max(0, Math.min(1, (now - t0) / (ms || 380))), e = 1 - Math.pow(1 - p, 3);
+      if (p >= 1) { camRaf = 0; camEnd(); camEnd = null; drawMap(); return; }
+      S = a.S * Math.pow(z.S / a.S, e); S0 = a.S0 + (z.S0 - a.S0) * e; setTurn(a.T + dT * e);
+      const v = toPlane([ka[0] + (kz[0] - ka[0]) * e, ka[1] + (kz[1] - ka[1]) * e]); OX = c[0] - v[0] * S; OY = c[1] - v[1] * S;
+      camRaf = requestAnimationFrame(step); inMotion(); drawMap();
+    };
+    step(t0);
   }
   const midY = () => (relief() ? (freeBox()[0] + freeBox()[1]) / 2 : H / 2);
-  $("zin").onclick = () => zoomAt(W / 2, midY(), 1.6);
-  $("zout").onclick = () => zoomAt(W / 2, midY(), 1 / 1.6);
-  $("zreset").onclick = () => { if (C.areas && !routeData()) { state.area = null; state.selected = null; renderSheet(); } fitView(); drawMap(); };
+  $("zin").onclick = () => glide(() => zoomAt(W / 2, midY(), 1.6), 260);
+  $("zout").onclick = () => glide(() => zoomAt(W / 2, midY(), 1 / 1.6), 260);
+  $("zreset").onclick = () => { if (C.areas && !routeData()) { state.area = null; state.selected = null; renderSheet(); } glide(() => { setTurn(homeTurn); fitView(); }); };
   // inquadra un'area nella parte di mappa non coperta dai pannelli
   function fitArea(a) {
     if (!W) return;
@@ -366,32 +402,70 @@
   }
   function openArea(id) {
     const g = groupOf(id); state.area = g ? g.a.id : null; state.selected = null; state.route = null;
-    renderRouteInfo(); if (W) { if (g) fitArea(g.a); else fitView(); }
-    renderSheet(); drawMap();
+    renderRouteInfo(); renderSheet();
+    glide(() => { if (W) { if (g) fitArea(g.a); else fitView(); } });
   }
   cv.addEventListener("wheel", (e) => {
     e.preventDefault();
     const r = cv.getBoundingClientRect();
-    zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
+    stopCam(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : e.ctrlKey ? 0.01 : 0.0015))); // ctrlKey: pizzico sul trackpad
   }, { passive: false });
-  const ptrs = new Map(); let dragged = false, pinch0 = null;
-  cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); dragged = false; pinch0 = null; });
+  // un dito (o il mouse) sposta; due dita spostano, ingrandiscono e girano insieme; tasto destro o Maiusc + trascinamento gira
+  const ptrs = new Map(); let dragged = false, two = null, from = null, trail = [], spin = false;
+  // il piano è inclinato: l'angolo tra le dita si misura "raddrizzandolo", così la mappa segue le dita
+  function fingers() {
+    const [a, b] = [...ptrs.values()], r = cv.getBoundingClientRect(), dx = b[0] - a[0], dy = b[1] - a[1];
+    return { x: (a[0] + b[0]) / 2 - r.left, y: (a[1] + b[1]) / 2 - r.top, d: Math.max(20, Math.hypot(dx, dy)), a: Math.atan2(dy / (relief() ? TILT : 1), dx) };
+  }
+  cv.addEventListener("pointerdown", (e) => {
+    dragged = stopCam(); // toccare la mappa mentre scorre la ferma soltanto
+    cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); from = [e.clientX, e.clientY]; trail = [];
+    spin = e.pointerType === "mouse" && (e.button === 2 || e.shiftKey); two = ptrs.size === 2 ? Object.assign(fingers(), { turned: 0, on: false }) : null;
+    if (two) dragged = true;
+  });
+  cv.addEventListener("contextmenu", (e) => e.preventDefault());
   cv.addEventListener("pointermove", (e) => {
     if (!ptrs.has(e.pointerId)) return;
     const prev = ptrs.get(e.pointerId), cur = [e.clientX, e.clientY];
     ptrs.set(e.pointerId, cur);
-    if (ptrs.size === 2) {
-      const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = cv.getBoundingClientRect();
-      if (pinch0) zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / pinch0);
-      pinch0 = d; dragged = true; return;
+    if (ptrs.size === 2 && two) {
+      const n = fingers(); let da = wrapA(n.a - two.a); two.turned += da;
+      if (!two.on) { if (Math.abs(two.turned) > 0.12) two.on = true; da = 0; } // chi vuole solo ingrandire non fa girare la mappa per sbaglio
+      moveView(two.x, two.y, n.x, n.y, n.d / two.d, da);
+      two = Object.assign(n, { turned: two.turned, on: two.on }); return;
     }
-    const dx = cur[0] - prev[0], dy = cur[1] - prev[1];
-    if (!dragged && Math.hypot(dx, dy) < 3) return;
-    dragged = true;
-    if (S > S0 * 1.001) { OX += dx; OY += dy; cv.classList.add("drag"); drawSoon(); }
+    if (ptrs.size > 1) return;
+    if (!dragged) { if (Math.hypot(cur[0] - from[0], cur[1] - from[1]) < (e.pointerType === "mouse" ? 3 : 7)) { ptrs.set(e.pointerId, prev); return; } dragged = true; }
+    cv.classList.add("drag");
+    if (spin) { turnBy((cur[0] - prev[0]) * -0.008); return; }
+    const r = cv.getBoundingClientRect(); trail.push([e.timeStamp, cur[0], cur[1]]); if (trail.length > 6) trail.shift();
+    moveView(prev[0] - r.left, prev[1] - r.top, cur[0] - r.left, cur[1] - r.top, 1, 0);
   });
-  const endPtr = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; cv.classList.remove("drag"); };
+  const endPtr = (e) => {
+    const was = ptrs.size; ptrs.delete(e.pointerId); two = null; if (ptrs.size) { trail = []; return; }
+    cv.classList.remove("drag");
+    // lasciata in corsa, la mappa scivola ancora un poco
+    const a = trail[0], z = trail[trail.length - 1]; if (was !== 1 || !a || spin || e.type !== "pointerup" || e.timeStamp - z[0] > 60 || z[0] - a[0] < 8 || calmMotion()) return;
+    let vx = (z[1] - a[1]) / (z[0] - a[0]), vy = (z[2] - a[2]) / (z[0] - a[0]), t = performance.now(); const v = Math.hypot(vx, vy); if (v < 0.15) return;
+    if (v > 2.5) { vx *= 2.5 / v; vy *= 2.5 / v; }
+    const step = (now) => {
+      const dt = Math.max(0, Math.min(40, now - t)), k = Math.exp(-dt / 260); t = now; moveView(0, 0, vx * dt, vy * dt, 1, 0); vx *= k; vy *= k;
+      camRaf = Math.hypot(vx, vy) > 0.03 ? requestAnimationFrame(step) : 0;
+    };
+    camRaf = requestAnimationFrame(step);
+  };
   cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+  // bussola: si trascina per girare con un dito solo, si tocca per rimettere il nord in alto (di nuovo: il verso di partenza)
+  const north = $("north"); let nGrab = null, nMoved = false;
+  const nAngle = (e) => { const r = north.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
+  north.addEventListener("pointerdown", (e) => { stopCam(true); north.setPointerCapture(e.pointerId); nGrab = { a: nAngle(e), x: e.clientX, y: e.clientY }; nMoved = false; });
+  north.addEventListener("pointermove", (e) => {
+    if (!nGrab) return; if (!nMoved && Math.hypot(e.clientX - nGrab.x, e.clientY - nGrab.y) < 6) return;
+    const a = nAngle(e); if (nMoved) turnBy(wrapA(a - nGrab.a)); nMoved = true; nGrab.a = a;
+  });
+  ["pointerup", "pointercancel"].forEach((ev) => north.addEventListener(ev, () => { nGrab = null; }));
+  north.addEventListener("click", () => { if (nMoved) { nMoved = false; return; } const to = Math.abs(wrapA(TURN)) < 0.02 ? homeTurn : 0; glide(() => turnBy(wrapA(to - TURN))); });
+  north.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); glide(() => turnBy(d * Math.PI / 12), 200); } });
 
   new ResizeObserver(() => { if (state.view === "v-map" || matchMedia("(min-width:1100px)").matches) drawMap(); }).observe(cv);
 
@@ -436,7 +510,7 @@
   // Il piano della mappa è ruotato e inclinato (iso); linee, tragitti e segnaposto restano su quel piano.
   // Con metro, sport, tragitti o la scelta di un punto i blocchi si abbassano, così tutto resta leggibile.
   const TILT = 0.68, SLAB = 6;
-  let TURN = -0.3, TC = Math.cos(TURN), TS = Math.sin(TURN);
+  let homeTurn = -0.3, TURN = -0.3, TC = Math.cos(TURN), TS = Math.sin(TURN);
   const setTurn = (a) => { TURN = a; TC = Math.cos(a); TS = Math.sin(a); };
   // ogni città è girata nel verso in cui riempie meglio lo schermo del telefono (New York e Barcellona sono lunghe in diagonale)
   function bestTurn() {
@@ -446,13 +520,12 @@
       CELLS.forEach((c) => c.forEach((q) => { const v = iso(q); x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]); }));
       const v = Math.min(370 / (x1 - x0), 200 / (y1 - y0)); if (v > bv * 1.06) { bv = v; best = a; }
     });
-    setTurn(best);
+    homeTurn = best; setTurn(best);
   }
   function drawNorth() {
-    const f = mapFull(), x = f ? 28 : W - 30, y = f ? freeBox()[1] - 20 : H - 34, up = [TS, -TC * TILT], l = Math.hypot(up[0], up[1]), u = [up[0] / l, up[1] / l], v = [-u[1], u[0]];
-    ctx.save(); ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.fillStyle = "rgba(255,250,241,.92)"; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x + u[0] * 11, y + u[1] * 11); ctx.lineTo(x - u[0] * 1 + v[0] * 4.5, y - u[1] * 1 + v[1] * 4.5); ctx.lineTo(x - u[0] * 1 - v[0] * 4.5, y - u[1] * 1 - v[1] * 4.5); ctx.closePath(); ctx.fillStyle = "#b03430"; ctx.fill();
-    ctx.font = "800 10px Overpass, system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#13242e"; ctx.fillText("N", x - u[0] * 7.5, y - u[1] * 7.5 + 0.5); ctx.restore();
+    const f = mapFull(), on = relief(); north.style.display = on ? "" : "none"; if (!on) return;
+    north.style.left = (f ? 34 : W - 30) + "px"; north.style.top = (f ? Math.min(freeBox()[1], H - $("msheet").offsetHeight - 6) - 26 : H - 34) + "px";
+    north.firstElementChild.style.transform = `rotate(${Math.atan2(TS, TC * TILT)}rad)`;
   }
   const relief = () => $("map_style").value !== "classica";
   const iso = (k) => { const x = k[0] - EXT.w / 2, y = k[1] - EXT.h / 2; return [x * TC - y * TS + EXT.w / 2, (x * TS + y * TC) * TILT + EXT.h / 2]; };
@@ -461,12 +534,11 @@
   const reliefUp = () => { const [t, b] = freeBox(); return Math.min(Math.min(W, 620) * 0.145, (b - t) * 0.2); }; // su schermi bassi blocchi più bassi
   const reliefMax = () => reliefUp() * Math.min(1.7, Math.sqrt(S / S0));
   let BLOCKS = [], tall = {}, tallGoal = {}, tallRaf = 0, tallT = 0, shapeCache = {};
-  const isoPolys = (key, polys) => shapeCache[key] || (shapeCache[key] = polys.map((p) => { // punti nel piano inclinato, in senso orario
-    let q = p.map((c) => iso(toKm(c[0], c[1]))), a = 0;
-    q.forEach((v, i) => { const w = q[(i + 1) % q.length]; a += v[0] * w[1] - w[0] * v[1]; });
-    if (a < 0) q = q.reverse();
-    return { q: q, y: q.reduce((s, v) => s + v[1], 0) / q.length };
-  }));
+  const isoPolys = (key, polys) => { // punti nel piano inclinato, in senso orario: in memoria i chilometri, rigirati quando cambia il verso
+    const c = shapeCache[key] || (shapeCache[key] = { km: polys.map((p) => { const q = p.map((v) => toKm(v[0], v[1])); let a = 0; q.forEach((v, i) => { const w = q[(i + 1) % q.length]; a += v[0] * w[1] - w[0] * v[1]; }); return a < 0 ? q.reverse() : q; }) });
+    if (c.turn !== TURN) { c.turn = TURN; c.at = c.km.map((p) => { const q = p.map(iso); return { q: q, y: q.reduce((s, v) => s + v[1], 0) / q.length }; }); }
+    return c.at;
+  };
   // altezze che crescono e calano dolcemente
   function tallStep(now) {
     const dt = Math.min(64, now - (tallT || now)); tallT = now; let run = false; const f = 1 - Math.exp(-dt / 95);
@@ -594,7 +666,7 @@
     ctx.clearRect(0, 0, W, H);
     const classic = !relief();
     if (flatFit !== classic) fitView(); // cambiato lo stile: altra inquadratura
-    else if (!classic && S === S0 && mapFull() && state.selected == null && state.area == null && !routeData() && Math.abs(freeBox()[1] - fitAvail) > 10) fitView();
+    else if (!classic && home && !camRaf && S === S0 && mapFull() && state.selected == null && state.area == null && !routeData() && Math.abs(freeBox()[1] - fitAvail) > 10) fitView();
     if (classic) loadBase();
     ctx.fillStyle = classic ? "#f2efe9" : bg; ctx.fillRect(0, 0, W, H);
     if (classic && baseReady) drawBase();
@@ -709,7 +781,7 @@
       ctx.lineWidth = 4; ctx.strokeStyle = dark ? "#1b1612" : "#fffaf1"; ctx.lineJoin = "round";
       ctx.strokeText(g.lab, g.x, g.y); ctx.fillStyle = ACC(); ctx.fillText(g.lab, g.x, g.y);
     });
-    if (relief()) drawNorth();
+    drawNorth();
     attribution();
   }
 
@@ -829,8 +901,7 @@
     state.selected = n ? n.id : null;
     renderSheet();
     // sul telefono il pannello copre la metà bassa: la zona scelta si sposta in alto
-    if (n && mapFull()) { const p = proj(n.lat, n.lon); if (p[1] > H * 0.3) OY -= p[1] - H * 0.27; }
-    drawMap();
+    glide(() => { if (n && mapFull()) { const p = proj(n.lat, n.lon); if (p[1] > H * 0.3) OY -= p[1] - H * 0.27; } });
   });
   cv.addEventListener("mousemove", (e) => {
     if (matchMedia("(hover:none)").matches) return; // sul telefono il nome è già nel pannello: il riquadro coprirebbe la zona toccata
@@ -1628,11 +1699,10 @@
   const DAY_ICO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5l2.5-2M20 5l-2.5-2"/></svg>';
   // ---------- mappa: centra una zona e la apre nel pannello
   function focusZone(id) {
-    if (AREAS) { const a = AREA_OF[id]; state.area = a.id; state.selected = id; if (!routeData()) fitArea(a); renderSheet(); drawMap(); return; }
+    if (AREAS) { const a = AREA_OF[id]; state.area = a.id; state.selected = id; renderSheet(); glide(() => { if (!routeData()) fitArea(a); }); return; }
     state.selected = id; renderSheet();
     const n = C.nils.find((q) => q.id === id);
-    if (n && W) { const p = proj(n.lat, n.lon); OX += W / 2 - p[0]; OY += (mapFull() ? H * 0.3 : H / 2) - p[1]; }
-    drawMap();
+    glide(() => { if (n && W) { const p = proj(n.lat, n.lon); OX += W / 2 - p[0]; OY += (mapFull() ? H * 0.3 : H / 2) - p[1]; } });
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-zdet],[data-zmap],[data-zsel]"); if (!t) return;
@@ -1826,7 +1896,7 @@
     const go = FINDER.run(ov, T, () => {
       wizEnd(); update();
       const sh = buildShare();
-      const toMap = () => { ov.classList.add("out"); show("v-map"); window.scrollTo(0, 0); setTimeout(() => ov.remove(), 450); };
+      const toMap = () => { ov.classList.add("out"); show("v-map"); window.scrollTo(0, 0); setTimeout(() => { ov.remove(); mapTourSoon(); }, 450); };
       if (!sh) { toMap(); return; }
       ov.classList.add("res");
       const bestZ = AREAS ? AREAS.ok[0] && AREAS.ok[0].best : state.result.top[0];
@@ -1893,7 +1963,7 @@
   // in memoria: "p1" o "p2" = prossimo passo da spiegare, "1" = finito o chiuso
   const TOUR_KEY = "dimmidove-tour";
   let tourAt = -1;
-  const tourSteps = () => { const c = wizCards()[wizStep], go = document.querySelector(".wn-go"); return [[
+  const wizSteps = () => { const c = wizCards()[wizStep], go = document.querySelector(".wn-go"); return [[
     { t: L("Ti aiuto a trovare dove vivere"), d: L("Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte.") },
     { on: [c.querySelector(".szg")], t: L("Spazio e budget"), d: L("Questi numeri sono solo un esempio: toccali e scrivi i tuoi.") },
     { on: [c.querySelector(".cq"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Quelli a colori pieni sono già scelti. Tocca un mezzo per accenderlo o spegnerlo.") },
@@ -1913,9 +1983,62 @@
     else if (tourNext === null) { let s = null; try { s = localStorage.getItem(TOUR_KEY); } catch (e) { /* niente storage */ } tourNext = !s ? 0 : s[0] === "p" ? +s[1] : 3; }
     return tourNext;
   }
+  // ---------- mappa: spiegata la prima volta che si vede, con una piccola dimostrazione del movimento
+  const MAPT_KEY = "dimmidove-tour-map";
+  let tourKind = "wiz", mapSeen = null, demo = null;
+  const tourSteps = () => (tourKind === "map" ? mapSteps() : wizSteps());
+  function mapTold(v) {
+    if (v !== undefined) { mapSeen = v; try { if (v) localStorage.setItem(MAPT_KEY, "1"); else localStorage.removeItem(MAPT_KEY); } catch (e) { /* niente storage */ } }
+    else if (mapSeen === null) { mapSeen = false; try { mapSeen = !!localStorage.getItem(MAPT_KEY); } catch (e) { /* niente storage */ } }
+    return mapSeen;
+  }
+  // la parte di mappa libera dai pannelli, come fosse un elemento della pagina
+  const mapSpot = { getBoundingClientRect: () => {
+    const r = cv.getBoundingClientRect(), [t, b] = freeBox(), f = mapFull(), up = reliefUp();
+    return { left: r.left + 18, right: r.right - 18, top: r.top + Math.max(f ? t - 4 : 8, demo ? 0 : cityTop() - up - 6), bottom: r.top + b - (f ? 18 : 0) };
+  } };
+  const cityTop = () => OY + cityBox()[2] * S;
+  function mapSteps() {
+    const mouse = matchMedia("(hover:hover) and (pointer:fine)").matches, seen = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight + 1; };
+    return [
+      { on: [mapSpot], t: L("La tua mappa"), d: L("Verde costa meno, rosso di più, grigio è fuori budget. Le zone migliori per te sono in rilievo: toccane una.") },
+      { on: [mapSpot], demo: true, t: L("Muovila come vuoi"), d: mouse ? L("Trascina per spostarla, usa la rotella per ingrandirla e il tasto destro per girarla.") : L("Un dito per spostarla, due dita per ingrandirla e girarla.") },
+      { on: [north], round: true, t: L("La bussola"), d: L("Trascinala per girare la mappa. Toccala per rimettere il nord in alto.") },
+      { on: [$("msheet")], t: L("Le zone migliori"), d: L("Qui trovi la prima in classifica e, accanto, le altre. Toccane una per vedere i costi.") }
+    ].filter((s) => (s.on[0] !== north || relief()) && (s.on[0] === mapSpot || seen(s.on[0])));
+  }
+  function mapTour() {
+    if (mapTold() || !W || !state.result || !state.result.top.length || ["tour", "tedit", "day", "psheet", "splash", "cpick", "finder"].some((id) => $(id))) return;
+    if (/\bwiz\b/.test(document.body.className) || state.picking >= 0 || state.zdet != null || routeData() || state.selected != null || state.area != null) return;
+    const r = cv.getBoundingClientRect(); if (!r.height || r.top < 0 || r.bottom > innerHeight + 60) return;
+    if (!home) { setTurn(homeTurn); fitView(); drawMap(); }
+    openTour("map");
+  }
+  const mapTourSoon = () => { if (!mapTold()) setTimeout(mapTour, 700); };
+  // due dita finte, appoggiate a due punti veri della mappa: la mappa gira e si ingrandisce sotto di loro, poi torna com'era
+  function runDemo(on) {
+    if (demo) { cancelAnimationFrame(demo.raf); const d = demo; demo = null; d.el.remove(); S = d.S; setTurn(d.T); OX = d.OX; OY = d.OY; home = d.home; drawMap(); }
+    if (!on || calmMotion()) return;
+    const ov = $("tour"), el = document.createElement("div"), [t, b] = freeBox(), m = [W / 2, (t + b) / 2]; el.className = "tr-fing"; el.innerHTML = matchMedia("(hover:hover) and (pointer:fine)").matches ? "" : "<i></i><i></i>"; ov.insertBefore(el, ov.querySelector(".tr-card"));
+    demo = { el: el, S: S, T: TURN, OX: OX, OY: OY, home: home, raf: 0 };
+    const c = fromPlane([(m[0] - OX) / S, (m[1] - OY) / S]), R = Math.min(W * 0.16, (b - t) * 0.26) / S, ends = [[1, 0.35], [-1, -0.35]].map((v) => { const p = toPlane(c); return fromPlane([p[0] + v[0] * R, p[1] + v[1] * R * 0.8]); }), t0 = performance.now(), d = demo;
+    const step = (now) => {
+      if (demo !== d || !$("tour")) return;
+      const k = Math.max(0, now - t0 - 500) / 5200 * 2 * Math.PI, w = Math.sin(k); // va e viene con calma
+      S = d.S * (1 + 0.32 * (1 - Math.cos(k)) / 2); if (relief()) setTurn(d.T + 0.55 * w);
+      const v = toPlane(c); OX = m[0] - v[0] * S; OY = m[1] - v[1] * S; inMotion(); drawMap();
+      const r = cv.getBoundingClientRect(); [...el.children].forEach((f, i) => { const p = toPlane(ends[i]); f.style.transform = `translate(${r.left + OX + p[0] * S}px,${r.top + OY + p[1] * S}px)`; });
+      d.raf = requestAnimationFrame(step);
+    };
+    d.raf = requestAnimationFrame(step);
+  }
   function startTour(again) {
-    if (again) tourStage(0);
+    if (again) { tourStage(0); mapTold(false); }
     if (tourStage() !== wizStep || $("tour") || $("tedit") || !document.body.classList.contains("wiz")) return;
+    openTour("wiz");
+  }
+  function openTour(kind) {
+    tourKind = kind;
     const ov = document.createElement("div"); ov.id = "tour"; ov.setAttribute("data-noi18n", "");
     ov.innerHTML = `<div class="tr-hole"></div><div class="tr-card" role="dialog" aria-modal="true" aria-labelledby="trT" aria-describedby="trD"></div>`;
     document.body.appendChild(ov); tourAt = 0; drawTour(); setTimeout(placeTour, 450); // di nuovo a schermata ferma: mentre entra le misure cambiano
@@ -1925,7 +2048,9 @@
   // done = letto fino in fondo: si continua al passo dopo; altrimenti è stato chiuso e non torna
   function endTour(done) {
     const ov = $("tour"); if (!ov) return;
-    ov.removeAttribute("id"); ov.className = "tr-out"; ov.inert = true; setTimeout(() => ov.remove(), 220); wizCards()[wizStep].scrollTop = 0; tourAt = -1;
+    ov.removeAttribute("id"); ov.className = "tr-out"; ov.inert = true; setTimeout(() => ov.remove(), 220); tourAt = -1;
+    if (tourKind === "map") { runDemo(false); mapTold(true); return; }
+    wizCards()[wizStep].scrollTop = 0;
     tourStage(done === true ? wizStep + 1 : 3);
   }
   function drawTour() {
@@ -1933,6 +2058,7 @@
     card.classList.toggle("first", first);
     card.innerHTML = (first ? MARK(true) : `<div class="tr-dots" role="img" aria-label="${at + 1} / ${N}">${Array.from({ length: N }, (_, i) => `<i${i <= at ? ' class="on"' : ""}></i>`).join("")}</div>`) + `<h3 id="trT">${esc(s.t)}</h3><p id="trD">${esc(s.d)}</p>` +
       `<div class="tr-btns">${last ? "" : `<button type="button" data-tr="end">${esc(first ? L("Faccio da solo") : L("Chiudi"))}</button>`}<button type="button" class="go" data-tr="next">${esc(first ? L("Mostrami come si fa") : last ? L("Ho capito") : L("Continua"))}</button></div>`;
+    if (tourKind === "map") runDemo(!!s.demo);
     placeTour(); card.querySelector(".go").focus({ preventScroll: true });
   }
   // il foro sta attorno al pezzo da spiegare; il riquadro va sotto, sopra o, se non c'è posto, dove copre meno
@@ -1940,11 +2066,11 @@
     const ov = $("tour"); if (!ov) return;
     const s = tourSteps()[tourAt], hole = ov.querySelector(".tr-hole"), card = ov.querySelector(".tr-card"), W = innerWidth, H = innerHeight, ch = card.offsetHeight, cw = card.offsetWidth;
     if (!s.on) { hole.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`; card.style.cssText = `left:${(W - cw) / 2}px;top:${Math.max(12, (H - ch) / 2)}px`; return; }
-    const box = wizCards()[wizStep], inBox = box.contains(s.on[0]), rects = () => { const r = s.on.map((e) => e.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)), t: Math.min(...r.map((x) => x.top)), r: Math.max(...r.map((x) => x.right)), b: Math.max(...r.map((x) => x.bottom)) }; };
-    let q = rects(); const bb = box.getBoundingClientRect();
+    const box = tourKind === "wiz" ? wizCards()[wizStep] : null, inBox = !!box && box.contains(s.on[0]), rects = () => { const r = s.on.map((e) => e.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)), t: Math.min(...r.map((x) => x.top)), r: Math.max(...r.map((x) => x.right)), b: Math.max(...r.map((x) => x.bottom)) }; };
+    let q = rects(); const bb = (box || document.body).getBoundingClientRect();
     if (inBox && (q.b > bb.bottom || q.t < bb.top)) { box.scrollTop += q.t - bb.top - 12; q = rects(); }
     const l = Math.max(6, q.l - 10), t = Math.max(6, inBox ? Math.max(q.t - 10, bb.top + 4) : q.t - 8), r = Math.min(W - 6, q.r + 10), b = Math.min(H - 6, inBox ? Math.min(q.b + 10, bb.bottom) : q.b + 8);
-    hole.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px`;
+    hole.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px${s.round ? ";border-radius:50%" : ""}`;
     const y = b + 14 + ch <= H - 10 ? b + 14 : t - 14 - ch >= 10 ? t - 14 - ch : t > H - b ? 10 : H - ch - 10;
     card.style.cssText = `left:${Math.min(Math.max(12, (l + r - cw) / 2), W - cw - 12)}px;top:${y}px`;
   }
@@ -2136,7 +2262,7 @@
     $("lang").value = DD_LANG; ddTranslateDom(); renderCity(); renderTrips(); update();
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
     let seen = true; try { seen = !!localStorage.getItem(WIZ_KEY); } catch (e) { /* niente storage */ }
-    const intro = () => { if (!seen) startWizard(); showSplash(() => { if (!seen) startTour(); }); };
+    const intro = () => { if (!seen) startWizard(); showSplash(() => { if (!seen) startTour(); else mapTourSoon(); }); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
     if (shared) { shared.onClose = () => { clean(); intro(); }; DayStory.open(shared); }
     else { intro(); if (location.hash.startsWith("#g=")) { clean(); dayBad(); } }
