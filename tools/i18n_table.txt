@@ -578,3 +578,51 @@ tram/metro ||| tram/metro ||| tram/métro ||| tranvía/metro
 short:treno ||| by train ||| en train ||| en tren
 short:bus + metro ||| by bus and metro ||| en bus et métro ||| en bus y metro
 a piedi compreso ||| walking included ||| marche comprise ||| a pie incluido
+Tu ||| You ||| Vous ||| Tú
+La vostra area migliore ||| Your best area together ||| Votre meilleur secteur à deux ||| Vuestra mejor área
+La vostra zona migliore ||| Your best neighbourhood together ||| Votre meilleur quartier à deux ||| Vuestra mejor zona
+Casa a testa ||| Housing each ||| Logement par personne ||| Vivienda por persona
+dalla più adatta a voi ||| best for you two first ||| du plus adapté à vous deux ||| de la más adecuada para los dos
+I tragitti di {n} ||| {n}’s trips ||| Les trajets de {n} ||| Los trayectos de {n}
+La giornata di {n} ||| {n}’s day ||| La journée de {n} ||| El día de {n}
+Il vostro mese in viaggio ||| Your month on the move, together ||| Votre mois en déplacement, à deux ||| Vuestro mes en movimiento
+Migliore per voi ||| Best for you two ||| Le meilleur pour vous deux ||| La mejor para los dos
+Le nostre zone migliori a {c} ||| Our best zones in {c} ||| Nos meilleures zones à {c} ||| Nuestras mejores zonas en {c}
+La vostra casa ||| Your home together ||| Votre logement à deux ||| Vuestra casa
+Equilibrata: viaggiate più o meno lo stesso. ||| Balanced: you both travel about the same. ||| Équilibré : vous voyagez à peu près autant tous les deux. ||| Equilibrada: viajáis más o menos lo mismo.
+Più comoda per te: {n} viaggia {h} in più al mese. ||| Easier for you: {n} travels {h} more a month. ||| Plus pratique pour vous : {n} voyage {h} de plus par mois. ||| Más cómoda para ti: {n} viaja {h} más al mes.
+Più comoda per {n}: tu viaggi {h} in più al mese. ||| Easier for {n}: you travel {h} more a month. ||| Plus pratique pour {n} : vous voyagez {h} de plus par mois. ||| Más cómoda para {n}: tú viajas {h} más al mes.
+È la prima scelta di tutti e due. ||| It is the first choice for both of you. ||| C’est le premier choix de vous deux. ||| Es la primera opción de los dos.
+È la tua prima scelta; {n} preferirebbe {b}. ||| It is your first choice; {n} would prefer {b}. ||| C’est votre premier choix ; {n} préférerait {b}. ||| Es tu primera opción; {n} preferiría {b}.
+È la prima scelta di {n}; tu preferiresti {a}. ||| It is {n}’s first choice; you would prefer {a}. ||| C’est le premier choix de {n} ; vous préféreriez {a}. ||| Es la primera opción de {n}; tú preferirías {a}.
+Per ognuno di voi vincerebbe {a}, ma in due conviene di più questa. ||| Each of you alone would pick {a}, but this one works better for two. ||| Chacun de vous choisirait {a}, mais à deux celui-ci convient mieux. ||| Cada uno elegiría {a}, pero para dos conviene más esta.
+Per te vincerebbe {a}, per {n} {b}: questa è il punto d’incontro. ||| Yours would be {a}, {n}’s would be {b}: this is the meeting point. ||| Pour vous ce serait {a}, pour {n} {b} : voici le point de rencontre. ||| Para ti ganaría {a}, para {n} {b}: este es el punto de encuentro.
+Invito mandato ||| Invite sent ||| Invitation envoyée ||| Invitación enviada
+Cercate casa in due? ||| Looking for a home together? ||| Vous cherchez à deux ? ||| ¿Buscáis casa entre dos?
+Manda il risultato a {n} ||| Send the result to {n} ||| Envoyer le résultat à {n} ||| Envía el resultado a {n}
+La classifica conta i luoghi di entrambi ||| The ranking counts both of your places ||| Le classement tient compte de vos lieux à tous deux ||| La clasificación cuenta los lugares de los dos
+Quando ti risponde, apri il link che ti manda ||| When you get a reply, open the link you receive ||| À la réponse, ouvrez le lien que vous recevez ||| Cuando te responda, abre el enlace que te mande
+Mandi un link e trovate la zona giusta per entrambi ||| Send a link and find the right area for both of you ||| Envoyez un lien et trouvez le quartier qui convient à vous deux ||| Mandas un enlace y encontráis la zona adecuada para los dos
+Ho aggiunto i miei luoghi: ecco le zone giuste per noi due ||| I added my places: here are the right areas for us two ||| J’ai ajouté mes lieux : voici les quartiers qui nous conviennent ||| He añadido mis lugares: aquí están las zonas para los dos
+Cerchiamo casa insieme? Aggiungi i tuoi luoghi e vediamo la zona giusta per entrambi ||| Shall we look for a home together? Add your places and we’ll see the right area for both ||| On cherche un logement ensemble ? Ajoute tes lieux et on verra le quartier qui nous convient ||| ¿Buscamos casa juntos? Añade tus lugares y vemos la zona adecuada para los dos
+Link copiato: incollalo nella chat. ||| Link copied: paste it in your chat. ||| Lien copié : collez-le dans votre conversation. ||| Enlace copiado: pégalo en el chat.
+Casa da {m} m², fino a {b} al mese in due. ||| A {m} m² home, up to {b} a month for two. ||| Logement de {m} m², jusqu’à {b} par mois à deux. ||| Casa de {m} m², hasta {b} al mes entre los dos.
+Per cambiarla vai nel Profilo. ||| Change it in your Profile. ||| Modifiable dans le Profil. ||| Puedes cambiarla en el Perfil.
+Se cambi i tuoi luoghi, rimanda il link: l’altra persona non li vede da sola. ||| If you change your places, send the link again: the other person won’t see the change otherwise. ||| Si vous changez vos lieux, renvoyez le lien : l’autre personne ne les voit pas automatiquement. ||| Si cambias tus lugares, vuelve a mandar el enlace: la otra persona no los ve automáticamente.
+Togli {n} e cerca per te ||| Remove {n} and search for yourself ||| Retirer {n} et chercher pour vous ||| Quitar a {n} y buscar para ti
+Ora la classifica è solo tua ||| The ranking is now just yours ||| Le classement n’est plus que pour vous ||| Ahora la clasificación es solo tuya
+Incolla il link ricevuto ||| Paste the link you received ||| Collez le lien reçu ||| Pega el enlace recibido
+Apri ||| Open ||| Ouvrir ||| Abrir
+Mandi un link, l’altra persona aggiunge i suoi luoghi e vedete le zone giuste per entrambi. ||| Send a link, the other person adds their places, and you both see the right areas. ||| Vous envoyez un lien, l’autre personne ajoute ses lieux et vous voyez les quartiers qui vous conviennent. ||| Mandas un enlace, la otra persona añade sus lugares y veis las zonas adecuadas para los dos.
+Il tuo nome ||| Your name ||| Votre prénom ||| Tu nombre
+Budget in due, al mese ||| Budget for two, per month ||| Budget à deux, par mois ||| Presupuesto entre dos, al mes
+Manda l’invito ||| Send the invite ||| Envoyer l’invitation ||| Mandar la invitación
+Manda di nuovo l’invito ||| Send the invite again ||| Renvoyer l’invitation ||| Mandar otra vez la invitación
+Nel link ci sono i tuoi luoghi e quello che ti piace: li vede solo chi lo riceve, noi non li salviamo. ||| The link holds your places and what you like: only whoever receives it can see them, we don’t store them. ||| Le lien contient vos lieux et vos goûts : seules les personnes qui le reçoivent les voient, nous ne les enregistrons pas. ||| El enlace contiene tus lugares y lo que te gusta: solo los ve quien lo recibe, nosotros no los guardamos.
+Hai ricevuto un link? Incollalo qui ||| Got a link? Paste it here ||| Vous avez reçu un lien ? Collez-le ici ||| ¿Has recibido un enlace? Pégalo aquí
+{n} ha aggiunto i suoi luoghi ||| {n} added their places ||| {n} a ajouté ses lieux ||| {n} ha añadido sus lugares
+Ora la classifica di {c} conta tutti e due. ||| The {c} ranking now counts both of you. ||| Le classement de {c} tient maintenant compte de vous deux. ||| Ahora la clasificación de {c} cuenta a los dos.
+Vedi le vostre zone ||| See your areas ||| Voir vos quartiers ||| Ver vuestras zonas
+{n} cerca casa con te a {c} ||| {n} is looking for a home with you in {c} ||| {n} cherche un logement avec vous à {c} ||| {n} busca casa contigo en {c}
+Aggiungi i tuoi luoghi e quello che ti piace: alla fine vedete le zone giuste per entrambi. ||| Add your places and what you like: at the end you both see the right areas. ||| Ajoutez vos lieux et ce qui vous plaît : à la fin, vous voyez les quartiers qui vous conviennent à tous deux. ||| Añade tus lugares y lo que te gusta: al final veis las zonas adecuadas para los dos.
+I tuoi spostamenti ||| How you get around ||| Vos déplacements ||| Tus desplazamientos

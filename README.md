@@ -40,6 +40,11 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 3. **Tempi** (fatto il 23/12, vedi "Orari veri").
 4. **Verde / vita serale**: OpenStreetMap (parchi, bar/ristoranti per km²) invece dei punteggi manuali.
 
+## Casa in due (dic 2026)
+- Chi ha già un risultato manda un link (`#d=`, dati solo nel link, nessun server); l'altra persona aggiunge luoghi, mezzi e cuori e rimanda il link.
+- Modello: `prof.mate` in `evaluateTwo` (src/model.js). Una casa sola (m² e budget comuni), tempi, trasporti e preferenze sommati, più metà della differenza tra i due tempi (`FAIR` = 0,5, scelto da noi): chi sta peggio pesa di più.
+- Prova: `node tests/test_due.js`.
+
 ## Orari veri (dic 2026)
 - `tools/orari_gtfs.js` legge un GTFS (giorno feriale, 7:00-10:30, solo l'area della città); `tools/build_orari.js <cartella zip> [città]` calcola i tempi porta a porta partendo ogni 3 minuti tra le 8 e le 9 e scrive `src/orari.js`, più i minuti tra stazioni nei file di rete. Per calcolare più città insieme: `OUT=file.js`, poi si uniscono.
 - Nomi degli zip: `m` (dati.comune.milano.it ds929), `lomb` (dati.lombardia.it 3z4k-mxz9), `tmb fgc cercanias tbx tbs amb`, `idfm`, `nl` (OVapi), `nysub nym nyb nybx nyq nysi nybusco` (MTA), quasi tutti dalle copie di Mobility Database; `lon` da data.bus-data.dft.gov.uk (`/timetable/download/gtfs-file/london/`). I siti di TfL rifiutano il download automatico: non usarli.

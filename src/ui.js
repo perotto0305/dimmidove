@@ -19,7 +19,7 @@
   function snapshot() {
     const f = {};
     FIELDS.forEach((id) => { const el = $(id); f[id] = isCheck(el) ? el.checked : el.value; });
-    return { fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid };
+    return { fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid, duo: state.duo || null };
   }
   function applySnapshot(s) {
     if (!s || !s.fields) return;
@@ -27,6 +27,7 @@
     if (Array.isArray(s.trips)) state.trips = s.trips.filter((t) => t && (typeof t.place === "string" ? C.places[t.place] : t.place && (t.place.sport ? SPORT_LABELS[t.place.sport] : isFinite(t.place.lat))));
     if (["v-profile", "v-map", "v-zones"].includes(s.view)) state.view = s.view; else if (s.view) state.view = "v-zones";
     if (Array.isArray(s.avoid)) state.avoid = s.avoid.slice();
+    if (s.duo && typeof s.duo.n === "string") state.duo = s.duo;
     // vecchi salvataggi con un numero libero: scegli il livello più vicino
     const vo = [...$("vot").options].map((o) => +o.value);
     if ("vot" in s.fields && !vo.includes(+s.fields.vot)) $("vot").value = String(vo.reduce((a, b) => Math.abs(b - s.fields.vot) < Math.abs(a - s.fields.vot) ? b : a));
@@ -219,7 +220,7 @@
     FIELDS.forEach((id) => { const el = $(id); if (isCheck(el)) el.checked = defaultsHTML[id]; else el.value = defaultsHTML[id]; });
     if (C.bikeDefault) $("m_bike").checked = true;
     cityDefaults();
-    state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.picking = -1; state.route = null; state.selected = null;
+    state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.duo = null; state.picking = -1; state.route = null; state.selected = null;
     renderTrips(); update();
     startWizard(); if (ev) startTour(true);
   };
@@ -232,7 +233,7 @@
       trips: state.trips.filter((t) => t.perMonth > 0),
       prefs: { green: +$("p_green").value || 0, nightlife: +$("p_night").value || 0, quiet: +$("p_quiet").value || 0,
                safety: +$("p_safe").value || 0 },
-      excludeUnsafe: $("safe_excl").checked, avoid: state.avoid
+      excludeUnsafe: $("safe_excl").checked, avoid: state.avoid, mate: duo() ? mateProfile() : null
     };
   }
   function readParams() {
@@ -285,7 +286,7 @@
   function groupAreas() {
     AREAS = null; if (!C.areas) return;
     if (!centreMin) {
-      const prof = Object.assign(readProfile(), { budget: 0, excludeUnsafe: false, avoid: [], modes: { metro: true, bus: true, walk: true }, trips: [{ label: "", place: C.defaultPlace, perMonth: 1 }] });
+      const prof = Object.assign(readProfile(), { mate: null, budget: 0, excludeUnsafe: false, avoid: [], modes: { metro: true, bus: true, walk: true }, trips: [{ label: "", place: C.defaultPlace, perMonth: 1 }] });
       centreMin = {}; M.rank(prof, C.nils, Object.assign({}, DEFAULTS, C.params, { metroStations: C.metro.stations, metroMin: C.metro.min }), C.places, C.sports).all.forEach((x) => { centreMin[x.nil.id] = x.trips[0].oneWayMin; });
     }
     const by = new Map(C.areas.list.map((a) => [a, { a: a, zones: [] }]));
@@ -751,7 +752,7 @@
       ctx.strokeStyle = m.l ? (m.l.length > 1 && cityKey !== "newyork" ? "#13242e" : LC[m.l[0]] || "#13242e") : m.k === "treno" ? "#6b4fa0" : "#e2231a"; ctx.stroke();
     });
     // centri sportivi degli sport scelti
-    const chosen = [...new Set(state.trips.filter((t) => t.place && t.place.sport && t.perMonth > 0).map((t) => t.place.sport))];
+    const chosen = [...new Set(allTrips().filter((t) => t.place && t.place.sport && t.perMonth > 0).map((t) => t.place.sport))];
     const sel = state.selected != null && byNil(state.selected);
     const used = new Set(sel ? sel.trips.filter((t) => t.facilityRef).map((t) => t.facilityRef) : []);
     if (!routeData() && ($("show_sport").checked || used.size)) chosen.forEach((k) => C.sports.forEach((f) => {
@@ -762,12 +763,12 @@
       ctx.lineWidth = big ? 2.5 : 1; ctx.strokeStyle = "#fff"; ctx.stroke();
     }));
     // luoghi (nascosti quando si mostra un tragitto)
-    if (!routeData()) state.trips.forEach((t) => {
+    if (!routeData()) allTrips().forEach((t) => {
       const pl = typeof t.place === "string" ? C.places[t.place] : t.place;
       if (!pl || pl.hub) return;
       const raw = placePt(pl), p = edgeClamp(raw);
       if (act && (raw[0] !== p[0] || raw[1] !== p[1])) return; // dentro un'area i luoghi lontani non servono
-      pin(p[0], p[1], ACC());
+      pin(p[0], p[1], duo() ? DUO_COL[t.who || 0] : ACC());
     });
     drawRoute();
     // classifica: numero + nome
@@ -801,7 +802,7 @@
     placeTags().forEach((g) => {
       ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center";
       ctx.lineWidth = 4; ctx.strokeStyle = dark ? "#1b1612" : "#fffaf1"; ctx.lineJoin = "round";
-      ctx.strokeText(g.lab, g.x, g.y); ctx.fillStyle = ACC(); ctx.fillText(g.lab, g.x, g.y);
+      ctx.strokeText(g.lab, g.x, g.y); ctx.fillStyle = duo() ? DUO_COL[g.who] : ACC(); ctx.fillText(g.lab, g.x, g.y);
     });
     drawNorth();
     attribution();
@@ -813,11 +814,11 @@
   function placeTags() {
     if (routeData()) return [];
     const act = AREAS && state.area != null, fs = W < 500 ? 12 : 13, by = new Map();
-    state.trips.forEach((t) => {
+    allTrips().forEach((t) => {
       const pl = typeof t.place === "string" ? C.places[t.place] : t.place; if (!pl || pl.hub) return;
       const raw = placePt(pl), p = edgeClamp(raw), out = p[0] !== raw[0] || p[1] !== raw[1]; if (out && act) return;
-      const k = Math.round(p[0] / 6) + ":" + Math.round(p[1] / 6), g = by.get(k) || { p: p, names: [], arr: out ? " " + arrow(raw) : "" };
-      if (!g.names.includes(labelOf(t))) g.names.push(labelOf(t)); by.set(k, g);
+      const k = Math.round(p[0] / 6) + ":" + Math.round(p[1] / 6), g = by.get(k) || { who: t.who || 0, p: p, names: [], arr: out ? " " + arrow(raw) : "" };
+      const nm = tripName(t); if (!g.names.includes(nm)) g.names.push(nm); by.set(k, g);
     });
     const list = [...by.values()], boxes = list.map((g) => [g.p[0] - 11, g.p[1] - 30, 22, 32]), right = W - (mapFull() ? 62 : 6);
     // i nomi non coprono i numeri della classifica
@@ -1039,13 +1040,13 @@
     dot(o, ACC());
     ctx.beginPath(); ctx.arc(de[0], de[1], 8, 0, 7); ctx.fillStyle = "#2c2218"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
     ctx.beginPath(); ctx.arc(de[0], de[1], 3, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
-    tag(o, x.nil.name.split(" - ")[0], ACC(), true); tag(de, labelOf(t), "#2c2218", true);
+    tag(o, x.nil.name.split(" - ")[0], ACC(), true); tag(de, tripName(t), "#2c2218", true);
     drawTags();
   }
   function routeText() {
     const d = routeData(); if (!d) return "";
     const { x, t } = d, MSt = C.metro.stations;
-    const head = `${esc(x.nil.name)} → <b>${esc(t.label)}</b> · ${t.oneWayMin} min`;
+    const head = `${esc(x.nil.name)} → <b>${esc(tripName(t))}</b> · ${t.oneWayMin} min`;
     const metro = t.route && /^metro/.test(t.mode) && metroPath(t.route.fi, t.route.ti);
     const fq = tripFreq(t), freq = fq ? " · " + freqHTML(fq) : "";
     if (!metro) return head + ` · ${esc(tripMode(t))}${freq}`;
@@ -1309,7 +1310,7 @@
     g.fillStyle = "#f8f0e2"; g.fillRect(0, 0, W, H);
     g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
     g.fillStyle = "#fff"; g.font = "800 64px " + F; g.fillText("Dimmi Dove", 70, 105);
-    g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText(L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }), 70, 180);
+    g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText((duo() ? L("Le nostre zone migliori a {c}", undefined, { c: cname() }) : L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() })), 70, 180);
     const mt = Math.max.apply(null, top.map(spend)), bx = 70, bw = W - 140;
     top.forEach((x, i) => {
       const y = 290 + i * 330;
@@ -1324,7 +1325,7 @@
       g.fillText(L("Casa", "Housing") + " " + M.fmtEur(x.housing) + "  ·  " + L("Trasporti", "Transport") + " " + M.fmtEur(x.transport) + (x.hours > 0 ? "  ·  " + L("In viaggio") + " " + M.fmtH(x.hours) : ""), bx, y + 238);
     });
     g.fillStyle = "#777"; g.font = "28px " + F; g.fillText(L("Stime: casa e trasporti, al mese"), 70, H - 50);
-    const text = L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() }) + ": " + top.map((x, i) => (i + 1) + ". " + title(x) + " (" + M.fmtEur(spend(x)) + ")").join(" · ");
+    const text = (duo() ? L("Le nostre zone migliori a {c}", undefined, { c: cname() }) : L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() })) + ": " + top.map((x, i) => (i + 1) + ". " + title(x) + " (" + M.fmtEur(spend(x)) + ")").join(" · ");
     return { cv: cv, text: text };
   }
   function shareResult() {
@@ -1352,12 +1353,12 @@
   const nPlaces = () => state.trips.filter((t) => t.perMonth > 0).length;
   function setHeader() {
     const v = state.view || "v-zones", n = nPlaces(), desk = matchMedia("(min-width:1100px)").matches;
-    const kick = cname() + (n ? " · " + (n === 1 ? L("1 luogo") : L("{n} luoghi", undefined, { n: n })) : "");
+    const kick = cname() + (duo() ? " · " + duoNames() : n ? " · " + (n === 1 ? L("1 luogo") : L("{n} luoghi", undefined, { n: n })) : "");
     let t = "", s = "";
     if (desk) { t = L("Dove vivere a") + " " + cname(); $("hK").textContent = "Dimmi Dove · " + kick; }
     else {
       $("hK").textContent = kick;
-      if (v === "v-zones") { t = C.areas ? L("La tua area migliore") : L("La tua zona migliore"); s = (+$("sqm").value || 50) + " m² · " + L("budget") + " " + M.fmtEur(+$("budget").value || 0); }
+      if (v === "v-zones") { t = duo() ? (C.areas ? L("La vostra area migliore") : L("La vostra zona migliore")) : C.areas ? L("La tua area migliore") : L("La tua zona migliore"); s = (+$("sqm").value || 50) + " m² · " + L("budget") + " " + M.fmtEur(+$("budget").value || 0); }
       else if (v === "v-profile") { t = L("Il tuo profilo"); s = L("Tocca una voce per cambiarla: la classifica si aggiorna subito."); }
       else if (v === "v-map") t = L("Mappa");
       else if (v === "v-ad") { t = L("Valuta un annuncio"); s = L("Scopri se fa per te e quanto costa davvero"); }
@@ -1371,7 +1372,7 @@
   const COLS = { casa: "#2f6f5e", tempo: "#e0a43a", trasp: "#3f8fa8", pref: "#c9b89c", posto: "#9c5a7c" };
   // la spesa vera (casa + trasporti): è il prezzo mostrato ovunque. x.total aggiunge il valore di tempo, preferenze e posizione e serve solo a ordinare
   const spend = (x) => x.housing + x.transport;
-  const priceHTML = (x) => `<div class="price">${M.fmtEur(spend(x))}<small>${L("al mese")}</small></div>` + (nPlaces() ? `<div class="split"><span><i style="background:${COLS.casa}"></i>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span><span><i style="background:${COLS.trasp}"></i>${L("Trasporti")} <b>${M.fmtEur(x.transport)}</b></span></div>` : "");
+  const priceHTML = (x) => `<div class="price">${M.fmtEur(spend(x))}<small>${L("al mese")}</small></div>` + (nPlaces() ? `<div class="split"><span><i style="background:${COLS.casa}"></i>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span><span><i style="background:${COLS.trasp}"></i>${L("Trasporti")} <b>${M.fmtEur(x.transport)}</b></span></div>` : "") + (x.people ? `<p class="each">${L("Casa a testa")}: <b>${M.fmtEur(x.housing / 2)}</b></p>` : "");
   // come nasce l'ordine della classifica: valori, non spese
   function scoreHTML(x) {
     const row = (c, n, v) => `<div><i style="background:${c}"></i>${n}<b>${M.fmtEur(v)}</b></div>`;
@@ -1385,6 +1386,7 @@
   const tieNote = (names, all) => (names.length && names.length === all && all > 1 && nPlaces() ? `<p class="tieline">${L("Le prime {n} sono quasi pari: scegli quella che ti piace di più.", undefined, { n: all + 1 })}</p>` : names.length && nPlaces() ? `<p class="tieline"><b>${L("Quasi pari alla prima")}:</b> ${esc(andList(names))}.</p>` : "");
   // una frase sul perché la prima è prima, con i numeri veri delle rivali
   function whyShort(b) {
+    if (b.people) return duoWhy(b, true).join(" ");
     if (!nPlaces()) return L("Per ora conta solo l'affitto: aggiungi nel Profilo i luoghi dove vai di solito.");
     const c = state.result.ref.cheapest, n = state.result.ref.nearest;
     if (c && c !== b && c.hours - b.hours >= 1 && b.housing - c.housing >= 1) return L("La casa costa {e} in più che a {z}, ma passi {h} al mese in meno in viaggio.", undefined, { e: M.fmtEur(b.housing - c.housing), z: tradeName(c.nil), h: hoursTxt(c.hours - b.hours) });
@@ -1394,6 +1396,7 @@
   const hoursTxt = (h) => (h >= 10 ? Math.round(h) + " h" : M.fmtH(h));
   function factsHTML(x) {
     const tr = x.trips.filter((t) => t.perMonth > 0); if (!tr.length) return "";
+    if (x.people) return `<div class="facts two">${x.people.map((q, w) => { const t = mainOf(x, w); return `<div class="fact"><span class="fw">${avatar(w)}${esc(whoName(w))}</span><b>${t ? t.oneWayMin + " min" : "–"}</b><span>${t ? esc(labelOf(t)) + "<br>" : ""}${hoursTxt(q.hours)} ${L("al mese")}</span></div>`; }).join("")}</div>`;
     const f = [[hoursTxt(x.hours), L("al mese in viaggio")]];
     const byF = tr.slice().sort((a, b) => b.perMonth - a.perMonth), pick = [byF[0]];
     const two = tr.find((t) => t.facility && t !== byF[0]) || byF[1]; if (two) pick.push(two);
@@ -1415,26 +1418,26 @@
   // ---------- scheda Zone: la migliore in evidenza, le altre in elenco
   function renderResults() {
     const r = state.result, box = $("results");
-    if (!r.top.length) { box.innerHTML = `<div class="hero"><span class="badge off">${L("Nessuna zona nel budget")}</span><p style="margin:12px 0 0">${L("Nessuna zona rientra nel budget. Prova ad alzarlo o a ridurre i metri quadri.")}</p></div>`; const tr = tradeHTML(); if (tr) box.innerHTML += `<div class="sh">${L("Compromessi possibili")}</div>${tr}`; return; }
+    if (!r.top.length) { box.innerHTML = duoStrip() + `<div class="hero"><span class="badge off">${L("Nessuna zona nel budget")}</span><p style="margin:12px 0 0">${L("Nessuna zona rientra nel budget. Prova ad alzarlo o a ridurre i metri quadri.")}</p></div>`; const tr = duo() ? "" : tradeHTML(); if (tr) box.innerHTML += `<div class="sh">${L("Compromessi possibili")}</div>${tr}`; return; }
     if (AREAS) { renderAreaResults(); return; }
     const b = r.top[0], rest = r.top.slice(1);
-    box.innerHTML = `<div class="hero"><span class="badge">★ ${L("1ª di {n} zone nel budget", undefined, { n: r.eligible.length })}</span>` +
+    box.innerHTML = duoStrip() + `<div class="hero"><span class="badge">★ ${L("1ª di {n} zone nel budget", undefined, { n: r.eligible.length })}</span>` +
       `<div class="zn">${esc(b.nil.name)}</div>${priceHTML(b)}${factsHTML(b)}<p class="why1">${esc(whyShort(b))}</p>` +
       `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-zmap="${b.nil.id}">${L("Sulla mappa")}</button></div></div>` +
       (rest.length ? altHead(L("Le alternative")) + tieNote(rest.filter((x) => M.tied(x, b)).map((x) => x.nil.name), rest.length) + `<div class="list">` + rest.map((x, i) =>
         `<button class="li" data-zdet="${x.nil.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(x.nil.name)}${altSub(x)}</span><span class="pr">${M.fmtEur(spend(x))}</span><i class="chev"></i></button>`).join("") + `</div>` : "") + ZFOOT();
   }
-  const altHead = (h) => `<div class="sh tsh">${h}<small>${L("dalla più adatta a te")}</small></div>`;
-  const altSub = (x) => (x.hours > 0 ? `<small>${hoursTxt(x.hours)} ${L("al mese in viaggio")}</small>` : "");
-  const ZFOOT = () => `<div class="zactions"><button class="pri" data-go="v-ad">${L("Valuta un annuncio")}</button><button id="shareBtn">${L("Condividi")}</button></div>` +
+  const altHead = (h) => `<div class="sh tsh">${h}<small>${duo() ? L("dalla più adatta a voi") : L("dalla più adatta a te")}</small></div>`;
+  const altSub = (x) => (x.people ? `<small>${duoMins(x)}</small>` : x.hours > 0 ? `<small>${hoursTxt(x.hours)} ${L("al mese in viaggio")}</small>` : "");
+  const ZFOOT = () => duoInvite() + `<div class="zactions"><button class="pri" data-go="v-ad">${L("Valuta un annuncio")}</button><button id="shareBtn">${L("Condividi")}</button></div>` +
     `<div class="zlinks"><button id="wizAgain">${L("Rifai il percorso guidato")}</button><button data-go="v-src">${L("Da dove vengono i numeri")}</button></div>`;
 
-  const mainTrip = (x) => { const t = x.trips.filter((q) => q.perMonth > 0).sort((p, q) => q.perMonth - p.perMonth)[0]; return t ? `${esc(t.label)} ${t.oneWayMin} min · ` : ""; };
+  const mainTrip = (x) => { if (x.people) return duoMins(x) + " · "; const t = x.trips.filter((q) => q.perMonth > 0).sort((p, q) => q.perMonth - p.perMonth)[0]; return t ? `${esc(t.label)} ${t.oneWayMin} min · ` : ""; };
   const zoneRow = (x) => `<button class="li" data-zdet="${x.nil.id}"><span class="nm">${esc(x.nil.name)}<small>${mainTrip(x)}${L("Casa")} ${M.fmtEur(x.housing)}</small></span><span class="pr">${M.fmtEur(spend(x))}</span><i class="chev"></i></button>`;
   // scheda Zone nelle città con le aree: l'area migliore con le sue zone, poi le altre aree
   function renderAreaResults() {
     const g = AREAS.ok[0], b = g.best, rest = AREAS.ok.slice(1, 5);
-    $("results").innerHTML = `<div class="hero"><span class="badge">★ ${L("1ª di {n} aree nel budget", undefined, { n: AREAS.ok.length })}</span>` +
+    $("results").innerHTML = duoStrip() + `<div class="hero"><span class="badge">★ ${L("1ª di {n} aree nel budget", undefined, { n: AREAS.ok.length })}</span>` +
       `<div class="zn">${esc(areaName(g.a))}</div>${priceHTML(b)}${locHTML(g.a, b.nil.id)}${factsHTML(b)}<p class="why1">${esc(whyShort(b))}</p>` +
       `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-area="${g.a.id}">${L("Sulla mappa")}</button></div></div>` +
       (rest.length ? altHead(L("Le altre aree")) + tieNote(rest.filter((q) => M.tied(q.best, b)).map((q) => areaName(q.a)), rest.length) + `<div class="list">` + rest.map((q, i) =>
@@ -1445,6 +1448,159 @@
     const t = e.target.closest && e.target.closest("[data-area]"); if (!t) return;
     if (state.view !== "v-map") { show("v-map"); resize(); }
     openArea(+t.dataset.area); window.scrollTo(0, 0);
+  });
+
+  // ---------- casa in due: si invita con un link, l'altra persona fa il suo percorso e rimanda il link con i due profili.
+  // state.duo = { n: il mio nome, wait: invito mandato, mate: profilo dell'altra persona, reply: devo ancora rimandare il link, solo: casa di prima }
+  const DUO_COL = ["#1f7a8c", "#c2557a"], DUO_MODES = ["metro", "bus", "walk", "bike", "car"], DUO_PREFS = ["p_green", "p_night", "p_quiet", "p_safe"];
+  const duo = () => (state.duo && state.duo.mate ? state.duo : null);
+  const whoName = (w) => (w ? duo().mate.n : L("Tu"));
+  const duoNames = () => L("{a} e {b}", undefined, { a: L("Tu"), b: duo().mate.n });
+  const avatarOf = (n, w) => `<i class="av" style="background:${DUO_COL[w]}" aria-hidden="true">${esc([...String(n || "?")][0])}</i>`;
+  const avatar = (w) => avatarOf(w ? duo().mate.n : duo().n, w);
+  const allTrips = () => (duo() ? state.trips.concat(duo().mate.trips.map((t) => Object.assign({ who: 1 }, t))) : state.trips);
+  const tripName = (t) => (t.who ? whoName(1) + ": " : "") + labelOf(t);
+  const mainOf = (x, w) => x.trips.filter((t) => t.who === w && t.perMonth > 0).sort((a, b) => b.perMonth - a.perMonth)[0];
+  const duoMins = (x) => x.people.map((q, w) => { const t = mainOf(x, w); return t ? `<span class="dm"><i style="background:${DUO_COL[w]}"></i>${esc(whoName(w))} ${t.oneWayMin} min</span>` : ""; }).join("");
+  function mateProfile() {
+    const m = duo().mate, on = {}; DUO_MODES.forEach((k, i) => { on[k] = !!(m.modes >> i & 1); });
+    return { valueOfTimeHour: m.vot, modes: on, carParkingPerTrip: 0, trips: m.trips, prefs: { green: m.prefs[0], nightlife: m.prefs[1], quiet: m.prefs[2], safety: m.prefs[3] }, excludeUnsafe: !!m.unsafe, avoid: [] };
+  }
+  // a chi conviene la zona: equilibrata se la differenza al mese è piccola (meno di 4 ore, o di un terzo di chi viaggia di più)
+  function duoBalance(x) {
+    const [a, b] = x.people.map((q) => q.hours), d = Math.abs(a - b), n = whoName(1);
+    if (d < Math.max(4, Math.max(a, b) / 3)) return L("Equilibrata: viaggiate più o meno lo stesso.");
+    return a < b ? L("Più comoda per te: {n} viaggia {h} in più al mese.", undefined, { n: n, h: hoursTxt(d) }) : L("Più comoda per {n}: tu viaggi {h} in più al mese.", undefined, { n: n, h: hoursTxt(d) });
+  }
+  // la zona che ognuno sceglierebbe da solo, con la stessa casa
+  function duoAlone() {
+    const p = readProfile(), P = readParams(), run = (q) => M.rank(q, C.nils, P, C.places, C.sports).top[0];
+    return [run(Object.assign({}, p, { mate: null })), run(Object.assign({}, p.mate, { sqm: p.sqm, budget: p.budget, topN: 1 }))].map((x) => x && x.nil);
+  }
+  function duoWhy(x, short) {
+    const out = [duoBalance(x)], best = AREAS ? AREAS.ok[0] && AREAS.ok[0].best : state.result.top[0];
+    if (x !== best) return out;
+    const [a, b] = duoAlone(), nm = (n) => (AREAS ? areaName(AREA_OF[n.id]) : n.name); if (!a || !b) return out;
+    const A = nm(a), B = nm(b), X = nm(x.nil), n = whoName(1);
+    if (A === X && B === X) out.push(L("È la prima scelta di tutti e due."));
+    else if (A === X) out.push(L("È la tua prima scelta; {n} preferirebbe {b}.", undefined, { n: n, b: B }));
+    else if (B === X) out.push(L("È la prima scelta di {n}; tu preferiresti {a}.", undefined, { n: n, a: A }));
+    else if (A === B) out.push(L("Per ognuno di voi vincerebbe {a}, ma in due conviene di più questa.", undefined, { a: A }));
+    else out.push(L("Per te vincerebbe {a}, per {n} {b}: questa è il punto d’incontro.", undefined, { a: A, n: n, b: B }));
+    return out;
+  }
+  const DUO_ICO = '<span class="avs" aria-hidden="true"><i class="av" style="background:#1f7a8c"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7.500 8-7.500s8 2.500 8 7.500z"/></svg></i><i class="av" style="background:#c2557a"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7.500 8-7.500s8 2.500 8 7.500z"/></svg></i></span>';
+  const duoBtn = (cls) => {
+    const d = state.duo, on = duo();
+    return `<button type="button" class="duorow ${cls}" data-duo>${on ? `<span class="avs">${avatar(0)}${avatar(1)}</span>` : DUO_ICO}<span>${on ? esc(duoNames()) : d && d.wait ? L("Invito mandato") : L("Cercate casa in due?")}<small>${on ? (d.reply ? L("Manda il risultato a {n}", undefined, { n: esc(whoName(1)) }) : L("La classifica conta i luoghi di entrambi")) : d && d.wait ? L("Quando ti risponde, apri il link che ti manda") : L("Mandi un link e trovate la zona giusta per entrambi")}</small></span><i class="chev"></i></button>`;
+  };
+  const duoStrip = () => (duo() ? duoBtn("top") : "");
+  const duoInvite = () => (!duo() && nPlaces() ? duoBtn("") : "");
+  const duoRow = () => (nPlaces() ? duoBtn("") : "");
+  // ---- link: solo dopo il #, quindi non arriva a nessun server
+  const MODE_BITS = () => DUO_MODES.reduce((b, k, i) => b | ($("m_" + k).checked ? 1 << i : 0), 0);
+  function packMe(n) {
+    const r4 = (v) => Math.round(v * 1e4) / 1e4;
+    return [n, MODE_BITS(), +$("vot").value || 0, DUO_PREFS.map((id) => +$(id).value || 0), $("safe_excl").checked ? 1 : 0,
+      state.trips.filter((t) => t.perMonth > 0).slice(0, 12).map((t) => [t.label || "", typeof t.place === "string" ? t.place : t.place.sport ? [t.place.sport] : [r4(t.place.lat), r4(t.place.lon)], t.perMonth, t.k || ""])];
+  }
+  const packMate = (m) => [m.n, m.modes, m.vot, m.prefs, m.unsafe ? 1 : 0, m.trips.map((t) => [t.label, typeof t.place === "string" ? t.place : t.place.sport ? [t.place.sport] : [t.place.lat, t.place.lon], t.perMonth, t.k || ""])];
+  const duoURL = (home) => (location.hostname === "localhost" ? location.href.split("#")[0] : APP_URL) + "#d=" + b64(JSON.stringify([1, cityKey, home.sqm, home.budget, packMe(state.duo.n), duo() ? packMate(duo().mate) : 0]));
+  function duoUnpack(code) {
+    try {
+      const a = JSON.parse(unb64(code)), num = (v, lo, hi) => typeof v === "number" && v >= lo && v <= hi, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+      if (a[0] !== 1 || typeof a[1] !== "string" || !own(CITIES, a[1]) || !num(a[2], 10, 1000) || !num(a[3], 0, 1e6)) return null;
+      const c = CITIES[a[1]], person = (q) => {
+        if (typeof q[0] !== "string" || !q[0].trim() || !num(q[1], 1, 31) || !num(q[2], 0, 500) || q[3].length !== 4 || !q[3].every((v) => num(v, 0, 500)) || !q[5].length || q[5].length > 12) throw 0;
+        return { n: q[0].trim().slice(0, 14), modes: q[1], vot: q[2], prefs: q[3].slice(), unsafe: !!q[4], trips: q[5].map((t) => {
+          const p = t[1], place = typeof p === "string" ? own(c.places, p) && p : p.length === 1 ? own(SPORT_LABELS, p[0]) && { sport: p[0], name: SPORT_LABELS[p[0]] }
+            : num(p[0], c.bounds.latMin - 1, c.bounds.latMax + 1) && num(p[1], c.bounds.lonMin - 1, c.bounds.lonMax + 1) && { lat: p[0], lon: p[1] };
+          if (!place || typeof t[0] !== "string" || !num(t[2], 0.1, 200)) throw 0;
+          return { label: t[0].slice(0, 60), place: place, perMonth: t[2], k: /^\w{1,10}$/.test(t[3]) ? t[3] : undefined };
+        }) };
+      };
+      return { city: a[1], sqm: a[2], budget: a[3], from: person(a[4]), to: a[5] ? person(a[5]) : null };
+    } catch (e) { return null; }
+  }
+  // ---- pannelli
+  function closeDuo() { const ov = $("duo"); if (!ov) return; const f = ov.onLeave; ov.remove(); if (f) f(); }
+  function duoPanel(html) {
+    const old = $("duo"); if (old) old.remove();
+    const ov = document.createElement("div"); ov.id = "duo"; ov.setAttribute("data-noi18n", "");
+    ov.innerHTML = `<div class="pin" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
+    document.body.appendChild(ov); ov.firstChild.focus({ preventScroll: true });
+    ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".dx")) closeDuo(); });
+    return ov;
+  }
+  const DX = () => `<button type="button" class="dx" aria-label="${L("Chiudi")}">×</button>`;
+  const setHome = (sqm, budget) => { $("sqm").value = sqm; $("budget").value = budget; };
+  function duoSend(home, box) {
+    const url = duoURL(home), text = duo() ? L("Ho aggiunto i miei luoghi: ecco le zone giuste per noi due") : L("Cerchiamo casa insieme? Aggiungi i tuoi luoghi e vediamo la zona giusta per entrambi");
+    const done = () => { if (duo()) state.duo.reply = false; else state.duo.wait = true; update(); };
+    const msg = (s) => { const m = box && box.querySelector(".dmsg"); if (m) m.textContent = s; };
+    const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { msg(L("Link copiato: incollalo nella chat.")); done(); }).catch(() => {
+      msg(L("Copia questo link:")); done(); if (!box) return;
+      let i = box.querySelector(".durl"); if (!i) { i = document.createElement("input"); i.className = "durl"; i.readOnly = true; i.setAttribute("aria-label", "Link"); box.querySelector(".dmsg").after(i); }
+      i.value = url; i.focus(); i.select();
+    });
+    if (navigator.share) navigator.share({ title: "Dimmi Dove", text: text, url: url }).then(done).catch((e) => { if (e.name !== "AbortError") copy(); }); else copy();
+  }
+  function openDuo(paste) {
+    if (duo()) {
+      const ov = duoPanel(`<div class="avs">${avatar(0)}${avatar(1)}</div><div class="dhd"><h2>${esc(duoNames())}</h2>${DX()}</div><p>${L("Casa da {m} m², fino a {b} al mese in due.", undefined, { m: +$("sqm").value || 50, b: M.fmtEur(+$("budget").value || 0) })} ${L("Per cambiarla vai nel Profilo.")}</p>` +
+        `<button type="button" class="go">${L("Manda il risultato a {n}", undefined, { n: esc(whoName(1)) })}</button><p class="dmsg" role="status"></p><small class="nt">${L("Se cambi i tuoi luoghi, rimanda il link: l’altra persona non li vede da sola.")}</small><button type="button" class="lk">${L("Togli {n} e cerca per te", undefined, { n: esc(whoName(1)) })}</button>`);
+      ov.querySelector(".go").onclick = () => duoSend({ sqm: +$("sqm").value || 50, budget: +$("budget").value || 0 }, ov);
+      ov.querySelector(".lk").onclick = () => { const old = state.duo, home = [$("sqm").value, $("budget").value]; state.duo = null; if (old.solo) setHome(old.solo.sqm, old.solo.budget); closeDuo(); state.route = null; update(); tToast(L("Ora la classifica è solo tua"), () => { state.duo = old; setHome(home[0], home[1]); update(); }); };
+      return;
+    }
+    if (paste) {
+      const ov = duoPanel(`<div class="dhd"><h2>${L("Incolla il link ricevuto")}</h2>${DX()}</div><label for="duoL">Link</label><input id="duoL" type="url" autocomplete="off" placeholder="https://…#d=…"><p class="dmsg" role="status"></p><button type="button" class="go">${L("Apri")}</button>`);
+      ov.querySelector(".go").onclick = () => { const m = /#d=([\w-]+)/.exec($("duoL").value), u = m && duoUnpack(m[1]); if (u) openDuoLink(u); else ov.querySelector(".dmsg").textContent = L("Questo link non è completo: chiedi di inviarlo di nuovo."); };
+      return;
+    }
+    const d = state.duo || {}, h = d.home || { sqm: +$("sqm").value || 50, budget: +$("budget").value || 0 };
+    const ov = duoPanel(`<div class="dhd"><h2>${L("Cercate casa in due?")}</h2>${DX()}</div><p>${L("Mandi un link, l’altra persona aggiunge i suoi luoghi e vedete le zone giuste per entrambi.")}</p>` +
+      `<label for="duoN">${L("Il tuo nome")}</label><input id="duoN" maxlength="14" autocomplete="given-name" value="${esc(d.n || "")}"><div class="d2"><div><label for="duoM">${L("Metri quadri")}</label><input id="duoM" type="number" inputmode="numeric" value="${h.sqm}"></div><div><label for="duoB">${L("Budget in due, al mese")}</label><input id="duoB" type="number" inputmode="numeric" value="${h.budget}"></div></div>` +
+      `<button type="button" class="go">${d.wait ? L("Manda di nuovo l’invito") : L("Manda l’invito")}</button><p class="dmsg" role="status"></p><small class="nt">${L("Nel link ci sono i tuoi luoghi e quello che ti piace: li vede solo chi lo riceve, noi non li salviamo.")}</small><button type="button" class="lk">${L("Hai ricevuto un link? Incollalo qui")}</button>`);
+    const n = ov.querySelector("#duoN"), go = ov.querySelector(".go"), chk = () => { go.disabled = !n.value.trim(); }; n.oninput = chk; chk();
+    go.onclick = () => {
+      const home = { sqm: Math.max(10, Math.min(1000, +ov.querySelector("#duoM").value || h.sqm)), budget: Math.max(0, +ov.querySelector("#duoB").value || h.budget) };
+      state.duo = { n: n.value.trim(), wait: !!d.wait, home: home }; duoSend(home, ov);
+    };
+    ov.querySelector(".lk").onclick = () => openDuo(true);
+  }
+  // link ricevuto: un invito (faccio il mio percorso) oppure la risposta (vedo le zone per due). later = cosa fare se si chiude senza accettare
+  function openDuoLink(u, later) {
+    const city = L(CITIES[u.city].name), n = esc(u.from.n), eur = (v) => { const k = window.DD_CURRENCY; window.DD_CURRENCY = CITIES[u.city].currency || "€"; const s = M.fmtEur(v); window.DD_CURRENCY = k; return s; };
+    const home = L("Casa da {m} m², fino a {b} al mese in due.", undefined, { m: u.sqm, b: eur(u.budget) });
+    const enter = (mine) => {
+      const ov = $("duo"); if (ov) ov.onLeave = null; closeDuo(); closeZone(); closePsheet();
+      save(); cityKey = u.city; C = CITIES[cityKey]; try { localStorage.setItem(CITY_KEY, cityKey); } catch (e) { /* storage non disponibile */ }
+      enterCity(load());
+      const old = state.duo || {}, solo = old.solo || { sqm: $("sqm").value, budget: $("budget").value };
+      if (mine && !nPlaces()) { // altro telefono o altro browser: il mio profilo torna dal link
+        DUO_MODES.forEach((k, i) => { $("m_" + k).checked = !!(mine.modes >> i & 1); });
+        const near = (id, v) => { const o = [...$(id).options].map((q) => +q.value); $(id).value = String(o.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a))); };
+        near("vot", mine.vot); DUO_PREFS.forEach((id, i) => near(id, mine.prefs[i])); $("safe_excl").checked = mine.unsafe; state.trips = JSON.parse(JSON.stringify(mine.trips));
+      }
+      setHome(u.sqm, u.budget);
+      state.duo = { n: mine ? mine.n : "", mate: u.from, reply: !mine, solo: solo }; state.route = null; state.selected = null;
+    };
+    if (u.to) {
+      const ov = duoPanel(`<div class="avs">${avatarOf(u.to.n, 0)}${avatarOf(u.from.n, 1)}</div><div class="dhd"><h2>${L("{n} ha aggiunto i suoi luoghi", undefined, { n: n })}</h2></div><p>${L("Ora la classifica di {c} conta tutti e due.", undefined, { c: esc(city) })} ${esc(home)}</p><button type="button" class="go">${L("Vedi le vostre zone")}</button>`);
+      ov.onLeave = later || null;
+      ov.querySelector(".go").onclick = () => { enter(u.to); if (document.body.classList.contains("wiz")) wizEnd(); try { localStorage.setItem(WIZ_KEY, "1"); } catch (e) { /* storage non disponibile */ } renderTrips(); update(); show("v-zones"); window.scrollTo(0, 0); };
+      return;
+    }
+    const ov = duoPanel(`<div class="avs">${avatarOf(u.from.n, 1)}</div><div class="dhd"><h2>${L("{n} cerca casa con te a {c}", undefined, { n: n, c: esc(city) })}</h2></div><p>${esc(home)}</p><p>${L("Aggiungi i tuoi luoghi e quello che ti piace: alla fine vedete le zone giuste per entrambi.")}</p>` +
+      `<label for="duoN">${L("Il tuo nome")}</label><input id="duoN" maxlength="14" autocomplete="given-name"><button type="button" class="go" disabled>${L("Inizia")}</button>`);
+    ov.onLeave = later || null;
+    const i = ov.querySelector("#duoN"), go = ov.querySelector(".go"); i.oninput = () => { go.disabled = !i.value.trim(); };
+    go.onclick = () => { const me = i.value.trim(); enter(null); state.duo.n = me; renderTrips(); update(); tourStage(3); startWizard(); window.scrollTo(0, 0); };
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-duo],[data-dsend]"); if (!t) return;
+    openDuo();
   });
 
   // ---------- compromessi (pagina della prima zona): calcolati da M.tradeoffs con il modello vero
@@ -1509,7 +1665,7 @@
   // ---------- pagina di una zona
   const more = (on, title, val, body) => (on && body ? `<details><summary><span>${title}</span>${val ? `<b>${val}</b>` : ""}<i class="chev"></i></summary><div class="mbody">${body}</div></details>` : "");
   function zoneDetailHTML(x) {
-    const r = state.result, pos = r.eligible.indexOf(x) + 1, why = nPlaces() ? x.why || M.explain(x, r.ref) : [], less = L("Qui trovi meno di quello che ti piace.");
+    const r = state.result, pos = r.eligible.indexOf(x) + 1, why = x.people ? duoWhy(x) : nPlaces() ? x.why || M.explain(x, r.ref) : [], less = L("Qui trovi meno di quello che ti piace.");
     const kick = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª di {n} zone nel budget", undefined, { pos: pos, n: r.eligible.length });
     const src = cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : cityKey === "amsterdam" ? L("dati del Comune") : L("stima");
     const MSt = C.metro.stations;
@@ -1521,7 +1677,7 @@
       const fq = tripFreq(t); if (fq) sub += `<span class="fql">${freqHTML(fq)}</span>`;
       const tag = t.dest ? `button class="trow" data-route="${x.nil.id}:${ti}"` : `div class="trow"`;
       return `<${tag}>${icoHTML(t.facility ? "sport" : c, MODE_META[c][1])}<span class="nm">${esc(t.label)}<small>${sub}</small></span><span class="t">${t.oneWayMin} min<small>${L("andata")}</small></span>${t.dest ? '<i class="chev"></i>' : ""}</${t.dest ? "button" : "div"}>`;
-    }).join("");
+    }), tripList = (w) => trips.filter((h, i) => (x.trips[i].who || 0) === w).join("");
     const st = M.nearestMetro(x.nil, r.params);
     return `<div class="zwrap"><div class="zband"><button class="zback"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>${L("Indietro")}</button>` +
       `<span class="hk">${esc(kick)}</span><h1>${esc(x.nil.name)}</h1><p class="zsub">${L("Sicurezza")} ${safetyHTML(x.nil)} <span style="opacity:.75">(${src})</span></p></div><div class="zin">` +
@@ -1529,9 +1685,10 @@
       (x.overBudget ? `<p class="hint">${L("Fuori budget: la casa costa")} ${M.fmtEur(x.housing)}.</p>` : "") +
       (x.excluded ? `<p class="hint">${L("Esclusa dalla classifica")}: ${esc(exclText(x.excluded))}.</p>` : "") + `</div>` +
       dayRow(x) +
-      (trips ? `<div class="sh">${L("I tuoi tragitti")}</div><div class="list">${trips}</div>` : "") +
+      (tripList(0) ? `<div class="sh">${x.people ? avatar(0) : ""}${L("I tuoi tragitti")}</div><div class="list">${tripList(0)}</div>` : "") +
+      (x.people && tripList(1) ? `<div class="sh">${avatar(1)}${L("I tragitti di {n}", undefined, { n: esc(whoName(1)) })}</div><div class="list">${tripList(1)}</div>${dayRow(x, false, 1)}` : "") +
       (why.length ? `<div class="sh">${pos === 1 ? L("Perché è prima") : L("Perché questa zona")}</div><div class="list whyl">${why.map((l) => `<div><i>${l === less ? "–" : "✓"}</i><span>${esc(l)}</span></div>`).join("")}</div>` : "") +
-      `<div class="more">${more(x.hours > 0, L("Il tuo mese in viaggio"), M.fmtH(x.hours), timeHTML(x))}${pos === 1 ? more(true, L("Compromessi possibili"), "", tradeHTML()) : ""}${more(true, L("Come nasce la classifica"), "", scoreHTML(x))}</div>` +
+      `<div class="more">${more(x.hours > 0, x.people ? L("Il vostro mese in viaggio") : L("Il tuo mese in viaggio"), M.fmtH(x.hours), timeHTML(x))}${pos === 1 && !x.people ? more(true, L("Compromessi possibili"), "", tradeHTML()) : ""}${more(true, L("Come nasce la classifica"), "", scoreHTML(x))}</div>` +
       `<p class="znote">${L("Affitto stimato")} ${(+x.nil.rentSqm).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 })} ${C.currency}/m²${st ? " · " + L("{w} {name} a ~{min} min a piedi", undefined, { w: cloc() ? cloc().station : C.stationWord, name: esc(st.name), min: st.min }) : ""}</p>` +
       `<div class="btns"><button class="btn1" data-zmap="${x.nil.id}">${L("Mostra sulla mappa")}</button></div>` +
       `<button class="zavoid" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più questa zona") : L("Evita questa zona")}</button></div></div>`;
@@ -1550,7 +1707,7 @@
   }
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
   // tasto (o gesto) Indietro del telefono: chiude il pannello aperto o torna al passo prima, invece di uscire dall'app
-  const topLayer = () => $("tour") ? endTour : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
+  const topLayer = () => $("tour") ? endTour : $("duo") ? closeDuo : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
     : document.body.classList.contains("wiz") && wizStep > 0 ? () => wizAct("back") : null;
   const backGuard = () => { try { if (topLayer() && !(history.state && history.state.dd)) history.pushState({ dd: 1 }, ""); } catch (e) { /* pagina incorporata */ } };
   document.addEventListener("click", () => setTimeout(backGuard), true);
@@ -1563,7 +1720,7 @@
     // i pannelli dal basso salgono solo se la tastiera coprirebbe il campo in cui si scrive
     if (!open) st.setProperty("--kbs", "0px"); else if (parseFloat(st.getPropertyValue("--kbs")) > 0 || (a && a.getBoundingClientRect().bottom + 12 > v.height)) st.setProperty("--kbs", kb + "px");
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("tour")) { endTour(); return; } if ($("tedit")) { closeTrip(); return; } closeZone(); closePsheet(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if ($("tour")) { endTour(); return; } if ($("duo")) { closeDuo(); return; } if ($("tedit")) { closeTrip(); return; } closeZone(); closePsheet(); } });
   // ---------- "La tua giornata": prepara i tragitti veri della zona per le card di src/day.js
   const cleanSt = (n) => (cityKey === "milano" ? n.replace(/ Fieramilanocity$| M[1-5]$/, "").replace(/\bF([sn])$/, (m, c) => "F" + c.toUpperCase()).replace(/^Qt8$/, "QT8") : cityKey === "newyork" ? n.replace(/ \([^)]*\)$/, "") : n.replace(/ \((Rail|DLR|Rodalies)\)$/, ""));
   const DAY_WORK = /lavor|uffici|work|office|job|travail|bureau|trabaj|oficina/i, DAY_STUDY = /univers|scuol|studi|school|study|campus|écol|étud|escuela|politecnic|bocconi/i, DAY_FRIENDS = /amic|friend|\bamis?\b|amig|famigl|family|famill|genitor|parent|padres|fidanzat|ragazz[ao]/i;
@@ -1636,8 +1793,8 @@
     return o;
   }
   // il luogo "di giorno": lavoro o studio; senza etichetta, quello dove si va almeno 12 volte al mese
-  function dayData(x) {
-    const ts = x.trips.map((t, i) => ({ t, i })).filter((q) => q.t.perMonth > 0 && !(C.places[q.t.place] && C.places[q.t.place].hub)).sort((a, b) => b.t.perMonth - a.t.perMonth);
+  function dayData(x, w) {
+    const ts = x.trips.map((t, i) => ({ t, i })).filter((q) => (q.t.who || 0) === (w || 0) && q.t.perMonth > 0 && !(C.places[q.t.place] && C.places[q.t.place].hub)).sort((a, b) => b.t.perMonth - a.t.perMonth);
     const all = ts.map((q) => Object.assign(dayTrip(x, q.t), { i: q.i })); if (!all.length) return null;
     const main = all.find((o) => o.kind === "work") || all.find((o) => o.kind === "study") || all.find((o) => o.kind === "other" && o.per >= 12) || null;
     if (main && main.kind === "other") main.kind = "work";
@@ -1646,11 +1803,12 @@
     return { city: cityKey, zone: x.nil.name, main: main, others: all.filter((o) => o !== main).slice(0, 3), compare: cmp, crowd: CROWD[cityKey] || null, crowdAll: CROWD_ALL[cityKey] || null, crowdEst: CROWD_EST[cityKey] || null, icons: ACT_SVG };
   }
   // pulsante in ogni zona: senza luoghi utili (nessuno, o solo aeroporti) invita ad aggiungerne uno
-  function dayRow(x, inZone) {
+  function dayRow(x, inZone, w) {
+    if (w) return dayData(x, w) ? `<button class="dayrow" data-day="${x.nil.id}" data-who="${w}">${DAY_ICO}<span>${L("La giornata di {n}", undefined, { n: esc(whoName(w)) })}</span></button>` : "";
     const ok = !!dayData(x), sub = !ok ? L("Aggiungi un luogo, come il lavoro, per vederla") : inZone ? L("Vivendo a {z}", undefined, { z: x.nil.name }) : L("Dalla sveglia al rientro, con i tuoi tragitti");
     return `<button class="dayrow" ${ok ? `data-day="${x.nil.id}"` : "data-dayadd"}>${DAY_ICO}<span>${L("Guarda la tua giornata")}<small>${esc(sub)}</small></span></button>`;
   }
-  function openDay(id) { const x = byNil(id), d = x && dayData(x); if (d) { d.onShare = (what, ids, P, msg, box) => shareDay(x, what, ids, P, msg, box); DayStory.open(d); } }
+  function openDay(id, w) { const x = byNil(id), d = x && dayData(x, w); if (d) { d.onShare = (what, ids, P, msg, box) => shareDay(x, what, ids, P, msg, box); DayStory.open(d); } }
   // ---- giornata condivisa: il link contiene solo zona, orari e luoghi scelti (dopo il #, quindi non arriva al server)
   const APP_URL = "https://perotto0305.github.io/dimmidove/";
   const DAY_MODES = ["metro", "bus", "walk", "bike", "car", "mix"]; // mix = bus e metro insieme, o treno
@@ -1659,12 +1817,14 @@
     const ts = ids.map((i) => x.trips[i]).map((t) => [Math.max(0, DAY_MODES.indexOf(/^(treno|bus \+)/.test(t.mode) ? "mix" : modeCat(t.mode))), t.perMonth, t.label,
       t.facilityRef ? [t.facilityRef.c] : C.places[t.place] ? t.place : [r4(t.dest.lat), r4(t.dest.lon)]]);
     const s = JSON.stringify([1, cityKey, x.nil.id, P.start, P.hours, state.result.params.busKmh, ts]);
-    return btoa(String.fromCharCode.apply(null, new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return b64(s);
   }
+  const b64 = (s) => btoa(Array.from(new TextEncoder().encode(s), (c) => String.fromCharCode(c)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64 = (code) => new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
   // legge e controlla un link: null se è rovinato o cita zone e luoghi che non esistono
   function dayUnpack(code) {
     try {
-      const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
+      const a = JSON.parse(unb64(code));
       const num = (v, lo, hi) => typeof v === "number" && v >= lo && v <= hi, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
       if (a[0] !== 1 || typeof a[1] !== "string" || !own(CITIES, a[1]) || !num(a[3], 300, 840) || !num(a[4], 2, 12) || !num(a[5], 1, 100)) return null;
       const c = CITIES[a[1]], nil = c.nils.find((n) => n.id === a[2]);
@@ -1707,7 +1867,7 @@
     if (what === "video") { DayStory.video(d, box, msg); return; }
     DayStory.card(d, getComputedStyle(document.documentElement).getPropertyValue("--bar").trim() || "#7d3321").toBlob((b) => shareImage(b, "dimmi-dove-giornata.png", text), "image/png");
   }
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-day]"); if (b) openDay(+b.dataset.day);
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-day]"); if (b) openDay(+b.dataset.day, +b.dataset.who || 0);
     if (e.target.closest && e.target.closest("[data-dayadd]")) { closeZone(); show("v-profile"); window.scrollTo(0, 0); } });
   const DAY_ICO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5l2.5-2M20 5l-2.5-2"/></svg>';
   // ---------- mappa: centra una zona e la apre nel pannello
@@ -1738,14 +1898,14 @@
     if (!x) {
       const b = r.top[0];
       if (!b) { box.innerHTML = `<p class="small" style="margin:6px 0">${L("Nessuna zona nel budget")}</p>`; syncSheet(); return; }
-      box.innerHTML = `<button class="peek" data-zdet="${b.nil.id}"><span class="rk one">1</span><span class="nm">${esc(b.nil.name)}<small>${b.hours > 0 ? hoursTxt(b.hours) + " " + L("al mese in viaggio") : ""}</small></span><span class="pr">${M.fmtEur(spend(b))}<small>${L("al mese")}</small></span></button>` +
+      box.innerHTML = `<button class="peek" data-zdet="${b.nil.id}"><span class="rk one">1</span><span class="nm">${esc(b.nil.name)}<small>${b.people ? duoMins(b) : b.hours > 0 ? hoursTxt(b.hours) + " " + L("al mese in viaggio") : ""}</small></span><span class="pr">${M.fmtEur(spend(b))}<small>${L("al mese")}</small></span></button>` +
         (r.top.length > 1 ? `<div class="pchips">${r.top.slice(1, 5).map((q, i) => `<button class="pchip" data-zsel="${q.nil.id}">${i + 2} · ${esc(q.nil.name)}<b>${M.fmtEur(spend(q))}</b></button>`).join("")}</div>` : "");
       syncSheet(); return;
     }
     const rank = r.top.indexOf(x) + 1, pos = r.eligible.indexOf(x) + 1;
     const status = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª su {n} zone nel budget.", undefined, { pos: pos, n: r.eligible.length }).replace(/\.$/, "");
     box.innerHTML = `<div class="peek"><span class="rk${rank === 1 ? " one" : ""}">${pos || "·"}</span><span class="nm">${esc(x.nil.name)}<small>${C.areas ? esc(areaName(AREA_OF[x.nil.id])) + " · " : ""}${esc(status)}</small></span><span class="pr">${M.fmtEur(spend(x))}<small>${L("al mese")}</small></span></div>` +
-      `<div class="smeta"><span>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span>${x.hours > 0 ? `<span>${L("Tempo")} <b>${M.fmtH(x.hours)}</b></span>` : ""}<span>${L("Sicurezza")} ${safetyHTML(x.nil)}</span></div>` +
+      `<div class="smeta"><span>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span>${x.people ? `<span>${duoMins(x)}</span>` : x.hours > 0 ? `<span>${L("Tempo")} <b>${M.fmtH(x.hours)}</b></span>` : ""}<span>${L("Sicurezza")} ${safetyHTML(x.nil)}</span></div>` +
       `<div class="btns"><button class="btn1" data-zdet="${x.nil.id}">${L("Dettagli")}</button><button class="btn2" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più") : L("Evita")}</button></div>` + dayRow(x);
     syncSheet();
   }
@@ -1767,7 +1927,7 @@
     const placeOf = (t) => (typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) + " · " + L("il centro più vicino") : L("Punto sulla mappa"));
     const safe = ot("p_safe") + ($("safe_excl").checked ? " · " + L("escluse le meno sicure") : "");
     box.innerHTML =
-      `<div class="list"><div class="lh">${L("Casa")}</div>` +
+      duoRow() + `<div class="list"><div class="lh">${duo() ? L("La vostra casa") : L("Casa")}</div>` +
       row(0, L("Metri quadri"), (+$("sqm").value || 50) + " m²") + row(0, L("Budget"), M.fmtEur(+$("budget").value || 0) + L("/mese")) +
       row(0, L("Peso del viaggio"), esc(ot("vot"))) + row(0, L("Come ti sposti"), esc(modes)) + `</div>` +
       `<div class="list"><div class="lh">${L("I tuoi luoghi")}</div>` +
@@ -1801,7 +1961,7 @@
   });
   function renderBest() {
     const b = state.result.top[0];
-    $("best").innerHTML = b ? `${L("Migliore per te", "Best for you")}<b>${esc(AREAS ? areaName(AREAS.ok[0].a) : b.nil.name)}</b>${M.fmtEur(spend(b))}${L("/mese", "/month")}` : L("Nessuna zona nel budget", "No zone within budget");
+    $("best").innerHTML = b ? `${duo() ? L("Migliore per voi") : L("Migliore per te", "Best for you")}<b>${esc(AREAS ? areaName(AREAS.ok[0].a) : b.nil.name)}</b>${M.fmtEur(spend(b))}${L("/mese", "/month")}` : L("Nessuna zona nel budget", "No zone within budget");
   }
 
   function renderAvoid() {
@@ -1865,7 +2025,7 @@
     FIELDS.forEach((id) => { const el = $(id); if (isCheck(el)) el.checked = defaultsHTML[id]; else el.value = defaultsHTML[id]; });
     if (C.bikeDefault) $("m_bike").checked = true;
     cityDefaults();
-    state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.picking = -1; state.selected = null; state.area = null; hover = null;
+    state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.duo = null; state.picking = -1; state.selected = null; state.area = null; hover = null;
     applySnapshot(saved);
     renderTrips(); update();
   }
@@ -1913,14 +2073,14 @@
       if (!sh) { toMap(); return; }
       ov.classList.add("res");
       const bestZ = AREAS ? AREAS.ok[0] && AREAS.ok[0].best : state.result.top[0];
-      ov.innerHTML = `<div class="fbox"><img src="${sh.cv.toDataURL("image/png")}" alt="" class="fimg"><div class="fbtns">${bestZ && dayData(bestZ) ? `<button class="fday" data-day="${bestZ.nil.id}">${L("Guarda la tua giornata")}</button>` : ""}<button class="pri" id="finShare">${L("Condividi il risultato")}</button><button id="finMap">${L("Vai alla mappa")}</button></div></div>`;
-      $("finShare").onclick = shareResult; $("finMap").onclick = toMap;
+      ov.innerHTML = `<div class="fbox"><img src="${sh.cv.toDataURL("image/png")}" alt="" class="fimg"><div class="fbtns">${bestZ && dayData(bestZ) ? `<button class="fday" data-day="${bestZ.nil.id}">${L("Guarda la tua giornata")}</button>` : ""}${duo() && state.duo.reply ? `<button class="pri" data-dsend>${L("Manda il risultato a {n}", undefined, { n: esc(whoName(1)) })}</button>` : `<button class="pri" id="finShare">${L("Condividi il risultato")}</button>`}<button id="finMap">${L("Vai alla mappa")}</button></div></div>`;
+      if ($("finShare")) $("finShare").onclick = shareResult; $("finMap").onclick = toMap;
     });
     ov.onclick = () => { ov.onclick = null; go(); };
   }
   const wizHasPlace = () => state.trips.some((t) => t.perMonth > 0);
   const WIZ_TXT = () => [
-    [L("La tua casa", "Your home"), L("Metri quadri, budget e come ti sposti.", "Size, budget and how you get around.")],
+    [duo() ? (duo().reply ? L("I tuoi spostamenti") : L("La vostra casa")) : L("La tua casa", "Your home"), duo() && duo().reply ? L("Quanto ti pesa il tempo in viaggio?") : L("Metri quadri, budget e come ti sposti.", "Size, budget and how you get around.")],
     [L("I tuoi luoghi", "Your places"), L("Dove vai durante il mese: lavoro, studio, sport, amici.", "Where you go each month: work, study, sport, friends.")],
     [L("Cosa conta per te", "What matters to you"), L("Quartiere, sicurezza e stile di vita.", "Neighbourhood, safety and lifestyle.")]];
   function wizTop() {
@@ -1942,6 +2102,7 @@
   function wizRender() {
     if (!document.body.classList.contains("wiz")) return;
     const t = wizTop(), tx = WIZ_TXT()[wizStep];
+    document.body.classList.toggle("wzhome", !(duo() && duo().reply)); // chi è stato invitato trova la casa già scelta
     t.querySelectorAll(".wt-bar i").forEach((b, i) => b.classList.toggle("on", i <= wizStep));
     t.querySelector(".wt-back").style.visibility = wizStep === 0 ? "hidden" : "visible";
     t.querySelector(".wt-skip").textContent = L("Salta");
@@ -2277,9 +2438,11 @@
     let seen = true; try { seen = !!localStorage.getItem(WIZ_KEY); } catch (e) { /* niente storage */ }
     const intro = () => { if (!seen) startWizard(); showSplash(() => { if (!seen) startTour(); else mapTourSoon(); }); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
-    if (shared) { shared.onClose = () => { clean(); intro(); }; DayStory.open(shared); }
-    else { intro(); if (location.hash.startsWith("#g=")) { clean(); dayBad(); } }
-    addEventListener("hashchange", () => { if (location.hash.startsWith("#g=")) location.reload(); });
+    const inv = (/^#d=([\w-]+)$/.exec(location.hash) || [])[1], dl = inv && duoUnpack(inv);
+    if (dl) { clean(); openDuoLink(dl, intro); }
+    else if (shared) { shared.onClose = () => { clean(); intro(); }; DayStory.open(shared); }
+    else { intro(); if (/^#[gd]=/.test(location.hash)) { clean(); dayBad(); } }
+    addEventListener("hashchange", () => { if (/^#[gd]=/.test(location.hash)) location.reload(); });
     const home = document.querySelector("header .logo");
     home.setAttribute("role", "button"); home.setAttribute("aria-label", "Dimmi Dove");
     home.addEventListener("click", () => { if (document.getElementById("splash") || document.getElementById("cpick")) return; $("reset").onclick(); showSplash(() => startTour(true), true); });

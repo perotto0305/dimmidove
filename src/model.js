@@ -268,7 +268,28 @@
   }
   function tied(b, a) { return beats(b, a) >= TIE; }
 
+  // Casa per due (prof.mate = profilo dell'altra persona): una casa sola, tempi e gusti di entrambi.
+  // Chi sta peggio pesa di più: alla somma dei due tempi si aggiunge FAIR volte la loro differenza.
+  var FAIR = 0.5;
+  function evaluateTwo(nil, prof, P, places, sports) {
+    var home = { sqm: prof.sqm, budget: prof.budget };
+    var a = evaluate(nil, Object.assign({}, prof, { mate: null }), P, places, sports);
+    var b = evaluate(nil, Object.assign({}, prof.mate, home, { mate: null }), P, places, sports);
+    if (!a || !b) return null;
+    var r = Object.assign({}, a), add = function (k) { r[k] = a[k] + b[k]; };
+    ["hours", "transport", "ticketLegs", "prefBonus"].forEach(add);
+    r.timeCost = a.timeCost + b.timeCost + FAIR * Math.abs(a.timeCost - b.timeCost);
+    r.prefParts = {}; Object.keys(a.prefParts).forEach(function (k) { r.prefParts[k] = a.prefParts[k] + b.prefParts[k]; });
+    r.place = a.place || b.place;
+    r.trips = a.trips.map(function (t) { return Object.assign(t, { who: 0 }); }).concat(b.trips.map(function (t) { return Object.assign(t, { who: 1 }); }));
+    r.people = [a, b].map(function (q) { return { hours: q.hours, timeCost: q.timeCost, transport: q.transport, prefBonus: q.prefBonus }; });
+    r.excluded = a.excluded || b.excluded;
+    r.total = r.housing + r.timeCost + r.transport - r.prefBonus + r.place;
+    return r;
+  }
+
   function evaluate(nil, prof, P, places, sports) {
+    if (prof.mate) return evaluateTwo(nil, prof, P, places, sports);
     var vot = prof.valueOfTimeHour;
     var rent = nil.rentSqm * prof.sqm;
     var condo = P.condoPerSqm * prof.sqm;
