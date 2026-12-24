@@ -19,7 +19,7 @@
   function snapshot() {
     const f = {};
     FIELDS.forEach((id) => { const el = $(id); f[id] = isCheck(el) ? el.checked : el.value; });
-    return { fresh: fresh, step: wizStep, blank: Object.assign({}, blank), fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid, duo: state.duo || null };
+    return { fresh: fresh, step: wizStep, blank: Object.assign({}, blank), fields: f, trips: keptTrips(), view: state.view, city: cityKey, avoid: state.avoid, duo: state.duo || null };
   }
   function applySnapshot(s) {
     if (!s || !s.fields) return;
@@ -139,20 +139,32 @@
     const k = b.dataset.add;
     if (!k) { openTrip(+b.dataset.trip); return; }
     state.trips.push({ k: k, label: k === "sport" || k === "other" ? "" : kindName(k), place: k === "sport" ? { sport: quickSport(), name: SPORT_LABELS[quickSport()] } : C.defaultPlace, perMonth: PER[k] });
-    renderTrips(); update(); openTrip(state.trips.length - 1);
+    openTrip(state.trips.length - 1, true); renderTrips(); update();
   });
   // pannello di un luogo: nome, dove, quante volte
   let tedI = -1;
+  // Finché non si tocca "Fatto" il luogo è in prova: draft = { t: luogo, was: com'era prima, null se è nuovo }.
+  // Uscire in altro modo rimette tutto com'era: un luogo nuovo non si aggiunge, uno già presente non cambia.
+  var draft = null;
+  function keptTrips() { return draft ? state.trips.map((t) => (t === draft.t ? draft.was : t)).filter(Boolean) : state.trips; }
+  function settleDraft(keep) {
+    if (!draft) return;
+    if (!keep) state.trips = keptTrips();
+    draft = null; renderTrips(); update();
+  }
   // contorno del fuoco solo per chi naviga con la tastiera
   addEventListener("keydown", (e) => { if (e.key === "Tab") document.body.classList.add("kbd"); }, true);
   addEventListener("pointerdown", () => document.body.classList.remove("kbd"), true);
-  function closeTrip() {
+  function closeTrip(how) { // how: "ok" conferma, "pick" continua sulla mappa, altrimenti si annulla
     const ov = $("tedit"); if (!ov) return;
-    ov.removeAttribute("id"); ov.classList.add("out"); ov.inert = true; setTimeout(() => ov.remove(), 230); const b = $("trips").querySelector(`[data-trip="${tedI}"]`); tedI = -1;
+    const k = draft && !draft.was && state.trips.includes(draft.t) ? draft.t.k : null; if (how !== "pick") settleDraft(how === "ok");
+    ov.removeAttribute("id"); ov.classList.add("out"); ov.inert = true; setTimeout(() => ov.remove(), 230); const b = how !== "ok" && k ? $("trips").querySelector(`[data-add="${k}"]`) : $("trips").querySelector(`[data-trip="${tedI}"]`); tedI = -1;
     if (b) b.focus({ preventScroll: true });
   }
-  function openTrip(i) {
-    closeTrip(); tedI = i;
+  function openTrip(i, isNew) {
+    const t = state.trips[i]; closeTrip(); if (draft) { state.picking = -1; settleDraft(false); }
+    i = state.trips.indexOf(t); if (i < 0) return;
+    tedI = i; draft = { t: t, was: isNew ? null : JSON.parse(JSON.stringify(t)) };
     const ov = document.createElement("div"); ov.id = "tedit"; ov.className = "ted"; ov.setAttribute("data-noi18n", "");
     ov.innerHTML = `<div class="tp" role="dialog" aria-modal="true" tabindex="-1"></div>`;
     document.body.appendChild(ov); drawTrip(); ov.firstChild.focus({ preventScroll: true });
@@ -170,7 +182,7 @@
       comuneNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
     pan.setAttribute("aria-label", labelOf(t));
     pan.style.cssText = CARD_ART.tone(kindOf(t));
-    pan.innerHTML = `<div class="tpt ci"><div class="tpa"><button type="button" class="tpx" data-k="ok" aria-label="${L("Indietro")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-k="del">${L("Rimuovi", "Remove")}</button></div><div class="tpi">${CARD_ART.place(kindOf(t))}</div></div>` +
+    pan.innerHTML = `<div class="tpt ci"><div class="tpa"><button type="button" class="tpx" data-k="back" aria-label="${L("Indietro")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${draft && !draft.was ? "" : `<button type="button" data-k="del">${L("Rimuovi", "Remove")}</button>`}</div><div class="tpi">${CARD_ART.place(kindOf(t))}</div></div>` +
       `<div class="tpb"><label for="tpn">${L("Nome", "Name")}</label><input type="text" class="tpn" id="tpn" data-k="label" autocomplete="off" enterkeyhint="done" placeholder="${esc(sport ? sportLabel(sport) : L("Che posto è?"))}" value="${esc(t.label)}">` +
       `<label for="tpw">${L("Dove si trova?")}</label><div class="tpr"><select id="tpw" data-k="place">${opts}</select>${custom ? `<button type="button" data-k="move">${L("Sposta", "Move")}</button>` : ""}</div>` +
       `<p class="tpq">${L("Quante volte a settimana?")}</p><div class="tpd" role="group">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" data-per="${n === 7 ? 30 : n * 4}" aria-pressed="${wk && n === dn}"${wk && n <= dn ? ' class="on"' : ""}>${n}</button>`).join("")}</div>` +
@@ -180,7 +192,7 @@
     pan.querySelector(".tpn").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
     pan.querySelector("select").onchange = (e) => {
       const v = e.target.value;
-      if (v === "__map") { closeTrip(); startPick(i); return; }
+      if (v === "__map") { closeTrip("pick"); startPick(i); return; }
       t.place = v.startsWith("sport:") ? { sport: v.slice(6), name: SPORT_LABELS[v.slice(6)] } : v;
       // il pannello non va ricostruito né la lista rimessa a fuoco: su iPhone la lista si riaprirebbe da sola
       const sp = typeof t.place === "object";
@@ -194,9 +206,9 @@
     pan.querySelectorAll("[data-per]").forEach((b) => { b.onclick = () => {
       const y = pan.querySelector(".tpb").scrollTop; t.perMonth = +b.dataset.per; renderTrips(); update(); drawTrip(); pan.querySelector(".tpb").scrollTop = y; pan.querySelector(`[data-per="${b.dataset.per}"]`).focus({ preventScroll: true });
     }; });
-    pan.querySelectorAll('[data-k="ok"]').forEach((b) => { b.onclick = closeTrip; });
-    pan.querySelector('[data-k="del"]').onclick = () => { closeTrip(); state.trips.splice(i, 1); renderTrips(); update(); };
-    const mv = pan.querySelector('[data-k="move"]'); if (mv) mv.onclick = () => { closeTrip(); startPick(i); };
+    pan.querySelector('[data-k="ok"]').onclick = () => closeTrip("ok"); pan.querySelector('[data-k="back"]').onclick = () => closeTrip();
+    const del = pan.querySelector('[data-k="del"]'); if (del) del.onclick = () => { closeTrip("ok"); state.trips.splice(i, 1); renderTrips(); update(); };
+    const mv = pan.querySelector('[data-k="move"]'); if (mv) mv.onclick = () => { closeTrip("pick"); startPick(i); };
   }
   function startPick(i) {
     // dal percorso guidato si passa alla mappa e poi si torna allo stesso passo
@@ -209,8 +221,8 @@
     window.scrollTo(0, 0);
   }
   let wizPick = false;
-  function endPick() {
-    const i = state.picking; state.picking = -1;
+  function endPick(done) { // done: il punto è stato toccato; con la X si torna a com'era
+    const i = state.picking; state.picking = -1; settleDraft(done === true);
     if (wizPick) { wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); }
     renderTrips(); update();
     const el = document.body.classList.contains("wiz") && $("trips").querySelector(`[data-trip="${i}"]`); if (el) el.scrollIntoView({ block: "center" });
@@ -924,7 +936,7 @@
     if (state.picking >= 0) {
       const p = unproj(xy[0], xy[1]), t = state.trips[state.picking];
       t.place = { name: t.label || "Punto sulla mappa", lat: p.lat, lon: p.lon, egressMin: 5 };
-      endPick();
+      endPick(true);
       return;
     }
     const sg = sightAt(xy[0], xy[1], 22);
