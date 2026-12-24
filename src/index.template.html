@@ -313,7 +313,7 @@ body.wiz .ruler{--card:#fffaf1}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
 .pt{position:relative;border:0;border-radius:20px;padding:0;background:none;color:var(--ink);display:flex;flex-direction:column;text-align:center}
 .pt svg{display:block;width:100%;border-radius:20px}@media(min-height:621px){body.wiz .pt svg{aspect-ratio:160/126}}.pt span{display:block;width:100%;padding:8px 0 0}
-.pt b,.pt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.pt b{font-size:13.5px;font-weight:700}.pt small{font-size:12.5px;font-weight:500;color:var(--mut)}
+.pt b,.pt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.pt b{font-size:13.5px;font-weight:700;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:balance}.pt small{font-size:12.5px;font-weight:500;color:var(--mut)}
 /* un luogo è una schermata intera, come un passo del percorso: con la tastiera aperta niente si sposta */
 @keyframes ppi{from{transform:translateX(100%)}}@keyframes ppo{to{transform:translateX(100%)}}@keyframes pfo{to{opacity:0}}
 .ted{position:fixed;inset:0;z-index:30;display:flex;justify-content:center}
