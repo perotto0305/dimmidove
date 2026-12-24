@@ -177,9 +177,8 @@ textarea{width:100%;font:inherit;border:1px solid transparent;border-radius:14px
 .adkv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;margin:8px 0}.adkv span:nth-child(even){text-align:right;font-weight:700}
 .adnote{font-size:14px;margin:6px 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}
 .legend-note{margin:8px 2px 0}
-#layers{margin-top:12px}
-@media(min-width:1100px){#layers{position:static}}
-#layersBtn{display:none}.msheet .grab,.sheet-x{display:none}
+.zoom .lay[aria-pressed=true],body[data-view=v-map] .zoom .lay[aria-pressed=true]{background:var(--bar);color:#fbf0de}.zoom .lay[hidden]{display:none!important}.zoom #zreset+.lay{margin-top:6px}
+.msheet .grab,.sheet-x{display:none}
 .zoom button svg{display:block;margin:auto}
 @media(min-width:1100px){.mapwrap{overflow:visible;background:none;border:0;border-radius:0}.mapwrap>canvas{border-radius:14px;border:1px solid var(--line);background:var(--sea)}.mapwrap .legend{position:static;box-shadow:none;background:none;padding:0;margin:8px 2px 0;color:var(--mut)}.msheet{margin-top:12px}}
 @media(max-width:1099px){
@@ -187,10 +186,6 @@ textarea{width:100%;font:inherit;border:1px solid transparent;border-radius:14px
   body[data-view=v-map] #v-map{position:fixed;left:0;right:0;top:var(--hdr,58px);bottom:calc(61px + var(--safe-b));z-index:3}
   body[data-view=v-map] .mapwrap{height:100%;border-radius:0;border:0}
   body[data-view=v-map] .legend-note{display:none}
-  body[data-view=v-map] #layersBtn{display:block}
-  body[data-view=v-map] #layers{position:absolute;right:52px;top:8px;z-index:4;margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(40,20,10,.25);width:min(300px,calc(100% - 70px));display:none}
-  body[data-view=v-map] #layers.open{display:block}
-  body[data-view=v-map] #layers .chips label{width:100%}
   body[data-view=v-map] .msheet{position:absolute;left:0;right:0;bottom:0;z-index:4;max-height:58%;overflow:auto;overscroll-behavior:contain;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(40,20,10,.22);padding:4px 16px 16px;transform:translateY(105%);transition:transform .3s ease}
   body[data-view=v-map] .msheet.on{transform:none}
   body[data-view=v-map] .msheet .grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 8px}
@@ -618,7 +613,6 @@ details.help>summary::before{content:"";position:absolute;inset:-7px;border-radi
 #psheet .card details.help>summary{display:none}
 #banner{align-items:center;gap:10px;padding:6px 6px 6px 14px}#banner span{flex:1;overflow-wrap:anywhere}#banner button{flex:none;width:36px;min-height:36px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff}
 .msearch:has(.msres:not(:empty)){z-index:6}.msres{max-height:min(330px,46vh);overflow:auto;overscroll-behavior:contain}
-body[data-view=v-map] #layers{z-index:7}
 @media(min-width:1100px){#banner{right:54px}}
 body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.picking .msheet,body.picking nav.tabs{display:none}
 @media(max-width:1099px){body.picking[data-view=v-map] #v-map{bottom:0}body.picking[data-view=v-map] .zoom{top:70px}}
@@ -649,8 +643,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
   body[data-view=v-map] .hk{display:none}
 }
 @media(max-height:480px) and (max-width:1099px){
-  body[data-view=v-map] .zoom{flex-direction:row}body[data-view=v-map] .msearch{right:auto;width:190px}body[data-view=v-map] #mviews{left:202px;right:200px;top:12px}body[data-view=v-map] .mapwrap .legend{display:none}
-  body[data-view=v-map] #layers{top:58px;right:12px;max-height:calc(100% - 66px);overflow:auto}
+  body[data-view=v-map] .zoom{flex-direction:row}body[data-view=v-map] .msearch{right:auto;width:190px}.zoom #zreset+.lay{margin-top:0}body[data-view=v-map] #mviews{left:202px;right:200px;top:12px}body[data-view=v-map] .mapwrap:has(.lay[data-lay=show_sport]:not([hidden])) #mviews{right:244px}body[data-view=v-map] .mapwrap .legend{display:none}
 }
 </style>
 </head>
@@ -724,14 +717,10 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
   </section>
 
   <section class="view" id="v-map" aria-label="Mappa">
-    <div class="mapwrap"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Ingrandisci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Riduci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="zreset" aria-label="Vista intera" title="Vista intera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="layersBtn" aria-label="Livelli della mappa" title="Livelli della mappa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/></svg></button></div><button type="button" id="north" aria-label="Bussola: trascina per girare la mappa, tocca per il nord in alto"><svg viewBox="-22 -22 44 44" width="44" height="44" aria-hidden="true"><path d="M0-15 5.5 1h-11z" fill="#b03430"/><path d="M0 15 5.5 1h-11z" fill="#d8cbb4"/></svg></button><div class="msearch" data-noi18n><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="msq" autocomplete="off" enterkeyhint="search"><div class="msres" id="msres"></div></div><div id="banner"><span></span><button type="button" id="pickX" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="tip"></div>
+    <div class="mapwrap"><canvas id="map"></canvas><div class="zoom"><button id="zin" aria-label="Ingrandisci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Riduci"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="zreset" aria-label="Vista intera" title="Vista intera"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="lay" data-lay="show_metro" aria-pressed="false" data-noi18n><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9.500 14h.01M14.500 14h.01M9 17l-2.500 4M15 17l2.500 4"/></svg></button><button type="button" class="lay" data-lay="show_sport" aria-pressed="false" data-noi18n hidden><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="14.500" cy="8.500" rx="5" ry="6" transform="rotate(38 14.500 8.500)"/><path d="M10.500 13 4 20.500"/><circle cx="18.500" cy="18.500" r="2"/></svg></button></div><button type="button" id="north" aria-label="Bussola: trascina per girare la mappa, tocca per il nord in alto"><svg viewBox="-22 -22 44 44" width="44" height="44" aria-hidden="true"><path d="M0-15 5.5 1h-11z" fill="#b03430"/><path d="M0 15 5.5 1h-11z" fill="#d8cbb4"/></svg></button><div class="msearch" data-noi18n><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="msq" autocomplete="off" enterkeyhint="search"><div class="msres" id="msres"></div></div><div id="banner"><span></span><button type="button" id="pickX" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="tip"></div>
       <div id="mviews" role="radiogroup" data-noi18n></div>
       <div class="legend" data-noi18n><span id="lgA"></span><span class="ramp" id="lgR"></span><span id="lgB"></span></div>
-      <div id="layers">
-        <div class="chips"><label><input type="checkbox" id="show_metro"><span id="metroLabel">Mostra le linee della metro</span></label>
-          <label><input type="checkbox" id="show_sport">Mostra i centri sportivi</label>
-          <label><input type="checkbox" id="show_names">Mostra i nomi delle zone migliori</label></div>
-      </div>
+      <input type="checkbox" id="show_metro" hidden><input type="checkbox" id="show_sport" hidden>
       <div class="msheet" id="msheet"><span class="grab"></span><button class="sheet-x" id="sheetX" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <div id="routeInfo" style="display:none"></div>
         <div id="sheet" class="card"></div>

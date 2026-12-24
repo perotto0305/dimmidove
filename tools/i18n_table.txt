@@ -49,7 +49,6 @@ Ricomincia da zero ||| Start over ||| Tout recommencer ||| Empezar de cero
 @title:Vista intera ||| @title:Whole view ||| @title:Vue d'ensemble ||| @title:Vista completa
 · grigio = fuori budget o esclusa · pin = i tuoi luoghi · tocca una zona per i dettagli ||| · grey = over budget or excluded · pin = your places · tap a zone for details ||| · gris = hors budget ou exclue · épingle = vos lieux · touchez une zone pour les détails ||| · gris = fuera de presupuesto o excluida · pin = tus lugares · toca una zona para ver los detalles
 Mostra i centri sportivi ||| Show sports centres ||| Afficher les centres sportifs ||| Mostrar los centros deportivos
-Mostra i nomi delle zone migliori ||| Show the names of the best zones ||| Afficher les noms des meilleures zones ||| Mostrar los nombres de las mejores zonas
 @aria-label:Zone ||| @aria-label:Zones ||| @aria-label:Zones ||| @aria-label:Zonas
 Le zone migliori per te ||| The best zones for you ||| Les meilleures zones pour vous ||| Las mejores zonas para ti
 Da dove vengono i numeri ||| Where the numbers come from ||| D'où viennent les chiffres ||| De dónde salen los números

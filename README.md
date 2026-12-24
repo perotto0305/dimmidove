@@ -154,3 +154,4 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - `VIEWS[..].real` elenca le città con voti misurati: nelle altre la legenda scrive "(stima)". Aggiornarlo quando si sostituiscono le stime.
 - Con un tragitto aperto o mentre si sceglie un punto la mappa torna "Per te". La scelta non si salva.
 - "Da vedere" (`VIEWS.sights`, `drawSights`, `sightSheet`): 12-14 luoghi noti per città in `src/sights.js`, scelti e posizionati a mano (punti arrotondati, controllati con zone e fermate vicine). Mappa chiara, prime cinque zone in verde; toccando un luogo si leggono i minuti dalle prime cinque zone con i mezzi del profilo. Non entrano nel calcolo. Un simbolo che ne coprirebbe un altro diventa un puntino.
+- Linee dei mezzi e centri sportivi sono due pulsanti sotto lo zoom (`.lay`, `syncLayers()`); quello degli sport compare solo se tra i luoghi c'è uno sport. I nomi delle zone consigliate compaiono da soli ingrandendo la mappa.

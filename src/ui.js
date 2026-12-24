@@ -8,7 +8,7 @@
   let C = CITIES[cityKey];
   const storeKey = () => cityKey === "milano" ? "optimal-milano-v1" : "dimmidove-" + cityKey + "-v1";
   const FIELDS = ["sqm", "budget", "vot", "m_metro", "m_bus", "m_walk", "m_bike", "m_car", "p_green", "p_night", "p_quiet", "p_safe", "safe_excl",
-                  "k_ticket", "k_pass", "k_tkmh", "k_condo", "k_car", "k_park", "show_metro", "show_sport", "show_names"];
+                  "k_ticket", "k_pass", "k_tkmh", "k_condo", "k_car", "k_park", "show_metro", "show_sport"];
   let placeNames = [], comuneNames = [];
   const EXAMPLE_TRIPS = []; // si parte senza luoghi: li aggiunge chi usa l'app
   const state = { avoid: [], trips: JSON.parse(JSON.stringify(EXAMPLE_TRIPS)), picking: -1, result: null, view: "v-profile", selected: null, route: null };
@@ -540,7 +540,8 @@
   }
   const iso = (k) => { const x = k[0] - EXT.w / 2, y = k[1] - EXT.h / 2; return [x * TC - y * TS + EXT.w / 2, (x * TS + y * TC) * TILT + EXT.h / 2]; };
   const unIso = (p) => { const x = p[0] - EXT.w / 2, y = (p[1] - EXT.h / 2) / TILT; return [x * TC + y * TS + EXT.w / 2, -x * TS + y * TC + EXT.h / 2]; };
-  const isLow = () => !!routeData() || state.picking >= 0 || $("show_metro").checked || $("show_sport").checked;
+  const hasSport = () => allTrips().some((t) => t.place && t.place.sport && t.perMonth > 0 && (C.sports || []).some((f) => f.c === t.place.sport)), sportOn = () => $("show_sport").checked && hasSport();
+  const isLow = () => !!routeData() || state.picking >= 0 || $("show_metro").checked || sportOn();
   const reliefUp = () => { const [t, b] = freeBox(); return Math.min(Math.min(W, 620) * 0.145, (b - t) * 0.2); }; // su schermi bassi blocchi più bassi
   const reliefMax = () => reliefUp() * Math.min(1.7, Math.sqrt(S / S0));
   let BLOCKS = [], tall = {}, tallGoal = {}, tallRaf = 0, tallT = 0, shapeCache = {};
@@ -799,19 +800,19 @@
     // numeri vicini: si scostano finché non si coprono più
     const spots = spread(topList.map((x) => zonePt(x.nil)), (W < 500 ? 10 : 12) * 2 + 2);
     const placed = topList.map((x, i) => { const p = spots[i], rad = W < 500 ? 10 : 12; return [p[0] - rad, p[1] - rad, rad * 2, rad * 2]; });
+    if (topList.length) placeTags().forEach((g) => placed.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
     topList.forEach((x, i) => {
       const p = spots[i], rad = W < 500 ? 10 : 12;
       ctx.font = `600 ${fs}px Overpass, system-ui`;
-      const compact = !$("show_names").checked; // nomi delle zone vincenti solo se richiesti
+      const near = S > S0 * 1.35 && !sightsOn(); // ingrandendo la mappa compaiono i nomi delle zone consigliate, dove c'è posto
       const label = x.nil.name.split(" - ")[0], tw = ctx.measureText(label).width, bw = tw + 14, bh = fs * 1.7;
       // posizione dell'etichetta: destra, sinistra, sopra, sotto; la prima che non si sovrappone
       const cand = [[p[0] + rad + 4, p[1] - bh / 2], [p[0] - rad - 4 - bw, p[1] - bh / 2],
                     [p[0] - bw / 2, p[1] - rad - 4 - bh], [p[0] - bw / 2, p[1] + rad + 4]];
       const hit = (q) => placed.some((o) => q[0] < o[0] + o[2] && q[0] + bw > o[0] && q[1] < o[1] + o[3] && q[1] + bh > o[1]);
       const inside = (q) => q[0] >= 2 && q[0] + bw <= W - 2 && q[1] >= 2 && q[1] + bh <= H - 2;
-      const pos = cand.find((q) => inside(q) && !hit(q)) || cand.find(inside) || cand[0];
-      placed.push([pos[0], pos[1], bw, bh], [p[0] - rad, p[1] - rad, rad * 2, rad * 2]);
-      if (!compact) { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+      const pos = near && cand.find((q) => inside(q) && !hit(q));
+      if (pos) { placed.push([pos[0], pos[1], bw, bh]); ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
       roundRect(pos[0], pos[1], bw, bh, bh / 2); ctx.fillStyle = dark ? "#262019" : "#fffaf1"; ctx.fill(); ctx.restore();
       ctx.fillStyle = dark ? "#e8efe9" : "#13242e"; ctx.textAlign = "left"; ctx.fillText(label, pos[0] + 7, pos[1] + bh / 2 + 1); }
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
@@ -1244,8 +1245,17 @@
     ms.classList.toggle("on", on); if (on) ms.scrollTop = 0;
   }
   $("sheetX").onclick = () => { if (state.sight != null) { state.sight = null; renderSheet(); drawMap(); return; } if (AREAS && !routeData()) { if (state.selected != null) { state.selected = null; renderSheet(); drawMap(); } else openArea(null); return; } state.selected = null; state.route = null; renderSheet(); renderRouteInfo(); renderResults(); drawMap(); };
-  $("layersBtn").onclick = (e) => { e.stopPropagation(); $("layers").classList.toggle("open"); };
-  cv.addEventListener("pointerdown", () => $("layers").classList.remove("open"));
+  // linee dei mezzi e centri sportivi: due pulsanti sotto lo zoom (lo stato resta nei campi nascosti show_*)
+  function syncLayers() {
+    document.querySelectorAll(".zoom .lay").forEach((b) => b.setAttribute("aria-pressed", $(b.dataset.lay).checked));
+    const m = document.querySelector("[data-lay=show_metro]"), s = document.querySelector("[data-lay=show_sport]");
+    m.title = cloc() ? cloc().toggle : C.metroToggle; m.setAttribute("aria-label", m.title);
+    s.title = L("Mostra i centri sportivi"); s.setAttribute("aria-label", s.title); s.hidden = !hasSport(); // senza uno sport tra i luoghi non c'è nulla da mostrare
+  }
+  document.querySelector(".zoom").addEventListener("click", (e) => {
+    const b = e.target.closest(".lay"); if (!b) return;
+    const c = $(b.dataset.lay); c.checked = !c.checked; c.dispatchEvent(new Event("change", { bubbles: true })); syncLayers();
+  });
   function setHdr() { document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px"); }
   window.addEventListener("resize", () => { setHeader(); setHdr(); if (state.view === "v-map") drawMap(); });
   // ---------- menu a scelta come pulsanti (i <select> restano nascosti e tengono il valore)
@@ -1998,7 +2008,7 @@
     if (!Object.values(prof.modes).some(Boolean)) { $("m_metro").checked = true; $("m_bus").checked = true; prof.modes.metro = prof.modes.bus = true; }
     state.result = M.rank(prof, C.nils, readParams(), C.places, C.sports);
     groupAreas();
-    renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); evalAd(); syncSegs(); setHeader(); renderPsum();
+    renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); evalAd(); syncSegs(); syncLayers(); setHeader(); renderPsum();
     if (state.zdet != null) { if (byNil(state.zdet)) openZone(state.zdet); else closeZone(); }
     drawMap(); save();
     window.claude?.hot?.snapshot?.(snapshot);
@@ -2029,8 +2039,7 @@
     window.DD_CURRENCY = C.currency || "€";
     document.querySelectorAll(".cur").forEach((e) => { e.textContent = C.currency || "€"; });
     document.title = "Dimmi Dove · " + L("Dove vivere a", "Where to live in") + " " + cname();
-    $("show_names").closest("label").hidden = !!C.areas; // con le aree i nomi ci sono sempre
-    $("metroLabel").textContent = (cloc() ? cloc().toggle : C.metroToggle);
+    syncLayers();
     renderViews();
     const N = cloc() ? cloc().notes : C.notes;
     $("lab_metro").textContent = modeName("Metro"); $("lab_bus").textContent = modeName("Bus/tram").replace("/", "/\u200b");
