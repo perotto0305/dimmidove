@@ -928,32 +928,10 @@
     // classifica: numero + nome
     ctx.textBaseline = "middle";
     if (byArea) drawAreaLabels(act, fs);
-    const topList = routeData() || byArea ? [] : r.top;
-    // numeri vicini: si scostano finché non si coprono più
-    const spots = spread(topList.map((x) => zonePt(x.nil)), (W < 500 ? 10 : 12) * 2 + 2);
-    const placed = topList.map((x, i) => { const p = spots[i], rad = W < 500 ? 10 : 12; return [p[0] - rad, p[1] - rad, rad * 2, rad * 2]; });
-    controls().forEach((q) => placed.push(q));
-    if (topList.length) placeTags().forEach((g) => placed.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
-    topList.forEach((x, i) => {
-      const p = spots[i], rad = W < 500 ? 10 : 12;
-      ctx.font = `600 ${fs}px Overpass, system-ui`;
-      const near = (isClose() || S > S0 * 1.35) && !sightsOn(); // da vicino compaiono i nomi delle zone consigliate, dove c'è posto
-      const label = cutText(x.nil.name.split(" - ")[0], W < 500 ? 108 : 200), tw = ctx.measureText(label).width, bw = tw + 14, bh = fs * 1.7;
-      // posizione dell'etichetta: destra, sinistra, sopra, sotto; la prima che non si sovrappone
-      const cand = [[p[0] + rad + 4, p[1] - bh / 2], [p[0] - rad - 4 - bw, p[1] - bh / 2],
-                    [p[0] - bw / 2, p[1] - rad - 4 - bh], [p[0] - bw / 2, p[1] + rad + 4]];
-      const hit = (q) => placed.some((o) => q[0] < o[0] + o[2] && q[0] + bw > o[0] && q[1] < o[1] + o[3] && q[1] + bh > o[1]);
-      const inside = (q) => q[0] >= 2 && q[0] + bw <= W - 2 && q[1] >= 2 && q[1] + bh <= H - 2;
-      const pos = near && cand.find((q) => inside(q) && !hit(q));
-      if (pos) { placed.push([pos[0], pos[1], bw, bh]); ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
-      roundRect(pos[0], pos[1], bw, bh, bh / 2); ctx.fillStyle = dark ? "#262019" : "#fffaf1"; ctx.fill(); ctx.restore();
-      ctx.fillStyle = dark ? "#e8efe9" : "#13242e"; ctx.textAlign = "left"; ctx.fillText(label, pos[0] + 7, pos[1] + bh / 2 + 1); }
-      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
-      ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.restore();
-      ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
-      ctx.fillStyle = "#fff"; ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center"; ctx.fillText(String(i + 1), p[0], p[1] + 1);
-    });
-    if (!byArea) taken = placed;
+    if (!byArea) {
+      taken = controls(); if (!routeData()) placeTags().forEach((g) => taken.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
+      drawPills(routeData() ? [] : r.top.map((x) => ({ key: "z" + x.nil.id, id: x.nil.id, at: zonePt(x.nil), name: x.nil.name.split(" - ")[0], x: x })), taken);
+    }
     drawSights(fs, dark);
     drawBaseNames(fs, dark);
     // nomi dei luoghi (sopra a tutto)
@@ -1007,20 +985,59 @@
     }));
     return at;
   }
+  // le zone consigliate: un'etichetta sola con numero, nome e minuti verso il luogo più frequentato, accanto alla zona, che porta lo stesso numero.
+  // da lontano, tra i luoghi da vedere o dove non c'è posto resta il solo numero. boxes = riquadri occupati, che si allunga
+  let pillHits = [];
+  function drawPills(list, boxes) {
+    pillHits = [];
+    const small = W < 500, h = small ? 28 : 30, rad = small ? 10 : 11, fs = small ? 13 : 14, near = (isClose() || S > S0 * 1.35) && !sightsOn(), [t, b] = mapFull() ? [Math.max(H < 300 ? 60 : 0, freeBox()[0]), H - $("msheet").offsetHeight - 6] : [50, H - 4];
+    const F = (w, k) => `${w} ${k}px Overpass, system-ui`;
+    const disc = (p, n) => {
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.restore();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = F(800, fs - 1); ctx.textAlign = "center"; ctx.fillText(String(n), p[0], p[1] + 1);
+    };
+    const it = list.map((o, i) => {
+      const at = BLOCKS.filter((k) => k.b.key === o.key).map((k) => k.g.q.map((v) => [OX + v[0] * S, OY + v[1] * S])), all = at.flat(), xs = all.map((v) => v[0]), ys = all.map((v) => v[1]);
+      const big = at.slice().sort((p, q) => q.length - p.length)[0] || [], mid = big.length ? [big.reduce((a, v) => a + v[0], 0) / big.length, big.reduce((a, v) => a + v[1], 0) / big.length] : o.at;
+      return Object.assign({ n: i + 1, bb: all.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : [o.at[0], o.at[1], o.at[0], o.at[1]], c: big.length && inPoly(mid, big) ? mid : o.at }, o);
+    });
+    const shapes = it.map((o) => [o.bb[0] + 4, o.bb[1] + 4, o.bb[2] - o.bb[0] - 8, o.bb[3] - o.bb[1] - 8]), alone = [];
+    it.forEach((o) => {
+      if (!near) { alone.push(o); return; }
+      const [x0, y0, x1, y1] = o.bb, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (x1 < 0 || x0 > W || y1 < t - 30 || y0 > b) return; // fuori dallo schermo
+      const trip = o.x.people ? null : o.x.trips.filter((q) => q.perMonth > 0).sort((p, q) => q.perMonth - p.perMonth)[0];
+      let mn = trip ? trip.oneWayMin + " min" : "", c = null, nm = "", w1 = 0, w = 0;
+      // prima accanto alla zona senza coprire le altre, poi senza i minuti, infine anche sopra la zona
+      [[mn, true], ["", true], [mn, false], ["", false]].some(([m, clear]) => {
+        ctx.font = F(800, fs); nm = cutText(o.name.replace(/ \(.*\)$/, ""), small ? 124 : 180); w1 = ctx.measureText(nm).width; ctx.font = F(600, fs - 1); w = rad * 2 + 13 + w1 + (m ? 7 + ctx.measureText(m).width : 0) + 12; mn = m;
+        const by = (g) => [0.5, 0.3, 0.7, 0.15, 0.85].flatMap((k) => [[cx - w * k, y0 - h - g], [cx - w * k, y1 + g]]).concat([[x1 + g, cy - h / 2], [x0 - w - g, cy - h / 2]]);
+        c = [...by(6), ...by(16), ...by(28), ...(clear ? [] : [0.5, 0.8, 0.2].map((k) => [cx - w * k, cy - h / 2]))]
+          .map((q) => [Math.max(8, Math.min(W - w - 8, q[0])), q[1]])
+          .find((q) => { const k = [q[0] - 3, q[1] - 3, w + 6, h + 6]; return q[1] > t && q[1] + h < b && !boxes.some((z) => hits(z, k)) && !(clear && shapes.some((z) => z[2] > 0 && z[3] > 0 && hits(z, k))); });
+        return c;
+      });
+      if (!c) { alone.push(o); return; }
+      const box = [c[0], c[1], w, h], y = c[1] + h / 2; boxes.push(box); pillHits.push({ box: box, id: o.id });
+      if (!hits([o.c[0] - 9, o.c[1] - 9, 18, 18], box) && x1 - x0 > 22 && y1 - y0 > 16) { // lo stesso numero sulla zona
+        ctx.font = F(800, fs + 2); ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "#13242e"; ctx.strokeText(String(o.n), o.c[0], o.c[1] + 1); ctx.fillStyle = "#fff"; ctx.fillText(String(o.n), o.c[0], o.c[1] + 1); boxes.push([o.c[0] - 9, o.c[1] - 9, 18, 18]);
+      }
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.24)"; ctx.shadowBlur = 9; ctx.shadowOffsetY = 2; roundRect(c[0], c[1], w, h, h / 2); ctx.fillStyle = "#fffaf1"; ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.arc(c[0] + rad + 4, y, rad, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = F(800, fs - 1); ctx.textAlign = "center"; ctx.fillText(String(o.n), c[0] + rad + 4, y + 1);
+      ctx.textAlign = "left"; ctx.fillStyle = "#13242e"; ctx.font = F(800, fs); ctx.fillText(nm, c[0] + rad * 2 + 11, y + 1);
+      if (mn) { ctx.fillStyle = "#6b6257"; ctx.font = F(600, fs - 1); ctx.fillText(mn, c[0] + rad * 2 + 18 + w1, y + 1); }
+    });
+    // numeri vicini: si scostano finché non si coprono più
+    const pts = spread(alone.map((o) => o.at.slice()), rad * 2 + 3);
+    alone.forEach((o, i) => { disc(pts[i], o.n); boxes.push([pts[i][0] - rad, pts[i][1] - rad, rad * 2, rad * 2]); });
+  }
   // numeri e nomi delle aree; dentro un'area aperta, quelli delle sue zone
   function drawAreaLabels(act, fs) {
-    const boxes = taken = controls(), RADIUS = W < 500 ? 11 : 12, B = `800 ${fs}px Overpass, system-ui`, R = `600 ${fs - 1}px Overpass, system-ui`;
+    const boxes = taken = controls(), R = `600 ${fs - 1}px Overpass, system-ui`;
     placeTags().forEach((g) => boxes.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
-    const disc = (p, n) => {
-      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.arc(p[0], p[1], RADIUS, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.restore();
-      ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = B; ctx.textAlign = "center"; ctx.fillText(String(n), p[0], p[1] + 1);
-      boxes.push([p[0] - RADIUS, p[1] - RADIUS, RADIUS * 2, RADIUS * 2]);
-    };
     // scrive il nome nel primo posto libero; se non ce n'è, lo salta (si legge ingrandendo)
-    // le posizioni da provare: sotto o sopra (un numero), a destra o a sinistra ("r", "l")
     const text = (s, p, offs, font, col) => {
       ctx.font = font; const w = ctx.measureText(s).width, box = (q) => [q[0] - w / 2 - 3, q[1] - fs * 0.7, w + 6, fs * 1.4];
-      const c = offs.map((d) => (d === "r" ? [p[0] + w / 2 + RADIUS + 5, p[1]] : d === "l" ? [p[0] - w / 2 - RADIUS - 5, p[1]] : [p[0], p[1] + d])).find((q) => { const b = box(q); return b[0] > 2 && b[0] + b[2] < W - 2 && b[1] > 0 && b[1] + b[3] < H && !boxes.some((o) => hits(b, o)); });
+      const c = offs.map((d) => [p[0], p[1] + d]).find((q) => { const b = box(q); return b[0] > 2 && b[0] + b[2] < W - 2 && b[1] > 0 && b[1] + b[3] < H && !boxes.some((o) => hits(b, o)); });
       if (!c) return;
       boxes.push(box(c));
       ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,250,241,.92)"; ctx.strokeText(s, c[0], c[1]); ctx.fillStyle = col; ctx.fillText(s, c[0], c[1]);
@@ -1028,15 +1045,13 @@
     const mapName = (n) => { const s = n.split(" · ")[0]; return s.length > 26 ? s.split("-")[0] : s; }; // sulla mappa basta il primo nome di "A-B-C"
     if (act) {
       const pos = (id) => { const n = C.nils.find((q) => q.id === id); return zonePt(n); };
-      act.zones.slice(0, 3).forEach((x, i) => disc(pos(x.nil.id), i + 1));
-      [...act.zones.map((x) => x.nil.id), ...act.a.ids].filter((id, i, l) => l.indexOf(id) === i).forEach((id, i) => text(mapName(C.nils.find((q) => q.id === id).name), pos(id), i < 3 && act.zones[i] ? [22, -22] : [0, 14, -14], R, "#13242e"));
+      drawPills(act.zones.slice(0, 3).map((x) => ({ key: "z" + x.nil.id, id: x.nil.id, at: pos(x.nil.id), name: mapName(x.nil.name), x: x })), boxes);
+      [...act.zones.map((x) => x.nil.id), ...act.a.ids].filter((id, i, l) => l.indexOf(id) === i && !act.zones.slice(0, 3).some((x) => x.nil.id === id)).forEach((id) => text(mapName(C.nils.find((q) => q.id === id).name), pos(id), [0, 14, -14], R, "#13242e"));
       C.areas.list.forEach((a) => { if (a.id !== act.a.id) text(a.names[0], areaPt(a), [0], R, "#7d705e"); });
       return;
     }
     const top = AREAS.ok.slice(0, TOP);
-    const at = spread(top.map((g) => areaPt(g.a)), RADIUS * 2 + 3); // aree vicine (es. nel Bronx)
-    at.forEach((p, i) => disc(p, i + 1));
-    top.forEach((g, i) => text(g.a.names[0], at[i], [25, -25, "r", "l"], B, "#13242e"));
+    drawPills(top.map((g) => ({ key: "a" + g.a.id, id: g.a.ids[0], at: areaPt(g.a), name: g.a.names[0], x: g.best })), boxes);
     const known = sightsOn() ? [] : C.areas.landmarks.map((n) => C.areas.list.find((a) => a.names[0] === n)), rest = S > S0 * 1.4 ? C.areas.list : [];
     [...known, ...rest].forEach((a, i, l) => { if (l.indexOf(a) === i && !top.some((g) => g.a === a)) text(a.names[0], areaPt(a), [0], R, "#3c342a"); });
   }
@@ -1053,8 +1068,9 @@
     }
     return inside;
   }
-  function nilAt(x, y) {
-    return blockAt(x, y);
+  function nilAt(x, y) { // un'etichetta vale la sua zona, anche se ne copre un'altra
+    const p = routeData() ? null : pillHits.find((q) => hits([x, y, 0, 0], q.box));
+    return p ? C.nils.find((n) => n.id === p.id) : blockAt(x, y);
   }
   cv.addEventListener("click", (e) => {
     if (dragged) { dragged = false; return; } // era uno spostamento, non un tocco
