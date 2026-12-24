@@ -113,10 +113,11 @@
   // quante volte: giorni a settimana (1-7) o, più di rado, 1-2 volte al mese
   const freqText = (n) => n >= 30 ? L("tutti i giorni") : n === 1 ? L("1 volta al mese") : n === 4 ? L("1 volta a settimana") : n >= 8 && n % 4 === 0 ? L("{n} volte a settimana", undefined, { n: n / 4 }) : L("{n} volte al mese", undefined, { n: n });
   const daysOf = (n) => n >= 30 ? 7 : Math.min(7, Math.round(n / 4));
-  const PLACE_KINDS = ["work", "uni", "sport", "friends", "family"], PER = { work: 20, uni: 12, sport: 8, friends: 4, family: 4, other: 4 };
-  const kindName = (k) => ({ work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici", "Friends"), family: L("Famiglia"), other: L("Altro posto") })[k];
+  const PLACE_KINDS = ["work", "uni", "sport", "friends", "air"], PER = { work: 20, uni: 12, sport: 8, friends: 4, air: 1, other: 4 };
+  const isAir = (n) => typeof n === "string" && /^Aeroporto /.test(n);
+  const kindName = (k) => ({ work: L("Lavoro", "Work"), uni: L("Università", "University"), sport: L("Sport", "Sport"), friends: L("Amici e famiglia", "Friends and family"), air: L("Aeroporto", "Airport"), other: L("Altro posto") })[k];
   // disegno del luogo: quello scelto toccando la cartolina, oppure (profili salvati prima) dedotto dal nome
-  const kindOf = (t) => typeof t.place === "object" && t.place.sport ? "sport" : t.k && t.k !== "sport" ? t.k : DAY_WORK.test(t.label) ? "work" : DAY_STUDY.test(t.label) ? "uni" : DAY_FRIENDS.test(t.label) ? "friends" : /famigl|famil|genitor|parent|padres|nonn/i.test(t.label) ? "family" : "other";
+  const kindOf = (t) => typeof t.place === "object" && t.place.sport ? "sport" : t.k === "family" ? "friends" : t.k && t.k !== "sport" ? t.k : isAir(t.place) ? "air" : DAY_WORK.test(t.label) ? "work" : DAY_STUDY.test(t.label) ? "uni" : DAY_FRIENDS.test(t.label) ? "friends" : /famigl|famil|genitor|parent|padres|nonn/i.test(t.label) ? "friends" : "other";
   const whereOf = (t) => typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) : L("Punto sulla mappa");
   // griglia: una cartolina per tipo (il primo luogo di quel tipo la occupa), poi "Altro posto" per aggiungerne, infine gli altri luoghi
   function renderTrips() {
@@ -179,7 +180,7 @@
     pan.style.cssText = CARD_ART.tone(kindOf(t));
     pan.innerHTML = `<div class="tpt ci"><div class="tpa"><button type="button" class="tpx" data-k="back" aria-label="${L("Indietro")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${draft && !draft.was ? "" : `<button type="button" data-k="del">${L("Rimuovi", "Remove")}</button>`}</div><div class="tpi">${CARD_ART.place(kindOf(t))}</div></div>` +
       `<div class="tpb"><label for="tpn">${L("Nome", "Name")}</label><input type="text" class="tpn" id="tpn" data-k="label" autocomplete="off" enterkeyhint="done" placeholder="${esc(sport ? sportLabel(sport) : L("Che posto è?"))}" value="${esc(t.label)}">` +
-      `<label for="tpw">${L("Dove si trova?")}</label><div class="tpr"><button type="button" id="tpw" class="tpw${open ? " todo" : ""}" data-k="place" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>${open ? esc(kindOf(t) === "work" && hasKind("job") ? L("Cerca azienda o zona") : kindOf(t) === "uni" && hasKind("uni") ? L("Cerca ateneo o zona") : L("Cerca un posto")) : esc(whereOf(t)) + (pl && pl.addr ? `<small>${esc(pl.addr)}</small>` : "")}</span></button>${custom ? `<button type="button" data-k="move">${L("Sposta", "Move")}</button>` : ""}</div>` +
+      `<label for="tpw">${L("Dove si trova?")}</label><div class="tpr"><button type="button" id="tpw" class="tpw${open ? " todo" : ""}" data-k="place" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>${open ? esc(kindOf(t) === "work" && hasKind("job") ? L("Cerca azienda o zona") : kindOf(t) === "uni" && hasKind("uni") ? L("Cerca ateneo o zona") : kindOf(t) === "air" ? L("Scegli l'aeroporto") : L("Cerca un posto")) : esc(whereOf(t)) + (pl && pl.addr ? `<small>${esc(pl.addr)}</small>` : "")}</span></button>${custom ? `<button type="button" data-k="move">${L("Sposta", "Move")}</button>` : ""}</div>` +
       `<p class="tpq">${L("Quante volte a settimana?")}</p><div class="tpd" role="group">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" data-per="${n === 7 ? 30 : n * 4}" aria-pressed="${wk && n === dn}"${wk && n <= dn ? ' class="on"' : ""}>${n}</button>`).join("")}</div>` +
       `<div class="tpm">${[1, 2].map((n) => `<button type="button" data-per="${n}" aria-pressed="${t.perMonth === n}"${t.perMonth === n ? ' class="on"' : ""}>${freqText(n)}</button>`).join("")}</div>` +
       `</div><div class="tpf"><button type="button" class="ok" data-k="ok"${open ? " disabled" : ""}>${L("Fatto")}</button></div>`;
@@ -201,22 +202,23 @@
   }
   function openPicker(pan, i) {
     const t = state.trips[i], kind = kindOf(t), cur = typeof t.place === "string" ? t.place : t.place.sport ? "sport:" + t.place.sport : "";
-    const of = (k) => placeNames.filter((n) => (C.places[n].kind || "zone") === k && !C.places[n].old).map((n) => ({ v: n, t: placeLabel(n), s: C.places[n].addr || "" }));
+    const of = (k) => placeNames.filter((n) => (C.places[n].kind || (isAir(n) ? "air" : "zone")) === k && !C.places[n].old).map((n) => ({ v: n, t: placeLabel(n), s: C.places[n].addr || "" }));
     const byName = (a) => a.sort((x, y) => x.t.localeCompare(y.t, DD_LANG));
     const G = {
-      uni: [L("Atenei"), byName(of("uni"))], job: [L("Aziende"), byName(of("job"))], hosp: [L("Ospedali"), byName(of("hosp"))],
+      uni: [L("Atenei"), byName(of("uni"))], air: [L("Aeroporti", "Airports"), byName(of("air"))], job: [L("Aziende"), byName(of("job"))], hosp: [L("Ospedali"), byName(of("hosp"))],
       zone: [hasKind("uni") ? L("Zone e stazioni") : L("Luoghi", "Places"), of("zone")],
       out: [L("Comuni fuori {c}", "Towns outside {c}", { c: cname() }), comuneNames.map((n) => ({ v: n, t: n, s: "" }))],
       sport: [L("Sport: il centro più comodo per ogni zona", "Sport: the most convenient centre for each zone"), Object.keys(SPORT_LABELS).filter((k) => C.sports.some((f) => f.c === k)).map((k) => ({ v: "sport:" + k, t: sportLabel(k), s: C.sports.filter((f) => f.c === k).length + " " + L("centri", "centres") }))]
     };
-    const order = { work: ["job", "hosp", "zone", "uni", "out", "sport"], uni: ["uni", "zone", "hosp", "out", "job", "sport"], sport: ["sport", "zone", "out", "uni", "job", "hosp"] }[kind] || ["zone", "out", "uni", "job", "hosp", "sport"];
+    // lavoro e università senza centri sportivi; aeroporto solo aeroporti
+    const order = { work: ["job", "hosp", "zone", "uni", "out", "air"], uni: ["uni", "zone", "hosp", "out", "job"], sport: ["sport", "zone", "out", "uni", "job", "hosp"], air: ["air"] }[kind] || ["zone", "out", "uni", "job", "hosp", "air", "sport"];
     const box = document.createElement("div"); box.className = "tpk"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", L("Dove si trova?"));
     box.innerHTML = `<div class="tpkh"><button type="button" class="tpx" aria-label="${L("Indietro")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><input type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${L("Cerca un posto")}" placeholder="${esc(L("Cerca un posto"))}"></div><div class="tpkl"></div>`;
     const list = box.querySelector(".tpkl"), inp = box.querySelector("input"), norm = (v) => noAcc(v).replace(/['’.]/g, "");
     const map = `<button type="button" class="tpo tpo-m" data-v="__map"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>${L("Punto sulla mappa", "Point on the map")}</b><small>${L("Se il posto non è in elenco")}</small></span></button>`;
     const draw = () => {
       const q = norm(inp.value.trim()), rows = order.map((k) => [G[k][0], G[k][1].filter((o) => !q || norm(o.t + " " + o.v + " " + o.s).includes(q))]).filter((g) => g[1].length);
-      list.innerHTML = (q && rows.length ? "" : map) + (rows.length ? rows.map((g) => `<p>${esc(g[0])}</p>` + g[1].map((o) => `<button type="button" class="tpo" data-v="${esc(o.v)}"${o.v === cur && !(draft && draft.open) ? ' aria-current="true"' : ""}><span><b>${esc(o.t)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ""}</span></button>`).join("")).join("") : `<p class="none">${L("Nessun posto trovato")}</p>`) + (q && rows.length ? map : "");
+      list.innerHTML = (kind === "air" || (q && rows.length) ? "" : map) + (rows.length ? rows.map((g) => `<p>${esc(g[0])}</p>` + g[1].map((o) => `<button type="button" class="tpo" data-v="${esc(o.v)}"${o.v === cur && !(draft && draft.open) ? ' aria-current="true"' : ""}><span><b>${esc(o.t)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ""}</span></button>`).join("")).join("") : `<p class="none">${L("Nessun posto trovato")}</p>`) + (q && rows.length ? map : "");
       list.scrollTop = 0;
     };
     inp.oninput = draw; inp.onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };

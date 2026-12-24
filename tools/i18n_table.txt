@@ -686,3 +686,7 @@ place:Ospedale San Raffaele ||| San Raffaele Hospital ||| Hôpital San Raffaele 
 place:Ospedale San Paolo ||| San Paolo Hospital ||| Hôpital San Paolo ||| Hospital San Paolo
 place:Ospedale San Carlo ||| San Carlo Hospital ||| Hôpital San Carlo ||| Hospital San Carlo
 place:Ospedale Sacco ||| Sacco Hospital ||| Hôpital Sacco ||| Hospital Sacco
+Amici e famiglia ||| Friends and family ||| Amis et famille ||| Amigos y familia
+Aeroporto ||| Airport ||| Aéroport ||| Aeropuerto
+Aeroporti ||| Airports ||| Aéroports ||| Aeropuertos
+Scegli l'aeroporto ||| Choose the airport ||| Choisissez l'aéroport ||| Elige el aeropuerto

@@ -29,6 +29,9 @@ var CARD_ART = (function () {
     friends: ["purple", man(46, 90, 1.55, "m") + man(114, 90, 1.55, "m") + man(80, 90, 1.95) + P("M73 47q7 7 14 0", "ds") + BASE],
     // casa di famiglia col cuore
     family: ["ochre", R(101, 26, 9, 20) + P("M40 54L80 21l40 33z") + R(48, 54, 64, 36) + P("M80 53c-15-10-10-20-5-19 3 0 5 3 5 5 0-2 2-5 5-5 5-1 10 9-5 19z", "b") + R(74, 66, 12, 24, "b") + R(55, 64, 12, 12, "d") + R(93, 64, 12, 12, "d") + BASE],
+    // aereo che decolla sopra la pista
+    air: ["ochre", R(18, 88, 124, 5, "m") + rep(5, function (i) { return R(30 + i * 22, 89.5, 10, 2, "d"); }) +
+      '<g transform="rotate(-16 80 52)">' + P("M36 50q0-7 8-7h66q14 0 18 7-4 7-18 7H44q-8 0-8-7z") + P("M74 47L60 18h11l24 29zM74 53L60 82h11l24-29z") + P("M38 47l-4-15h8l10 15z") + rep(5, function (i) { return O(88 + i * 6, 49, 1.7, "d"); }) + "</g>"],
     // segnaposto sulle colline
     other: ["blue", P("M18 90V76q30-20 58-8t66-8v30z", "m") + P("M80 87C54 60 58 23 80 23s26 37 0 64z") + O(80, 45, 9.5, "b") + BASE]
   };
