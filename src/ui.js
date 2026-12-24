@@ -930,7 +930,8 @@
     if (byArea) drawAreaLabels(act, fs);
     if (!byArea) {
       taken = controls(); if (!routeData()) placeTags().forEach((g) => taken.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
-      drawPills(routeData() ? [] : r.top.map((x) => ({ key: "z" + x.nil.id, id: x.nil.id, at: zonePt(x.nil), name: x.nil.name.split(" - ")[0], x: x })), taken);
+      const first = (x) => x.nil.name.split(" - ")[0], twin = (x) => r.top.some((y) => y !== x && first(y) === first(x)); // "Sants" e "Sants - Badal": nome intero
+      drawPills(routeData() ? [] : r.top.map((x) => ({ key: "z" + x.nil.id, id: x.nil.id, at: zonePt(x.nil), name: twin(x) ? x.nil.name.replace(/ - /g, "-") : first(x), x: x })), taken);
     }
     drawSights(fs, dark);
     drawBaseNames(fs, dark);
@@ -978,16 +979,9 @@
     return list;
   }
 
-  function spread(at, gapMin) {
-    for (let k = 0; k < 30; k++) at.forEach((p, i) => at.slice(i + 1).forEach((q) => {
-      const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 0.01; if (d >= gapMin) return;
-      const m = (gapMin - d) / 2 / d; p[0] -= dx * m; p[1] -= dy * m; q[0] += dx * m; q[1] += dy * m;
-    }));
-    return at;
-  }
   // le zone consigliate: un'etichetta sola con numero, nome e minuti verso il luogo più frequentato, accanto alla zona, che porta lo stesso numero.
   // da lontano, tra i luoghi da vedere o dove non c'è posto resta il solo numero. boxes = riquadri occupati, che si allunga
-  let pillHits = [];
+  let pillHits = [], pillLast = {};
   function drawPills(list, boxes) {
     pillHits = [];
     const small = W < 500, h = small ? 28 : 30, rad = small ? 10 : 11, fs = small ? 13 : 14, near = (isClose() || S > S0 * 1.35) && !sightsOn(), [t, b] = mapFull() ? [Math.max(H < 300 ? 60 : 0, freeBox()[0]), H - $("msheet").offsetHeight - 6] : [50, H - 4];
@@ -999,36 +993,75 @@
     const it = list.map((o, i) => {
       const at = BLOCKS.filter((k) => k.b.key === o.key).map((k) => k.g.q.map((v) => [OX + v[0] * S, OY + v[1] * S])), all = at.flat(), xs = all.map((v) => v[0]), ys = all.map((v) => v[1]);
       const big = at.slice().sort((p, q) => q.length - p.length)[0] || [], mid = big.length ? [big.reduce((a, v) => a + v[0], 0) / big.length, big.reduce((a, v) => a + v[1], 0) / big.length] : o.at;
-      return Object.assign({ n: i + 1, bb: all.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : [o.at[0], o.at[1], o.at[0], o.at[1]], c: big.length && inPoly(mid, big) ? mid : o.at }, o);
+      const step = Math.max(1, Math.ceil(all.length / 60)), pts = []; at.forEach((q) => q.forEach((v, k) => { if (k % step) return; const z = q[(k + step) % q.length] || q[0]; pts.push(v, [(v[0] + z[0]) / 2, (v[1] + z[1]) / 2]); })); // bordo semplificato, per misurare le distanze
+      return Object.assign({ at0: at, pts: pts.length ? pts : [o.at], n: i + 1, bb: all.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : [o.at[0], o.at[1], o.at[0], o.at[1]], c: big.length && inPoly(mid, big) ? mid : o.at }, o);
     });
-    const shapes = it.map((o) => [o.bb[0] + 4, o.bb[1] + 4, o.bb[2] - o.bb[0] - 8, o.bb[3] - o.bb[1] - 8]), alone = [];
+    // distanza minima: 12 px tra due etichette, 8 da segnaposti, nomi e pulsanti
+    const grow = (q, g) => [q[0] - g, q[1] - g, q[2] + g * 2, q[3] + g * 2], numBox = (o) => [o.c[0] - 10, o.c[1] - 10, 20, 20];
+    const alone = [], tags = [];
     it.forEach((o) => {
-      if (!near) { alone.push(o); return; }
-      const [x0, y0, x1, y1] = o.bb, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (x1 < 0 || x0 > W || y1 < t - 30 || y0 > b) return; // fuori dallo schermo
-      const trip = o.x.people ? null : o.x.trips.filter((q) => q.perMonth > 0).sort((p, q) => q.perMonth - p.perMonth)[0];
-      let mn = trip ? trip.oneWayMin + " min" : "", c = null, nm = "", w1 = 0, w = 0;
-      // prima accanto alla zona senza coprire le altre, poi senza i minuti, infine anche sopra la zona
-      [[mn, true], ["", true], [mn, false], ["", false]].some(([m, clear]) => {
-        ctx.font = F(800, fs); nm = cutText(o.name.replace(/ \(.*\)$/, ""), small ? 124 : 180); w1 = ctx.measureText(nm).width; ctx.font = F(600, fs - 1); w = rad * 2 + 13 + w1 + (m ? 7 + ctx.measureText(m).width : 0) + 12; mn = m;
-        const by = (g) => [0.5, 0.3, 0.7, 0.15, 0.85].flatMap((k) => [[cx - w * k, y0 - h - g], [cx - w * k, y1 + g]]).concat([[x1 + g, cy - h / 2], [x0 - w - g, cy - h / 2]]);
-        c = [...by(6), ...by(16), ...by(28), ...(clear ? [] : [0.5, 0.8, 0.2].map((k) => [cx - w * k, cy - h / 2]))]
-          .map((q) => [Math.max(8, Math.min(W - w - 8, q[0])), q[1]])
-          .find((q) => { const k = [q[0] - 3, q[1] - 3, w + 6, h + 6]; return q[1] > t && q[1] + h < b && !boxes.some((z) => hits(z, k)) && !(clear && shapes.some((z) => z[2] > 0 && z[3] > 0 && hits(z, k))); });
-        return c;
-      });
-      if (!c) { alone.push(o); return; }
-      const box = [c[0], c[1], w, h], y = c[1] + h / 2; boxes.push(box); pillHits.push({ box: box, id: o.id });
-      if (!hits([o.c[0] - 9, o.c[1] - 9, 18, 18], box) && x1 - x0 > 22 && y1 - y0 > 16) { // lo stesso numero sulla zona
-        ctx.font = F(800, fs + 2); ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "#13242e"; ctx.strokeText(String(o.n), o.c[0], o.c[1] + 1); ctx.fillStyle = "#fff"; ctx.fillText(String(o.n), o.c[0], o.c[1] + 1); boxes.push([o.c[0] - 9, o.c[1] - 9, 18, 18]);
-      }
-      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.24)"; ctx.shadowBlur = 9; ctx.shadowOffsetY = 2; roundRect(c[0], c[1], w, h, h / 2); ctx.fillStyle = "#fffaf1"; ctx.fill(); ctx.restore();
-      ctx.beginPath(); ctx.arc(c[0] + rad + 4, y, rad, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = F(800, fs - 1); ctx.textAlign = "center"; ctx.fillText(String(o.n), c[0] + rad + 4, y + 1);
-      ctx.textAlign = "left"; ctx.fillStyle = "#13242e"; ctx.font = F(800, fs); ctx.fillText(nm, c[0] + rad * 2 + 11, y + 1);
-      if (mn) { ctx.fillStyle = "#6b6257"; ctx.font = F(600, fs - 1); ctx.fillText(mn, c[0] + rad * 2 + 18 + w1, y + 1); }
+      const [x0, y0, x1, y1] = o.bb; o.on = x1 > 0 && x0 < W && y1 > t - 30 && y0 < b; // almeno in parte sullo schermo
+      if (!near) alone.push(o); else if (o.on) tags.push(o);
     });
-    // numeri vicini: si scostano finché non si coprono più
-    const pts = spread(alone.map((o) => o.at.slice()), rad * 2 + 3);
-    alone.forEach((o, i) => { disc(pts[i], o.n); boxes.push([pts[i][0] - rad, pts[i][1] - rad, rad * 2, rad * 2]); });
+    // tutti i posti possibili per un'etichetta, con un costo: vicino alla sua zona è meglio, sopra una zona è peggio
+    const spotsOf = (o, m) => {
+      const [x0, y0, x1, y1] = o.bb, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = o.w[m ? 1 : 0], out = [];
+      const add = (x, y, cost) => {
+        const q = [Math.max(8, Math.min(W - w - 8, x)), y, w, h]; if (q[1] < t || q[1] + h > b || boxes.some((z) => hits(z, grow(q, 8)))) return;
+        let k = cost * 0.3, own = 0, other = 1e9;
+        tags.forEach((z) => {
+          let d = 1e9; z.pts.forEach((v) => { d = Math.min(d, Math.hypot(Math.max(q[0] - v[0], v[0] - q[0] - w, 0), Math.max(q[1] - v[1], v[1] - q[1] - h, 0))); });
+          if (!d || z.at0.some((g) => inPoly([q[0] + w / 2, q[1] + h / 2], g))) k += z === o ? 45 : 90;
+          if (z === o) own = d; else { other = Math.min(other, d); if (hits(numBox(z), grow(q, 3))) k += 400; }
+        });
+        k += own + (own > other - 6 ? 70 : 0); // dev'essere chiaro a quale zona appartiene
+        if (o.last && Math.hypot(q[0] - o.c[0] - o.last[0], q[1] - o.c[1] - o.last[1]) > 12) k += 14; // spostando la mappa le etichette non saltano di qua e di là
+        q.far = own > 14 || own > other - 6; out.push({ q: q, k: k });
+      };
+      [7, 18, 32, 48].forEach((g) => { [0.5, 0.3, 0.7, 0.12, 0.88].forEach((f) => { const c = g + Math.abs(f - 0.5) * 20; add(cx - w * f, y0 - h - g, c); add(cx - w * f, y1 + g, c + 2); }); add(x1 + g, cy - h / 2, g + 4); add(x0 - w - g, cy - h / 2, g + 4); });
+      [0.5, 0.8, 0.2].forEach((f) => add(cx - w * f, cy - h / 2, 40));
+      o.pts.filter((v, i) => i % Math.ceil(o.pts.length / 14) === 0).forEach((v) => [8, 20].forEach((g) => { add(v[0] - w / 2, v[1] - h - g, g); add(v[0] - w / 2, v[1] + g, g); add(v[0] + g, v[1] - h / 2, g); add(v[0] - w - g, v[1] - h / 2, g); })); // e tutto attorno al bordo
+      return out.sort((p, q) => p.k - q.k).slice(0, 24);
+    };
+    tags.forEach((o) => {
+      const trip = o.x.people ? null : o.x.trips.filter((q) => q.perMonth > 0).sort((p, q) => q.perMonth - p.perMonth)[0];
+      o.mn = trip ? trip.oneWayMin + " min" : ""; ctx.font = F(800, fs); o.nm = cutText(o.name.replace(/ \(.*\)$/, ""), W < 360 ? 100 : small ? 124 : 180); o.w1 = ctx.measureText(o.nm).width; ctx.font = F(600, fs - 1);
+      const w = rad * 2 + 13 + o.w1 + 12; o.w = [w, w + (o.mn ? 7 + ctx.measureText(o.mn).width : 0)]; o.last = pillLast[o.key];
+    });
+    // si scelgono insieme, così la prima non toglie il posto alle altre; se non ci stanno si rinuncia ai minuti, poi all'ultima etichetta
+    let best = null, use = tags.slice(), mins = true;
+    while (use.length && !best) {
+      const all = use.map((o) => spotsOf(o, mins));
+      const go = (n, got, k) => {
+        if (best && k >= best.k) return; if (n === use.length) { best = { k: k, at: got.slice() }; return; }
+        for (const c of all[n]) if (!got.some((g) => hits(g, grow(c.q, 12)))) { got.push(c.q); go(n + 1, got, k + c.k); got.pop(); }
+      };
+      go(0, [], 0); if (best) break;
+      if (mins) mins = false; else { mins = true; alone.push(use.pop()); }
+    }
+    const put = best ? use.map((o, i) => ({ o: o, q: best.at[i] })) : [];
+    pillLast = {}; put.forEach(({ o, q }) => { pillLast[o.key] = [q[0] - o.c[0], q[1] - o.c[1]]; });
+    put.forEach(({ o, q }) => { // un filo sottile solo quando non sarebbe chiaro a quale zona appartiene
+      if (!q.far) return; const x = Math.max(q[0] + h / 2, Math.min(q[0] + q[2] - h / 2, o.c[0])), y = q[1] + h / 2;
+      [["#fffaf1", 4], ["#13242e", 1.8]].forEach(([c, lw]) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(o.c[0], o.c[1]); ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.lineCap = "round"; ctx.stroke(); });
+      ctx.beginPath(); ctx.arc(o.c[0], o.c[1], 3.2, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = "#fffaf1"; ctx.stroke();
+    });
+    put.forEach(({ o }) => { // lo stesso numero sulla zona
+      const [x0, y0, x1, y1] = o.bb; if (x1 - x0 < 24 || y1 - y0 < 18 || put.some((z) => hits(numBox(o), z.q)) || boxes.some((z) => hits(z, grow(numBox(o), -3)))) return;
+      ctx.font = F(800, fs + 2); ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "#13242e"; ctx.strokeText(String(o.n), o.c[0], o.c[1] + 1); ctx.fillStyle = "#fff"; ctx.fillText(String(o.n), o.c[0], o.c[1] + 1); boxes.push(numBox(o));
+    });
+    put.forEach(({ o, q }) => {
+      const y = q[1] + h / 2; boxes.push(grow(q, 5)); pillHits.push({ box: q, id: o.id });
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.24)"; ctx.shadowBlur = 9; ctx.shadowOffsetY = 2; roundRect(q[0], q[1], q[2], h, h / 2); ctx.fillStyle = "#fffaf1"; ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.arc(q[0] + rad + 4, y, rad, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = F(800, fs - 1); ctx.textAlign = "center"; ctx.fillText(String(o.n), q[0] + rad + 4, y + 1);
+      ctx.textAlign = "left"; ctx.fillStyle = "#13242e"; ctx.font = F(800, fs); ctx.fillText(o.nm, q[0] + rad * 2 + 11, y + 1);
+      if (mins && o.mn) { ctx.fillStyle = "#6b6257"; ctx.font = F(600, fs - 1); ctx.fillText(o.mn, q[0] + rad * 2 + 18 + o.w1, y + 1); }
+    });
+    // numeri da soli: nel posto libero più vicino alla loro zona
+    alone.sort((p, q) => p.n - q.n).forEach((o) => {
+      let p = null; for (let r = 0; r <= 60 && !p; r += 6) for (let a = 0; a < 12 && !p; a++) { const c = [o.at[0] + Math.cos(a * Math.PI / 6) * r, o.at[1] + Math.sin(a * Math.PI / 6) * r]; if (!boxes.some((z) => hits(z, [c[0] - rad - 3, c[1] - rad - 3, rad * 2 + 6, rad * 2 + 6]))) p = c; }
+      p = p || o.at; disc(p, o.n); boxes.push([p[0] - rad, p[1] - rad, rad * 2, rad * 2]);
+    });
   }
   // numeri e nomi delle aree; dentro un'area aperta, quelli delle sue zone
   function drawAreaLabels(act, fs) {
