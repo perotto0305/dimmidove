@@ -369,7 +369,7 @@
       });
       return chaikin(poly, 3);
     });
-    shapeCache = {}; tall = {}; BLOCKS = []; HULL = hullOf(CELLS.flat()); bestTurn(); stopCam();
+    shapeCache = {}; BLOCKS = []; whole = false; fitKey = null; HULL = hullOf(CELLS.flat()); bestTurn(); stopCam();
     RAD = CELLS.map((c, i) => Math.max(R_CELL, ...c.map((q) => Math.hypot(q[0] - SITES[i][0], q[1] - SITES[i][1]))));
     placeNames = Object.keys(C.places).filter((k) => !C.places[k].comune);
     comuneNames = Object.keys(C.comuni).sort((x, y) => x.localeCompare(y, "it"));
@@ -398,11 +398,29 @@
   let fitAvail = 0;
   // sul telefono la città sta nello spazio libero tra la ricerca e il pannello in basso
   const freeBox = () => { const f = mapFull(), sh = $("msheet"); return f && H < 300 ? [10, H * 0.62] : f ? [H < 430 ? (W > H * 1.6 ? 66 : 102) : 130, Math.max(H * 0.42, H - (sh ? sh.offsetHeight : 0) - 6)] : [Math.min(62, H * 0.12), H - 12]; };
+  // si apre da vicino sulle prime cinque zone (o aree) e sui luoghi di chi cerca; "whole" = chi guarda ha chiesto la città intera
+  let whole = false, fitKey = null;
+  const act5 = () => (!state.result ? [] : AREAS ? AREAS.ok.slice(0, 5).map((g) => g.a) : state.result.top.slice(0, 5).map((x) => x.nil));
+  const inCity = (pl) => { const k = toKm(pl.lat, pl.lon); return CELLS.some((c) => c.length > 2 && inPoly(k, c)); };
+  const myPlaces = () => allTrips().map((t) => (typeof t.place === "string" ? C.places[t.place] : t.place)).filter((pl) => pl && !pl.hub && pl.lat != null);
+  const frameKey = () => (state.picking >= 0 || routeData() ? "" : act5().map((a) => a.id).join() + "|" + myPlaces().map((pl) => pl.lat + "," + pl.lon).join());
   function fitView() {
+    fitCity(); fitKey = frameKey();
+    if (whole || !fitKey || !act5().length) return;
+    const [t, b] = freeBox(), f = mapFull(), low = b - t < 230, pts = act5().flatMap((a) => (a.polys || [a.poly]).flat().map((v) => iso(toKm(v[0], v[1]))));
+    myPlaces().filter(inCity).forEach((pl) => pts.push(iso(toKm(pl.lat, pl.lon))));
+    const xs = pts.map((v) => v[0]), ys = pts.map((v) => v[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    // margini: nome del luogo in alto, pulsanti a destra, riquadro della città in basso
+    const l = 24, rt = f ? 62 : 56, up = f && H < 300 ? 60 : low ? 26 : 48, dn = low ? 12 : 84;
+    const z = Math.min(S0 * 4, (W - l - rt) / Math.max(0.1, x1 - x0), Math.max(40, b - t - up - dn) / Math.max(0.1, y1 - y0));
+    if (z < S0 * 1.1) return; // zone sparse: la città intera va già bene
+    S = z; OX = (l + W - rt) / 2 - (x0 + x1) / 2 * S; OY = (t + up + b - dn) / 2 - (y0 + y1) / 2 * S;
+  }
+  function fitCity() {
     const pad = Math.max(10, W * 0.02);
     home = true;
     const [x0, x1, y0, y1] = cityBox();
-    const [t, b] = freeBox(), up = reliefUp(); fitAvail = b;
+    const [t, b] = freeBox(), up = Math.min(30, (b - t) * 0.1); fitAvail = b; // in alto resta posto per i nomi
     document.querySelector(".mapwrap .legend").style.display = mapFull() && H < 430 ? "none" : ""; // su schermi bassi lo spazio va alla città
     S0 = S = Math.min((W - 2 * pad) / (x1 - x0), Math.max(60, b - t - up - SLAB) / (y1 - y0));
     OX = W / 2 - (x0 + x1) / 2 * S; OY = (t + up + b) / 2 - (y0 + y1) / 2 * S;
@@ -453,7 +471,10 @@
   const midY = () => (freeBox()[0] + freeBox()[1]) / 2;
   $("zin").onclick = () => glide(() => zoomAt(W / 2, midY(), 1.6), 260);
   $("zout").onclick = () => glide(() => zoomAt(W / 2, midY(), 1 / 1.6), 260);
-  $("zreset").onclick = () => { if (C.areas && !routeData()) { state.area = null; state.selected = null; renderSheet(); } glide(() => { setTurn(homeTurn); fitView(); }); };
+  // il pulsante alterna le due inquadrature: i quartieri di chi cerca e la città intera
+  const isClose = () => home && !whole && S > S0 * 1.05 && state.area == null;
+  const seeCity = (all) => { whole = all; if (C.areas && !routeData()) { state.area = null; state.selected = null; renderSheet(); } glide(() => { setTurn(homeTurn); fitView(); }); };
+  $("zreset").onclick = () => seeCity(isClose());
   // inquadra un'area nella parte di mappa non coperta dai pannelli
   function fitArea(a) {
     if (!W) return;
@@ -562,9 +583,7 @@
     ctx.beginPath(); ctx.arc(x, y - 19, 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
   }
 
-  // ---------- città in rilievo: si alzano solo le prime cinque zone e quella toccata, ognuna alta quanto è adatta (la quota di zone che batte)
-  // Il piano della mappa è ruotato e inclinato (iso); linee, tragitti e segnaposto restano su quel piano.
-  // Con metro, sport, tragitti o la scelta di un punto i blocchi si abbassano, così tutto resta leggibile.
+  // ---------- la città è una lastra piatta, ruotata e inclinata (iso); le prime cinque zone hanno un bordo scuro
   const TILT = 0.68, SLAB = 6;
   let homeTurn = -0.3, TURN = -0.3, TC = Math.cos(TURN), TS = Math.sin(TURN);
   const setTurn = (a) => { TURN = a; TC = Math.cos(a); TS = Math.sin(a); };
@@ -585,39 +604,24 @@
   }
   const iso = (k) => { const x = k[0] - EXT.w / 2, y = k[1] - EXT.h / 2; return [x * TC - y * TS + EXT.w / 2, (x * TS + y * TC) * TILT + EXT.h / 2]; };
   const unIso = (p) => { const x = p[0] - EXT.w / 2, y = (p[1] - EXT.h / 2) / TILT; return [x * TC + y * TS + EXT.w / 2, -x * TS + y * TC + EXT.h / 2]; };
-  const hasSport = () => allTrips().some((t) => t.place && t.place.sport && t.perMonth > 0 && (C.sports || []).some((f) => f.c === t.place.sport)), sportOn = () => $("show_sport").checked && hasSport();
-  const isLow = () => !!routeData() || state.picking >= 0 || $("show_metro").checked || sportOn();
-  const reliefUp = () => { const [t, b] = freeBox(); return Math.min(Math.min(W, 620) * 0.145, (b - t) * 0.2); }; // su schermi bassi blocchi più bassi
-  const reliefMax = () => reliefUp() * Math.min(1.7, Math.sqrt(S / S0));
-  let BLOCKS = [], tall = {}, tallGoal = {}, tallRaf = 0, tallT = 0, shapeCache = {};
+  const hasSport = () => allTrips().some((t) => t.place && t.place.sport && t.perMonth > 0 && (C.sports || []).some((f) => f.c === t.place.sport));
+  let BLOCKS = [], shapeCache = {};
   const isoPolys = (key, polys) => { // punti nel piano inclinato, in senso orario: in memoria i chilometri, rigirati quando cambia il verso
     const c = shapeCache[key] || (shapeCache[key] = { km: polys.map((p) => { const q = p.map((v) => toKm(v[0], v[1])); let a = 0; q.forEach((v, i) => { const w = q[(i + 1) % q.length]; a += v[0] * w[1] - w[0] * v[1]; }); return a < 0 ? q.reverse() : q; }) });
     if (c.turn !== TURN) { c.turn = TURN; c.at = c.km.map((p) => { const q = p.map(iso); return { q: q, y: q.reduce((s, v) => s + v[1], 0) / q.length }; }); }
     return c.at;
   };
-  // altezze che crescono e calano dolcemente
-  function tallStep(now) {
-    const dt = Math.min(64, now - (tallT || now)); tallT = now; let run = false; const f = 1 - Math.exp(-dt / 95);
-    Object.keys(tallGoal).forEach((k) => { const d = tallGoal[k] - (tall[k] || 0); if (Math.abs(d) < 0.008) tall[k] = tallGoal[k]; else { tall[k] = (tall[k] || 0) + d * f; run = true; } });
-    tallRaf = 0; drawMap();
-    if (run && !tallRaf) tallRaf = requestAnimationFrame(tallStep); else if (!run) tallT = 0;
-  }
   function drawRelief(list, dark) {
-    const mx = reliefMax(), calm = matchMedia("(prefers-reduced-motion:reduce)").matches, goal = {};
-    list.forEach((b) => { if (b.key) goal[b.key] = b.t; });
-    tallGoal = goal; Object.keys(tall).forEach((k) => { if (!(k in goal)) delete tall[k]; });
-    if (calm) tall = Object.assign({}, goal);
-    else if (!tallRaf && Object.keys(goal).some((k) => (tall[k] || 0) !== goal[k])) tallRaf = requestAnimationFrame(tallStep);
     const X = (v) => OX + v[0] * S, Y = (v) => OY + v[1] * S;
     BLOCKS = [];
-    list.forEach((b) => isoPolys(b.shape, b.polys).forEach((g) => BLOCKS.push({ b: b, g: g, h: b.key ? (tall[b.key] || 0) * mx : 0 })));
+    list.forEach((b) => isoPolys(b.shape, b.polys).forEach((g) => BLOCKS.push({ b: b, g: g })));
     BLOCKS.sort((p, q) => p.g.y - q.g.y);
     const trace = (q, dy) => { q.forEach((v, i) => (i ? ctx.lineTo(X(v), Y(v) + dy) : ctx.moveTo(X(v), Y(v) + dy))); ctx.closePath(); };
     ctx.lineJoin = "round";
     // ombra a terra
     ctx.beginPath(); BLOCKS.forEach((k) => trace(k.g.q, SLAB + 7)); ctx.fillStyle = dark ? "rgba(0,0,0,.3)" : "rgba(19,60,70,.16)"; ctx.fill();
     const thin = Math.max(0.8, Math.min(1.6, W / 420 * Math.sqrt(S / S0)));
-    BLOCKS.forEach(({ b, g, h }) => {
+    BLOCKS.forEach(({ b, g }) => {
       const q = g.q, n = q.length;
       // solo le pareti rivolte verso chi guarda, con due toni di luce
       [[1, 0.2], [-1, 0.36]].forEach(([side, sh]) => {
@@ -625,52 +629,61 @@
         for (let i = 0; i < n; i++) {
           const a = q[i], c = q[(i + 1) % n], dx = c[0] - a[0], dy = c[1] - a[1];
           if (dx >= 0 || (dy < 0 ? -1 : 1) !== -side) continue;
-          any = true; ctx.moveTo(X(a), Y(a) - h); ctx.lineTo(X(c), Y(c) - h); ctx.lineTo(X(c), Y(c) + SLAB); ctx.lineTo(X(a), Y(a) + SLAB); ctx.closePath();
+          any = true; ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(c), Y(c)); ctx.lineTo(X(c), Y(c) + SLAB); ctx.lineTo(X(a), Y(a) + SLAB); ctx.closePath();
         }
         if (!any) return;
         ctx.fillStyle = ctx.strokeStyle = shade(b.fill, sh); ctx.lineWidth = 0.7; ctx.fill(); ctx.stroke();
       });
-      ctx.beginPath(); trace(q, -h); ctx.fillStyle = b.fill; ctx.fill();
+      ctx.beginPath(); trace(q, 0); ctx.fillStyle = b.fill; ctx.fill();
       if (b.hatch) {
         ctx.save(); ctx.clip(); ctx.strokeStyle = dark ? "rgba(255,255,255,.08)" : "rgba(19,36,46,.09)"; ctx.lineWidth = 1; ctx.beginPath();
         const xs = q.map(X), ys = q.map(Y), x0 = Math.max(-H, Math.min(...xs)), x1 = Math.min(W + H, Math.max(...xs)), y0 = Math.min(...ys), y1 = Math.max(...ys);
         for (let x = x0 - (y1 - y0); x < x1; x += 6) { ctx.moveTo(x, y0); ctx.lineTo(x + y1 - y0, y1); }
-        ctx.stroke(); ctx.restore(); ctx.beginPath(); trace(q, -h);
+        ctx.stroke(); ctx.restore(); ctx.beginPath(); trace(q, 0);
       }
       ctx.lineWidth = b.line ? b.lw : thin; ctx.strokeStyle = b.line || (dark ? "rgba(27,22,18,.8)" : "rgba(255,250,241,.85)"); ctx.stroke();
     });
   }
+  const outline = (g) => { ctx.beginPath(); g.q.forEach((v, i) => { const x = OX + v[0] * S, y = OY + v[1] * S; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.lineJoin = "round"; };
+  // le zone da riconoscere a colpo d'occhio: le prime cinque, oppure le prime tre dell'area aperta
+  const topKeys = (act) => (routeData() ? [] : act ? act.zones.slice(0, 3).map((x) => "z" + x.nil.id) : act5().map((a) => (AREAS ? "a" : "z") + a.id));
+  function outlineTop(act) {
+    const keys = topKeys(act), ks = BLOCKS.filter(({ b }) => keys.includes(b.key)), w = Math.max(1.8, Math.min(3, 1.8 * Math.sqrt(S / S0)));
+    [["#fffaf1", w * 2.1], ["#13242e", w]].forEach(([c, lw]) => ks.forEach((k) => { outline(k.g); ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.stroke(); }));
+  }
   function outlineSelected() {
     const k = BLOCKS.find(({ b }) => b.line && b.id === state.selected && b.key[0] === "z"); if (!k) return;
-    ctx.beginPath(); k.g.q.forEach((v, i) => { const x = OX + v[0] * S, y = OY + v[1] * S - k.h; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
-    ctx.lineJoin = "round"; ctx.lineWidth = k.b.lw; ctx.strokeStyle = k.b.line; ctx.stroke();
+    outline(k.g); ctx.lineWidth = k.b.lw + 1.6; ctx.strokeStyle = k.b.line; ctx.stroke();
+  }
+  // riquadro con la città intera in piccolo: dice quale parte si sta guardando; toccandolo si torna a vederla tutta
+  let mini = null;
+  function miniBox() {
+    const [t, b] = freeBox(); if (S < S0 * 1.25 || routeData() || state.picking >= 0 || b - t < 230) return null;
+    const [x0, x1, y0, y1] = cityBox(), k = Math.min(96 / (x1 - x0), 60 / (y1 - y0)), w = (x1 - x0) * k + 16, h = (y1 - y0) * k + 16;
+    return { x: mapFull() ? W - w - 12 : 12, y: b - h - (mapFull() ? 10 : 0), w: w, h: h, k: k, x0: x0, y0: y0 };
+  }
+  function drawMini(act) {
+    if (!mini) return; const m = mini, X = (v) => m.x + 8 + (v - m.x0) * m.k, Y = (v) => m.y + 8 + (v - m.y0) * m.k, keys = act ? act.a.ids.map((id) => "z" + id) : topKeys(null), [t, b] = freeBox();
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2; roundRect(m.x, m.y, m.w, m.h, 12); ctx.fillStyle = "#fffaf1"; ctx.fill(); ctx.restore();
+    ctx.save(); roundRect(m.x, m.y, m.w, m.h, 12); ctx.clip();
+    BLOCKS.forEach((q) => { ctx.beginPath(); q.g.q.forEach((v, i) => (i ? ctx.lineTo(X(v[0]), Y(v[1])) : ctx.moveTo(X(v[0]), Y(v[1])))); ctx.closePath(); ctx.fillStyle = ctx.strokeStyle = keys.includes(q.b.key) ? "#1f6b52" : "#d9cfb8"; ctx.lineWidth = 0.5; ctx.fill(); ctx.stroke(); });
+    const a = [-OX / S, (W - OX) / S, ((mapFull() ? t : 0) - OY) / S, (b - OY) / S], x = Math.max(m.x + 3, X(a[0])), y = Math.max(m.y + 3, Y(a[2]));
+    ctx.lineWidth = 2; ctx.strokeStyle = "#b3412e"; ctx.strokeRect(x, y, Math.min(m.x + m.w - 3, X(a[1])) - x, Math.min(m.y + m.h - 3, Y(a[3])) - y); ctx.restore();
   }
   const rgbOf = (c) => (c[0] === "#" ? [1, 3, 5].map((i) => parseInt(c.length === 4 ? c[(i + 1) / 2] + c[(i + 1) / 2] : c.slice(i, i + 2), 16)) : c.match(/\d+/g).slice(0, 3).map(Number));
   const shade = (c, t) => "rgb(" + rgbOf(c).map((v, i) => Math.round(v * (1 - t) + [30, 22, 34][i] * t)).join(",") + ")";
-  // punto sopra il blocco di una zona o di un'area
-  const topOf = (key, p) => [p[0], p[1] - (tall[key] || 0) * reliefMax()];
-  const zonePt = (n) => topOf("z" + n.id, proj(n.lat, n.lon));
-  const areaPt = (a) => topOf("a" + a.id, proj(a.lat, a.lon));
-  // un luogo qualsiasi poggia sul tetto del blocco che ha sotto
-  const cellOf = {};
-  function placePt(pl) {
-    const p = proj(pl.lat, pl.lon);
-    const key = cityKey + pl.lat + "," + pl.lon;
-    if (cellOf[key] === undefined) { const k = toKm(pl.lat, pl.lon), i = CELLS.findIndex((c) => c.length > 2 && inPoly(k, c)); cellOf[key] = i < 0 ? null : C.nils[i].id; }
-    const id = cellOf[key]; if (id == null) return p;
-    return topOf(AREAS && !tallGoal["z" + id] && tallGoal["z" + id] !== 0 ? "a" + AREA_OF[id].id : "z" + id, p);
-  }
-  // il blocco toccato: dal più vicino a chi guarda, tetto e pareti comprese
+  const zonePt = (n) => proj(n.lat, n.lon), areaPt = zonePt, placePt = zonePt;
+  // la zona toccata
   function blockAt(x, y) {
     const px = (x - OX) / S;
     for (let i = BLOCKS.length - 1; i >= 0; i--) {
-      const { b, g, h } = BLOCKS[i]; if (b.id == null) continue;
-      for (let d = h; ; d = Math.max(0, d - 4)) { if (inPoly([px, (y - OY + d) / S], g.q)) return C.nils.find((n) => n.id === b.id); if (d <= 0) break; }
+      const { b, g } = BLOCKS[i];
+      if (b.id != null && inPoly([px, (y - OY) / S], g.q)) return C.nils.find((n) => n.id === b.id);
     }
     return null;
   }
 
-  // i blocchi da disegnare: terreno, aree intere oppure zone; t = altezza da 0 a 1 (1 = la più adatta, 0 = fuori budget)
+  // i blocchi da disegnare: terreno, aree intere oppure zone
   // le visuali: "per te" (la classifica) oppure un solo aspetto, da 1 a 5, con un colore suo dal chiaro (poco) allo scuro (tanto).
   // real = città dove il voto viene da dati misurati; altrove è una stima e la legenda lo dice
   const VIEWS = {
@@ -760,30 +773,30 @@
     (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#dcdccb" }));
     const base = dark ? "#4a4234" : "#efe4cc", topZ = v.plain ? (act ? act.zones.slice(0, 3) : state.result.top).map((x) => x.nil.id) : [], topA = v.plain && byArea ? AREAS.ok.slice(0, 5) : [];
     const zcol = (n) => (v.plain ? (topZ.includes(n.id) ? SIGHT_ZONE : base) : viewCol(v, n[mview])), acol = (g) => (v.plain ? (topA.includes(g) ? SIGHT_ZONE : base) : viewCol(v, areaScore(g.a)));
-    const zone = (n) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: zcol(n), t: 0, line: s ? ink : n.id === hover ? over : null, lw: s ? 2.6 : 2 }); };
+    const zone = (n) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: zcol(n), line: s ? ink : n.id === hover ? over : null, lw: s ? 2.6 : 2 }); };
     if (!byArea) { C.nils.forEach(zone); return out; }
-    AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys, fill: act ? (dark ? "#2e2820" : "#eadfc8") : acol(g), t: 0, line: !act && hover != null && AREA_OF[hover] === g.a ? over : null, lw: 2 }); });
+    AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys, fill: act ? (dark ? "#2e2820" : "#eadfc8") : acol(g), line: !act && hover != null && AREA_OF[hover] === g.a ? over : null, lw: 2 }); });
     if (act) act.a.ids.forEach((id) => zone(C.nils.find((q) => q.id === id)));
     return out;
   }
   function reliefList(r, act, byArea, pct, dark) {
     if (viewNow()) return viewList(viewNow(), act, byArea, dark);
-    const low = isLow(), out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, idle = dark ? "#2e2820" : "#eadfc8", grey = dark ? "#3b4c55" : "#d3d6d4";
-    const t = (p) => (low ? 0 : 0.03 + (1 - p) * 0.72), soft = (c) => (dark ? shade(c, 0.6) : "rgb(" + rgbOf(c).map((v, i) => Math.round(v * 0.32 + [240, 230, 211][i] * 0.68)).join(",") + ")"), ink = dark ? "rgba(255,255,255,.8)" : "#13242e";
+    const out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, idle = dark ? "#2e2820" : "#eadfc8", grey = dark ? "#3b4c55" : "#d3d6d4";
+    const soft = (c) => (dark ? shade(c, 0.6) : "rgb(" + rgbOf(c).map((v, i) => Math.round(v * 0.32 + [240, 230, 211][i] * 0.68)).join(",") + ")"), ink = dark ? "rgba(255,255,255,.8)" : "#13242e";
     (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#c3cfa4" }));
-    const zone = (n, x, fill, h) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: fill, t: h,
+    const zone = (n, x, fill) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: fill,
       hatch: x && (x.overBudget || x.excluded) && (state.selected == null || s), line: s ? ink : n.id === hover ? "rgba(19,36,46,.6)" : null, lw: s ? 2.6 : 2 }); };
     const off = (x) => !x || x.overBudget || x.excluded;
     if (!byArea) { C.nils.forEach((n) => {
       const x = byNil(n.id), s = n.id === state.selected, dim = state.selected != null && !s;
-      zone(n, x, off(x) ? grey : dim ? soft(ramp(pct(x.total))) : ramp(pct(x.total)), off(x) || !(s || r.top.includes(x)) ? 0 : t(pct(x.total)));
+      zone(n, x, off(x) ? grey : dim ? soft(ramp(pct(x.total))) : ramp(pct(x.total)));
     }); return out; }
     const at = AREAS.ok.map((g) => g.best.total), apct = (v) => (at.length > 1 ? at.findIndex((q) => q >= v) / (at.length - 1) : 0);
     AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys,
-      fill: act ? idle : g.best ? ramp(apct(g.best.total)) : grey, t: act || !AREAS.ok.slice(0, 5).includes(g) ? 0 : t(apct(g.best.total)), line: !act && hover != null && AREA_OF[hover] === g.a ? "rgba(19,36,46,.6)" : null, lw: 2 }); });
+      fill: act ? idle : g.best ? ramp(apct(g.best.total)) : grey, line: !act && hover != null && AREA_OF[hover] === g.a ? "rgba(19,36,46,.6)" : null, lw: 2 }); });
     if (act) { const zt = act.zones.map((x) => x.total); act.a.ids.forEach((id) => {
       const n = C.nils.find((q) => q.id === id), x = byNil(id), s = id === state.selected, dim = state.selected != null && !s, p = zt.length > 1 ? zt.indexOf(x ? x.total : 0) / (zt.length - 1) : 0;
-      zone(n, x, off(x) ? grey : dim ? soft(ramp(p)) : ramp(p), off(x) || !(s || act.zones.indexOf(x) < 3) ? 0 : t(pct(x.total)) * 0.6);
+      zone(n, x, off(x) ? grey : dim ? soft(ramp(p)) : ramp(p));
     }); }
     return out;
   }
@@ -795,12 +808,16 @@
     const sorted = r.eligible.map((x) => x.total).sort((a, b) => a - b);
     const pct = (v) => { let lo = 0, hi = sorted.length; while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < v) lo = m + 1; else hi = m; } return sorted.length > 1 ? lo / (sorted.length - 1) : 0; };
     ctx.clearRect(0, 0, W, H);
-    if (home && !camRaf && S === S0 && mapFull() && state.selected == null && state.area == null && !routeData() && Math.abs(freeBox()[1] - fitAvail) > 10) fitView();
+    if (home && !camRaf && !demo && state.selected == null && state.area == null && !routeData()) {
+      if (fitKey !== null && fitKey !== frameKey()) { glide(fitView); return; } // profilo cambiato: ci si sposta sulle nuove zone
+      if (fitKey === null || (mapFull() && Math.abs(freeBox()[1] - fitAvail) > 10)) fitView();
+    }
+    const zl = isClose() ? L("Vista intera") : L("Le tue zone", "Your areas"); if ($("zreset").title !== zl) { $("zreset").title = zl; $("zreset").setAttribute("aria-label", zl); }
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     // aree (se la città le ha): prima le aree intere, poi le zone della sola area aperta
     const byArea = !!AREAS && !routeData(), act = byArea && state.area != null ? groupOf(state.area) : null;
     drawRelief(reliefList(r, act, byArea, pct, dark), dark);
-    outlineSelected();
+    outlineTop(act); outlineSelected(); mini = miniBox();
     const fs = W < 500 ? 12 : 13;
     // linee metro (reali, ATM) con i colori ufficiali
     const LC = C.metro.colors || { "1": "#e2231a", "2": "#00a650", "3": "#fcbe00", "4": "#0072bc", "5": "#9b8ac4" };
@@ -845,12 +862,13 @@
     // numeri vicini: si scostano finché non si coprono più
     const spots = spread(topList.map((x) => zonePt(x.nil)), (W < 500 ? 10 : 12) * 2 + 2);
     const placed = topList.map((x, i) => { const p = spots[i], rad = W < 500 ? 10 : 12; return [p[0] - rad, p[1] - rad, rad * 2, rad * 2]; });
+    controls().forEach((q) => placed.push(q));
     if (topList.length) placeTags().forEach((g) => placed.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
     topList.forEach((x, i) => {
       const p = spots[i], rad = W < 500 ? 10 : 12;
       ctx.font = `600 ${fs}px Overpass, system-ui`;
-      const near = S > S0 * 1.35 && !sightsOn(); // ingrandendo la mappa compaiono i nomi delle zone consigliate, dove c'è posto
-      const label = x.nil.name.split(" - ")[0], tw = ctx.measureText(label).width, bw = tw + 14, bh = fs * 1.7;
+      const near = (isClose() || S > S0 * 1.35) && !sightsOn(); // da vicino compaiono i nomi delle zone consigliate, dove c'è posto
+      const label = cutText(x.nil.name.split(" - ")[0], W < 500 ? 108 : 200), tw = ctx.measureText(label).width, bw = tw + 14, bh = fs * 1.7;
       // posizione dell'etichetta: destra, sinistra, sopra, sotto; la prima che non si sovrappone
       const cand = [[p[0] + rad + 4, p[1] - bh / 2], [p[0] - rad - 4 - bw, p[1] - bh / 2],
                     [p[0] - bw / 2, p[1] - rad - 4 - bh], [p[0] - bw / 2, p[1] + rad + 4]];
@@ -873,7 +891,12 @@
       ctx.lineWidth = 4; ctx.strokeStyle = dark ? "#1b1612" : "#fffaf1"; ctx.lineJoin = "round";
       ctx.strokeText(g.lab, g.x, g.y); ctx.fillStyle = duo() ? DUO_COL[g.who] : ACC(); ctx.fillText(g.lab, g.x, g.y);
     });
-    drawNorth();
+    drawMini(act); drawNorth();
+  }
+  // riquadri occupati da pulsanti, bussola e città in piccolo: i nomi non ci finiscono sotto
+  function controls() {
+    const r = cv.getBoundingClientRect(), box = [...document.querySelectorAll(".mapwrap .zoom")].concat(north).map((e) => { const q = e.getBoundingClientRect(); return [q.left - r.left - 4, q.top - r.top - 4, q.width + 8, q.height + 8]; });
+    return mini ? box.concat([[mini.x - 4, mini.y - 4, mini.w + 8, mini.h + 8]]) : box;
   }
 
   // nomi dei luoghi: uno solo per punto, accorciati se lunghi, senza coprirsi né uscire dalla mappa
@@ -915,7 +938,7 @@
   }
   // numeri e nomi delle aree; dentro un'area aperta, quelli delle sue zone
   function drawAreaLabels(act, fs) {
-    const boxes = taken = [], RADIUS = W < 500 ? 11 : 12, B = `800 ${fs}px Overpass, system-ui`, R = `600 ${fs - 1}px Overpass, system-ui`;
+    const boxes = taken = controls(), RADIUS = W < 500 ? 11 : 12, B = `800 ${fs}px Overpass, system-ui`, R = `600 ${fs - 1}px Overpass, system-ui`;
     placeTags().forEach((g) => boxes.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
     const disc = (p, n) => {
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.arc(p[0], p[1], RADIUS, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.restore();
@@ -923,12 +946,13 @@
       boxes.push([p[0] - RADIUS, p[1] - RADIUS, RADIUS * 2, RADIUS * 2]);
     };
     // scrive il nome nel primo posto libero; se non ce n'è, lo salta (si legge ingrandendo)
+    // le posizioni da provare: sotto o sopra (un numero), a destra o a sinistra ("r", "l")
     const text = (s, p, offs, font, col) => {
-      ctx.font = font; const w = ctx.measureText(s).width;
-      const y = offs.map((d) => p[1] + d).find((q) => { const b = [p[0] - w / 2 - 3, q - fs * 0.7, w + 6, fs * 1.4]; return b[0] > 2 && b[0] + b[2] < W - 2 && b[1] > 0 && b[1] + b[3] < H && !boxes.some((o) => b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]); });
-      if (y === undefined) return;
-      boxes.push([p[0] - w / 2 - 3, y - fs * 0.7, w + 6, fs * 1.4]);
-      ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,250,241,.92)"; ctx.strokeText(s, p[0], y); ctx.fillStyle = col; ctx.fillText(s, p[0], y);
+      ctx.font = font; const w = ctx.measureText(s).width, box = (q) => [q[0] - w / 2 - 3, q[1] - fs * 0.7, w + 6, fs * 1.4];
+      const c = offs.map((d) => (d === "r" ? [p[0] + w / 2 + RADIUS + 5, p[1]] : d === "l" ? [p[0] - w / 2 - RADIUS - 5, p[1]] : [p[0], p[1] + d])).find((q) => { const b = box(q); return b[0] > 2 && b[0] + b[2] < W - 2 && b[1] > 0 && b[1] + b[3] < H && !boxes.some((o) => hits(b, o)); });
+      if (!c) return;
+      boxes.push(box(c));
+      ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(255,250,241,.92)"; ctx.strokeText(s, c[0], c[1]); ctx.fillStyle = col; ctx.fillText(s, c[0], c[1]);
     };
     const mapName = (n) => { const s = n.split(" · ")[0]; return s.length > 26 ? s.split("-")[0] : s; }; // sulla mappa basta il primo nome di "A-B-C"
     if (act) {
@@ -941,7 +965,7 @@
     const top = AREAS.ok.slice(0, 5);
     const at = spread(top.map((g) => areaPt(g.a)), RADIUS * 2 + 3); // aree vicine (es. nel Bronx)
     at.forEach((p, i) => disc(p, i + 1));
-    top.forEach((g, i) => text(g.a.names[0], at[i], [25, -25], B, "#13242e"));
+    top.forEach((g, i) => text(g.a.names[0], at[i], [25, -25, "r", "l"], B, "#13242e"));
     const known = sightsOn() ? [] : C.areas.landmarks.map((n) => C.areas.list.find((a) => a.names[0] === n)), rest = S > S0 * 1.4 ? C.areas.list : [];
     [...known, ...rest].forEach((a, i, l) => { if (l.indexOf(a) === i && !top.some((g) => g.a === a)) text(a.names[0], areaPt(a), [0], R, "#3c342a"); });
   }
@@ -970,6 +994,7 @@
       endPick(true);
       return;
     }
+    if (mini && hits([xy[0], xy[1], 0, 0], [mini.x, mini.y, mini.w, mini.h])) { seeCity(true); return; }
     const sg = sightAt(xy[0], xy[1], 22);
     if (sg) { state.sight = sg.i; state.selected = null; renderSheet(); drawMap(); return; }
     state.sight = null;
@@ -1126,7 +1151,7 @@
     const d = routeData(); if (!d) return;
     const MSt = C.metro.stations, pts = [[d.x.nil.lat, d.x.nil.lon], [d.t.dest.lat, d.t.dest.lon]];
     if (d.t.route) { pts.push([MSt[d.t.route.fi].lat, MSt[d.t.route.fi].lon], [MSt[d.t.route.ti].lat, MSt[d.t.route.ti].lon]); }
-    fitView();
+    fitCity();
     const ps = pts.map((p) => proj(p[0], p[1])), xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
     const bw = Math.max(16, Math.max(...xs) - Math.min(...xs)), bh = Math.max(16, Math.max(...ys) - Math.min(...ys)), pad = 70;
     const Hv = mapFull() ? H * 0.42 : H, Cy = mapFull() ? H * 0.24 : H / 2; // sul telefono resta sopra il pannello
@@ -2330,14 +2355,14 @@
   }
   // la parte di mappa libera dai pannelli, come fosse un elemento della pagina
   const mapSpot = { getBoundingClientRect: () => {
-    const r = cv.getBoundingClientRect(), [t, b] = freeBox(), f = mapFull(), up = reliefUp();
-    return { left: r.left + 18, right: r.right - 18, top: r.top + Math.max(f ? t - 4 : 8, demo ? 0 : cityTop() - up - 6), bottom: r.top + b - (f ? 18 : 0) };
+    const r = cv.getBoundingClientRect(), [t, b] = freeBox(), f = mapFull();
+    return { left: r.left + 18, right: r.right - 18, top: r.top + Math.max(f ? t - 4 : 8, demo ? 0 : cityTop() - 6), bottom: r.top + b - (f ? 18 : 0) };
   } };
   const cityTop = () => OY + cityBox()[2] * S;
   function mapSteps() {
     const mouse = matchMedia("(hover:hover) and (pointer:fine)").matches, seen = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight + 1; };
     return [
-      { on: [mapSpot], t: L("La tua mappa"), d: L("Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime cinque sono in rilievo: toccane una.") },
+      { on: [mapSpot], t: L("La tua mappa"), d: L("Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime cinque hanno il bordo scuro: toccane una.") },
       { on: [mapSpot], demo: true, t: L("Muovila come vuoi"), d: mouse ? L("Trascina per spostarla, usa la rotella per ingrandirla e il tasto destro per girarla.") : L("Un dito per spostarla, due dita per ingrandirla e girarla.") },
       { on: [north], round: true, t: L("La bussola"), d: L("Trascinala per girare la mappa. Toccala per rimettere il nord in alto.") },
       { on: [$("msheet")], t: L("Le zone migliori"), d: L("Qui trovi la prima in classifica e, accanto, le altre. Toccane una per vedere i costi.") }

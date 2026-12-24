@@ -20,7 +20,7 @@ var PLACES_BCN = {
   "Aeroporto El Prat T1": { lat: 41.2889, lon: 2.0731, egressMin: 4 },
   "Aeroporto El Prat T2": { lat: 41.3036, lon: 2.0726, egressMin: 4 }
 };
-// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali o fermate vicine)
+// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali; Londra da fermate, codici postali e Wikipedia, circa 100 m)
 [["uni", "Universitat de Barcelona (edifici històric)", 41.38655, 2.164, "Gran Via de les Corts Catalanes 585"],
  ["uni", "UPC Campus Nord", 41.38932, 2.11623, "Carrer de Jordi Girona 31"],
  ["uni", "UPF Poblenou", 41.40368, 2.19353, "Carrer de Roc Boronat 138"],
@@ -129,7 +129,7 @@ var PLACES_NYC = {
   "Aeroporto LaGuardia": { hub: true, via: ["Jackson Heights-Roosevelt Av"], extraMin: 20, extraCost: 0, note: "bus Q70 LaGuardia Link (~20 min, gratis; stima)" },
   "Aeroporto Newark (EWR)": { hub: true, via: ["Penn Station"], extraMin: 35, extraCost: 16, note: "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)" }
 };
-// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali o fermate vicine)
+// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali; Londra da fermate, codici postali e Wikipedia, circa 100 m)
 [["uni", "The New School", 40.73559, -73.997, "66 W 12th St"],
  ["uni", "Fordham (Lincoln Center)", 40.77062, -73.98549, "113 W 60th St"],
  ["uni", "City College (CUNY)", 40.81942, -73.95017, "160 Convent Ave"],
@@ -226,7 +226,7 @@ var PLACES_PAR = {
   "Aeroporto Charles de Gaulle": { hub: true, via: ["Gare du Nord"], extraMin: 35, extraCost: 14, note: "RER B Charles de Gaulle (~35 min, ~14 €; stima)" },
   "Aeroporto Orly": { hub: true, via: ["Châtelet-Les Halles"], extraMin: 25, extraCost: 14, note: "metro 14 Orly (~25 min, ~14 €; stima)" }
 };
-// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali o fermate vicine)
+// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali; Londra da fermate, codici postali e Wikipedia, circa 100 m)
 [["uni", "Sorbonne Université (Jussieu)", 48.84635, 2.35504, "4 place Jussieu"],
  ["uni", "Panthéon-Sorbonne", 48.84681, 2.34489, "12 place du Panthéon"],
  ["uni", "Université Paris Cité (Saints-Pères)", 48.85554, 2.33129, "45 rue des Saints-Pères"],
@@ -316,7 +316,7 @@ var PLACES_LON = {
   "Aeroporto Gatwick": { hub: true, via: ["Victoria"], extraMin: 32, extraCost: 22, note: "Gatwick Express da Victoria (~32 min, ~£22; stima)" },
   "Aeroporto Stansted": { hub: true, via: ["Liverpool Street"], extraMin: 50, extraCost: 24, note: "Stansted Express da Liverpool Street (~50 min, ~£24; stima)" }
 };
-// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali o fermate vicine)
+// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali; Londra da fermate, codici postali e Wikipedia, circa 100 m)
 [["uni", "City St George's (Northampton Square)", 51.5279, -0.1025, "Northampton Square, EC1"],
  ["uni", "University of Westminster", 51.5172, -0.1426, "309 Regent Street"],
  ["uni", "Central Saint Martins", 51.5354, -0.1252, "Granary Square, King's Cross"],
@@ -407,7 +407,7 @@ var PLACES_AMS = {
   "Haarlem (stazione)": { hub: true, via: ["Amsterdam Centraal", "Sloterdijk"], extraMin: 14, extraCost: 6, note: "treno NS per Haarlem (~14 min, ~6 €; stima)" },
   "Almere (stazione)": { hub: true, via: ["Amsterdam Centraal", "Zuidas (Amsterdam Zuid)"], extraMin: 22, extraCost: 7, note: "treno NS per Almere (~22 min, ~7 €; stima)" }
 };
-// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali o fermate vicine)
+// atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali; Londra da fermate, codici postali e Wikipedia, circa 100 m)
 [["uni", "Gerrit Rietveld Academie", 52.34192, 4.8597, "Fred. Roeskestraat 96"],
  ["uni", "Conservatorium van Amsterdam", 52.37596, 4.9089, "Oosterdokskade 151"],
  ["job", "Booking.com", 52.3766, 4.9085, "Oosterdokskade 65"],

@@ -127,11 +127,12 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Affitti Milano: `python3 tools/build_milano_rents.py` (OMI 2025/2). Le condizioni OMI chiedono di citare la fonte e vietano di vendere o cedere la banca dati: da verificare prima di un uso commerciale. Test: `node tests/test_evo.js`.
 
 
-## Mappa in rilievo
+## Mappa
 
-- `drawRelief()` in `src/ui.js`: piano ruotato e inclinato (`iso`), una lastra piatta da cui escono le prime cinque zone o aree e quella toccata, alte quanto sono adatte (1 − percentile del costo totale, fuori budget = piatto). `bestTurn()` sceglie il verso di ogni città; la freccia N indica il nord.
-- Con metro, centri sportivi, tragitti, scelta di un punto i blocchi si abbassano, così linee e nomi restano leggibili. Il tocco (`blockAt`) parte dal blocco più vicino a chi guarda.
-- Forme: `python3 tools/build_map3d.py <cartella>` → `src/map3d.js` (NIL di Milano dal Comune, rive del Tamigi). La mappa classica resta piatta.
+- `drawRelief()` in `src/ui.js`: una lastra piatta, ruotata e inclinata (`iso`). `bestTurn()` sceglie il verso di ogni città; la freccia N indica il nord.
+- Le prime cinque zone (o aree) hanno un bordo scuro, il numero e il nome (`outlineTop`). `fitView()` apre la mappa da vicino su di loro e sui luoghi di chi cerca; `fitCity()` inquadra la città intera. Il pulsante di inquadratura alterna le due.
+- Da vicino, un riquadro in basso mostra la città intera e la parte che si guarda (`miniBox`, `drawMini`).
+- Forme: `python3 tools/build_map3d.py <cartella>` → `src/map3d.js` (NIL di Milano dal Comune, rive del Tamigi).
 
 ## Casa e luoghi a cartoline
 
