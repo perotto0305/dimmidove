@@ -690,3 +690,16 @@ Amici e famiglia ||| Friends and family ||| Amis et famille ||| Amigos y familia
 Aeroporto ||| Airport ||| Aéroport ||| Aeropuerto
 Aeroporti ||| Airports ||| Aéroports ||| Aeropuertos
 Scegli l'aeroporto ||| Choose the airport ||| Choisissez l'aéroport ||| Elige el aeropuerto
+Il pulsante qui sotto toglie da questo browser tutto quello che hai inserito. ||| The button below removes everything you entered from this browser. ||| Le bouton ci-dessous efface de ce navigateur tout ce que vous avez saisi. ||| El botón de abajo borra de este navegador todo lo que has introducido.
+Cancella i miei dati ||| Delete my data ||| Effacer mes données ||| Borrar mis datos
+Tocca di nuovo per cancellare ||| Tap again to delete ||| Touchez à nouveau pour effacer ||| Toca otra vez para borrar
+Avvertenze ||| Disclaimer ||| Avertissements ||| Advertencias
+Sono stime ||| These are estimates ||| Ce sont des estimations ||| Son estimaciones
+Affitti, tempi di viaggio e punteggi vengono da dati pubblici e da calcoli nostri. Possono essere vecchi o sbagliati: controlla sempre prima di firmare un contratto. ||| Rents, travel times and scores come from public data and our own calculations. They may be out of date or wrong: always check before signing a contract. ||| Les loyers, les temps de trajet et les scores viennent de données publiques et de nos calculs. Ils peuvent être anciens ou faux : vérifiez toujours avant de signer un bail. ||| Los alquileres, los tiempos de viaje y las puntuaciones vienen de datos públicos y de cálculos nuestros. Pueden estar desactualizados o ser erróneos: compruébalo siempre antes de firmar un contrato.
+Non è una consulenza ||| Not professional advice ||| Ce n'est pas un conseil professionnel ||| No es asesoramiento
+L'app aiuta a scegliere dove cercare casa. Non è un consiglio immobiliare, legale o finanziario. ||| The app helps you choose where to look for a home. It is not property, legal or financial advice. ||| L'app vous aide à choisir où chercher un logement. Ce n'est pas un conseil immobilier, juridique ou financier. ||| La app te ayuda a elegir dónde buscar casa. No es asesoramiento inmobiliario, legal ni financiero.
+Nomi di aziende e atenei ||| Company and university names ||| Noms d'entreprises et d'universités ||| Nombres de empresas y universidades
+Servono solo a indicare dove si trova una sede. Non abbiamo legami con loro e nessuno ci paga per esserci. ||| They only show where a site is. We have no ties with them and nobody pays to be listed. ||| Ils indiquent seulement où se trouve un site. Nous n'avons aucun lien avec eux et personne ne paie pour y figurer. ||| Solo indican dónde está una sede. No tenemos vínculos con ellas y nadie paga por aparecer.
+Fonti e licenze ||| Sources and licences ||| Sources et licences ||| Fuentes y licencias
+L'elenco completo è in "Da dove vengono i numeri". ||| The full list is in "Where the numbers come from". ||| La liste complète est dans « D'où viennent les chiffres ». ||| La lista completa está en «De dónde salen los números».
+Aggiornato il 24 dicembre 2026 ||| Updated 24 December 2026 ||| Mis à jour le 24 décembre 2026 ||| Actualizado el 24 de diciembre de 2026

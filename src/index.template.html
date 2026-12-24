@@ -172,6 +172,8 @@ nav.tabs button.on{color:var(--acc);font-weight:600}
 @media(max-width:480px){.lane{grid-template-columns:minmax(0,1fr) 104px;gap:8px}.linfo b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.act,.act svg,.legA,.legB,.armA,.armB,.wh,.ped{animation:none !important}.act{left:10px}}
 @media(min-width:1100px){#v-ad,#v-src,#v-priv{max-width:760px}}
+.pwipe{margin-top:14px;width:100%;min-height:46px;border-radius:14px;border:1.5px solid #b3412e;background:transparent;color:#b3412e;font:inherit;font-weight:700}
+.pwipe.sure{background:#b3412e;color:#fff}
 textarea{width:100%;font:inherit;border:1px solid transparent;border-radius:14px;padding:10px 12px;background:#f5ead6;color:var(--ink);font-size:16px;resize:none}
 .fit{display:flex;gap:16px;align-items:center;margin-bottom:10px}
 .ring{--p:50;--c:var(--acc);flex:none;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;position:relative}
@@ -567,7 +569,7 @@ body.routeon .msearch,body.routeon .mapwrap .legend,body.routeon #mviews{display
 #psheet .card details.help>summary{top:10px}
 /* Tempo, Annuncio, barra delle schede */
 @media(max-width:1099px){
-  #v-src .card>h2,#v-priv .card>h2,#v-ad>.card:first-child>h2,#v-ad>.card:first-child>p.small:first-of-type{display:none}
+  #v-src .card>h2,#v-priv .card:first-child>h2,#v-ad>.card:first-child>h2,#v-ad>.card:first-child>p.small:first-of-type{display:none}
   .hero,#v-src>.card,#v-priv>.card,#v-ad>.card,.list{border-radius:22px}
   #v-src>.card:first-child,#v-priv>.card,#v-ad>.card:first-child{box-shadow:0 10px 30px rgba(60,30,10,.10)}
 }
@@ -802,8 +804,19 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
         <li><b>Niente account, pubblicità o tracciamento</b><span>Non ti registri, non usiamo cookie e non contiamo le visite.</span></li>
         <li><b>Quando condividi</b><span>Il link contiene quello che scegli di mandare, per esempio luoghi e budget. Chi riceve il link può leggerlo.</span></li>
         <li><b>Chi ospita il sito</b><span>Il sito è su GitHub Pages, che registra l'indirizzo IP di chi lo visita per motivi di sicurezza.</span></li>
-        <li><b>Cancellare tutto</b><span>Cancella i dati di questo sito dalle impostazioni del browser.</span></li>
+        <li><b>Cancellare tutto</b><span>Il pulsante qui sotto toglie da questo browser tutto quello che hai inserito.</span></li>
       </ul>
+      <button type="button" id="privWipe" class="pwipe">Cancella i miei dati</button>
+    </div>
+    <div class="card">
+      <h2>Avvertenze</h2>
+      <ul class="sources">
+        <li><b>Sono stime</b><span>Affitti, tempi di viaggio e punteggi vengono da dati pubblici e da calcoli nostri. Possono essere vecchi o sbagliati: controlla sempre prima di firmare un contratto.</span></li>
+        <li><b>Non è una consulenza</b><span>L'app aiuta a scegliere dove cercare casa. Non è un consiglio immobiliare, legale o finanziario.</span></li>
+        <li><b>Nomi di aziende e atenei</b><span>Servono solo a indicare dove si trova una sede. Non abbiamo legami con loro e nessuno ci paga per esserci.</span></li>
+        <li><b>Fonti e licenze</b><span>L'elenco completo è in "Da dove vengono i numeri".</span></li>
+      </ul>
+      <p class="small">Aggiornato il 24 dicembre 2026</p>
     </div>
   </section>
 </main>

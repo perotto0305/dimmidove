@@ -262,6 +262,13 @@
     startWizard(true);
   }
   $("reset").onclick = () => { wipe(); startTour(true); };
+  // Privacy: cancella tutto quello che l'app ha salvato in questo browser (due tocchi, senza finestre di conferma)
+  $("privWipe").onclick = (e) => {
+    const b = e.currentTarget;
+    if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = L("Tocca di nuovo per cancellare"); setTimeout(() => { b.classList.remove("sure"); b.textContent = L("Cancella i miei dati"); }, 5000); return; }
+    try { Object.keys(localStorage).filter((k) => /^(dimmidove|optimal-)/.test(k)).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); } catch (err) { /* niente storage */ }
+    location.replace(location.pathname);
+  };
 
   function readProfile() {
     return {
