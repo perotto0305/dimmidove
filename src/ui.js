@@ -418,7 +418,7 @@
     OX = W / 2 - (full ? 20 : 0) - (x0 + x1) / 2 * S; OY = top + h / 2 - (y0 + y1) / 2 * S;
   }
   function openArea(id) {
-    const g = groupOf(id); state.area = g ? g.a.id : null; state.selected = null; state.route = null;
+    const g = groupOf(id); state.area = g ? g.a.id : null; state.selected = null; state.sight = null; state.route = null;
     renderRouteInfo(); renderSheet();
     glide(() => { if (W) { if (g) fitArea(g.a); else fitView(); } });
   }
@@ -631,10 +631,12 @@
     safety: { n: "Sicurezza", c: [[236, 226, 205], [15, 96, 104]], real: ["newyork", "londra", "amsterdam"] },
     nightlife: { n: "Vita serale", c: [[238, 226, 222], [104, 42, 128]], real: ["londra", "amsterdam"] },
     green: { n: "Verde", c: [[238, 230, 200], [44, 112, 52]], real: ["amsterdam"] },
-    quiet: { n: "Quiete", c: [[234, 230, 220], [38, 76, 142]], real: ["amsterdam"] }
+    quiet: { n: "Quiete", c: [[234, 230, 220], [38, 76, 142]], real: ["amsterdam"] },
+    sights: { n: "Da vedere", plain: true } // non è un voto: mappa chiara con i luoghi da vedere e le prime cinque zone in verde
   };
   let mview = null;
   const viewNow = () => (routeData() || state.picking >= 0 ? null : VIEWS[mview]);
+  const scored = () => mview && !VIEWS[mview].plain; // la visuale accesa dà un voto da 1 a 5
   const viewCol = (v, s) => { const f = Math.max(0, Math.min(1, (s - 1) / 4)); return "rgb(" + v.c[0].map((a, i) => Math.round(a + (v.c[1][i] - a) * f)).join(",") + ")"; };
   const areaScore = (a) => a.ids.reduce((s, id) => s + C.nils.find((n) => n.id === id)[mview], 0) / a.ids.length;
   const viewBar = (s) => { const k = Math.round(s); return `<span class="sbar" role="img" aria-label="${k}/5">${[1, 2, 3, 4, 5].map((i) => `<i${i <= k ? ` style="background:${viewCol(VIEWS[mview], 5)}"` : ""}></i>`).join("")}</span>`; };
@@ -642,23 +644,79 @@
     const v = VIEWS[mview], box = $("mviews");
     box.setAttribute("aria-label", L("Colora la mappa per"));
     box.innerHTML = [["", L("Per te")], ...Object.keys(VIEWS).map((k) => [k, L(VIEWS[k].n)])].map(([k, n]) => `<button type="button" role="radio" data-mv="${k}" aria-checked="${k === (mview || "")}">${n}</button>`).join("");
+    const plain = !!v && !!v.plain; $("lgR").classList.toggle("dot", plain);
+    if (plain) { $("lgA").textContent = ""; $("lgB").textContent = L("zone adatte a te"); $("lgR").style.background = SIGHT_ZONE; return; }
     $("lgA").textContent = v ? L(mview === "safety" ? "meno sicura" : "poco") : L("più adatta"); $("lgB").textContent = v ? L(mview === "safety" ? "più sicura" : "tanto") + (v.real.includes(cityKey) ? "" : " (" + L("stima") + ")") : L("meno adatta");
     $("lgR").style.background = v ? `linear-gradient(90deg,${viewCol(v, 1)},${viewCol(v, 5)})` : "";
   }
   $("mviews").addEventListener("click", (e) => {
     const b = e.target.closest("[data-mv]"); if (!b) return;
-    const box = $("mviews"), at = box.scrollLeft; mview = b.dataset.mv || null; renderViews(); box.scrollLeft = at;
+    const box = $("mviews"), at = box.scrollLeft; mview = b.dataset.mv || null; state.sight = null; renderViews(); box.scrollLeft = at;
     const on = box.querySelector("[aria-checked=true]"); on.focus({ preventScroll: true });
     if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2, behavior: calmMotion() ? "auto" : "smooth" });
     renderSheet(); drawMap();
   });
+  // ---------- da vedere: i luoghi più noti della città (src/sights.js), solo per orientarsi
+  const SIGHT_ZONE = "#9cc3a4", SIGHT_INK = "#7a3b78", SIGHT_KIND = { m: "Monumento", a: "Museo o arte", p: "Parco o spiaggia", q: "Piazza o quartiere", s: "Stadio" };
+  // simboli disegnati in un quadrato 24 x 24
+  const SIGHT_D = {
+    m: "M4 20h16M6 20v-9M10 20v-9M14 20v-9M18 20v-9M4 11h16L12 4z",
+    a: "M5 5h14v14H5zM8 16l3-4 2 2 2-3 2 5",
+    p: "M12 21v-6M12 15c-4 0-6-2-6-5 0-4 3-7 6-7s6 3 6 7c0 3-2 5-6 5z",
+    q: "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3v3M12 3v3",
+    s: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8l4 3-1.500 4.500h-5L8 11zM12 8V3.500M16 11l4.500-1.500M8 11L3.500 9.500M14.500 15.500l2.500 4M9.500 15.500L7 19.500"
+  };
+  const sightsOn = () => mview === "sights" && !!viewNow();
+  let sightHits = [], taken = []; // taken: riquadri già occupati da numeri e nomi delle zone
+  function drawSights(fs, dark) {
+    sightHits = []; if (!sightsOn()) return;
+    const R = W < 500 ? 11 : 13, boxes = taken.slice();
+    // numeri e nomi delle zone, luoghi di chi usa l'app e i loro nomi restano liberi
+    placeTags().forEach((g) => boxes.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
+    const list = SIGHTS[cityKey].map((q, i) => ({ i: i, q: q, p: placePt({ lat: q[1], lon: q[2] }), on: i === state.sight })).filter((o) => o.p[0] > -R && o.p[0] < W + R && o.p[1] > -R && o.p[1] < H + R)
+      .sort((a, b) => b.on - a.on);
+    // un simbolo che ne coprirebbe un altro diventa un puntino: ingrandendo la mappa ricompare
+    list.forEach((o) => { const b = [o.p[0] - R, o.p[1] - R, R * 2, R * 2]; o.big = o.on || !boxes.some((x) => hits(x, b)); if (o.big) boxes.push(b); });
+    list.slice().reverse().forEach((o) => {
+      if (!o.big && taken.some((x) => hits(x, [o.p[0] - 5, o.p[1] - 5, 10, 10]))) return; // un puntino non copre numeri e nomi delle zone
+      const [x, y] = o.p, r = o.big ? R : 4.5; sightHits.push(o);
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = o.on || !o.big ? SIGHT_INK : "#fffaf1"; ctx.fill(); ctx.restore();
+      ctx.lineWidth = o.big ? 1.6 : 1.5; ctx.strokeStyle = o.on || !o.big ? "#fffaf1" : SIGHT_INK; ctx.stroke();
+      if (!o.big) return;
+      const k = R * 1.25 / 24; ctx.save(); ctx.translate(x - 12 * k, y - 12 * k); ctx.scale(k, k); ctx.lineWidth = 2.1; ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = o.on ? "#fffaf1" : SIGHT_INK; ctx.stroke(new Path2D(SIGHT_D[o.q[3]])); ctx.restore();
+    });
+    ctx.font = `700 ${fs}px Overpass, system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    list.forEach((o) => {
+      if (!o.big) return;
+      const w = ctx.measureText(o.q[0]).width, h = fs + 3, [x, y] = o.p;
+      const c = [[x, y + R + h / 2 + 2], [x, y - R - h / 2 - 1], [x + R + 4 + w / 2, y], [x - R - 4 - w / 2, y]].find(([a, b]) => a - w / 2 > 3 && a + w / 2 < W - 3 && b > 8 && b < H - 8 && !boxes.some((q) => hits(q, [a - w / 2, b - h / 2, w, h])));
+      if (!c) return;
+      boxes.push([c[0] - w / 2, c[1] - h / 2, w, h]);
+      ctx.lineWidth = 4; ctx.strokeStyle = dark ? "#1b1612" : "#fffaf1"; ctx.strokeText(o.q[0], c[0], c[1]); ctx.fillStyle = dark ? "#e3b7e0" : "#5c2a5b"; ctx.fillText(o.q[0], c[0], c[1]);
+    });
+  }
+  // il simbolo toccato: il più vicino al dito
+  function sightAt(x, y, reach) {
+    let best = null, d = reach; if (!sightsOn()) return null;
+    sightHits.forEach((o) => { const q = Math.hypot(o.p[0] - x, o.p[1] - y); if (q < d) { d = q; best = o; } });
+    return best;
+  }
+  // riquadro del luogo toccato: i minuti dalle prime cinque zone, con i mezzi scelti nel profilo
+  function sightSheet() {
+    const q = SIGHTS[cityKey][state.sight], prof = readProfile(), P = Object.assign({}, DEFAULTS, readParams()), to = { name: q[0], lat: q[1], lon: q[2], egressMin: 3 };
+    const rows = (AREAS ? AREAS.ok.slice(0, 5).map((g) => ({ n: g.best.nil, name: areaName(g.a), at: `data-area="${g.a.id}"` })) : state.result.top.slice(0, 5).map((x) => ({ n: x.nil, name: x.nil.name, at: `data-zsel="${x.nil.id}"` })));
+    return `<div class="peek"><span class="rk sg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGHT_D[q[3]]}"/></svg></span><span class="nm">${esc(q[0])}<small>${rows.length ? L("Quanto dista dalle tue zone") : L(SIGHT_KIND[q[3]])}</small></span></div>` +
+      (rows.length ? `<div class="pchips">${rows.map((z, i) => { const l = M.bestLeg(z.n, to, prof, P, C.places, C.sports); return `<button class="pchip" ${z.at}>${i + 1} · ${esc(z.name)}<b>${l ? Math.round(l.min) + " min" : "–"}</b></button>`; }).join("")}</div>` : "");
+  }
   // con una visuale accesa: tutte le zone in piano, colorate anche se fuori budget; un'area vale la media delle sue zone
   function viewList(v, act, byArea, dark) {
     const out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, ink = dark ? "rgba(255,255,255,.8)" : "#13242e", over = "rgba(19,36,46,.6)";
     (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#dcdccb" }));
-    const zone = (n) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: viewCol(v, n[mview]), t: 0, line: s ? ink : n.id === hover ? over : null, lw: s ? 2.6 : 2 }); };
+    const base = dark ? "#4a4234" : "#efe4cc", topZ = v.plain ? (act ? act.zones.slice(0, 3) : state.result.top).map((x) => x.nil.id) : [], topA = v.plain && byArea ? AREAS.ok.slice(0, 5) : [];
+    const zcol = (n) => (v.plain ? (topZ.includes(n.id) ? SIGHT_ZONE : base) : viewCol(v, n[mview])), acol = (g) => (v.plain ? (topA.includes(g) ? SIGHT_ZONE : base) : viewCol(v, areaScore(g.a)));
+    const zone = (n) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: zcol(n), t: 0, line: s ? ink : n.id === hover ? over : null, lw: s ? 2.6 : 2 }); };
     if (!byArea) { C.nils.forEach(zone); return out; }
-    AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys, fill: act ? (dark ? "#2e2820" : "#eadfc8") : viewCol(v, areaScore(g.a)), t: 0, line: !act && hover != null && AREA_OF[hover] === g.a ? over : null, lw: 2 }); });
+    AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys, fill: act ? (dark ? "#2e2820" : "#eadfc8") : acol(g), t: 0, line: !act && hover != null && AREA_OF[hover] === g.a ? over : null, lw: 2 }); });
     if (act) act.a.ids.forEach((id) => zone(C.nils.find((q) => q.id === id)));
     return out;
   }
@@ -761,6 +819,8 @@
       ctx.lineWidth = 2; ctx.strokeStyle = "#fff"; ctx.stroke();
       ctx.fillStyle = "#fff"; ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center"; ctx.fillText(String(i + 1), p[0], p[1] + 1);
     });
+    if (!byArea) taken = placed;
+    drawSights(fs, dark);
     // nomi dei luoghi (sopra a tutto)
     placeTags().forEach((g) => {
       ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center";
@@ -809,7 +869,7 @@
   }
   // numeri e nomi delle aree; dentro un'area aperta, quelli delle sue zone
   function drawAreaLabels(act, fs) {
-    const boxes = [], RADIUS = W < 500 ? 11 : 12, B = `800 ${fs}px Overpass, system-ui`, R = `600 ${fs - 1}px Overpass, system-ui`;
+    const boxes = taken = [], RADIUS = W < 500 ? 11 : 12, B = `800 ${fs}px Overpass, system-ui`, R = `600 ${fs - 1}px Overpass, system-ui`;
     placeTags().forEach((g) => boxes.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
     const disc = (p, n) => {
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.arc(p[0], p[1], RADIUS, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.restore();
@@ -836,7 +896,7 @@
     const at = spread(top.map((g) => areaPt(g.a)), RADIUS * 2 + 3); // aree vicine (es. nel Bronx)
     at.forEach((p, i) => disc(p, i + 1));
     top.forEach((g, i) => text(g.a.names[0], at[i], [25, -25], B, "#13242e"));
-    const known = C.areas.landmarks.map((n) => C.areas.list.find((a) => a.names[0] === n)), rest = S > S0 * 1.4 ? C.areas.list : [];
+    const known = sightsOn() ? [] : C.areas.landmarks.map((n) => C.areas.list.find((a) => a.names[0] === n)), rest = S > S0 * 1.4 ? C.areas.list : [];
     [...known, ...rest].forEach((a, i, l) => { if (l.indexOf(a) === i && !top.some((g) => g.a === a)) text(a.names[0], areaPt(a), [0], R, "#3c342a"); });
   }
 
@@ -864,6 +924,9 @@
       endPick();
       return;
     }
+    const sg = sightAt(xy[0], xy[1], 22);
+    if (sg) { state.sight = sg.i; state.selected = null; renderSheet(); drawMap(); return; }
+    state.sight = null;
     const n = nilAt(xy[0], xy[1]);
     if (AREAS && !routeData()) { // primo tocco: apre l'area; dentro l'area: sceglie la zona
       const a = n && AREA_OF[n.id];
@@ -883,7 +946,8 @@
     if (!x) { tip.style.display = "none"; return; }
     const ag = AREAS && !routeData() && AREA_OF[n.id].id !== state.area && groupOf(AREA_OF[n.id].id);
     tip.innerHTML = ag ? `<b>${esc(areaName(ag.a))}</b><br>${partName(ag.a)}, ${esc(areaRef(ag.a))}<br>${ag.best ? M.fmtEur(spend(ag.best)) + L("/mese", "/month") : `<span class='est'>${L("fuori budget", "over budget")}</span>`}` : `<b>${esc(x.nil.name)}</b><br>${M.fmtEur(spend(x))}${L("/mese", "/month")}${x.excluded ? ` · <span class='est'>${L("esclusa", "excluded")} (${exclText(x.excluded)})</span>` : x.overBudget ? ` · <span class='est'>${L("fuori budget", "over budget")}</span>` : ""}`;
-    if (viewNow()) tip.innerHTML += `<br>${L(VIEWS[mview].n)} ${viewBar(ag ? areaScore(ag.a) : n[mview])}`;
+    const sg = sightAt(xy[0], xy[1], 14); if (sg) tip.innerHTML = `<b>${esc(sg.q[0])}</b><br>${L(SIGHT_KIND[sg.q[3]])}`;
+    else if (viewNow() && scored()) tip.innerHTML += `<br>${L(VIEWS[mview].n)} ${viewBar(ag ? areaScore(ag.a) : n[mview])}`;
     tip.style.display = "block";
     tip.style.left = Math.min(xy[0] + 14, xy[2].width - 210) + "px";
     tip.style.top = (xy[1] + 14) + "px";
@@ -1179,7 +1243,7 @@
     const on = !!$("sheet").innerHTML.trim() || $("routeInfo").style.display === "block";
     ms.classList.toggle("on", on); if (on) ms.scrollTop = 0;
   }
-  $("sheetX").onclick = () => { if (AREAS && !routeData()) { if (state.selected != null) { state.selected = null; renderSheet(); drawMap(); } else openArea(null); return; } state.selected = null; state.route = null; renderSheet(); renderRouteInfo(); renderResults(); drawMap(); };
+  $("sheetX").onclick = () => { if (state.sight != null) { state.sight = null; renderSheet(); drawMap(); return; } if (AREAS && !routeData()) { if (state.selected != null) { state.selected = null; renderSheet(); drawMap(); } else openArea(null); return; } state.selected = null; state.route = null; renderSheet(); renderRouteInfo(); renderResults(); drawMap(); };
   $("layersBtn").onclick = (e) => { e.stopPropagation(); $("layers").classList.toggle("open"); };
   cv.addEventListener("pointerdown", () => $("layers").classList.remove("open"));
   function setHdr() { document.documentElement.style.setProperty("--hdr", document.querySelector("header").offsetHeight + "px"); }
@@ -1837,12 +1901,14 @@
   function renderSheet() {
     const box = $("sheet"), r = state.result; if (!r) return;
     const x = state.selected != null && byNil(state.selected);
+    if (x || routeData()) state.sight = null;
+    if (state.sight != null && sightsOn()) { $("msheet").classList.add("sel"); box.innerHTML = sightSheet(); syncSheet(); return; }
     $("msheet").classList.toggle("sel", !!x || !!routeData() || (!!AREAS && state.area != null));
     if (!x && AREAS && AREAS.ok.length) {
       const ok = AREAS.ok, g = state.area != null ? groupOf(state.area) : ok[0], num = ok.indexOf(g) + 1, open = state.area != null;
       const near = open && !g.best && r.all.filter((q) => AREA_OF[q.nil.id] === g.a).sort((p, q) => p.total - q.total)[0]; // area tutta fuori budget: la sua zona meno cara
       const head = `<span class="rk${num === 1 ? " one" : ""}">${num || "·"}</span><span class="nm">${esc(areaName(g.a))}<small>${partName(g.a)}, ${esc(areaRef(g.a))}</small></span><span class="pr">${g.best ? M.fmtEur(spend(g.best)) : L("fuori budget")}${g.best ? `<small>${L("al mese")}</small>` : ""}</span>`;
-      box.innerHTML = open ? `<div class="peek">${head}</div>${mview ? `<div class="smeta"><span>${L(VIEWS[mview].n)} ${viewBar(areaScore(g.a))}</span></div>` : ""}` + (g.best ? `<div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div>${dayRow(g.best, true)}` : `<p class="small" style="margin:10px 0 0">${L("Qui nessuna zona rientra nel tuo budget.")}</p>${near ? dayRow(near, true) : ""}`)
+      box.innerHTML = open ? `<div class="peek">${head}</div>${scored() ? `<div class="smeta"><span>${L(VIEWS[mview].n)} ${viewBar(areaScore(g.a))}</span></div>` : ""}` + (g.best ? `<div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div>${dayRow(g.best, true)}` : `<p class="small" style="margin:10px 0 0">${L("Qui nessuna zona rientra nel tuo budget.")}</p>${near ? dayRow(near, true) : ""}`)
         : `<button class="peek" data-area="${g.a.id}">${head}</button><div class="pchips">${ok.slice(1, 5).map((q, i) => `<button class="pchip" data-area="${q.a.id}">${i + 2} · ${esc(areaName(q.a))}<b>${M.fmtEur(spend(q.best))}</b></button>`).join("")}</div>`;
       syncSheet(); return;
     }
@@ -1856,7 +1922,7 @@
     const rank = r.top.indexOf(x) + 1, pos = r.eligible.indexOf(x) + 1;
     const status = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª su {n} zone nel budget.", undefined, { pos: pos, n: r.eligible.length }).replace(/\.$/, "");
     box.innerHTML = `<div class="peek"><span class="rk${rank === 1 ? " one" : ""}">${pos || "·"}</span><span class="nm">${esc(x.nil.name)}<small>${C.areas ? esc(areaName(AREA_OF[x.nil.id])) + " · " : ""}${esc(status)}</small></span><span class="pr">${M.fmtEur(spend(x))}<small>${L("al mese")}</small></span></div>` +
-      `<div class="smeta"><span>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span>${x.people ? `<span>${duoMins(x)}</span>` : x.hours > 0 ? `<span>${L("Tempo")} <b>${M.fmtH(x.hours)}</b></span>` : ""}<span>${mview ? L(VIEWS[mview].n) + " " + viewBar(x.nil[mview]) : L("Sicurezza") + " " + safetyHTML(x.nil)}</span></div>` +
+      `<div class="smeta"><span>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span>${x.people ? `<span>${duoMins(x)}</span>` : x.hours > 0 ? `<span>${L("Tempo")} <b>${M.fmtH(x.hours)}</b></span>` : ""}<span>${scored() ? L(VIEWS[mview].n) + " " + viewBar(x.nil[mview]) : L("Sicurezza") + " " + safetyHTML(x.nil)}</span></div>` +
       `<div class="btns"><button class="btn1" data-zdet="${x.nil.id}">${L("Dettagli")}</button><button class="btn2" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più") : L("Evita")}</button></div>` + dayRow(x);
     syncSheet();
   }
@@ -1978,7 +2044,7 @@
     FIELDS.forEach((id) => { const el = $(id); if (isCheck(el)) el.checked = defaultsHTML[id]; else el.value = defaultsHTML[id]; });
     if (C.bikeDefault) $("m_bike").checked = true;
     cityDefaults();
-    state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.duo = null; state.picking = -1; state.selected = null; state.area = null; hover = null;
+    state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.duo = null; state.picking = -1; state.selected = null; state.sight = null; state.area = null; hover = null;
     applySnapshot(saved);
     renderTrips(); update();
   }
@@ -2138,7 +2204,7 @@
     if (mapTold() || !W || !state.result || !state.result.top.length || ["tour", "tedit", "day", "psheet", "splash", "cpick", "finder"].some((id) => $(id))) return;
     if (/\bwiz\b/.test(document.body.className) || state.picking >= 0 || state.zdet != null || routeData() || state.selected != null || state.area != null) return;
     const r = cv.getBoundingClientRect(); if (!r.height || r.top < 0 || r.bottom > innerHeight + 60) return;
-    if (mview) { mview = null; renderViews(); renderSheet(); drawMap(); }
+    if (mview) { mview = null; state.sight = null; renderViews(); renderSheet(); drawMap(); }
     if (!home) { setTurn(homeTurn); fitView(); drawMap(); }
     openTour("map");
   }

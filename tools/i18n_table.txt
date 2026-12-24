@@ -642,3 +642,11 @@ poco ||| little ||| peu ||| poco
 tanto ||| a lot ||| beaucoup ||| mucho
 meno sicura ||| less safe ||| moins sûr ||| menos segura
 più sicura ||| safer ||| plus sûr ||| más segura
+Da vedere ||| Sights ||| À voir ||| Qué ver
+zone adatte a te ||| areas that suit you ||| zones faites pour vous ||| zonas para ti
+Quanto dista dalle tue zone ||| How far from your areas ||| À quelle distance de vos zones ||| A qué distancia de tus zonas
+Monumento ||| Landmark ||| Monument ||| Monumento
+Museo o arte ||| Museum or art ||| Musée ou art ||| Museo o arte
+Parco o spiaggia ||| Park or beach ||| Parc ou plage ||| Parque o playa
+Piazza o quartiere ||| Square or district ||| Place ou quartier ||| Plaza o barrio
+Stadio ||| Stadium ||| Stade ||| Estadio
