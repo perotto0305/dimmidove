@@ -1279,7 +1279,8 @@
   // chi inizia non trova nulla di già scelto (mezzi, peso del viaggio, cuori): sceglie lui. Chi salta riceve i valori di partenza della città
   const NONE = { sqm: false, budget: false, vot: false };
   let fresh = false, blank = Object.assign({}, NONE); // blank: cosa manca ancora da scegliere
-  const homeTodo = () => (duo() && duo().reply ? null : blank.sqm ? "sqm" : blank.budget ? "budget" : null) || (!MODES.some((id) => $(id).checked) ? "modes" : blank.vot ? "vot" : null);
+  // step: 0 = casa e budget, 1 = mezzi e peso del viaggio; senza step guarda entrambi
+  const homeTodo = (step) => (step === 1 || (duo() && duo().reply) ? null : blank.sqm ? "sqm" : blank.budget ? "budget" : null) || (step === 0 ? null : !MODES.some((id) => $(id).checked) ? "modes" : blank.vot ? "vot" : null);
   function homeBlank() { fresh = true; blank = { sqm: true, budget: true, vot: true }; MODES.forEach((id) => { $(id).checked = false; }); H_IDS.forEach((id) => { $(id).value = "0"; }); }
   function homeFill() {
     if (!MODES.some((id) => $(id).checked)) MODES.forEach((id) => { $(id).checked = defaultsHTML[id] || (id === "m_bike" && !!C.bikeDefault); });
@@ -1321,7 +1322,7 @@
     const box = $("tline"), v = $("vot"), DO = { 8: L("leggo un libro"), 15: L("ascolto musica"), 25: L("guardo l'ora"), 40: L("è tempo perso") };
     if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("");
     [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex && !blank.vot; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-    if (wizStep === 0) wizRender();
+    if (wizStep < 2) wizRender();
   }
   $("tline").addEventListener("click", (e) => {
     const b = e.target.closest("[data-v]"); if (!b || ($("vot").value === b.dataset.v && !blank.vot)) return;
@@ -1690,7 +1691,7 @@
       `<label for="duoN">${L("Il tuo nome")}</label><input id="duoN" maxlength="14" autocomplete="given-name"><button type="button" class="go" disabled>${L("Inizia")}</button>`);
     ov.onLeave = later || null;
     const i = ov.querySelector("#duoN"), go = ov.querySelector(".go"); i.oninput = () => { go.disabled = !i.value.trim(); };
-    go.onclick = () => { const me = i.value.trim(); enter(null); state.duo.n = me; renderTrips(); update(); tourStage(3); startWizard(!nPlaces()); window.scrollTo(0, 0); };
+    go.onclick = () => { const me = i.value.trim(); enter(null); state.duo.n = me; renderTrips(); update(); tourStage(4); startWizard(!nPlaces()); window.scrollTo(0, 0); };
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-duo],[data-dsend]"); if (!t) return;
@@ -1802,7 +1803,7 @@
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
   // tasto (o gesto) Indietro del telefono: chiude il pannello aperto o torna al passo prima, invece di uscire dall'app
   const topLayer = () => $("tour") ? endTour : $("duo") ? closeDuo : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
-    : document.body.classList.contains("wiz") && wizStep > 0 ? () => wizAct("back") : null;
+    : document.body.classList.contains("wiz") && wizStep > wizFirst() ? () => wizAct("back") : null;
   const backGuard = () => { try { if (topLayer() && !(history.state && history.state.dd)) history.pushState({ dd: 1 }, ""); } catch (e) { /* pagina incorporata */ } };
   document.addEventListener("click", () => setTimeout(backGuard), true);
   addEventListener("popstate", () => { const close = topLayer(); if (close) { close(); backGuard(); } });
@@ -2151,10 +2152,12 @@
 
   // ---------- percorso guidato (prima visita): una card alla volta, poi "ricerca" e mappa
   const WIZ_KEY = "dimmidove-wiz";
+  // passi: 0 casa e budget, 1 mezzi e peso del viaggio (stessa scheda del Profilo, divisa in due), 2 luoghi, 3 cuori. Chi è invitato in due parte dal secondo
   let wizStep = 0;
+  const wizFirst = () => (duo() && duo().reply ? 1 : 0), wizCard = () => wizCards()[Math.max(0, wizStep - 1)];
   const wizCards = () => Array.prototype.slice.call(document.querySelectorAll("#v-profile > .card"), 0, 3);
   function wizEnd() {
-    tourStage(3); fresh = false; if (homeTodo()) homeFill();
+    tourStage(4); fresh = false; if (homeTodo()) homeFill();
     document.body.classList.remove("wiz");
     try { localStorage.setItem(WIZ_KEY, "1"); } catch (e) { /* storage non disponibile */ }
     wizCards().forEach((c) => c.classList.remove("wizcur"));
@@ -2178,42 +2181,45 @@
   }
   const wizHasPlace = () => state.trips.some((t) => t.perMonth > 0);
   const WIZ_TXT = () => [
-    [duo() ? (duo().reply ? L("I tuoi spostamenti") : L("La vostra casa")) : L("La tua casa", "Your home"), duo() && duo().reply ? L("Quanto ti pesa il tempo in viaggio?") : L("Metri quadri, budget e come ti sposti.", "Size, budget and how you get around.")],
+    [duo() ? L("La vostra casa") : L("La tua casa", "Your home"), L("Che casa cerchi e quanto puoi spendere.")],
+    [duo() && duo().reply ? L("I tuoi spostamenti") : L("Come ti sposti"), L("I mezzi che usi e quanto ti pesa il viaggio.")],
     [L("I tuoi luoghi", "Your places"), L("Dove vai durante il mese: lavoro, studio, sport, amici.", "Where you go each month: work, study, sport, friends.")],
     [L("Cosa conta per te", "What matters to you"), L("Quartiere, sicurezza e stile di vita.", "Neighbourhood, safety and lifestyle.")]];
   function wizTop() {
     let t = $("wizTop");
     if (t) return t;
     t = document.createElement("div"); t.id = "wizTop"; t.setAttribute("data-noi18n", "");
-    t.innerHTML = `<div class="wt-row"><button type="button" class="wt-back" data-w="back" aria-label="‹"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="wt-bar"><i></i><i></i><i></i></div><button type="button" class="wt-skip" data-w="skip"></button></div>` +
+    t.innerHTML = `<div class="wt-row"><button type="button" class="wt-back" data-w="back" aria-label="‹"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="wt-bar"><i></i><i></i><i></i><i></i></div><button type="button" class="wt-skip" data-w="skip"></button></div>` +
       `<div class="wt-head"><div class="wt-k"></div><h2></h2><p></p></div>`;
     document.body.appendChild(t);
     t.addEventListener("click", (e) => { const b = e.target.closest("[data-w]"); if (b) wizAct(b.dataset.w); });
     return t;
   }
   function wizAct(k) {
-    if (k === "back") { if (wizStep > 0) { wizStep--; wizRender(); } }
-    else if (k === "next") { if ((wizStep === 1 && !wizHasPlace()) || (wizStep === 0 && homeTodo())) { if (wizStep === 0) showTodo(); return; } if (wizStep < 2) { wizStep++; wizRender(); setTimeout(startTour, 150); } else { wizFind(); } }
+    if (k === "back") { if (wizStep > wizFirst()) { wizStep--; wizRender(); } }
+    else if (k === "next") { if (wizStep < 2 && homeTodo(wizStep)) { showTodo(); return; } if (wizStep === 2 && !wizHasPlace()) return; if (wizStep < 3) { wizStep++; wizRender(); setTimeout(startTour, 150); } else { wizFind(); } }
     else if (k === "skip") { homeFill(); syncHearts(); wizEnd(); show("v-profile"); update(); }
     window.scrollTo(0, 0);
   }
   // "Avanti" toccato troppo presto: porta a quello che manca
   function showTodo() {
-    const k = homeTodo(), c = wizCards()[0], y = { sqm: $("lbCut"), budget: $("lbBudget"), modes: c.querySelector("h3.cq:not([id])"), vot: $("tlQ") }[k];
+    const k = homeTodo(wizStep), c = wizCard(), y = { sqm: $("lbCut"), budget: $("lbBudget"), modes: $("mvQ"), vot: $("tlQ") }[k];
     c.scrollTo({ top: y.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 16, behavior: calmMotion() ? "auto" : "smooth" });
   }
+  let drawn = -1;
   function wizRender() {
     if (!document.body.classList.contains("wiz")) return;
-    const t = wizTop(), tx = WIZ_TXT()[wizStep];
-    document.body.classList.toggle("wzhome", !(duo() && duo().reply)); // chi è stato invitato trova la casa già scelta
-    t.querySelectorAll(".wt-bar i").forEach((b, i) => b.classList.toggle("on", i <= wizStep));
-    t.querySelector(".wt-back").style.visibility = wizStep === 0 ? "hidden" : "visible";
+    const t = wizTop(), first = wizFirst(); if (wizStep < first) wizStep = first;
+    document.body.classList.toggle("wz0", wizStep === 0); document.body.classList.toggle("wz1", wizStep === 1);
+    t.querySelectorAll(".wt-bar i").forEach((b, i) => { b.hidden = i < first; b.classList.toggle("on", i <= wizStep); });
+    t.querySelector(".wt-back").style.visibility = wizStep === first ? "hidden" : "visible";
     t.querySelector(".wt-skip").textContent = L("Salta");
-    t.querySelector(".wt-k").textContent = L("Passo {n} di 3", undefined, { n: wizStep + 1 });
-    t.querySelector("h2").textContent = tx[0]; t.querySelector("p").textContent = tx[1];
-    wizCards().forEach((c, i) => { const on = i === wizStep; if (on && !c.classList.contains("wizcur")) setTimeout(() => { c.scrollTop = 0; }); c.classList.toggle("wizcur", on); });
-    const n = wizNav(), todo = wizStep === 0 && homeTodo(), block = !!todo || (wizStep === 1 && !wizHasPlace()), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
-    go.textContent = wizStep === 2 ? L("Trova la mia zona") : L("Avanti");
+    t.querySelector(".wt-k").textContent = L("Passo {n} di {t}", undefined, { n: wizStep + 1 - first, t: 4 - first });
+    const tx = WIZ_TXT()[wizStep]; t.querySelector("h2").textContent = tx[0]; t.querySelector("p").textContent = tx[1];
+    wizCards().forEach((c, i) => { const on = c === wizCard(); if (on && drawn !== wizStep) setTimeout(() => { c.scrollTop = 0; }); c.classList.toggle("wizcur", on); });
+    drawn = wizStep;
+    const n = wizNav(), todo = wizStep < 2 && homeTodo(wizStep), block = !!todo || (wizStep === 2 && !wizHasPlace()), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
+    go.textContent = wizStep === 3 ? L("Trova la mia zona") : L("Avanti");
     go.disabled = block && !todo; go.classList.toggle("wait", !!todo); go.setAttribute("aria-disabled", block);
     hint.textContent = todo ? (todo === "sqm" ? L("Scegli che casa cerchi") : todo === "budget" ? L("Trascina la scala per scegliere il budget") : todo === "modes" ? L("Scegli almeno un mezzo per continuare") : L("Ora scegli quanto ti pesa il viaggio")) : block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
     hint.style.display = block ? "block" : "none";
@@ -2240,12 +2246,14 @@
   // in memoria: "p1" o "p2" = prossimo passo da spiegare, "1" = finito o chiuso
   const TOUR_KEY = "dimmidove-tour";
   let tourAt = -1;
-  const wizSteps = () => { const c = wizCards()[wizStep], go = document.querySelector(".wn-go"); return [[
-    { t: L("Ti aiuto a trovare dove vivere"), d: L("Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte.") },
-    { on: [c.querySelector(".szg")], t: L("Casa e budget"), d: L("Tocca il taglio di casa, poi trascina la scala fino alla cifra giusta.") },
-    { on: [c.querySelector("h3.cq:not([id])"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Tocca tutti quelli che usi: si accendono. Un altro tocco li spegne.") },
-    { on: [$("tlQ"), $("tline")], t: L("Il tempo in viaggio"), d: L("Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi.") },
-    { on: [go], t: L("Poi tocca Avanti"), d: L("Nella prossima schermata aggiungi i tuoi luoghi. Potrai cambiare tutto dal Profilo.") }
+  const wizSteps = () => { const c = wizCard(), go = document.querySelector(".wn-go"); return [[
+    { t: L("Ti aiuto a trovare dove vivere"), d: L("Rispondi in quattro schermate: la casa, come ti sposti, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte.") },
+    { on: [$("lbCut"), $("homes")], t: L("Che casa cerchi"), d: L("Tocca il taglio più vicino a quello che vuoi. I metri quadri sono indicativi.") },
+    { on: [$("lbBudget"), $("bud")], t: L("Il tuo budget"), d: L("Trascina la scala fino alla cifra giusta. È l'affitto massimo al mese.") },
+    { on: [go], t: L("Poi tocca Avanti"), d: L("Si accende quando hai scelto tutto. Potrai cambiare ogni risposta dal Profilo.") }
+  ], [
+    { on: [$("mvQ"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Tocca tutti quelli che usi: si accendono. Un altro tocco li spegne.") },
+    { on: [$("tlQ"), $("tline")], t: L("Il tempo in viaggio"), d: L("Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi.") }
   ], [
     { on: [c.querySelector(".pgrid")], t: L("Dove vai spesso"), d: L("Tocca una cartolina, poi scegli dove si trova e quanti giorni ci vai.") },
     { on: [go], t: L("Per iniziare ne basta uno"), d: L("Con più luoghi la ricerca è più precisa. Quando hai finito, tocca Avanti.") }
@@ -2256,8 +2264,8 @@
   // senza memoria del telefono il tutorial vale comunque per questa visita
   let tourNext = null;
   function tourStage(v) {
-    if (v !== undefined) { tourNext = v; try { localStorage.setItem(TOUR_KEY, v > 2 ? "1" : "p" + v); } catch (e) { /* niente storage */ } }
-    else if (tourNext === null) { let s = null; try { s = localStorage.getItem(TOUR_KEY); } catch (e) { /* niente storage */ } tourNext = !s ? 0 : s[0] === "p" ? +s[1] : 3; }
+    if (v !== undefined) { tourNext = v; try { localStorage.setItem(TOUR_KEY, v > 3 ? "1" : "p" + v); } catch (e) { /* niente storage */ } }
+    else if (tourNext === null) { let s = null; try { s = localStorage.getItem(TOUR_KEY); } catch (e) { /* niente storage */ } tourNext = !s ? 0 : s[0] === "p" ? +s[1] : 4; }
     return tourNext;
   }
   // ---------- mappa: spiegata la prima volta che si vede, con una piccola dimostrazione del movimento
@@ -2328,8 +2336,8 @@
     const ov = $("tour"); if (!ov) return;
     ov.removeAttribute("id"); ov.className = "tr-out"; ov.inert = true; setTimeout(() => ov.remove(), 220); tourAt = -1;
     if (tourKind === "map") { runDemo(false); mapTold(true); return; }
-    wizCards()[wizStep].scrollTop = 0;
-    tourStage(done === true ? wizStep + 1 : 3);
+    wizCard().scrollTop = 0;
+    tourStage(done === true ? wizStep + 1 : 4);
   }
   function drawTour() {
     const S = tourSteps(), s = S[tourAt], card = $("tour").querySelector(".tr-card"), first = !s.on, last = tourAt === S.length - 1, N = S.filter((x) => x.on).length, at = tourAt - (S.length - N);
@@ -2344,7 +2352,7 @@
     const ov = $("tour"); if (!ov) return;
     const s = tourSteps()[tourAt], hole = ov.querySelector(".tr-hole"), card = ov.querySelector(".tr-card"), W = innerWidth, H = innerHeight, ch = card.offsetHeight, cw = card.offsetWidth;
     if (!s.on) { hole.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`; card.style.cssText = `left:${(W - cw) / 2}px;top:${Math.max(12, (H - ch) / 2)}px`; return; }
-    const box = tourKind === "wiz" ? wizCards()[wizStep] : null, inBox = !!box && box.contains(s.on[0]), rects = () => { const r = s.on.map((e) => e.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)), t: Math.min(...r.map((x) => x.top)), r: Math.max(...r.map((x) => x.right)), b: Math.max(...r.map((x) => x.bottom)) }; };
+    const box = tourKind === "wiz" ? wizCard() : null, inBox = !!box && box.contains(s.on[0]), rects = () => { const r = s.on.map((e) => e.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)), t: Math.min(...r.map((x) => x.top)), r: Math.max(...r.map((x) => x.right)), b: Math.max(...r.map((x) => x.bottom)) }; };
     let q = rects(); const bb = (box || document.body).getBoundingClientRect();
     if (inBox && (q.b > bb.bottom || q.t < bb.top)) { box.scrollTop += q.t - bb.top - 12; q = rects(); }
     const l = Math.max(6, q.l - 10), t = Math.max(6, inBox ? Math.max(q.t - 10, bb.top + 4) : q.t - 8), r = Math.min(W - 6, q.r + 10), b = Math.min(H - 6, inBox ? Math.min(q.b + 10, bb.bottom) : q.b + 8);
@@ -2356,7 +2364,7 @@
   if (document.fonts) document.fonts.ready.then(() => placeTour());
   function startWizard(blank) {
     if (blank) { homeBlank(); update(); }
-    wizStep = 0; wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
+    wizStep = wizFirst(); wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
     window.scrollTo(0, 0);
   }
 

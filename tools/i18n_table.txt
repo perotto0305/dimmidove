@@ -169,7 +169,6 @@ Indietro ||| Back ||| Retour ||| Atrás
 Avanti ||| Next ||| Suivant ||| Siguiente
 Salta ||| Skip ||| Passer ||| Omitir
 Trova la mia zona ||| Find my area ||| Trouver ma zone ||| Encontrar mi zona
-Passo {n} di 3 ||| Step {n} of 3 ||| Étape {n} sur 3 ||| Paso {n} de 3
 Ecco la città ||| Here's the city ||| Voici la ville ||| Esta es la ciudad
 La guardo zona per zona ||| Going area by area ||| Quartier par quartier ||| La miro zona por zona
 Controllo gli affitti ||| Checking the rents ||| Je regarde les loyers ||| Miro los alquileres
@@ -242,7 +241,6 @@ Scorri e tocca la tua città ||| Swipe and tap your city ||| Faites défiler et 
 Continua ||| Continue ||| Continuer ||| Continuar
 # --- percorso guidato (nuovo stile, 19/12)
 La tua casa ||| Your home ||| Votre logement ||| Tu casa
-Metri quadri, budget e come ti sposti. ||| Size, budget and how you get around. ||| Surface, budget et comment vous vous déplacez. ||| Metros, presupuesto y cómo te mueves.
 Dove vai durante il mese: lavoro, studio, sport, amici. ||| Where you go each month: work, study, sport, friends. ||| Où vous allez chaque mois : travail, études, sport, amis. ||| Adónde vas cada mes: trabajo, estudios, deporte, amigos.
 Cosa conta per te ||| What matters to you ||| Ce qui compte pour vous ||| Lo que te importa
 Quartiere, sicurezza e stile di vita. ||| Neighbourhood, safety and lifestyle. ||| Quartier, sécurité et style de vie. ||| Barrio, seguridad y estilo de vida.
@@ -503,7 +501,6 @@ Dove si trova? ||| Where is it? ||| Où est-ce ? ||| ¿Dónde está?
 Quante volte a settimana? ||| How many times a week? ||| Combien de fois par semaine ? ||| ¿Cuántas veces por semana?
 Aggiungi ||| Add ||| Ajouter ||| Añadir
 Ti aiuto a trovare dove vivere ||| Let me help you find where to live ||| Je vous aide à trouver où vivre ||| Te ayudo a encontrar dónde vivir
-Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte. ||| Answer on three screens: your home, your places and what matters to you. Then I'll show you the areas that suit you best. ||| Répondez en trois écrans : votre logement, vos lieux et ce qui compte pour vous. Ensuite, je vous montre les zones les plus adaptées. ||| Responde en tres pantallas: tu casa, tus lugares y lo que te importa. Al final te muestro las zonas más adecuadas.
 I mezzi che usi ||| How you travel ||| Vos moyens de transport ||| Los medios que usas
 Il tempo in viaggio ||| Travel time ||| Le temps de trajet ||| El tiempo de viaje
 Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi. ||| Pick the answer that sounds like you. If travelling bothers you a lot, I'll look closer to your places. ||| Choisissez la réponse qui vous ressemble. Si les trajets vous pèsent beaucoup, je cherche plus près de vos lieux. ||| Elige la respuesta que más se parece a ti. Si viajar te pesa mucho, busco más cerca de tus lugares.
@@ -511,7 +508,6 @@ Poi tocca Avanti ||| Then tap Next ||| Puis touchez Suivant ||| Luego toca Sigui
 Faccio da solo ||| I'll do it myself ||| Continuer sans aide ||| Lo hago por mi cuenta
 Mostrami come si fa ||| Show me how ||| Montrez-moi ||| Enséñame cómo
 Ho capito ||| Got it ||| Compris ||| Entendido
-Nella prossima schermata aggiungi i tuoi luoghi. Potrai cambiare tutto dal Profilo. ||| On the next screen you'll add your places. You can change everything later in Profile. ||| À l'écran suivant, vous ajoutez vos lieux. Vous pourrez tout modifier dans Profil. ||| En la siguiente pantalla añades tus lugares. Podrás cambiarlo todo desde Perfil.
 Dove vai spesso ||| Where you often go ||| Là où vous allez souvent ||| Adónde vas a menudo
 Tocca una cartolina, poi scegli dove si trova e quanti giorni ci vai. ||| Tap a card, then choose where it is and how many days you go. ||| Touchez une carte, puis indiquez où c'est et combien de jours vous y allez. ||| Toca una tarjeta y elige dónde está y cuántos días vas.
 Per iniziare ne basta uno ||| One is enough to start ||| Un seul suffit pour commencer ||| Con uno basta para empezar
@@ -656,4 +652,12 @@ Quanto puoi spendere al mese? ||| How much can you spend a month? ||| Combien po
 Trascina la scala, oppure tocca il numero e scrivilo. ||| Drag the scale, or tap the number and type it. ||| Faites glisser l'échelle, ou touchez le chiffre pour l'écrire. ||| Arrastra la escala, o toca el número y escríbelo.
 Scegli che casa cerchi ||| Choose what home you want ||| Choisissez le logement que vous cherchez ||| Elige qué casa buscas
 Trascina la scala per scegliere il budget ||| Drag the scale to set your budget ||| Faites glisser l'échelle pour choisir le budget ||| Arrastra la escala para elegir el presupuesto
-Tocca il taglio di casa, poi trascina la scala fino alla cifra giusta. ||| Tap the size of home, then drag the scale to the right amount. ||| Touchez le type de logement, puis faites glisser l'échelle jusqu'au bon montant. ||| Toca el tamaño de casa y arrastra la escala hasta la cifra correcta.
+Passo {n} di {t} ||| Step {n} of {t} ||| Étape {n} sur {t} ||| Paso {n} de {t}
+Che casa cerchi e quanto puoi spendere. ||| The home you want and what you can spend. ||| Le logement que vous cherchez et votre budget. ||| La casa que buscas y cuánto puedes gastar.
+I mezzi che usi e quanto ti pesa il viaggio. ||| How you travel and how much it bothers you. ||| Vos moyens de transport et ce que le trajet vous coûte. ||| Los medios que usas y cuánto te pesa el viaje.
+Rispondi in quattro schermate: la casa, come ti sposti, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte. ||| Answer on four screens: your home, how you travel, your places and what matters to you. Then I'll show you the areas that suit you best. ||| Répondez en quatre écrans : le logement, vos déplacements, vos lieux et ce qui compte pour vous. Ensuite, je vous montre les zones les plus adaptées. ||| Responde en cuatro pantallas: la casa, cómo te mueves, tus lugares y lo que te importa. Al final te muestro las zonas más adecuadas.
+Che casa cerchi ||| The home you want ||| Votre logement ||| Qué casa buscas
+Tocca il taglio più vicino a quello che vuoi. I metri quadri sono indicativi. ||| Tap the size closest to what you want. The square metres are a guide. ||| Touchez la taille la plus proche de votre souhait. Les mètres carrés sont indicatifs. ||| Toca el tamaño más parecido al que quieres. Los metros cuadrados son orientativos.
+Il tuo budget ||| Your budget ||| Votre budget ||| Tu presupuesto
+Trascina la scala fino alla cifra giusta. È l'affitto massimo al mese. ||| Drag the scale to the right amount. It's the most you'd pay per month. ||| Faites glisser l'échelle jusqu'au bon montant. C'est le loyer maximum par mois. ||| Arrastra la escala hasta la cifra correcta. Es el alquiler máximo al mes.
+Si accende quando hai scelto tutto. Potrai cambiare ogni risposta dal Profilo. ||| It lights up once you've chosen everything. You can change any answer later in Profile. ||| Il s'allume quand vous avez tout choisi. Vous pourrez modifier chaque réponse dans Profil. ||| Se enciende cuando lo has elegido todo. Podrás cambiar cada respuesta desde Perfil.

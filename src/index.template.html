@@ -440,7 +440,13 @@ button.li:active,button.trow:active,button.prow:active{transform:none;background
 #duo .dhd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}#duo h2{margin:0;font-size:24px;line-height:1.15}#duo .dx{flex:none;width:44px;height:44px;margin:-8px -8px 0 0;padding:0;border:0;background:none;box-shadow:none;font-size:26px;line-height:1;color:#6e6150}
 #duo p{margin:8px 0 0;line-height:1.4;color:#5d5142}#duo label{display:block;margin:14px 0 5px;font-weight:700;font-size:14px}#duo input{font-family:inherit;width:100%;height:50px;border-radius:16px;border:0;background:#f3e8d6;color:#2c2218;padding:0 14px;font-size:17px;font-weight:700}#duo .d2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#duo .d2 label{min-height:2.5em;display:flex;align-items:flex-end;line-height:1.25}
 #duo .go{display:block;width:100%;min-height:54px;margin-top:18px;border:0;border-radius:20px;background:var(--bar);color:#fbf0de;font-weight:800;font-size:17px;box-shadow:none}#duo .go:disabled{opacity:.4}#duo .lk{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;box-shadow:none;color:#5d5142;text-decoration:underline;font-size:15px}#duo .dmsg{font-weight:700;color:#2f6f5e;min-height:0}#duo .dmsg:empty{display:none}#duo .avs{display:flex;margin-bottom:12px}#duo .avs .av{width:54px;height:54px;font-size:23px;margin:0;border:3px solid #fffaf1}#duo .avs .av+.av{margin-left:-14px}#duo small.nt{display:block;margin-top:12px;color:#6e6150;font-size:13px;line-height:1.35}
-body.wiz:not(.wzhome) .szg{display:none}
+/* percorso guidato: due domande per schermata, tutte visibili senza scorrere */
+body.wiz.wz0 .mvg,body.wiz.wz1 .szg,body.wiz.wz1 .mvg>h3:first-child{display:none}
+body.wiz #mvQ{margin:0 0 12px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
+@media(min-height:641px){
+  body.wiz #homes{grid-template-columns:1fr 1fr;gap:14px 12px}body.wiz #homes i{height:clamp(76px,12.4vh,116px)}body.wiz #homes small{display:inline;margin-left:6px}
+  body.wiz .mvs{grid-template-columns:repeat(3,1fr);gap:14px 12px}body.wiz .mvs svg{aspect-ratio:120/70}body.wiz .mvs label{font-size:13.5px}
+}
 @media(min-width:700px){#duo{align-items:center;justify-content:center}#duo .pin{width:430px;border-radius:30px}}@media(prefers-reduced-motion:reduce){#duo,#duo .pin{animation:none}}
 .zactions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}.zactions button{border-radius:18px;flex:1 1 auto;min-height:48px;font-weight:700}
 .zlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:0 0 8px}.zlinks button{border:0;background:none;padding:0 4px;font-size:13.5px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
@@ -678,8 +684,9 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
           <div id="ruler" class="ruler" role="slider" tabindex="0"><svg aria-hidden="true"></svg></div>
         </div>
       </div>
+      <div class="mvg">
       <h3 class="cq">Come ti sposti</h3>
-      <p class="cqs cqm">Tocca i mezzi che usi, anche più di uno.</p>
+      <p class="cqs cqm" id="mvQ">Tocca i mezzi che usi, anche più di uno.</p>
       <div class="mvs">
         <label><input type="checkbox" id="m_metro" checked><i></i><span id="lab_metro" data-noi18n>Metro</span></label>
         <label><input type="checkbox" id="m_bus" checked><i></i><span id="lab_bus" data-noi18n>Bus/tram</span></label>
@@ -691,6 +698,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
       <p class="cqs">Più ti pesa, più cerchiamo vicino ai tuoi luoghi, anche se l'affitto sale.</p>
       <select id="vot" class="hsel" aria-hidden="true" tabindex="-1"><option value="8">Per niente</option><option value="15" selected>Un po'</option><option value="25">Abbastanza</option><option value="40">Molto</option></select>
       <div id="tline" class="tline" role="radiogroup" aria-labelledby="tlQ" data-noi18n></div>
+      </div>
     </div>
 
     <div class="card">

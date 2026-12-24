@@ -161,3 +161,4 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Cerchio vuoto = da scegliere, spunta = scelto (`.mvs i::after`, `.tline i::after`).
 - "Che casa cerchi?": quattro tagli (`CUTS`: 30, 50, 75, 100 m²) scrivono in `#sqm` (campo nascosto). Una metratura diversa, da vecchi profili o link in due, accende il taglio più vicino e resta com'è.
 - Budget: scala da trascinare sotto la lancetta (`#ruler`, `drawRuler`, `RUL`: tacche da 50, da 200 a 12000), con frecce da tastiera e numero scrivibile (`#budget`). La classifica si ricalcola solo quando la scala si ferma. `blank` dice cosa manca; "Avanti" toccato prima porta a quel punto (`showTodo`).
+- Quattro passi, due domande per schermata, tutto visibile senza scorrere: casa e budget (`wz0`), mezzi e peso del viaggio (`wz1`, stessa scheda del Profilo), luoghi, cuori. Chi è invitato in due parte dal secondo (`wizFirst()`).
