@@ -192,7 +192,6 @@ Vai alla mappa ||| Go to the map ||| Aller à la carte ||| Ir al mapa
 Trova il quartiere giusto in cui vivere ||| Find the right neighbourhood to live in ||| Trouvez le bon quartier où habiter ||| Encuentra el barrio ideal donde vivir
 Inizia ||| Start ||| Commencer ||| Empezar
 Il tuo mese in viaggio ||| Your month on the move ||| Votre mois en déplacement ||| Tu mes en movimiento
-Tempo ||| Time ||| Temps ||| Tiempo
 Zona ||| Area ||| Zone ||| Zona
 al mese in viaggio ||| a month travelling ||| par mois en déplacement ||| al mes de viaje
 ≈ {d} giornate di lavoro ||| ≈ {d} working days ||| ≈ {d} journées de travail ||| ≈ {d} jornadas de trabajo
@@ -503,11 +502,8 @@ Peso del viaggio: {v} ||| Bothered by travel time: {v} ||| Trajet pénible : {v}
 Dove si trova? ||| Where is it? ||| Où est-ce ? ||| ¿Dónde está?
 Quante volte a settimana? ||| How many times a week? ||| Combien de fois par semaine ? ||| ¿Cuántas veces por semana?
 Aggiungi ||| Add ||| Ajouter ||| Añadir
-Spazio ||| Space ||| Surface ||| Espacio
 Ti aiuto a trovare dove vivere ||| Let me help you find where to live ||| Je vous aide à trouver où vivre ||| Te ayudo a encontrar dónde vivir
 Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte. ||| Answer on three screens: your home, your places and what matters to you. Then I'll show you the areas that suit you best. ||| Répondez en trois écrans : votre logement, vos lieux et ce qui compte pour vous. Ensuite, je vous montre les zones les plus adaptées. ||| Responde en tres pantallas: tu casa, tus lugares y lo que te importa. Al final te muestro las zonas más adecuadas.
-Spazio e budget ||| Space and budget ||| Surface et budget ||| Espacio y presupuesto
-Questi numeri sono solo un esempio: toccali e scrivi i tuoi. ||| These numbers are just an example: tap them and type your own. ||| Ces chiffres ne sont qu'un exemple : touchez-les et écrivez les vôtres. ||| Estos números son solo un ejemplo: tócalos y escribe los tuyos.
 I mezzi che usi ||| How you travel ||| Vos moyens de transport ||| Los medios que usas
 Il tempo in viaggio ||| Travel time ||| Le temps de trajet ||| El tiempo de viaje
 Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi. ||| Pick the answer that sounds like you. If travelling bothers you a lot, I'll look closer to your places. ||| Choisissez la réponse qui vous ressemble. Si les trajets vous pèsent beaucoup, je cherche plus près de vos lieux. ||| Elige la respuesta que más se parece a ti. Si viajar te pesa mucho, busco más cerca de tus lugares.
@@ -651,3 +647,13 @@ Tocca i mezzi che usi, anche più di uno. ||| Tap the ways you travel, one or mo
 Tocca tutti quelli che usi: si accendono. Un altro tocco li spegne. ||| Tap every one you use: it lights up. Tap again to turn it off. ||| Touchez tous ceux que vous utilisez : ils s'allument. Touchez encore pour les éteindre. ||| Toca todos los que usas: se encienden. Otro toque los apaga.
 Scegli almeno un mezzo per continuare ||| Choose at least one way to travel ||| Choisissez au moins un moyen de transport ||| Elige al menos un medio para continuar
 Ora scegli quanto ti pesa il viaggio ||| Now choose how much travel bothers you ||| Dites maintenant si le trajet vous pèse ||| Ahora elige cuánto te pesa el viaje
+Che casa cerchi? ||| What home are you looking for? ||| Quel logement cherchez-vous ? ||| ¿Qué casa buscas?
+Monolocale ||| Studio ||| Studio ||| Estudio
+Bilocale ||| One-bed ||| 2 pièces ||| 1 dormitorio
+Trilocale ||| Two-bed ||| 3 pièces ||| 2 dormitorios
+4 locali o più ||| Three-bed or more ||| 4 pièces ou plus ||| 3 dormitorios o más
+Quanto puoi spendere al mese? ||| How much can you spend a month? ||| Combien pouvez-vous dépenser par mois ? ||| ¿Cuánto puedes gastar al mes?
+Trascina la scala, oppure tocca il numero e scrivilo. ||| Drag the scale, or tap the number and type it. ||| Faites glisser l'échelle, ou touchez le chiffre pour l'écrire. ||| Arrastra la escala, o toca el número y escríbelo.
+Scegli che casa cerchi ||| Choose what home you want ||| Choisissez le logement que vous cherchez ||| Elige qué casa buscas
+Trascina la scala per scegliere il budget ||| Drag the scale to set your budget ||| Faites glisser l'échelle pour choisir le budget ||| Arrastra la escala para elegir el presupuesto
+Tocca il taglio di casa, poi trascina la scala fino alla cifra giusta. ||| Tap the size of home, then drag the scale to the right amount. ||| Touchez le type de logement, puis faites glisser l'échelle jusqu'au bon montant. ||| Toca el tamaño de casa y arrastra la escala hasta la cifra correcta.

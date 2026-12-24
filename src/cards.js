@@ -50,9 +50,11 @@ var CARD_ART = (function () {
   // frequenza: 7 pallini, uno per giorno della settimana
   function week(d) { return rep(7, function (i) { return O(44 + i * 12, 9, 4, i < d ? "f" : "o"); }); }
   return {
-    // casa e banconota col numero dentro (campo vero sopra il disegno, vedi .szn); la base esce ai lati per coprire ogni larghezza
-    home: '<svg viewBox="0 0 154 92" aria-hidden="true">' + P("M-150 92V74q75-14 150-4 40-20 80-6t74-10q75-6 150 6v32z", "m") + R(112, 8, 10, 22) + R(22, 33, 110, 53) + P("M9 35L77 4l68 31z") + R(22, 35, 110, 3, "d") + R(-150, 85, 454, 3) + "</svg>",
-    note: '<svg viewBox="0 0 154 92" aria-hidden="true"><g transform="rotate(-6 77 40)">' + R(17, 9, 120, 60, "m", 8) + "</g>" + R(15, 17, 124, 60, "f", 8) + '<rect x="20" y="22" width="114" height="50" rx="5" class="ds"/>' + O(30, 47, 10, "d") + O(124, 47, 10, "d") + R(-150, 85, 454, 3) + "</svg>",
+    // piante dei quattro tagli di casa
+    plan: function (i) {
+      var w = [["blue", "M22 14h36v36H22zM22 38h14v12"], ["ochre", "M14 14h52v36H14zM42 14v20M42 42v8"], ["green", "M10 10h60v44H10zM38 10v16M38 34v20M38 32h14M60 32h10"], ["purple", "M6 8h68v48H6zM30 8v18M52 8v18M6 32h16M30 32h14M52 32h22M40 40v16"]][i];
+      return ART.svg(w[0], P(w[1], "fs4 pl"), "0 0 80 64");
+    },
     // la banconota a colori resta nel caricamento (finder.js)
     bill: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#2c2218" opacity=".17"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
     // colori di un tipo di luogo, per la sua schermata

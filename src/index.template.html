@@ -274,15 +274,16 @@ body.wiz .wizcur{color-scheme:light;background:#fffaf1;color:#2c2218;border:0;bo
 body.wiz .wizcur::-webkit-scrollbar{display:none}
 body.wiz .wizcur::after{content:"";display:block;position:sticky;bottom:0;height:24px;margin:0 -20px;pointer-events:none;background:linear-gradient(0deg,#fffaf1 25%,rgba(255,250,241,0))}
 body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
-.szg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.szc{display:block;margin:0;cursor:text}.szc b{display:block;padding:8px 2px 0;text-align:center;font-size:14px;line-height:1.2;font-weight:700;color:var(--ink)}
-.szi{display:flex;justify-content:center;height:92px;overflow:hidden;border-radius:20px;--a:#8a4210;--b:#c9752c}.nt .szi{--a:#24524a;--b:#4a8a7a}
-.szj{flex:none;position:relative;display:block;height:100%;aspect-ratio:154/92}.szj svg{display:block;width:100%;height:100%;overflow:visible}
-/* riquadro uguale alla banconota (o alla facciata): il numero sta al centro esatto, m² è appeso a lato, la valuta sta nel tondo della banconota: non lo spostano */
-.szn{position:absolute;left:9.7%;top:18.5%;width:80.6%;height:65.2%;display:flex;align-items:center;justify-content:center}.szn.hm2{left:14.3%;top:35.9%;width:71.4%;height:55.4%}
-.szn>span{position:relative;display:block;line-height:0}.szn i{position:absolute;left:100%;top:50%;transform:translateY(-50%);padding-left:4px;font-style:normal;font-size:16px;line-height:1;font-weight:700;color:#2c2218;white-space:nowrap}.szn .cur{left:87.9%;transform:translate(-50%,-50%);padding:0;font-weight:800}.szn .cur.pre{left:12.1%}
-.szn input[type=number]{box-sizing:content-box;font-family:Overpass,system-ui,sans-serif;display:block;height:33px;min-height:33px;margin:0;padding:4px 3px 0;border:0;border-radius:11px;background:#fff;color:var(--bar);font-size:23px;line-height:33px;font-weight:800;text-align:center;appearance:textfield;-moz-appearance:textfield}
-.szn input.lng[type=number]{font-size:19px}.szn input::-webkit-inner-spin-button,.szn input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.szg>.cq:first-child{margin-top:0}
+.ci .pl{stroke-width:3.4;stroke-linejoin:round}
+.budn{display:flex;justify-content:center;align-items:baseline;gap:6px;transition:opacity .2s}.budn.pre{flex-direction:row-reverse}.bud.off .budn{opacity:.4}.budn .cur{font-size:20px;font-weight:700;color:var(--mut)}
+.budn input[type=number]{box-sizing:content-box;height:38px;min-height:38px;margin:0;padding:4px 3px 0;border:0;border-radius:11px;background:none;color:var(--ink);font:800 36px/38px Overpass,system-ui,sans-serif;letter-spacing:-.03em;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.budn input::-webkit-inner-spin-button,.budn input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.ruler{position:relative;height:66px;margin:2px -20px 0;overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.ruler:active{cursor:grabbing}.ruler:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:14px}
+.ruler svg{position:absolute;left:50%;top:0;width:1px;height:66px;overflow:visible;pointer-events:none}.ruler path{stroke:#b9a68b;stroke-width:2.2;stroke-linecap:round}.ruler path.g{stroke:var(--ink);stroke-width:3}.ruler text{text-anchor:middle;font:700 13.5px Overpass,system-ui,sans-serif;fill:var(--mut)}
+.ruler::before{content:"";position:absolute;z-index:1;left:50%;top:3px;width:5px;height:40px;margin-left:-2.5px;border-radius:5px;background:#b5472a;pointer-events:none}
+.ruler::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--card),transparent 24%,transparent 76%,var(--card))}
+body.wiz .ruler{--card:#fffaf1}
 .cqs{margin:-4px 0 10px;font-size:13.5px;line-height:1.35;color:var(--mut)}
 .cq{text-wrap:balance;margin:18px 0 8px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
 .tline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -327,7 +328,7 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 @media(max-height:620px){.tpi svg{height:92px;margin-top:-18px}.tpb{padding-top:18px}.tpb label,.tpq{margin:14px 0 6px}.tpb input.tpn,.tpr select{min-height:48px}.tpd button{height:44px}}
 @media(max-height:480px){.tpi{display:none}.tpt{padding-bottom:38px}}
 @media(min-width:700px){.ted{align-items:center;background:rgba(30,20,12,.5);animation:psf .2s ease-out}.tp{width:430px;height:auto;max-height:94vh;border-radius:30px;animation:psu .26s ease-out}.ted.out{animation:pfo .18s forwards}.ted.out .tp{animation:none}}
-@media(max-width:350px){body.wiz #wizTop{padding-left:14px;padding-right:14px}body.wiz .wiznav{padding-left:14px;padding-right:14px}.szn input[type=number]{font-size:20px}.szn i{font-size:14px}.hm2 i{padding-left:2px}.pt b{font-size:13px}.pt small{font-size:12px}.mvs{gap:9px}.mvs label{font-size:11.5px}.szc b{font-size:13px;padding-left:1px;padding-right:1px}body.wiz .wizcur{padding-left:14px;padding-right:14px}body.wiz .wizcur::after{margin:0 -14px}.tpb,.tpf{padding-left:14px;padding-right:14px}.tpd{gap:4px}}
+@media(max-width:350px){body.wiz .ruler{margin-left:-14px;margin-right:-14px}body.wiz #wizTop{padding-left:14px;padding-right:14px}body.wiz .wiznav{padding-left:14px;padding-right:14px}.pt b{font-size:13px}.pt small{font-size:12px}.mvs{gap:9px}.mvs label{font-size:11.5px}body.wiz .wizcur{padding-left:14px;padding-right:14px}body.wiz .wizcur::after{margin:0 -14px}.tpb,.tpf{padding-left:14px;padding-right:14px}.tpd{gap:4px}}
 @media(prefers-reduced-motion:reduce){.tp,.ted{animation:none!important}.tline i,.mvs svg,.pt svg,.hc .hp{transition:none}}
 /* tutorial del primo ingresso */
 #tour,.tr-out{position:fixed;inset:0;z-index:40;overflow:hidden;animation:psf .25s ease-out}.tr-out{animation:pfo .2s ease-in forwards}
@@ -345,7 +346,7 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .wiznav{display:none}
 body.wiz .wiznav{display:block;pointer-events:none;position:fixed;left:0;right:0;bottom:0;z-index:8;padding:12px 20px max(16px,var(--safe-b))}
 body.wiz .wiznav .wn-go{display:block;pointer-events:auto;width:100%;max-width:560px;margin:0 auto;background:var(--bar);color:#fbf0de;border:0;border-radius:20px;padding:16px;min-height:0;font-weight:800;font-size:17px;box-shadow:none;cursor:pointer}
-body.wiz .wiznav .wn-go:disabled{opacity:.45;cursor:default}
+body.wiz .wiznav .wn-go:disabled,body.wiz .wiznav .wn-go.wait{opacity:.45;cursor:default}
 body.wiz .wiznav .wn-hint{text-align:center;color:#6e6150;font-size:13px;margin:0 0 10px}
 body.wiz .wizcur{animation:wizin .35s ease-out}@keyframes wizin{from{opacity:0;transform:translateY(14px)}}
 body.wiz #reset,body.wiz .wizcur #hearts~*{display:none}
@@ -353,13 +354,13 @@ body.wiz #reset,body.wiz .wizcur #hearts~*{display:none}
 @media(max-height:780px){
   #wizTop .wt-head{margin-top:8px}#wizTop h2{font-size:27px;margin:0}#wizTop p{display:none}body.wiz #wizTop{padding-top:calc(8px + var(--safe-t));padding-bottom:44px}
   body.wiz .wizcur{padding-top:20px}body.wiz .wizcur::after{height:18px}
-  body.wiz .szi{height:96px}body.wiz .szc b{padding:7px 2px 0}
   body.wiz .cq{margin:16px 0 8px}body.wiz .cqs{margin:-3px 0 6px;font-size:13px;line-height:1.3}
+  body.wiz .cqs:not(.cqm){display:none}body.wiz .budn input[type=number]{height:34px;min-height:34px;font-size:32px;line-height:34px}body.wiz .ruler{height:62px}
   body.wiz .tline i{height:60px}body.wiz .tline button{gap:8px}
   body.wiz .mvs span{padding:8px 0 0}body.wiz .wiznav{padding-top:10px;padding-bottom:max(12px,var(--safe-b))}body.wiz .wiznav .wn-go{padding:14px}
   body.wiz #hearts .hi{margin-bottom:7px;font-size:14px;line-height:1.3}body.wiz .hgrid{gap:11px 12px}body.wiz .hc .ha>span:last-child{padding:6px 2px 0}body.wiz .hl{min-height:32px;margin-top:5px}body.wiz .hl svg{width:22px}body.wiz .hp{aspect-ratio:160/100}
 }
-@media(max-height:640px){body.wiz .szi{height:76px}body.wiz .szn input[type=number]{height:29px;min-height:29px;line-height:29px;font-size:20px}body.wiz .tline small{display:none}body.wiz .cqs{margin-bottom:5px}body.wiz .hp{aspect-ratio:160/88}}
+@media(max-height:640px){body.wiz #tline small{display:none}body.wiz .cqs{margin-bottom:5px}body.wiz .hp{aspect-ratio:160/88}}
 @media(max-height:600px){body.wiz .cqs:not(.cqm){display:none}body.wiz .cq{margin:11px 0 7px}#wizTop h2{font-size:24px}#wizTop .wt-head{margin-top:2px}body.wiz #wizTop{padding-bottom:40px}body.wiz .wizcur{padding-top:16px}body.wiz .tline i{height:46px}body.wiz .wizcur::after{height:13px}body.wiz .hp{aspect-ratio:160/84}body.wiz #hearts .hi{margin-bottom:5px}}
 .sp-lang{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:3;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.18);border:1px solid rgba(251,240,222,.3)}
 .sp-lang button{background:none;border:0;color:#fbf0de;min-height:0;width:auto;padding:5px 10px;border-radius:999px;font:700 12px Overpass,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:.75}
@@ -667,8 +668,15 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
       <h2>Casa e budget</h2>
       <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Serve a confrontare tempo e affitto: più ti pesa, più l'app è disposta a farti pagare di casa per stare vicino ai tuoi luoghi. Ogni ora sui mezzi conta come 8, 15, 25 o 40 <span class="cur">€</span>.</p></div></details>
       <div class="szg" data-noi18n>
-        <label class="szc" for="sqm"><span class="szi ci"><span class="szj" id="artSqm"><span class="szn hm2"><span><input type="number" id="sqm" value="50" min="15" step="1" inputmode="numeric" enterkeyhint="done"><i>m²</i></span></span></span></span><b id="lbSqm"></b></label>
-        <label class="szc nt" for="budget"><span class="szi ci"><span class="szj" id="artBudget"><span class="szn"><span><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"></span><i class="cur">€</i></span></span></span><b id="lbBudget"></b></label>
+        <h3 class="cq" id="lbCut"></h3>
+        <input type="hidden" id="sqm" value="50">
+        <div id="homes" class="tline" role="radiogroup" aria-labelledby="lbCut"></div>
+        <h3 class="cq" id="lbBudget"></h3>
+        <p class="cqs cqm" id="lbDrag"></p>
+        <div id="bud" class="bud">
+          <div class="budn"><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"><span class="cur" id="budCur">€</span></div>
+          <div id="ruler" class="ruler" role="slider" tabindex="0"><svg aria-hidden="true"></svg></div>
+        </div>
       </div>
       <h3 class="cq">Come ti sposti</h3>
       <p class="cqs cqm">Tocca i mezzi che usi, anche più di uno.</p>

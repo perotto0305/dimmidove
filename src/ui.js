@@ -19,7 +19,7 @@
   function snapshot() {
     const f = {};
     FIELDS.forEach((id) => { const el = $(id); f[id] = isCheck(el) ? el.checked : el.value; });
-    return { fresh: fresh, votBlank: votBlank, fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid, duo: state.duo || null };
+    return { fresh: fresh, blank: Object.assign({}, blank), fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid, duo: state.duo || null };
   }
   function applySnapshot(s) {
     if (!s || !s.fields) return;
@@ -1277,38 +1277,94 @@
   // ---------- casa: casa e banconota con spazio e budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
   const MODES = ["m_metro", "m_bus", "m_walk", "m_bike", "m_car"];
   // chi inizia non trova nulla di già scelto (mezzi, peso del viaggio, cuori): sceglie lui. Chi salta riceve i valori di partenza della città
-  let fresh = false, votBlank = false;
-  const homeTodo = () => (!MODES.some((id) => $(id).checked) ? "modes" : votBlank ? "vot" : null);
-  function homeBlank() { fresh = votBlank = true; MODES.forEach((id) => { $(id).checked = false; }); H_IDS.forEach((id) => { $(id).value = "0"; }); }
+  const NONE = { sqm: false, budget: false, vot: false };
+  let fresh = false, blank = Object.assign({}, NONE); // blank: cosa manca ancora da scegliere
+  const homeTodo = () => (duo() && duo().reply ? null : blank.sqm ? "sqm" : blank.budget ? "budget" : null) || (!MODES.some((id) => $(id).checked) ? "modes" : blank.vot ? "vot" : null);
+  function homeBlank() { fresh = true; blank = { sqm: true, budget: true, vot: true }; MODES.forEach((id) => { $(id).checked = false; }); H_IDS.forEach((id) => { $(id).value = "0"; }); }
   function homeFill() {
     if (!MODES.some((id) => $(id).checked)) MODES.forEach((id) => { $(id).checked = defaultsHTML[id] || (id === "m_bike" && !!C.bikeDefault); });
     if (fresh && !heartsUsed()) $("p_safe").value = defaultsHTML.p_safe;
-    fresh = votBlank = false;
+    fresh = false; blank = Object.assign({}, NONE);
+  }
+  // tagli di casa: ognuno vale una metratura tipica; una metratura diversa (vecchi profili, link in due) accende il taglio più vicino e resta com'è
+  const CUTS = [{ m: 30, n: "Monolocale", to: 40 }, { m: 50, n: "Bilocale", to: 63 }, { m: 75, n: "Trilocale", to: 88 }, { m: 100, n: "4 locali o più", to: 1e9 }];
+  const cutOf = (m) => CUTS.find((c) => m < c.to);
+  // il campo è largo quanto il numero, così la valuta gli resta accanto
+  const pen = document.createElement("canvas").getContext("2d");
+  function fitNum() {
+    const el = $("budget"), px = parseFloat(getComputedStyle(el).fontSize) || 36, t = el.value || "0";
+    pen.font = `800 ${px}px Overpass, system-ui`; el.style.width = Math.ceil(pen.measureText(t).width - px * 0.03 * (t.length - 1)) + 4 + "px";
+  }
+  if (document.fonts) document.fonts.ready.then(() => fitNum());
+  // la scala del budget: scorre sotto la lancetta, una tacca ogni 50
+  const RUL = { px: 0.36, lo: 200, hi: 12000, step: 50 };
+  function drawRuler(v) {
+    const el = $("ruler"), half = 230 / RUL.px, a = Math.max(RUL.lo, Math.ceil((v - half) / RUL.step) * RUL.step), b = Math.min(RUL.hi, v + half);
+    let t = "";
+    for (let e = a; e <= b; e += RUL.step) {
+      const x = ((e - v) * RUL.px).toFixed(1), big = e % 500 === 0;
+      t += `<path d="M${x} 9v${big ? 30 : e % 250 === 0 ? 21 : 13}"${big ? ' class="g"' : ""}/>` + (big ? `<text x="${x}" y="59">${e}</text>` : "");
+    }
+    el.firstElementChild.innerHTML = t;
+    el.setAttribute("aria-valuemin", RUL.lo); el.setAttribute("aria-valuemax", RUL.hi); el.setAttribute("aria-valuenow", v); el.setAttribute("aria-valuetext", M.fmtEur(v)); el.setAttribute("aria-label", L("Budget al mese"));
   }
   function syncHome() {
-    const cur = C.currency || "€", sq = $("sqm"), bu = $("budget"), un = bu.parentElement.nextElementSibling;
-    if (!$("artSqm").querySelector("svg")) { $("artSqm").insertAdjacentHTML("afterbegin", CARD_ART.home); $("artBudget").insertAdjacentHTML("afterbegin", CARD_ART.note); }
-    $("lbSqm").textContent = L("Spazio"); $("lbBudget").textContent = L("Budget al mese");
-    un.textContent = cur; un.classList.toggle("pre", cur !== "€");
-    [sq, bu].forEach((el) => { el.style.width = Math.max(2, el.value.length) + 0.2 + "ch"; el.classList.toggle("lng", el.value.length > 4); });
+    const m = +$("sqm").value || 50, cut = cutOf(m), cur = C.currency || "€", bu = $("budget"), hb = $("homes");
+    if (!hb.firstChild) hb.innerHTML = CUTS.map((c, i) => `<button type="button" role="radio" data-m="${c.m}"><i>${CARD_ART.plan(i)}</i><span></span></button>`).join("");
+    CUTS.forEach((c, i) => { const b = hb.children[i], on = c === cut && !blank.sqm; b.lastElementChild.innerHTML = `${esc(L(c.n))}<small>${on ? m : c.m} m²</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    $("lbCut").textContent = L("Che casa cerchi?"); $("lbBudget").textContent = L("Quanto puoi spendere al mese?"); $("lbDrag").textContent = L("Trascina la scala, oppure tocca il numero e scrivilo.");
+    $("budCur").textContent = cur; $("budCur").parentElement.classList.toggle("pre", cur !== "€");
+    fitNum(); bu.setAttribute("aria-label", L("Budget al mese"));
+    $("bud").classList.toggle("off", blank.budget);
+    drawRuler(+bu.value || 0);
     MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
     const box = $("tline"), v = $("vot"), DO = { 8: L("leggo un libro"), 15: L("ascolto musica"), 25: L("guardo l'ora"), 40: L("è tempo perso") };
     if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("");
-    [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex && !votBlank; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex && !blank.vot; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
     if (wizStep === 0) wizRender();
   }
   $("tline").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-v]"); if (!b || ($("vot").value === b.dataset.v && !votBlank)) return;
-    votBlank = false;
+    const b = e.target.closest("[data-v]"); if (!b || ($("vot").value === b.dataset.v && !blank.vot)) return;
+    blank.vot = false;
     $("vot").value = b.dataset.v; $("vot").dispatchEvent(new Event("change", { bubbles: true })); syncHome();
   });
-  // toccando il campo il numero si seleziona: si scrive subito sopra; Invio chiude la tastiera; se resta vuoto torna il numero di prima
-  ["sqm", "budget"].forEach((id) => {
-    const el = $(id); let before = el.value;
+  $("homes").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-m]"); if (!b || b.classList.contains("on")) return;
+    blank.sqm = false; $("sqm").value = b.dataset.m; $("sqm").dispatchEvent(new Event("change", { bubbles: true })); syncHome();
+  });
+  // toccando il numero si seleziona: si scrive subito sopra; Invio chiude la tastiera; se resta vuoto torna il numero di prima
+  (() => {
+    const el = $("budget"), ru = $("ruler"); let before = el.value, grab = null, raf = 0;
+    const put = (v) => { el.value = Math.max(RUL.lo, Math.min(RUL.hi, Math.round(v / RUL.step) * RUL.step)); fitNum(); };
+    const done = () => { blank.budget = false; el.dispatchEvent(new Event("change", { bubbles: true })); syncHome(); };
     el.addEventListener("focus", () => { before = el.value || before; el.select(); });
+    el.addEventListener("input", () => { blank.budget = !(+el.value > 0); });
     el.addEventListener("blur", () => { if (!(+el.value > 0)) { el.value = before; el.dispatchEvent(new Event("change", { bubbles: true })); } });
     el.addEventListener("keydown", (e) => { if (e.key === "Enter") el.blur(); });
-  });
+    // si calcola solo quando la scala si ferma: mentre scorre cambiano il numero e le tacche
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    ru.addEventListener("pointerdown", (e) => { if (e.button) return; stop(); if (document.activeElement === el) el.blur(); grab = { x: e.clientX, v: +el.value || 0, sp: 0, at: e.timeStamp, lx: e.clientX }; ru.setPointerCapture(e.pointerId); $("bud").classList.remove("off"); });
+    ru.addEventListener("pointermove", (e) => {
+      if (!grab) return;
+      const v = Math.max(RUL.lo, Math.min(RUL.hi, grab.v - (e.clientX - grab.x) / RUL.px)), dt = e.timeStamp - grab.at;
+      if (dt > 0) { grab.sp = 0.6 * (e.clientX - grab.lx) / dt + 0.4 * grab.sp; grab.at = e.timeStamp; grab.lx = e.clientX; }
+      grab.now = v; put(v); drawRuler(v);
+    });
+    // lasciandola in corsa continua un poco, poi si ferma sulla tacca più vicina
+    const end = (e) => {
+      if (!grab) return;
+      const from = grab.now === undefined ? grab.v : grab.now, sp = e.type === "pointerup" && e.timeStamp - grab.at < 60 && !calmMotion() ? grab.sp : 0; grab = null;
+      put(from - sp * 190 / RUL.px); const to = +el.value, t0 = performance.now(), ms = Math.abs(to - from) < RUL.step || calmMotion() ? 0 : 420;
+      if (!ms) { done(); return; }
+      const go = (t) => { const k = Math.min(1, (t - t0) / ms), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); put(v); drawRuler(v); if (k < 1) raf = requestAnimationFrame(go); else { raf = 0; put(to); done(); } };
+      raf = requestAnimationFrame(go);
+    };
+    ru.addEventListener("pointerup", end); ru.addEventListener("pointercancel", end);
+    ru.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 50, ArrowUp: 50, ArrowLeft: -50, ArrowDown: -50, PageUp: 500, PageDown: -500 }[e.key]; if (!d) return;
+      e.preventDefault(); put((+el.value || 0) + d); done();
+    });
+  })();
   // ---------- preferenze: sei cuori da attaccare a quattro cartoline (i <select> nascosti tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40)
   const HEARTS = 6, H_IDS = ["p_green", "p_night", "p_quiet", "p_safe"];
   const heartsUsed = () => H_IDS.reduce((n, id) => n + $(id).selectedIndex, 0);
@@ -1614,7 +1670,7 @@
       save(); cityKey = u.city; C = CITIES[cityKey]; try { localStorage.setItem(CITY_KEY, cityKey); } catch (e) { /* storage non disponibile */ }
       enterCity(load());
       const old = state.duo || {}, solo = old.solo || { sqm: $("sqm").value, budget: $("budget").value };
-      if (mine) fresh = votBlank = false;
+      if (mine) { fresh = false; blank = Object.assign({}, NONE); }
       if (mine && !nPlaces()) { // altro telefono o altro browser: il mio profilo torna dal link
         DUO_MODES.forEach((k, i) => { $("m_" + k).checked = !!(mine.modes >> i & 1); });
         const near = (id, v) => { const o = [...$(id).options].map((q) => +q.value); $(id).value = String(o.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a))); };
@@ -2067,7 +2123,7 @@
     cityDefaults();
     state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.duo = null; state.picking = -1; state.selected = null; state.sight = null; state.area = null; hover = null;
     applySnapshot(saved);
-    if (saved && saved.fresh) { fresh = true; votBlank = !!saved.votBlank; } else if (saved) fresh = votBlank = false; else if (fresh) homeBlank(); // chi ricarica a metà ritrova quello che ha già scelto
+    if (saved && saved.fresh) { fresh = true; blank = Object.assign({}, NONE, saved.blank); } else if (saved) { fresh = false; blank = Object.assign({}, NONE); } else if (fresh) homeBlank(); // chi ricarica a metà ritrova quello che ha già scelto
     renderTrips(); update();
   }
   $("city").addEventListener("change", () => {
@@ -2136,9 +2192,14 @@
   }
   function wizAct(k) {
     if (k === "back") { if (wizStep > 0) { wizStep--; wizRender(); } }
-    else if (k === "next") { if ((wizStep === 1 && !wizHasPlace()) || (wizStep === 0 && homeTodo())) return; if (wizStep < 2) { wizStep++; wizRender(); setTimeout(startTour, 150); } else { wizFind(); } }
+    else if (k === "next") { if ((wizStep === 1 && !wizHasPlace()) || (wizStep === 0 && homeTodo())) { if (wizStep === 0) showTodo(); return; } if (wizStep < 2) { wizStep++; wizRender(); setTimeout(startTour, 150); } else { wizFind(); } }
     else if (k === "skip") { homeFill(); syncHearts(); wizEnd(); show("v-profile"); update(); }
     window.scrollTo(0, 0);
+  }
+  // "Avanti" toccato troppo presto: porta a quello che manca
+  function showTodo() {
+    const k = homeTodo(), c = wizCards()[0], y = { sqm: $("lbCut"), budget: $("lbBudget"), modes: c.querySelector("h3.cq:not([id])"), vot: $("tlQ") }[k];
+    c.scrollTo({ top: y.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 16, behavior: calmMotion() ? "auto" : "smooth" });
   }
   function wizRender() {
     if (!document.body.classList.contains("wiz")) return;
@@ -2152,8 +2213,8 @@
     wizCards().forEach((c, i) => { const on = i === wizStep; if (on && !c.classList.contains("wizcur")) setTimeout(() => { c.scrollTop = 0; }); c.classList.toggle("wizcur", on); });
     const n = wizNav(), todo = wizStep === 0 && homeTodo(), block = !!todo || (wizStep === 1 && !wizHasPlace()), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
     go.textContent = wizStep === 2 ? L("Trova la mia zona") : L("Avanti");
-    go.disabled = block;
-    hint.textContent = todo ? (todo === "modes" ? L("Scegli almeno un mezzo per continuare") : L("Ora scegli quanto ti pesa il viaggio")) : block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
+    go.disabled = block && !todo; go.classList.toggle("wait", !!todo); go.setAttribute("aria-disabled", block);
+    hint.textContent = todo ? (todo === "sqm" ? L("Scegli che casa cerchi") : todo === "budget" ? L("Trascina la scala per scegliere il budget") : todo === "modes" ? L("Scegli almeno un mezzo per continuare") : L("Ora scegli quanto ti pesa il viaggio")) : block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
     hint.style.display = block ? "block" : "none";
     wizFit();
   }
@@ -2180,8 +2241,8 @@
   let tourAt = -1;
   const wizSteps = () => { const c = wizCards()[wizStep], go = document.querySelector(".wn-go"); return [[
     { t: L("Ti aiuto a trovare dove vivere"), d: L("Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte.") },
-    { on: [c.querySelector(".szg")], t: L("Spazio e budget"), d: L("Questi numeri sono solo un esempio: toccali e scrivi i tuoi.") },
-    { on: [c.querySelector(".cq"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Tocca tutti quelli che usi: si accendono. Un altro tocco li spegne.") },
+    { on: [c.querySelector(".szg")], t: L("Casa e budget"), d: L("Tocca il taglio di casa, poi trascina la scala fino alla cifra giusta.") },
+    { on: [c.querySelector("h3.cq:not([id])"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Tocca tutti quelli che usi: si accendono. Un altro tocco li spegne.") },
     { on: [$("tlQ"), $("tline")], t: L("Il tempo in viaggio"), d: L("Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi.") },
     { on: [go], t: L("Poi tocca Avanti"), d: L("Nella prossima schermata aggiungi i tuoi luoghi. Potrai cambiare tutto dal Profilo.") }
   ], [
