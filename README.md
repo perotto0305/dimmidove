@@ -158,7 +158,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 
 ## Percorso guidato: niente di già scelto (24 dic 2026)
 - Chi inizia o riparte da zero trova mezzi, peso del viaggio e cuori non selezionati (`fresh`, `votBlank`, `homeBlank()` in `ui.js`); "Avanti" si accende quando ha scelto entrambi e la riga sopra dice cosa manca (`homeTodo()`). "Salta" mette i valori di partenza (`homeFill()`).
-- Cerchio vuoto = da scegliere, spunta = scelto (`.mvs i::after`, `.tline i::after`).
+- Scelto = colore pieno più anello staccato; da scegliere = tinta chiara con bordo sottile (`.mvs i::after`, `.tline i::after`). Niente cerchietti sul disegno.
 - "Che casa cerchi?": quattro tagli (`CUTS`: 30, 50, 75, 100 m²) scrivono in `#sqm` (campo nascosto). Una metratura diversa, da vecchi profili o link in due, accende il taglio più vicino e resta com'è.
 - Budget: scala da trascinare sotto la lancetta (`#ruler`, `drawRuler`, `RUL`: tacche da 50, da 200 a 12000), con frecce da tastiera e numero scrivibile (`#budget`). La classifica si ricalcola solo quando la scala si ferma. `blank` dice cosa manca; "Avanti" toccato prima porta a quel punto (`showTodo`).
 - Quattro passi, due domande per schermata, tutto visibile senza scorrere: casa e budget (`wz0`), mezzi e peso del viaggio (`wz1`, stessa scheda del Profilo), luoghi, cuori. Chi è invitato in due parte dal secondo (`wizFirst()`).
