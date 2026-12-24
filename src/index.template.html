@@ -284,7 +284,7 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .szn input[type=number]{box-sizing:content-box;font-family:Overpass,system-ui,sans-serif;display:block;height:33px;min-height:33px;margin:0;padding:4px 3px 0;border:0;border-radius:11px;background:#fff;color:var(--bar);font-size:23px;line-height:33px;font-weight:800;text-align:center;appearance:textfield;-moz-appearance:textfield}
 .szn input.lng[type=number]{font-size:19px}.szn input::-webkit-inner-spin-button,.szn input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
 .cqs{margin:-4px 0 10px;font-size:13.5px;line-height:1.35;color:var(--mut)}
-.cq{margin:18px 0 8px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
+.cq{text-wrap:balance;margin:18px 0 8px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
 .tline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .tline button{border:0;background:none;padding:0;border-radius:18px;font-size:13px;line-height:1.2;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;text-align:center}
 .tline i{display:block;height:64px;}.tline i svg{display:block;width:100%;height:100%;border-radius:18px}
@@ -293,6 +293,9 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .mvs{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
 .mvs label{position:relative;margin:0;border-radius:18px;cursor:pointer;color:var(--mut);font-size:12.5px;line-height:1.15;font-weight:700;text-align:center}
 .mvs input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.mvs svg{display:block;width:100%;border-radius:18px}.mvs span{display:block;padding:9px 0 0;margin:0 -4px}
+/* cerchio vuoto = da scegliere, con la spunta = scelto */
+.mvs i,.tline i{position:relative;display:block}.mvs i::after,.tline i::after{content:"";position:absolute;right:-4px;top:-5px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #b9a68b;background:#fffaf1}
+.mvs input:checked+i::after,.tline .on i::after{border-color:#fffaf1;background:#2c2218 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fffaf1' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.400 2.700 2.700L12 5.400'/%3E%3C/svg%3E")}
 .mvs label:has(input:checked){color:var(--ink)}.mvs label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:4px}
 /* disegni come nella scelta città: sagoma crema sul colore. Non scelto = lo stesso disegno al contrario, colore su fondo chiaro */
 .ci{--f:#fbf0de;--m:rgba(251,240,222,.42);--d:rgba(60,30,10,.24);--k:color-mix(in srgb,var(--a) 45%,var(--b));--o:rgba(251,240,222,.3);background:radial-gradient(circle at 50% 30%,var(--b),var(--a))}
@@ -668,7 +671,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
         <label class="szc nt" for="budget"><span class="szi ci"><span class="szj" id="artBudget"><span class="szn"><span><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"></span><i class="cur">€</i></span></span></span><b id="lbBudget"></b></label>
       </div>
       <h3 class="cq">Come ti sposti</h3>
-      <p class="cqs cqm">Indica i mezzi che usi, anche più di uno.</p>
+      <p class="cqs cqm">Tocca i mezzi che usi, anche più di uno.</p>
       <div class="mvs">
         <label><input type="checkbox" id="m_metro" checked><i></i><span id="lab_metro" data-noi18n>Metro</span></label>
         <label><input type="checkbox" id="m_bus" checked><i></i><span id="lab_bus" data-noi18n>Bus/tram</span></label>

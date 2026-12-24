@@ -19,7 +19,7 @@
   function snapshot() {
     const f = {};
     FIELDS.forEach((id) => { const el = $(id); f[id] = isCheck(el) ? el.checked : el.value; });
-    return { fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid, duo: state.duo || null };
+    return { fresh: fresh, votBlank: votBlank, fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid, duo: state.duo || null };
   }
   function applySnapshot(s) {
     if (!s || !s.fields) return;
@@ -222,7 +222,7 @@
     cityDefaults();
     state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.duo = null; state.picking = -1; state.route = null; state.selected = null;
     renderTrips(); update();
-    startWizard(); if (ev) startTour(true);
+    startWizard(true); if (ev) startTour(true);
   };
 
   function readProfile() {
@@ -1276,6 +1276,15 @@
   }
   // ---------- casa: casa e banconota con spazio e budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
   const MODES = ["m_metro", "m_bus", "m_walk", "m_bike", "m_car"];
+  // chi inizia non trova nulla di già scelto (mezzi, peso del viaggio, cuori): sceglie lui. Chi salta riceve i valori di partenza della città
+  let fresh = false, votBlank = false;
+  const homeTodo = () => (!MODES.some((id) => $(id).checked) ? "modes" : votBlank ? "vot" : null);
+  function homeBlank() { fresh = votBlank = true; MODES.forEach((id) => { $(id).checked = false; }); H_IDS.forEach((id) => { $(id).value = "0"; }); }
+  function homeFill() {
+    if (!MODES.some((id) => $(id).checked)) MODES.forEach((id) => { $(id).checked = defaultsHTML[id] || (id === "m_bike" && !!C.bikeDefault); });
+    if (fresh && !heartsUsed()) $("p_safe").value = defaultsHTML.p_safe;
+    fresh = votBlank = false;
+  }
   function syncHome() {
     const cur = C.currency || "€", sq = $("sqm"), bu = $("budget"), un = bu.parentElement.nextElementSibling;
     if (!$("artSqm").querySelector("svg")) { $("artSqm").insertAdjacentHTML("afterbegin", CARD_ART.home); $("artBudget").insertAdjacentHTML("afterbegin", CARD_ART.note); }
@@ -1285,10 +1294,12 @@
     MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
     const box = $("tline"), v = $("vot"), DO = { 8: L("leggo un libro"), 15: L("ascolto musica"), 25: L("guardo l'ora"), 40: L("è tempo perso") };
     if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("");
-    [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex && !votBlank; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    if (wizStep === 0) wizRender();
   }
   $("tline").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-v]"); if (!b || $("vot").value === b.dataset.v) return;
+    const b = e.target.closest("[data-v]"); if (!b || ($("vot").value === b.dataset.v && !votBlank)) return;
+    votBlank = false;
     $("vot").value = b.dataset.v; $("vot").dispatchEvent(new Event("change", { bubbles: true })); syncHome();
   });
   // toccando il campo il numero si seleziona: si scrive subito sopra; Invio chiude la tastiera; se resta vuoto torna il numero di prima
@@ -1603,6 +1614,7 @@
       save(); cityKey = u.city; C = CITIES[cityKey]; try { localStorage.setItem(CITY_KEY, cityKey); } catch (e) { /* storage non disponibile */ }
       enterCity(load());
       const old = state.duo || {}, solo = old.solo || { sqm: $("sqm").value, budget: $("budget").value };
+      if (mine) fresh = votBlank = false;
       if (mine && !nPlaces()) { // altro telefono o altro browser: il mio profilo torna dal link
         DUO_MODES.forEach((k, i) => { $("m_" + k).checked = !!(mine.modes >> i & 1); });
         const near = (id, v) => { const o = [...$(id).options].map((q) => +q.value); $(id).value = String(o.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a))); };
@@ -1621,7 +1633,7 @@
       `<label for="duoN">${L("Il tuo nome")}</label><input id="duoN" maxlength="14" autocomplete="given-name"><button type="button" class="go" disabled>${L("Inizia")}</button>`);
     ov.onLeave = later || null;
     const i = ov.querySelector("#duoN"), go = ov.querySelector(".go"); i.oninput = () => { go.disabled = !i.value.trim(); };
-    go.onclick = () => { const me = i.value.trim(); enter(null); state.duo.n = me; renderTrips(); update(); tourStage(3); startWizard(); window.scrollTo(0, 0); };
+    go.onclick = () => { const me = i.value.trim(); enter(null); state.duo.n = me; renderTrips(); update(); tourStage(3); startWizard(!nPlaces()); window.scrollTo(0, 0); };
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-duo],[data-dsend]"); if (!t) return;
@@ -2005,7 +2017,7 @@
   });
   function update() {
     const prof = readProfile();
-    if (!Object.values(prof.modes).some(Boolean)) { $("m_metro").checked = true; $("m_bus").checked = true; prof.modes.metro = prof.modes.bus = true; }
+    if (!Object.values(prof.modes).some(Boolean)) { if (!fresh && !document.body.classList.contains("wiz")) $("m_metro").checked = $("m_bus").checked = true; prof.modes.metro = prof.modes.bus = true; }
     state.result = M.rank(prof, C.nils, readParams(), C.places, C.sports);
     groupAreas();
     renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); evalAd(); syncSegs(); syncLayers(); setHeader(); renderPsum();
@@ -2055,6 +2067,7 @@
     cityDefaults();
     state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.duo = null; state.picking = -1; state.selected = null; state.sight = null; state.area = null; hover = null;
     applySnapshot(saved);
+    if (saved && saved.fresh) { fresh = true; votBlank = !!saved.votBlank; } else if (saved) fresh = votBlank = false; else if (fresh) homeBlank(); // chi ricarica a metà ritrova quello che ha già scelto
     renderTrips(); update();
   }
   $("city").addEventListener("change", () => {
@@ -2084,7 +2097,7 @@
   let wizStep = 0;
   const wizCards = () => Array.prototype.slice.call(document.querySelectorAll("#v-profile > .card"), 0, 3);
   function wizEnd() {
-    tourStage(3);
+    tourStage(3); fresh = false; if (homeTodo()) homeFill();
     document.body.classList.remove("wiz");
     try { localStorage.setItem(WIZ_KEY, "1"); } catch (e) { /* storage non disponibile */ }
     wizCards().forEach((c) => c.classList.remove("wizcur"));
@@ -2123,8 +2136,8 @@
   }
   function wizAct(k) {
     if (k === "back") { if (wizStep > 0) { wizStep--; wizRender(); } }
-    else if (k === "next") { if (wizStep === 1 && !wizHasPlace()) return; if (wizStep < 2) { wizStep++; wizRender(); setTimeout(startTour, 150); } else { wizFind(); } }
-    else if (k === "skip") { wizEnd(); show("v-profile"); update(); }
+    else if (k === "next") { if ((wizStep === 1 && !wizHasPlace()) || (wizStep === 0 && homeTodo())) return; if (wizStep < 2) { wizStep++; wizRender(); setTimeout(startTour, 150); } else { wizFind(); } }
+    else if (k === "skip") { homeFill(); syncHearts(); wizEnd(); show("v-profile"); update(); }
     window.scrollTo(0, 0);
   }
   function wizRender() {
@@ -2137,10 +2150,10 @@
     t.querySelector(".wt-k").textContent = L("Passo {n} di 3", undefined, { n: wizStep + 1 });
     t.querySelector("h2").textContent = tx[0]; t.querySelector("p").textContent = tx[1];
     wizCards().forEach((c, i) => { const on = i === wizStep; if (on && !c.classList.contains("wizcur")) setTimeout(() => { c.scrollTop = 0; }); c.classList.toggle("wizcur", on); });
-    const n = wizNav(), block = wizStep === 1 && !wizHasPlace(), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
+    const n = wizNav(), todo = wizStep === 0 && homeTodo(), block = !!todo || (wizStep === 1 && !wizHasPlace()), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
     go.textContent = wizStep === 2 ? L("Trova la mia zona") : L("Avanti");
     go.disabled = block;
-    hint.textContent = block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
+    hint.textContent = todo ? (todo === "modes" ? L("Scegli almeno un mezzo per continuare") : L("Ora scegli quanto ti pesa il viaggio")) : block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
     hint.style.display = block ? "block" : "none";
     wizFit();
   }
@@ -2168,7 +2181,7 @@
   const wizSteps = () => { const c = wizCards()[wizStep], go = document.querySelector(".wn-go"); return [[
     { t: L("Ti aiuto a trovare dove vivere"), d: L("Rispondi in tre schermate: la tua casa, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte.") },
     { on: [c.querySelector(".szg")], t: L("Spazio e budget"), d: L("Questi numeri sono solo un esempio: toccali e scrivi i tuoi.") },
-    { on: [c.querySelector(".cq"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Quelli a colori pieni sono già scelti. Tocca un mezzo per accenderlo o spegnerlo.") },
+    { on: [c.querySelector(".cq"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Tocca tutti quelli che usi: si accendono. Un altro tocco li spegne.") },
     { on: [$("tlQ"), $("tline")], t: L("Il tempo in viaggio"), d: L("Scegli la risposta che ti somiglia. Se viaggiare ti pesa molto, cerco più vicino ai tuoi luoghi.") },
     { on: [go], t: L("Poi tocca Avanti"), d: L("Nella prossima schermata aggiungi i tuoi luoghi. Potrai cambiare tutto dal Profilo.") }
   ], [
@@ -2279,7 +2292,8 @@
   }
   addEventListener("resize", () => placeTour());
   if (document.fonts) document.fonts.ready.then(() => placeTour());
-  function startWizard() {
+  function startWizard(blank) {
+    if (blank) { homeBlank(); update(); }
     wizStep = 0; wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
     window.scrollTo(0, 0);
   }
@@ -2465,7 +2479,7 @@
     $("lang").value = DD_LANG; ddTranslateDom(); renderCity(); renderTrips(); update();
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
     let seen = true; try { seen = !!localStorage.getItem(WIZ_KEY); } catch (e) { /* niente storage */ }
-    const intro = () => { if (!seen) startWizard(); showSplash(() => { if (!seen) startTour(); else mapTourSoon(); }); };
+    const intro = () => { if (!seen) startWizard(!fresh); else if (fresh) { homeFill(); update(); } showSplash(() => { if (!seen) startTour(); else mapTourSoon(); }); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
     const inv = (/^#d=([\w-]+)$/.exec(location.hash) || [])[1], dl = inv && duoUnpack(inv);
     if (dl) { clean(); openDuoLink(dl, intro); }

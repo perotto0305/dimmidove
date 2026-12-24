@@ -155,3 +155,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Con un tragitto aperto o mentre si sceglie un punto la mappa torna "Per te". La scelta non si salva.
 - "Da vedere" (`VIEWS.sights`, `drawSights`, `sightSheet`): 12-14 luoghi noti per città in `src/sights.js`, scelti e posizionati a mano (punti arrotondati, controllati con zone e fermate vicine). Mappa chiara, prime cinque zone in verde; toccando un luogo si leggono i minuti dalle prime cinque zone con i mezzi del profilo. Non entrano nel calcolo. Un simbolo che ne coprirebbe un altro diventa un puntino.
 - Linee dei mezzi e centri sportivi sono due pulsanti sotto lo zoom (`.lay`, `syncLayers()`); quello degli sport compare solo se tra i luoghi c'è uno sport. I nomi delle zone consigliate compaiono da soli ingrandendo la mappa.
+
+## Percorso guidato: niente di già scelto (24 dic 2026)
+- Chi inizia o riparte da zero trova mezzi, peso del viaggio e cuori non selezionati (`fresh`, `votBlank`, `homeBlank()` in `ui.js`); "Avanti" si accende quando ha scelto entrambi e la riga sopra dice cosa manca (`homeTodo()`). "Salta" mette i valori di partenza (`homeFill()`). Spazio e budget restano numeri di esempio.
+- Cerchio vuoto = da scegliere, spunta = scelto (`.mvs i::after`, `.tline i::after`).
