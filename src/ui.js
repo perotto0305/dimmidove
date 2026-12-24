@@ -19,7 +19,7 @@
   function snapshot() {
     const f = {};
     FIELDS.forEach((id) => { const el = $(id); f[id] = isCheck(el) ? el.checked : el.value; });
-    return { fresh: fresh, blank: Object.assign({}, blank), fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid, duo: state.duo || null };
+    return { fresh: fresh, step: wizStep, blank: Object.assign({}, blank), fields: f, trips: state.trips, view: state.view, city: cityKey, avoid: state.avoid, duo: state.duo || null };
   }
   function applySnapshot(s) {
     if (!s || !s.fields) return;
@@ -216,14 +216,16 @@
     const el = document.body.classList.contains("wiz") && $("trips").querySelector(`[data-trip="${i}"]`); if (el) el.scrollIntoView({ block: "center" });
   }
   $("pickX").onclick = endPick;
-  $("reset").onclick = (ev) => {
+  // tutto da capo nella città scelta: via risposte, luoghi, zone evitate e casa in due
+  function wipe() {
     FIELDS.forEach((id) => { const el = $(id); if (isCheck(el)) el.checked = defaultsHTML[id]; else el.value = defaultsHTML[id]; });
     if (C.bikeDefault) $("m_bike").checked = true;
     cityDefaults();
     state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.duo = null; state.picking = -1; state.route = null; state.selected = null;
-    renderTrips(); update();
-    startWizard(true); if (ev) startTour(true);
-  };
+    renderTrips();
+    startWizard(true);
+  }
+  $("reset").onclick = () => { wipe(); startTour(true); };
 
   function readProfile() {
     return {
@@ -2125,6 +2127,7 @@
     cityDefaults();
     state.trips = JSON.parse(JSON.stringify(EXAMPLE_TRIPS)); state.avoid = []; state.duo = null; state.picking = -1; state.selected = null; state.sight = null; state.area = null; hover = null;
     applySnapshot(saved);
+    wizStep = saved && saved.fresh ? Math.max(0, Math.min(3, +saved.step || 0)) : 0;
     if (saved && saved.fresh) { fresh = true; blank = Object.assign({}, NONE, saved.blank); } else if (saved) { fresh = false; blank = Object.assign({}, NONE); } else if (fresh) homeBlank(); // chi ricarica a metà ritrova quello che ha già scelto
     renderTrips(); update();
   }
@@ -2156,6 +2159,11 @@
   let wizStep = 0;
   const wizFirst = () => (duo() && duo().reply ? 1 : 0), wizCard = () => wizCards()[Math.max(0, wizStep - 1)];
   const wizCards = () => Array.prototype.slice.call(document.querySelectorAll("#v-profile > .card"), 0, 3);
+  // cosa c'è già in questa città: "done" = percorso finito, "mid" = lasciato a metà, null = niente da riprendere
+  const wizSeen = () => { try { return !!localStorage.getItem(WIZ_KEY); } catch (e) { return true; } };
+  const saved = () => (!fresh ? (wizSeen() ? "done" : null) : !blank.sqm || !blank.budget || !blank.vot || MODES.some((id) => $(id).checked) || nPlaces() || heartsUsed() ? "mid" : null);
+  // il passo da cui riprendere: quello lasciato, mai oltre una risposta che manca
+  const wizResume = () => { const f = wizFirst(); for (let k = f; k < wizStep; k++) if (k < 2 ? homeTodo(k) : !wizHasPlace()) return k; return Math.max(f, wizStep); };
   function wizEnd() {
     tourStage(4); fresh = false; if (homeTodo()) homeFill();
     document.body.classList.remove("wiz");
@@ -2196,8 +2204,8 @@
     return t;
   }
   function wizAct(k) {
-    if (k === "back") { if (wizStep > wizFirst()) { wizStep--; wizRender(); } }
-    else if (k === "next") { if (wizStep < 2 && homeTodo(wizStep)) { showTodo(); return; } if (wizStep === 2 && !wizHasPlace()) return; if (wizStep < 3) { wizStep++; wizRender(); setTimeout(startTour, 150); } else { wizFind(); } }
+    if (k === "back") { if (wizStep > wizFirst()) { wizStep--; wizRender(); save(); } }
+    else if (k === "next") { if (wizStep < 2 && homeTodo(wizStep)) { showTodo(); return; } if (wizStep === 2 && !wizHasPlace()) return; if (wizStep < 3) { wizStep++; wizRender(); save(); setTimeout(startTour, 150); } else { wizFind(); } }
     else if (k === "skip") { homeFill(); syncHearts(); wizEnd(); show("v-profile"); update(); }
     window.scrollTo(0, 0);
   }
@@ -2362,9 +2370,9 @@
   }
   addEventListener("resize", () => placeTour());
   if (document.fonts) document.fonts.ready.then(() => placeTour());
-  function startWizard(blank) {
-    if (blank) { homeBlank(); update(); }
-    wizStep = wizFirst(); wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
+  // clean = tutto da scegliere; step = passo da cui riprendere
+  function startWizard(clean, step) {
+    wizStep = step || wizFirst(); if (clean) { homeBlank(); update(); } wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
     window.scrollTo(0, 0);
   }
 
@@ -2453,15 +2461,16 @@
     if (now - lastTap < 320 && !(e.target.closest && e.target.closest("#map,input,select,textarea,button,a,label,summary,.cp-it"))) e.preventDefault();
     lastTap = now;
   }, { passive: false });
-  function showSplash(done, force) {
+  // schermata iniziale. on.start = percorso nuovo (dopo la scelta della città), on.resume = si torna a quello che c'era; niente si cancella finché non si sceglie la città
+  function showSplash(on, force) {
     if (document.getElementById("splash") || document.getElementById("cpick")) return;
     let seen = false; try { seen = !!sessionStorage.getItem("dimmidove-splash"); } catch (e) { /* niente storage */ }
-    if (seen && !force) { done(); return; }
-    const scenes = SCENES;
+    if (seen && !force) { on.resume(); return; }
+    const scenes = SCENES, was = saved();
     const ov = document.createElement("div"); ov.id = "splash";
     ov.innerHTML = scenes.map((s, i) => `<div class="sc" style="background:linear-gradient(165deg,${s[2]},${s[3]})" data-i="${i}"><div class="mon">${monumentSvg(s[0])}</div></div>`).join("") +
       `<div class="sp-top">${MARK()}<h1>Dimmi Dove</h1><p>${esc(L("Trova il quartiere giusto in cui vivere"))}</p><div class="cn" id="spCity">&nbsp;</div></div>` +
-      `<button id="spGo"><span class="sw">${esc(L("Inizia"))}</span></button>`;
+      (was ? `<div class="sp-act"><button id="spGo"><b>${esc(L("Riprendi"))}</b><small>${esc(was === "mid" ? L("{c}, passo {n} di {t}", undefined, { c: cname(), n: wizResume() + 1 - wizFirst(), t: 4 - wizFirst() }) : L("{c}, le tue zone", undefined, { c: cname() }))}</small></button><button id="spNew">${esc(L("Inizia da capo"))}</button></div>` : `<button id="spGo"><span class="sw">${esc(L("Inizia"))}</span></button>`);
     document.body.appendChild(ov);
     let i = 0, timer = null, closed = false, first = true;
     const sc = ov.querySelectorAll(".sc"), cn = ov.querySelector("#spCity");
@@ -2470,17 +2479,17 @@
       if (first) { first = false; setTimeout(() => markHop(ov, k), 1500); } else markHop(ov, k); // prima il simbolo intero, poi i salti
       sc.forEach((e, j) => e.classList.toggle("on", j === k));
       const lg = SCENE_LANG[scenes[k][0]] || "en";
-      const sw = [cn, ov.querySelector(".sp-top p"), ov.querySelector("#spGo .sw")];
+      const sw = [cn, ov.querySelector(".sp-top p"), ov.querySelector("#spGo .sw")].filter(Boolean);
       sw.forEach((e) => { e.style.opacity = 0; });
       setTimeout(() => {
-        cn.textContent = TL(scenes[k][1], lg); sw[1].textContent = TL("Trova il quartiere giusto in cui vivere", lg); sw[2].textContent = TL("Inizia", lg);
+        cn.textContent = TL(scenes[k][1], lg); sw[1].textContent = TL("Trova il quartiere giusto in cui vivere", lg); if (sw[2]) sw[2].textContent = TL("Inizia", lg);
         sw.forEach((e) => { e.style.opacity = ""; }); cn.style.opacity = ".85";
       }, 450);
     };
-    const close = () => { if (closed) return; closed = true; clearInterval(timer); showCityPicker(done); ov.classList.add("out"); setTimeout(() => ov.remove(), 500); };
+    const close = (again) => { if (closed) return; closed = true; clearInterval(timer); if (again) { try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ } on.resume(); } else showCityPicker(on.start); ov.classList.add("out"); setTimeout(() => ov.remove(), 500); };
     step(); timer = setInterval(step, 2200);
     setTimeout(() => ov.classList.add("btn"), 1200);
-    ov.addEventListener("click", close);
+    ov.addEventListener("click", (e) => { if (!was) close(false); else if (e.target.closest("#spGo")) close(true); else if (e.target.closest("#spNew")) close(false); });
   }
 
   // scelta della città: rotella orizzontale di tondini con il monumento (scorre, si centra, scala a tante città)
@@ -2519,7 +2528,8 @@
       if (closed) return; closed = true;
       try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
       const city = SCENES[cur][0];
-      if (city !== cityKey) { $("city").value = city; $("city").dispatchEvent(new Event("change")); if (document.body.classList.contains("wiz")) wizRender(); }
+      if (city !== cityKey) { $("city").value = city; $("city").dispatchEvent(new Event("change")); }
+      wipe();
       ov.classList.add("out"); setTimeout(() => { ov.remove(); done(); }, 450);
     }
     ov.querySelector("#cpGo").addEventListener("click", pick);
@@ -2548,17 +2558,19 @@
     enterCity(hotData && hotData.fields ? hotData : load());
     $("lang").value = DD_LANG; ddTranslateDom(); renderCity(); renderTrips(); update();
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
-    let seen = true; try { seen = !!localStorage.getItem(WIZ_KEY); } catch (e) { /* niente storage */ }
-    const intro = () => { if (!seen) startWizard(!fresh); else if (fresh) { homeFill(); update(); } showSplash(() => { if (!seen) startTour(); else mapTourSoon(); }); };
+    // chi ha finito ritrova le sue zone, chi ha lasciato a metà il passo in cui era, gli altri iniziano
+    const resume = () => { if (saved() === "done") mapTourSoon(); else { startWizard(false, wizResume()); startTour(); } };
+    const home = (force) => { const first = !wizSeen(); showSplash({ resume: resume, start: () => startTour(!first) }, force); };
+    const intro = () => { if (saved() !== "done") startWizard(!fresh, fresh ? wizResume() : 0); home(); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
     const inv = (/^#d=([\w-]+)$/.exec(location.hash) || [])[1], dl = inv && duoUnpack(inv);
     if (dl) { clean(); openDuoLink(dl, intro); }
     else if (shared) { shared.onClose = () => { clean(); intro(); }; DayStory.open(shared); }
     else { intro(); if (/^#[gd]=/.test(location.hash)) { clean(); dayBad(); } }
     addEventListener("hashchange", () => { if (/^#[gd]=/.test(location.hash)) location.reload(); });
-    const home = document.querySelector("header .logo");
-    home.setAttribute("role", "button"); home.setAttribute("aria-label", "Dimmi Dove");
-    home.addEventListener("click", () => { if (document.getElementById("splash") || document.getElementById("cpick")) return; $("reset").onclick(); showSplash(() => startTour(true), true); });
+    const logo = document.querySelector("header .logo");
+    logo.setAttribute("role", "button"); logo.setAttribute("aria-label", "Dimmi Dove");
+    logo.addEventListener("click", () => home(true));
   }
   if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 

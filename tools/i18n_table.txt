@@ -661,3 +661,6 @@ Tocca il taglio più vicino a quello che vuoi. I metri quadri sono indicativi. |
 Il tuo budget ||| Your budget ||| Votre budget ||| Tu presupuesto
 Trascina la scala fino alla cifra giusta. È l'affitto massimo al mese. ||| Drag the scale to the right amount. It's the most you'd pay per month. ||| Faites glisser l'échelle jusqu'au bon montant. C'est le loyer maximum par mois. ||| Arrastra la escala hasta la cifra correcta. Es el alquiler máximo al mes.
 Si accende quando hai scelto tutto. Potrai cambiare ogni risposta dal Profilo. ||| It lights up once you've chosen everything. You can change any answer later in Profile. ||| Il s'allume quand vous avez tout choisi. Vous pourrez modifier chaque réponse dans Profil. ||| Se enciende cuando lo has elegido todo. Podrás cambiar cada respuesta desde Perfil.
+Inizia da capo ||| Start over ||| Tout recommencer ||| Empezar de cero
+{c}, passo {n} di {t} ||| {c}, step {n} of {t} ||| {c}, étape {n} sur {t} ||| {c}, paso {n} de {t}
+{c}, le tue zone ||| {c}, your areas ||| {c}, vos zones ||| {c}, tus zonas

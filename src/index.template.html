@@ -122,6 +122,10 @@ nav.tabs button.on{color:var(--acc);font-weight:600}
 #splash p{margin:0;font-size:clamp(15px,3.6vw,19px);opacity:.9}
 #splash #spGo{position:absolute;left:50%;bottom:calc(32px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);opacity:0;transition:opacity .6s;background:#fbf0de;color:#7d3321;border:0;border-radius:18px;padding:10px 34px;font-weight:700;font-size:16px}
 #splash.btn #spGo{opacity:1}
+#splash .sp-act{position:absolute;left:20px;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transition:opacity .6s}#splash.btn .sp-act{opacity:1}
+#splash .sp-act #spGo{position:static;transform:none;opacity:1;width:min(100%,300px);padding:11px 20px 10px;line-height:1.25}#spGo b{display:block;font-size:17px}#spGo small{display:block;font-size:13px;font-weight:500;opacity:.85}
+#splash #spNew{background:none;border:0;color:#fbf0de;font-size:15px;font-weight:700;padding:12px 24px;min-height:44px}
+#splash:has(.sp-act) .mon{bottom:calc(146px + env(safe-area-inset-bottom,0px))}@media(max-height:600px){#splash:has(.sp-act) .mon{width:min(70vw,250px)}}
 #cpick{--a:#7d3321;--b:#b0562f;position:fixed;inset:0;z-index:99;overflow:hidden;color:#fbf0de;background:linear-gradient(165deg,var(--a),var(--b));transition:opacity .45s,background .6s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,34px);padding:calc(20px + env(safe-area-inset-top,0px)) 0 calc(24px + env(safe-area-inset-bottom,0px))}
 #cpick .cp-head{text-align:center;padding:0 20px}
 #cpick h2{padding:0;margin:6px 0 4px;font-size:clamp(28px,7vw,40px);font-weight:800;color:#fbf0de}
@@ -649,7 +653,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
 }
 @media(max-height:600px){#finder.res{padding:14px 24px}#finder .fimg{max-height:50vh}#finder .fbtns{gap:8px;margin-top:12px}}
 @media(max-height:480px){
-  .sp-pin{display:none}#splash .sp-top{top:18px}#splash h1{font-size:38px}#splash .cn{margin-top:6px}#splash .mon{width:min(46vw,250px);bottom:84px}#splash #spGo{bottom:18px}
+  .sp-pin{display:none}#splash .sp-top{top:18px}#splash h1{font-size:38px}#splash .cn{margin-top:6px}#splash .mon{width:min(46vw,250px);bottom:84px}#splash #spGo{bottom:18px}#splash .sp-act{flex-direction:row;justify-content:center;gap:12px;bottom:14px}#splash .sp-act #spGo{width:auto;min-width:220px;padding:7px 20px}#splash:has(.sp-act) .mon{bottom:84px;width:220px}
   #cpick{gap:4px;padding-top:12px;padding-bottom:12px}#cpick .cp-head p{display:none}#cpick h2{font-size:26px;margin:0}#cpick .cp-wheel{padding-top:8px;padding-bottom:22px}#cpick #cpGo{padding:8px 34px}
   body[data-view=v-map] .hk{display:none}
 }
