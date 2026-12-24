@@ -148,3 +148,8 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - `src/credits.js`: chi pubblica i dati e con quale licenza, città per città (pagina "Da dove vengono i numeri"). Dove la licenza non è dichiarata c'è solo il nome: aggiornare quando si chiarisce.
 - Pagina Privacy (`#v-priv`): se si aggiungono contatori, account o server, il testo va cambiato.
 - Carattere Overpass dentro la pagina (`src/overpass.woff2`, SIL OFL 1.1): l'app non chiama più server esterni.
+
+## Visuali della mappa (24 dic 2026)
+- Pulsanti `#mviews` sulla mappa: "Per te" (classifica) oppure sicurezza, vita serale, verde, quiete. `VIEWS`, `viewList`, `renderViews` in `ui.js`: colore dal chiaro al scuro per il voto 1-5, zone in piano, colorate anche se fuori budget; un'area (Londra, New York) vale la media delle sue zone.
+- `VIEWS[..].real` elenca le città con voti misurati: nelle altre la legenda scrive "(stima)". Aggiornarlo quando si sostituiscono le stime.
+- Con un tragitto aperto o mentre si sceglie un punto la mappa torna "Per te". La scelta non si salva.

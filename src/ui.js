@@ -352,7 +352,7 @@
   let S0 = 1, home = true; // home: inquadratura di partenza, non ancora toccata da chi guarda
   let fitAvail = 0;
   // sul telefono la città sta nello spazio libero tra la ricerca e il pannello in basso
-  const freeBox = () => { const f = mapFull(), sh = $("msheet"); return f && H < 300 ? [10, H * 0.62] : f ? [H < 430 ? 66 : 110, Math.max(H * 0.42, H - (sh ? sh.offsetHeight : 0) - 6)] : [Math.min(62, H * 0.12), H - 12]; };
+  const freeBox = () => { const f = mapFull(), sh = $("msheet"); return f && H < 300 ? [10, H * 0.62] : f ? [H < 430 ? (W > H * 1.6 ? 66 : 102) : 130, Math.max(H * 0.42, H - (sh ? sh.offsetHeight : 0) - 6)] : [Math.min(62, H * 0.12), H - 12]; };
   function fitView() {
     const pad = Math.max(10, W * 0.02);
     home = true;
@@ -625,7 +625,45 @@
   }
 
   // i blocchi da disegnare: terreno, aree intere oppure zone; t = altezza da 0 a 1 (1 = la più adatta, 0 = fuori budget)
+  // le visuali: "per te" (la classifica) oppure un solo aspetto, da 1 a 5, con un colore suo dal chiaro (poco) allo scuro (tanto).
+  // real = città dove il voto viene da dati misurati; altrove è una stima e la legenda lo dice
+  const VIEWS = {
+    safety: { n: "Sicurezza", c: [[236, 226, 205], [15, 96, 104]], real: ["newyork", "londra", "amsterdam"] },
+    nightlife: { n: "Vita serale", c: [[238, 226, 222], [104, 42, 128]], real: ["londra", "amsterdam"] },
+    green: { n: "Verde", c: [[238, 230, 200], [44, 112, 52]], real: ["amsterdam"] },
+    quiet: { n: "Quiete", c: [[234, 230, 220], [38, 76, 142]], real: ["amsterdam"] }
+  };
+  let mview = null;
+  const viewNow = () => (routeData() || state.picking >= 0 ? null : VIEWS[mview]);
+  const viewCol = (v, s) => { const f = Math.max(0, Math.min(1, (s - 1) / 4)); return "rgb(" + v.c[0].map((a, i) => Math.round(a + (v.c[1][i] - a) * f)).join(",") + ")"; };
+  const areaScore = (a) => a.ids.reduce((s, id) => s + C.nils.find((n) => n.id === id)[mview], 0) / a.ids.length;
+  const viewBar = (s) => { const k = Math.round(s); return `<span class="sbar" role="img" aria-label="${k}/5">${[1, 2, 3, 4, 5].map((i) => `<i${i <= k ? ` style="background:${viewCol(VIEWS[mview], 5)}"` : ""}></i>`).join("")}</span>`; };
+  function renderViews() {
+    const v = VIEWS[mview], box = $("mviews");
+    box.setAttribute("aria-label", L("Colora la mappa per"));
+    box.innerHTML = [["", L("Per te")], ...Object.keys(VIEWS).map((k) => [k, L(VIEWS[k].n)])].map(([k, n]) => `<button type="button" role="radio" data-mv="${k}" aria-checked="${k === (mview || "")}">${n}</button>`).join("");
+    $("lgA").textContent = v ? L(mview === "safety" ? "meno sicura" : "poco") : L("più adatta"); $("lgB").textContent = v ? L(mview === "safety" ? "più sicura" : "tanto") + (v.real.includes(cityKey) ? "" : " (" + L("stima") + ")") : L("meno adatta");
+    $("lgR").style.background = v ? `linear-gradient(90deg,${viewCol(v, 1)},${viewCol(v, 5)})` : "";
+  }
+  $("mviews").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-mv]"); if (!b) return;
+    const box = $("mviews"), at = box.scrollLeft; mview = b.dataset.mv || null; renderViews(); box.scrollLeft = at;
+    const on = box.querySelector("[aria-checked=true]"); on.focus({ preventScroll: true });
+    if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2, behavior: calmMotion() ? "auto" : "smooth" });
+    renderSheet(); drawMap();
+  });
+  // con una visuale accesa: tutte le zone in piano, colorate anche se fuori budget; un'area vale la media delle sue zone
+  function viewList(v, act, byArea, dark) {
+    const out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, ink = dark ? "rgba(255,255,255,.8)" : "#13242e", over = "rgba(19,36,46,.6)";
+    (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#dcdccb" }));
+    const zone = (n) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: viewCol(v, n[mview]), t: 0, line: s ? ink : n.id === hover ? over : null, lw: s ? 2.6 : 2 }); };
+    if (!byArea) { C.nils.forEach(zone); return out; }
+    AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys, fill: act ? (dark ? "#2e2820" : "#eadfc8") : viewCol(v, areaScore(g.a)), t: 0, line: !act && hover != null && AREA_OF[hover] === g.a ? over : null, lw: 2 }); });
+    if (act) act.a.ids.forEach((id) => zone(C.nils.find((q) => q.id === id)));
+    return out;
+  }
   function reliefList(r, act, byArea, pct, dark) {
+    if (viewNow()) return viewList(viewNow(), act, byArea, dark);
     const low = isLow(), out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, idle = dark ? "#2e2820" : "#eadfc8", grey = dark ? "#3b4c55" : "#d3d6d4";
     const t = (p) => (low ? 0 : 0.03 + (1 - p) * 0.72), soft = (c) => (dark ? shade(c, 0.6) : "rgb(" + rgbOf(c).map((v, i) => Math.round(v * 0.32 + [240, 230, 211][i] * 0.68)).join(",") + ")"), ink = dark ? "rgba(255,255,255,.8)" : "#13242e";
     (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#c3cfa4" }));
@@ -845,6 +883,7 @@
     if (!x) { tip.style.display = "none"; return; }
     const ag = AREAS && !routeData() && AREA_OF[n.id].id !== state.area && groupOf(AREA_OF[n.id].id);
     tip.innerHTML = ag ? `<b>${esc(areaName(ag.a))}</b><br>${partName(ag.a)}, ${esc(areaRef(ag.a))}<br>${ag.best ? M.fmtEur(spend(ag.best)) + L("/mese", "/month") : `<span class='est'>${L("fuori budget", "over budget")}</span>`}` : `<b>${esc(x.nil.name)}</b><br>${M.fmtEur(spend(x))}${L("/mese", "/month")}${x.excluded ? ` · <span class='est'>${L("esclusa", "excluded")} (${exclText(x.excluded)})</span>` : x.overBudget ? ` · <span class='est'>${L("fuori budget", "over budget")}</span>` : ""}`;
+    if (viewNow()) tip.innerHTML += `<br>${L(VIEWS[mview].n)} ${viewBar(ag ? areaScore(ag.a) : n[mview])}`;
     tip.style.display = "block";
     tip.style.left = Math.min(xy[0] + 14, xy[2].width - 210) + "px";
     tip.style.top = (xy[1] + 14) + "px";
@@ -1803,7 +1842,7 @@
       const ok = AREAS.ok, g = state.area != null ? groupOf(state.area) : ok[0], num = ok.indexOf(g) + 1, open = state.area != null;
       const near = open && !g.best && r.all.filter((q) => AREA_OF[q.nil.id] === g.a).sort((p, q) => p.total - q.total)[0]; // area tutta fuori budget: la sua zona meno cara
       const head = `<span class="rk${num === 1 ? " one" : ""}">${num || "·"}</span><span class="nm">${esc(areaName(g.a))}<small>${partName(g.a)}, ${esc(areaRef(g.a))}</small></span><span class="pr">${g.best ? M.fmtEur(spend(g.best)) : L("fuori budget")}${g.best ? `<small>${L("al mese")}</small>` : ""}</span>`;
-      box.innerHTML = open ? `<div class="peek">${head}</div>` + (g.best ? `<div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div>${dayRow(g.best, true)}` : `<p class="small" style="margin:10px 0 0">${L("Qui nessuna zona rientra nel tuo budget.")}</p>${near ? dayRow(near, true) : ""}`)
+      box.innerHTML = open ? `<div class="peek">${head}</div>${mview ? `<div class="smeta"><span>${L(VIEWS[mview].n)} ${viewBar(areaScore(g.a))}</span></div>` : ""}` + (g.best ? `<div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div>${dayRow(g.best, true)}` : `<p class="small" style="margin:10px 0 0">${L("Qui nessuna zona rientra nel tuo budget.")}</p>${near ? dayRow(near, true) : ""}`)
         : `<button class="peek" data-area="${g.a.id}">${head}</button><div class="pchips">${ok.slice(1, 5).map((q, i) => `<button class="pchip" data-area="${q.a.id}">${i + 2} · ${esc(areaName(q.a))}<b>${M.fmtEur(spend(q.best))}</b></button>`).join("")}</div>`;
       syncSheet(); return;
     }
@@ -1817,7 +1856,7 @@
     const rank = r.top.indexOf(x) + 1, pos = r.eligible.indexOf(x) + 1;
     const status = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª su {n} zone nel budget.", undefined, { pos: pos, n: r.eligible.length }).replace(/\.$/, "");
     box.innerHTML = `<div class="peek"><span class="rk${rank === 1 ? " one" : ""}">${pos || "·"}</span><span class="nm">${esc(x.nil.name)}<small>${C.areas ? esc(areaName(AREA_OF[x.nil.id])) + " · " : ""}${esc(status)}</small></span><span class="pr">${M.fmtEur(spend(x))}<small>${L("al mese")}</small></span></div>` +
-      `<div class="smeta"><span>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span>${x.people ? `<span>${duoMins(x)}</span>` : x.hours > 0 ? `<span>${L("Tempo")} <b>${M.fmtH(x.hours)}</b></span>` : ""}<span>${L("Sicurezza")} ${safetyHTML(x.nil)}</span></div>` +
+      `<div class="smeta"><span>${L("Casa")} <b>${M.fmtEur(x.housing)}</b></span>${x.people ? `<span>${duoMins(x)}</span>` : x.hours > 0 ? `<span>${L("Tempo")} <b>${M.fmtH(x.hours)}</b></span>` : ""}<span>${mview ? L(VIEWS[mview].n) + " " + viewBar(x.nil[mview]) : L("Sicurezza") + " " + safetyHTML(x.nil)}</span></div>` +
       `<div class="btns"><button class="btn1" data-zdet="${x.nil.id}">${L("Dettagli")}</button><button class="btn2" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più") : L("Evita")}</button></div>` + dayRow(x);
     syncSheet();
   }
@@ -1926,6 +1965,7 @@
     document.title = "Dimmi Dove · " + L("Dove vivere a", "Where to live in") + " " + cname();
     $("show_names").closest("label").hidden = !!C.areas; // con le aree i nomi ci sono sempre
     $("metroLabel").textContent = (cloc() ? cloc().toggle : C.metroToggle);
+    renderViews();
     const N = cloc() ? cloc().notes : C.notes;
     $("lab_metro").textContent = modeName("Metro"); $("lab_bus").textContent = modeName("Bus/tram").replace("/", "/\u200b");
     $("sources").innerHTML = [[L("Affitti", "Rents"), N.rent], [L("Quartieri", "Neighbourhoods"), N.areas], [L("Metro e treni", "Metro and trains"), N.metro], ["Bus", N.bus], [L("Tariffe", "Fares"), N.fares],
@@ -2098,6 +2138,7 @@
     if (mapTold() || !W || !state.result || !state.result.top.length || ["tour", "tedit", "day", "psheet", "splash", "cpick", "finder"].some((id) => $(id))) return;
     if (/\bwiz\b/.test(document.body.className) || state.picking >= 0 || state.zdet != null || routeData() || state.selected != null || state.area != null) return;
     const r = cv.getBoundingClientRect(); if (!r.height || r.top < 0 || r.bottom > innerHeight + 60) return;
+    if (mview) { mview = null; renderViews(); renderSheet(); drawMap(); }
     if (!home) { setTurn(homeTurn); fitView(); drawMap(); }
     openTour("map");
   }

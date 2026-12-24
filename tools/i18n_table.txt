@@ -635,3 +635,10 @@ Chi ospita il sito ||| Who hosts the site ||| Qui héberge le site ||| Quién al
 Il sito è su GitHub Pages, che registra l'indirizzo IP di chi lo visita per motivi di sicurezza. ||| The site is on GitHub Pages, which logs visitors' IP addresses for security reasons. ||| Le site est sur GitHub Pages, qui enregistre l'adresse IP des visiteurs pour des raisons de sécurité. ||| El sitio está en GitHub Pages, que registra la dirección IP de quienes lo visitan por motivos de seguridad.
 Cancellare tutto ||| Deleting everything ||| Tout effacer ||| Borrarlo todo
 Cancella i dati di questo sito dalle impostazioni del browser. ||| Clear this site's data in your browser settings. ||| Effacez les données de ce site dans les réglages du navigateur. ||| Borra los datos de este sitio en los ajustes del navegador.
+Colora la mappa per ||| Colour the map by ||| Colorer la carte selon ||| Colorear el mapa por
+Per te ||| For you ||| Pour vous ||| Para ti
+Verde ||| Green space ||| Espaces verts ||| Zonas verdes
+poco ||| little ||| peu ||| poco
+tanto ||| a lot ||| beaucoup ||| mucho
+meno sicura ||| less safe ||| moins sûr ||| menos segura
+più sicura ||| safer ||| plus sûr ||| más segura
