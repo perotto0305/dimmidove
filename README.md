@@ -132,6 +132,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - `drawRelief()` in `src/ui.js`: una lastra piatta, ruotata e inclinata (`iso`). `bestTurn()` sceglie il verso di ogni città; la freccia N indica il nord.
 - Le prime tre zone (o aree) hanno un bordo scuro, il numero e il nome (`outlineTop`). `fitView()` apre la mappa da vicino su di loro e sui luoghi di chi cerca; `fitCity()` inquadra la città intera. Il pulsante di inquadratura alterna le due.
 - Da vicino, un riquadro in basso mostra la città intera e la parte che si guarda (`miniBox`, `drawMini`).
+- Riferimenti (strade, acqua, parchi, nomi delle vie): `python3 tools/build_base.py <cartella> [città ...]` → `src/base.js`, da OpenStreetMap attraverso Overture Maps (ODbL). Solo dati semplificati, nessuna immagine di mappa.
 - Forme: `python3 tools/build_map3d.py <cartella>` → `src/map3d.js` (NIL di Milano dal Comune, rive del Tamigi).
 
 ## Casa e luoghi a cartoline

@@ -642,7 +642,7 @@
         for (let x = x0 - (y1 - y0); x < x1; x += 6) { ctx.moveTo(x, y0); ctx.lineTo(x + y1 - y0, y1); }
         ctx.stroke(); ctx.restore(); ctx.beginPath(); trace(q, 0);
       }
-      ctx.lineWidth = b.line ? b.lw : thin; ctx.strokeStyle = b.line || (dark ? "rgba(27,22,18,.8)" : "rgba(255,250,241,.85)"); ctx.stroke();
+      ctx.lineWidth = b.line ? b.lw : thin; ctx.strokeStyle = b.line || (dark ? "rgba(27,22,18,.8)" : "rgba(255,250,241,.5)"); ctx.stroke();
     });
   }
   const outline = (g) => { ctx.beginPath(); g.q.forEach((v, i) => { const x = OX + v[0] * S, y = OY + v[1] * S; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.lineJoin = "round"; };
@@ -670,6 +670,72 @@
     BLOCKS.forEach((q) => { ctx.beginPath(); q.g.q.forEach((v, i) => (i ? ctx.lineTo(X(v[0]), Y(v[1])) : ctx.moveTo(X(v[0]), Y(v[1])))); ctx.closePath(); ctx.fillStyle = ctx.strokeStyle = keys.includes(q.b.key) ? "#1f6b52" : "#d9cfb8"; ctx.lineWidth = 0.5; ctx.fill(); ctx.stroke(); });
     const a = [-OX / S, (W - OX) / S, ((mapFull() ? t : 0) - OY) / S, (b - OY) / S], x = Math.max(m.x + 3, X(a[0])), y = Math.max(m.y + 3, Y(a[2]));
     ctx.lineWidth = 2; ctx.strokeStyle = "#b3412e"; ctx.strokeRect(x, y, Math.min(m.x + m.w - 3, X(a[1])) - x, Math.min(m.y + m.h - 3, Y(a[3])) - y); ctx.restore();
+  }
+  // ---------- riferimenti per orientarsi (src/base.js, da OpenStreetMap): acqua, parchi, strade e qualche nome
+  let base = null;
+  function baseOf() {
+    if (!base || base.city !== cityKey) {
+      const B = BASE[cityKey], un = (l) => { const out = []; let y = 0, x = 0; for (let i = 0; i < l.length; i += 2) { y += l[i]; x += l[i + 1]; out.push(toKm(B.o[0] + y / 1e5, B.o[1] + x / 1e5)); } return out; };
+      base = { city: cityKey, km: { r: B.r.map((t) => t.map(un)), w: B.w.map(un), c: B.c.map(un), p: B.p.map((q) => un(q[1])), n: B.n.map((q) => un(q.slice(2))) }, parks: B.p.map((q) => q[0]), roads: B.n.map((q) => [q[0], q[1]]), turn: null };
+    }
+    if (base.turn !== TURN) { const k = base.km, t = (l) => l.map((p) => p.map(iso)); base.turn = TURN; base.at = { r: k.r.map(t), w: t(k.w), c: t(k.c), p: t(k.p), n: t(k.n) }; }
+    return base;
+  }
+  function drawBase(dark) {
+    const A = baseOf().at, z = S / S0, k = Math.min(2.2, Math.sqrt(z)) * (W < 500 ? 0.9 : 1), faint = $("show_metro").checked || routeData();
+    const add = (q) => q.forEach((v, i) => { const x = OX + v[0] * S, y = OY + v[1] * S; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    // si disegna solo ciò che cade nello schermo: spostare la mappa resta fluido
+    const x0 = (-20 - OX) / S, x1 = (W + 20 - OX) / S, y0 = (-20 - OY) / S, y1 = (H + 20 - OY) / S;
+    const seen = (q) => { const b = q.box || (q.box = q.reduce((o, v) => [Math.min(o[0], v[0]), Math.max(o[1], v[0]), Math.min(o[2], v[1]), Math.max(o[3], v[1])], [1e9, -1e9, 1e9, -1e9])); return b[1] > x0 && b[0] < x1 && b[3] > y0 && b[2] < y1; };
+    const path = (l, shut) => { ctx.beginPath(); l.forEach((q) => { if (!seen(q)) return; add(q); if (shut) ctx.closePath(); }); };
+    const line = (l, w, c) => { path(l); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); };
+    ctx.save(); path(BLOCKS.map((b) => b.g.q), true); ctx.clip(); // tutto resta dentro la città
+    ctx.lineJoin = ctx.lineCap = "round";
+    path(A.p, true); ctx.fillStyle = dark ? "rgba(120,190,130,.16)" : "rgba(38,92,58,.2)"; ctx.fill();
+    const sea = dark ? "#2a5560" : "#a9d3dc"; path(A.w, true); ctx.fillStyle = sea; ctx.fill(); line(A.c, 1.8 * k, sea);
+    ctx.globalAlpha = faint ? 0.4 : 0.85;
+    const show = z > 1.9 && !moving ? [2, 1, 0] : z > 1.3 || A.r[0].length < 40 ? [1, 0] : [0]; // da lontano (e mentre la mappa si muove) solo le strade principali
+    if (!moving) show.forEach((t) => line(A.r[t], [3.4, 2.7, 1.9][t] * k, dark ? "rgba(0,0,0,.35)" : "rgba(88,66,44,.32)"));
+    show.forEach((t) => line(A.r[t], [2.3, 1.7, 1.1][t] * k, dark ? "#8d8171" : "#fffdf7"));
+    ctx.restore();
+  }
+  // nomi: luoghi conosciuti, vie lungo il loro tratto e parchi, solo dove c'è posto
+  function drawBaseNames(fs, dark) {
+    if (routeData() || $("show_metro").checked) return;
+    const b = baseOf(), z = S / S0, boxes = taken.slice(), halo = dark ? "#1b1612" : "rgba(255,250,241,.92)", [top, bot] = mapFull() ? freeBox() : [44, H];
+    placeTags().forEach((g) => boxes.push([g.p[0] - 11, g.p[1] - 30, 22, 32], g.box));
+    const free = (q) => q[0] > 3 && q[0] + q[2] < W - 3 && q[1] > top && q[1] + q[3] < bot && !boxes.some((o) => hits(o, q));
+    const put = (s, x, y, a, col, font) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.font = font; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 3; ctx.strokeStyle = halo; ctx.strokeText(s, 0, 0); ctx.fillStyle = col; ctx.fillText(s, 0, 0); ctx.restore(); };
+    // stazioni e piazze note: puntino e nome (nelle città con le aree ci sono già i nomi delle aree)
+    if (!sightsOn() && !AREAS) {
+      const F = `700 ${fs - 1}px Overpass, system-ui`, ink = dark ? "#e6dccb" : "#3c342a", h = fs * 1.2; let n = 0; ctx.font = F;
+      placeNames.filter((k) => { const q = C.places[k]; return !q.kind && !q.site && !q.old && !q.hub && !isAir(k); }).forEach((k) => {
+        if (n >= (z > 1.9 ? 9 : 5)) return;
+        const p = proj(C.places[k].lat, C.places[k].lon), s = placeLabel(k).split(/ [(/]/)[0], w = ctx.measureText(s).width; if (!free([p[0] - 4, p[1] - 4, 8, 8])) return;
+        const c = [[p[0] + 8 + w / 2, p[1]], [p[0] - 8 - w / 2, p[1]], [p[0], p[1] - 13], [p[0], p[1] + 13]].find((q) => free([q[0] - w / 2 - 2, q[1] - h / 2, w + 4, h])); if (!c) return;
+        n++; boxes.push([c[0] - w / 2 - 6, c[1] - h / 2 - 3, w + 12, h + 6], [p[0] - 5, p[1] - 5, 10, 10]);
+        ctx.beginPath(); ctx.arc(p[0], p[1], 3.2, 0, 7); ctx.fillStyle = ink; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#fffaf1"; ctx.stroke();
+        put(s, c[0], c[1], 0, ink, F); ctx.font = F;
+      });
+    }
+    if (z < 1.3) return; // da lontano bastano le linee
+    let n = 0; const F = `600 ${fs - 1.5}px Overpass, system-ui`; ctx.font = F;
+    b.roads.forEach(([s, t], i) => {
+      if (n >= 8 || (t === 2 && z < 1.9)) return;
+      const q = b.at.n[i], w = ctx.measureText(s).width;
+      for (let j = 0; j + 1 < q.length; j += 2) {
+        const [a0, a1] = [q[j], q[j + 1]], x = OX + (a0[0] + a1[0]) / 2 * S, y = OY + (a0[1] + a1[1]) / 2 * S; let a = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]);
+        if (a > Math.PI / 2) a -= Math.PI; else if (a < -Math.PI / 2) a += Math.PI;
+        const bw = Math.abs(w * Math.cos(a)) + 14, bh = Math.abs(w * Math.sin(a)) + 16, bx = [x - bw / 2, y - bh / 2, bw, bh]; if (!free(bx)) continue;
+        boxes.push(bx); n++; put(s, x, y, a, dark ? "#cfc3b0" : "#5a4c3c", F); ctx.font = F; break;
+      }
+    });
+    const G = `italic 600 ${fs - 1.5}px Overpass, system-ui`; n = 0; ctx.font = G;
+    b.parks.forEach((s, i) => {
+      if (n >= 4) return; const q = b.at.p[i], xs = q.map((v) => v[0]), ys = q.map((v) => v[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), w = ctx.measureText(s).width; if ((x1 - x0) * S < w * 0.6) return;
+      const x = OX + (x0 + x1) / 2 * S, y = OY + (Math.min(...ys) + Math.max(...ys)) / 2 * S, bx = [x - w / 2 - 3, y - 8, w + 6, 16]; if (!free(bx)) return;
+      boxes.push(bx); n++; put(s, x, y, 0, dark ? "#a9d3ae" : "#1f5a37", G); ctx.font = G;
+    });
   }
   const rgbOf = (c) => (c[0] === "#" ? [1, 3, 5].map((i) => parseInt(c.length === 4 ? c[(i + 1) / 2] + c[(i + 1) / 2] : c.slice(i, i + 2), 16)) : c.match(/\d+/g).slice(0, 3).map(Number));
   const shade = (c, t) => "rgb(" + rgbOf(c).map((v, i) => Math.round(v * (1 - t) + [30, 22, 34][i] * t)).join(",") + ")";
@@ -818,7 +884,7 @@
     // aree (se la città le ha): prima le aree intere, poi le zone della sola area aperta
     const byArea = !!AREAS && !routeData(), act = byArea && state.area != null ? groupOf(state.area) : null;
     drawRelief(reliefList(r, act, byArea, pct, dark), dark);
-    outlineTop(act); outlineSelected(); mini = miniBox();
+    drawBase(dark); outlineTop(act); outlineSelected(); mini = miniBox();
     const fs = W < 500 ? 12 : 13;
     // linee metro (reali, ATM) con i colori ufficiali
     const LC = C.metro.colors || { "1": "#e2231a", "2": "#00a650", "3": "#fcbe00", "4": "#0072bc", "5": "#9b8ac4" };
@@ -886,6 +952,7 @@
     });
     if (!byArea) taken = placed;
     drawSights(fs, dark);
+    drawBaseNames(fs, dark);
     // nomi dei luoghi (sopra a tutto)
     placeTags().forEach((g) => {
       ctx.font = `800 ${fs}px Overpass, system-ui`; ctx.textAlign = "center";
