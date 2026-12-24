@@ -979,7 +979,7 @@
     return list;
   }
 
-  // le zone consigliate: un'etichetta sola con numero, nome e minuti verso il luogo più frequentato, accanto alla zona, che porta lo stesso numero.
+  // le zone consigliate: un'etichetta sola con numero, nome e minuti verso il luogo più frequentato, accanto alla zona. Il numero sta solo lì, non anche sulla zona.
   // da lontano, tra i luoghi da vedere o dove non c'è posto resta il solo numero. boxes = riquadri occupati, che si allunga
   let pillHits = [], pillLast = {};
   function drawPills(list, boxes) {
@@ -997,7 +997,7 @@
       return Object.assign({ at0: at, pts: pts.length ? pts : [o.at], n: i + 1, bb: all.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : [o.at[0], o.at[1], o.at[0], o.at[1]], c: big.length && inPoly(mid, big) ? mid : o.at }, o);
     });
     // distanza minima: 12 px tra due etichette, 8 da segnaposti, nomi e pulsanti
-    const grow = (q, g) => [q[0] - g, q[1] - g, q[2] + g * 2, q[3] + g * 2], numBox = (o) => [o.c[0] - 10, o.c[1] - 10, 20, 20];
+    const grow = (q, g) => [q[0] - g, q[1] - g, q[2] + g * 2, q[3] + g * 2];
     const alone = [], tags = [];
     it.forEach((o) => {
       const [x0, y0, x1, y1] = o.bb; o.on = x1 > 0 && x0 < W && y1 > t - 30 && y0 < b; // almeno in parte sullo schermo
@@ -1012,7 +1012,7 @@
         tags.forEach((z) => {
           let d = 1e9; z.pts.forEach((v) => { d = Math.min(d, Math.hypot(Math.max(q[0] - v[0], v[0] - q[0] - w, 0), Math.max(q[1] - v[1], v[1] - q[1] - h, 0))); });
           if (!d || z.at0.some((g) => inPoly([q[0] + w / 2, q[1] + h / 2], g))) k += z === o ? 45 : 90;
-          if (z === o) own = d; else { other = Math.min(other, d); if (hits(numBox(z), grow(q, 3))) k += 400; }
+          if (z === o) own = d; else other = Math.min(other, d);
         });
         k += own + (own > other - 6 ? 70 : 0); // dev'essere chiaro a quale zona appartiene
         if (o.last && Math.hypot(q[0] - o.c[0] - o.last[0], q[1] - o.c[1] - o.last[1]) > 12) k += 14; // spostando la mappa le etichette non saltano di qua e di là
@@ -1046,10 +1046,6 @@
       [["#fffaf1", 4], ["#13242e", 1.8]].forEach(([c, lw]) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(o.c[0], o.c[1]); ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.lineCap = "round"; ctx.stroke(); });
       ctx.beginPath(); ctx.arc(o.c[0], o.c[1], 3.2, 0, 7); ctx.fillStyle = "#13242e"; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = "#fffaf1"; ctx.stroke();
     });
-    put.forEach(({ o }) => { // lo stesso numero sulla zona
-      const [x0, y0, x1, y1] = o.bb; if (x1 - x0 < 24 || y1 - y0 < 18 || put.some((z) => hits(numBox(o), z.q)) || boxes.some((z) => hits(z, grow(numBox(o), -3)))) return;
-      ctx.font = F(800, fs + 2); ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "#13242e"; ctx.strokeText(String(o.n), o.c[0], o.c[1] + 1); ctx.fillStyle = "#fff"; ctx.fillText(String(o.n), o.c[0], o.c[1] + 1); boxes.push(numBox(o));
-    });
     put.forEach(({ o, q }) => {
       const y = q[1] + h / 2; boxes.push(grow(q, 5)); pillHits.push({ box: q, id: o.id });
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,.24)"; ctx.shadowBlur = 9; ctx.shadowOffsetY = 2; roundRect(q[0], q[1], q[2], h, h / 2); ctx.fillStyle = "#fffaf1"; ctx.fill(); ctx.restore();
@@ -1062,6 +1058,7 @@
       let p = null; for (let r = 0; r <= 60 && !p; r += 6) for (let a = 0; a < 12 && !p; a++) { const c = [o.at[0] + Math.cos(a * Math.PI / 6) * r, o.at[1] + Math.sin(a * Math.PI / 6) * r]; if (!boxes.some((z) => hits(z, [c[0] - rad - 3, c[1] - rad - 3, rad * 2 + 6, rad * 2 + 6]))) p = c; }
       p = p || o.at; disc(p, o.n); boxes.push([p[0] - rad, p[1] - rad, rad * 2, rad * 2]);
     });
+    put.forEach(({ o }) => { const [x0, y0, x1, y1] = o.bb, m = (x1 - x0) * 0.15, k = (y1 - y0) * 0.15; boxes.push([x0 + m, y0 + k, x1 - x0 - 2 * m, y1 - y0 - 2 * k]); }); // niente nomi di vie sopra le zone consigliate
   }
   // numeri e nomi delle aree; dentro un'area aperta, quelli delle sue zone
   function drawAreaLabels(act, fs) {
