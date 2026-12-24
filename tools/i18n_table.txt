@@ -47,7 +47,7 @@ Ricomincia da zero ||| Start over ||| Tout recommencer ||| Empezar de cero
 @aria-label:Riduci ||| @aria-label:Zoom out ||| @aria-label:Réduire ||| @aria-label:Alejar
 @aria-label:Vista intera ||| @aria-label:Whole view ||| @aria-label:Vue d'ensemble ||| @aria-label:Vista completa
 @title:Vista intera ||| @title:Whole view ||| @title:Vue d'ensemble ||| @title:Vista completa
-· grigio = fuori budget o esclusa · pin = i tuoi luoghi · tocca una zona per i dettagli ||| · grey = over budget or excluded · pin = your places · tap an area for details ||| · gris = hors budget ou exclue · épingle = vos lieux · touchez une zone pour les détails ||| · gris = fuera de presupuesto o excluida · pin = tus lugares · toca una zona para ver los detalles
+· pin = i tuoi luoghi · tocca una zona per i dettagli · in «Tutte le zone» grigio = fuori budget o esclusa ||| · pin = your places · tap an area for details · in “All areas” grey = over budget or excluded ||| · épingle = vos lieux · touchez une zone pour les détails · dans « Toutes les zones », gris = hors budget ou exclue ||| · pin = tus lugares · toca una zona para ver los detalles · en «Todas las zonas», gris = fuera de presupuesto o excluida
 Mostra i centri sportivi ||| Show sports centres ||| Afficher les centres sportifs ||| Mostrar los centros deportivos
 @aria-label:Zone ||| @aria-label:Areas ||| @aria-label:Zones ||| @aria-label:Zonas
 Le zone migliori per te ||| The best areas for you ||| Les meilleures zones pour vous ||| Las mejores zonas para ti
@@ -526,7 +526,7 @@ Trascinala per girare la mappa. Toccala per rimettere il nord in alto. ||| Drag 
 Le zone migliori ||| The best areas ||| Les meilleures zones ||| Las mejores zonas
 Qui trovi la prima in classifica e, accanto, le altre. Toccane una per vedere i costi. ||| Here's the top-ranked area, with the others next to it. Tap one to see the costs. ||| Voici la première du classement et, à côté, les autres. Touchez-en une pour voir les coûts. ||| Aquí está la primera de la clasificación y, al lado, las demás. Toca una para ver los costes.
 # --- "less is more" (v47): prezzo = casa + trasporti, tre schede
-Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime tre hanno il bordo scuro: toccane una. ||| Green suits you more, red less, grey is over budget. The top three have a dark outline: tap one. ||| Vert : plus adaptée pour vous, rouge : moins, gris : hors budget. Les trois premières ont un contour foncé : touchez-en une. ||| Verde: más adecuada para ti; rojo: menos; gris: fuera de presupuesto. Las tres primeras tienen el borde oscuro: toca una.
+In verde le zone consigliate per te: toccane una. Con «Tutte le zone» vedi quanto sono adatte le altre. ||| Your recommended areas are in green: tap one. “All areas” shows how well the others suit you. ||| En vert, les zones conseillées pour vous : touchez-en une. « Toutes les zones » montre à quel point les autres vous conviennent. ||| En verde, las zonas recomendadas para ti: toca una. «Todas las zonas» muestra cuánto te convienen las demás.
 Miglior equilibrio complessivo: {h} di casa e {t} al mese in viaggio. ||| Best overall balance: {h} of housing and {t} a month travelling. ||| Meilleur équilibre global : {h} de logement et {t} par mois en déplacement. ||| Mejor equilibrio global: {h} de vivienda y {t} al mes de viaje.
 Rispetto a {z}: casa {dh}, viaggi {dt} al mese. ||| Compared with {z}: housing {dh}, travel {dt} a month. ||| Par rapport à {z} : logement {dh}, trajets {dt} par mois. ||| En comparación con {z}: vivienda {dh}, viajes {dt} al mes.
 Paghi {e} in più di casa rispetto a {z} (affitto più basso) ma recuperi {s} al mese. ||| You pay {e} more for housing than in {z} (lowest rent) but save {s} a month. ||| Vous payez {e} de plus de logement qu'à {z} (loyer le plus bas) mais vous gagnez {s} par mois. ||| Pagas {e} más de vivienda que en {z} (alquiler más bajo) pero recuperas {s} al mes.
@@ -549,6 +549,7 @@ dalla più adatta a te ||| best match first ||| de la plus adaptée ||| de más 
 Condividi ||| Share ||| Partager ||| Compartir
 Come nasce la classifica ||| How the ranking works ||| Comment naît le classement ||| Cómo se hace la clasificación
 più adatta ||| better match ||| plus adaptée ||| más adecuada
+Tutte le zone ||| All areas ||| Toutes les zones ||| Todas las zonas
 meno adatta ||| weaker match ||| moins adaptée ||| menos adecuada
 Le prime {n} sono quasi pari: scegli quella che ti piace di più. ||| The top {n} are nearly tied: pick the one you like most. ||| Les {n} premières sont presque à égalité : choisissez celle que vous préférez. ||| Las {n} primeras están casi empatadas: elige la que más te guste.
 frequenza alta ||| high frequency ||| fréquence élevée ||| frecuencia alta

@@ -691,7 +691,7 @@
     const line = (l, w, c) => { path(l); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); };
     ctx.save(); path(BLOCKS.map((b) => b.g.q), true); ctx.clip(); // tutto resta dentro la città
     ctx.lineJoin = ctx.lineCap = "round";
-    path(A.p, true); ctx.fillStyle = dark ? "rgba(120,190,130,.16)" : "rgba(38,92,58,.2)"; ctx.fill();
+    path(A.p, true); ctx.fillStyle = dark ? "rgba(120,190,130,.16)" : mview ? "rgba(38,92,58,.2)" : "rgba(140,190,115,.42)"; ctx.fill();
     const sea = dark ? "#2a5560" : "#a9d3dc"; path(A.w, true); ctx.fillStyle = sea; ctx.fill(); line(A.c, 1.8 * k, sea);
     ctx.globalAlpha = faint ? 0.4 : 0.85;
     const show = z > 1.9 && !moving ? [2, 1, 0] : z > 1.3 || A.r[0].length < 40 ? [1, 0] : [0]; // da lontano (e mentre la mappa si muove) solo le strade principali
@@ -751,7 +751,7 @@
   }
 
   // i blocchi da disegnare: terreno, aree intere oppure zone
-  // le visuali: "per te" (la classifica) oppure un solo aspetto, da 1 a 5, con un colore suo dal chiaro (poco) allo scuro (tanto).
+  // le visuali: "per te" (solo le zone consigliate, il resto neutro), "tutte le zone" (ALL, dalla più alla meno adatta) oppure un solo aspetto, da 1 a 5, con un colore suo dal chiaro (poco) allo scuro (tanto).
   // real = città dove il voto viene da dati misurati; altrove è una stima e la legenda lo dice
   const VIEWS = {
     safety: { n: "Sicurezza", c: [[236, 226, 205], [15, 96, 104]], real: ["newyork", "londra", "amsterdam"] },
@@ -760,17 +760,18 @@
     quiet: { n: "Quiete", c: [[234, 230, 220], [38, 76, 142]], real: ["amsterdam"] },
     sights: { n: "Da vedere", plain: true } // non è un voto: mappa chiara con i luoghi da vedere e le prime tre zone in verde
   };
-  let mview = null;
+  const ALL = "all"; let mview = null;
   const viewNow = () => (routeData() || state.picking >= 0 ? null : VIEWS[mview]);
-  const scored = () => mview && !VIEWS[mview].plain; // la visuale accesa dà un voto da 1 a 5
+  const scored = () => !!VIEWS[mview] && !VIEWS[mview].plain; // la visuale accesa dà un voto da 1 a 5
   const viewCol = (v, s) => { const f = Math.max(0, Math.min(1, (s - 1) / 4)); return "rgb(" + v.c[0].map((a, i) => Math.round(a + (v.c[1][i] - a) * f)).join(",") + ")"; };
   const areaScore = (a) => a.ids.reduce((s, id) => s + C.nils.find((n) => n.id === id)[mview], 0) / a.ids.length;
   const viewBar = (s) => { const k = Math.round(s); return `<span class="sbar" role="img" aria-label="${k}/5">${[1, 2, 3, 4, 5].map((i) => `<i${i <= k ? ` style="background:${viewCol(VIEWS[mview], 5)}"` : ""}></i>`).join("")}</span>`; };
   function renderViews() {
     const v = VIEWS[mview], box = $("mviews");
     box.setAttribute("aria-label", L("Colora la mappa per"));
-    box.innerHTML = [["", L("Per te")], ...Object.keys(VIEWS).map((k) => [k, L(VIEWS[k].n)])].map(([k, n]) => `<button type="button" role="radio" data-mv="${k}" aria-checked="${k === (mview || "")}">${n}</button>`).join("");
+    box.innerHTML = [["", L("Per te")], [ALL, L("Tutte le zone")], ...Object.keys(VIEWS).map((k) => [k, L(VIEWS[k].n)])].map(([k, n]) => `<button type="button" role="radio" data-mv="${k}" aria-checked="${k === (mview || "")}">${n}</button>`).join("");
     const plain = !!v && !!v.plain; $("lgR").classList.toggle("dot", plain);
+    if (!mview) { $("lgR").classList.add("dot"); $("lgA").textContent = ""; $("lgB").textContent = L("Le tue zone", "Your areas"); $("lgR").style.background = MY_ZONE; return; }
     if (plain) { $("lgA").textContent = ""; $("lgB").textContent = L("zone adatte a te"); $("lgR").style.background = SIGHT_ZONE; return; }
     $("lgA").textContent = v ? L(mview === "safety" ? "meno sicura" : "poco") : L("più adatta"); $("lgB").textContent = v ? L(mview === "safety" ? "più sicura" : "tanto") + (v.real.includes(cityKey) ? "" : " (" + L("stima") + ")") : L("meno adatta");
     $("lgR").style.background = v ? `linear-gradient(90deg,${viewCol(v, 1)},${viewCol(v, 5)})` : "";
@@ -783,7 +784,7 @@
     renderSheet(); drawMap();
   });
   // ---------- da vedere: i luoghi più noti della città (src/sights.js), solo per orientarsi
-  const SIGHT_ZONE = "#9cc3a4", SIGHT_INK = "#7a3b78", SIGHT_KIND = { m: "Monumento", a: "Museo o arte", p: "Parco o spiaggia", q: "Piazza o quartiere", s: "Stadio" };
+  const MY_ZONE = "#3f7d63", SIGHT_ZONE = "#9cc3a4", SIGHT_INK = "#7a3b78", SIGHT_KIND = { m: "Monumento", a: "Museo o arte", p: "Parco o spiaggia", q: "Piazza o quartiere", s: "Stadio" };
   // simboli disegnati in un quadrato 24 x 24
   const SIGHT_D = {
     m: "M4 20h16M6 20v-9M10 20v-9M14 20v-9M18 20v-9M4 11h16L12 4z",
@@ -834,20 +835,22 @@
     return `<div class="peek"><span class="rk sg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGHT_D[q[3]]}"/></svg></span><span class="nm">${esc(q[0])}<small>${rows.length ? L("Quanto dista dalle tue zone") : L(SIGHT_KIND[q[3]])}</small></span></div>` +
       (rows.length ? `<div class="pchips">${rows.map((z, i) => { const l = M.bestLeg(z.n, to, prof, P, C.places, C.sports); return `<button class="pchip" ${z.at}>${i + 1} · ${esc(z.name)}<b>${l ? Math.round(l.min) + " min" : "–"}</b></button>`; }).join("")}</div>` : "");
   }
-  // con una visuale accesa: tutte le zone in piano, colorate anche se fuori budget; un'area vale la media delle sue zone
+  // senza visuale (v nullo): zone consigliate in verde, tutto il resto neutro. Con una visuale accesa: tutte le zone in piano, colorate anche se fuori budget; un'area vale la media delle sue zone
   function viewList(v, act, byArea, dark) {
     const out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, ink = dark ? "rgba(255,255,255,.8)" : "#13242e", over = "rgba(19,36,46,.6)";
     (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#dcdccb" }));
-    const base = dark ? "#4a4234" : "#efe4cc", topZ = v.plain ? (act ? act.zones.slice(0, 3) : state.result.top).map((x) => x.nil.id) : [], topA = v.plain && byArea ? AREAS.ok.slice(0, TOP) : [];
-    const zcol = (n) => (v.plain ? (topZ.includes(n.id) ? SIGHT_ZONE : base) : viewCol(v, n[mview])), acol = (g) => (v.plain ? (topA.includes(g) ? SIGHT_ZONE : base) : viewCol(v, areaScore(g.a)));
+    const plain = !v || v.plain, base = v ? (dark ? "#4a4234" : "#efe4cc") : dark ? "#45423d" : "#dfdcd5", mine = v ? SIGHT_ZONE : MY_ZONE;
+    const topZ = plain ? (act ? act.zones.slice(0, 3) : state.result.top).map((x) => x.nil.id) : [], topA = plain && byArea ? AREAS.ok.slice(0, TOP) : [];
+    const zcol = (n) => (plain ? (topZ.includes(n.id) ? mine : !v && n.id === state.selected ? SIGHT_ZONE : base) : viewCol(v, n[mview])), acol = (g) => (plain ? (topA.includes(g) ? mine : base) : viewCol(v, areaScore(g.a)));
     const zone = (n) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: zcol(n), line: s ? ink : n.id === hover ? over : null, lw: s ? 2.6 : 2 }); };
     if (!byArea) { C.nils.forEach(zone); return out; }
-    AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys, fill: act ? (dark ? "#2e2820" : "#eadfc8") : acol(g), line: !act && hover != null && AREA_OF[hover] === g.a ? over : null, lw: 2 }); });
+    AREAS.all.forEach((g) => { if (g !== act) out.push({ key: "a" + g.a.id, id: g.a.ids[0], shape: "a" + g.a.id, polys: (cut.areas && cut.areas[g.a.id]) || g.a.polys, fill: act ? (dark ? "#2e2820" : v ? "#eadfc8" : "#eeebe4") : acol(g), line: !act && hover != null && AREA_OF[hover] === g.a ? over : null, lw: 2 }); });
     if (act) act.a.ids.forEach((id) => zone(C.nils.find((q) => q.id === id)));
     return out;
   }
   function reliefList(r, act, byArea, pct, dark) {
     if (viewNow()) return viewList(viewNow(), act, byArea, dark);
+    if (mview !== ALL) return viewList(null, act, byArea, dark);
     const out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, idle = dark ? "#2e2820" : "#eadfc8", grey = dark ? "#3b4c55" : "#d3d6d4";
     const soft = (c) => (dark ? shade(c, 0.6) : "rgb(" + rgbOf(c).map((v, i) => Math.round(v * 0.32 + [240, 230, 211][i] * 0.68)).join(",") + ")"), ink = dark ? "rgba(255,255,255,.8)" : "#13242e";
     (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#c3cfa4" }));
@@ -2435,7 +2438,7 @@
   function mapSteps() {
     const mouse = matchMedia("(hover:hover) and (pointer:fine)").matches, seen = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight + 1; };
     return [
-      { on: [mapSpot], t: L("La tua mappa"), d: L("Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime tre hanno il bordo scuro: toccane una.") },
+      { on: [mapSpot], t: L("La tua mappa"), d: L("In verde le zone consigliate per te: toccane una. Con «Tutte le zone» vedi quanto sono adatte le altre.") },
       { on: [mapSpot], demo: true, t: L("Muovila come vuoi"), d: mouse ? L("Trascina per spostarla, usa la rotella per ingrandirla e il tasto destro per girarla.") : L("Un dito per spostarla, due dita per ingrandirla e girarla.") },
       { on: [north], round: true, t: L("La bussola"), d: L("Trascinala per girare la mappa. Toccala per rimettere il nord in alto.") },
       { on: [$("msheet")], t: L("Le zone migliori"), d: L("Qui trovi la prima in classifica e, accanto, le altre. Toccane una per vedere i costi.") }
