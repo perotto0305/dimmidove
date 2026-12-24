@@ -7,7 +7,7 @@ Classifica i quartieri (NIL) di Milano per **costo mensile totale**:
            + costi di trasporto (biglietti o abbonamento, il più conveniente; Malpensa Express/bus a parte; auto €/km + parcheggio)
            − bonus preferenze (verde, vita serale, quiete: €/punto sopra o sotto la media 3)
 
-Le zone con casa oltre il budget sono escluse (grigie sulla mappa). Per le prime 5 il prototipo spiega il compromesso
+Le zone con casa oltre il budget sono escluse (grigie sulla mappa). Per le prime 3 il prototipo spiega il compromesso
 rispetto alla zona migliore, a quella con l'affitto più basso e a quella con meno ore di viaggio.
 
 ## Come usarlo
@@ -130,7 +130,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 ## Mappa
 
 - `drawRelief()` in `src/ui.js`: una lastra piatta, ruotata e inclinata (`iso`). `bestTurn()` sceglie il verso di ogni città; la freccia N indica il nord.
-- Le prime cinque zone (o aree) hanno un bordo scuro, il numero e il nome (`outlineTop`). `fitView()` apre la mappa da vicino su di loro e sui luoghi di chi cerca; `fitCity()` inquadra la città intera. Il pulsante di inquadratura alterna le due.
+- Le prime tre zone (o aree) hanno un bordo scuro, il numero e il nome (`outlineTop`). `fitView()` apre la mappa da vicino su di loro e sui luoghi di chi cerca; `fitCity()` inquadra la città intera. Il pulsante di inquadratura alterna le due.
 - Da vicino, un riquadro in basso mostra la città intera e la parte che si guarda (`miniBox`, `drawMini`).
 - Forme: `python3 tools/build_map3d.py <cartella>` → `src/map3d.js` (NIL di Milano dal Comune, rive del Tamigi).
 
@@ -157,7 +157,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Pulsanti `#mviews` sulla mappa: "Per te" (classifica) oppure sicurezza, vita serale, verde, quiete. `VIEWS`, `viewList`, `renderViews` in `ui.js`: colore dal chiaro al scuro per il voto 1-5, zone in piano, colorate anche se fuori budget; un'area (Londra, New York) vale la media delle sue zone.
 - `VIEWS[..].real` elenca le città con voti misurati: nelle altre la legenda scrive "(stima)". Aggiornarlo quando si sostituiscono le stime.
 - Con un tragitto aperto o mentre si sceglie un punto la mappa torna "Per te". La scelta non si salva.
-- "Da vedere" (`VIEWS.sights`, `drawSights`, `sightSheet`): 12-14 luoghi noti per città in `src/sights.js`, scelti e posizionati a mano (punti arrotondati, controllati con zone e fermate vicine). Mappa chiara, prime cinque zone in verde; toccando un luogo si leggono i minuti dalle prime cinque zone con i mezzi del profilo. Non entrano nel calcolo. Un simbolo che ne coprirebbe un altro diventa un puntino.
+- "Da vedere" (`VIEWS.sights`, `drawSights`, `sightSheet`): 12-14 luoghi noti per città in `src/sights.js`, scelti e posizionati a mano (punti arrotondati, controllati con zone e fermate vicine). Mappa chiara, prime tre zone in verde; toccando un luogo si leggono i minuti dalle prime tre zone con i mezzi del profilo. Non entrano nel calcolo. Un simbolo che ne coprirebbe un altro diventa un puntino.
 - Linee dei mezzi e centri sportivi sono due pulsanti sotto lo zoom (`.lay`, `syncLayers()`); quello degli sport compare solo se tra i luoghi c'è uno sport. I nomi delle zone consigliate compaiono da soli ingrandendo la mappa.
 
 ## Percorso guidato: niente di già scelto (24 dic 2026)

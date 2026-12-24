@@ -9,6 +9,7 @@
   const storeKey = () => cityKey === "milano" ? "optimal-milano-v1" : "dimmidove-" + cityKey + "-v1";
   const FIELDS = ["sqm", "budget", "vot", "m_metro", "m_bus", "m_walk", "m_bike", "m_car", "p_green", "p_night", "p_quiet", "p_safe", "safe_excl",
                   "k_ticket", "k_pass", "k_tkmh", "k_condo", "k_car", "k_park", "show_metro", "show_sport"];
+  const TOP = 3; // quante zone (o aree) si consigliano: mappa, elenco, compromessi
   let placeNames = [], comuneNames = [];
   const EXAMPLE_TRIPS = []; // si parte senza luoghi: li aggiunge chi usa l'app
   const state = { avoid: [], trips: JSON.parse(JSON.stringify(EXAMPLE_TRIPS)), picking: -1, result: null, view: "v-profile", selected: null, route: null };
@@ -272,7 +273,7 @@
 
   function readProfile() {
     return {
-      sqm: +$("sqm").value || 50, budget: +$("budget").value || 0, valueOfTimeHour: +$("vot").value || 0, topN: 5,
+      sqm: +$("sqm").value || 50, budget: +$("budget").value || 0, valueOfTimeHour: +$("vot").value || 0, topN: TOP,
       modes: { metro: $("m_metro").checked, bus: $("m_bus").checked, walk: $("m_walk").checked, bike: $("m_bike").checked, car: $("m_car").checked },
       carParkingPerTrip: +$("k_park").value || 0,
       trips: state.trips.filter((t) => t.perMonth > 0 && !unplaced(t)),
@@ -398,16 +399,16 @@
   let fitAvail = 0;
   // sul telefono la città sta nello spazio libero tra la ricerca e il pannello in basso
   const freeBox = () => { const f = mapFull(), sh = $("msheet"); return f && H < 300 ? [10, H * 0.62] : f ? [H < 430 ? (W > H * 1.6 ? 66 : 102) : 130, Math.max(H * 0.42, H - (sh ? sh.offsetHeight : 0) - 6)] : [Math.min(62, H * 0.12), H - 12]; };
-  // si apre da vicino sulle prime cinque zone (o aree) e sui luoghi di chi cerca; "whole" = chi guarda ha chiesto la città intera
+  // si apre da vicino sulle prime tre zone (o aree) e sui luoghi di chi cerca; "whole" = chi guarda ha chiesto la città intera
   let whole = false, fitKey = null;
-  const act5 = () => (!state.result ? [] : AREAS ? AREAS.ok.slice(0, 5).map((g) => g.a) : state.result.top.slice(0, 5).map((x) => x.nil));
+  const myTop = () => (!state.result ? [] : AREAS ? AREAS.ok.slice(0, TOP).map((g) => g.a) : state.result.top.map((x) => x.nil));
   const inCity = (pl) => { const k = toKm(pl.lat, pl.lon); return CELLS.some((c) => c.length > 2 && inPoly(k, c)); };
   const myPlaces = () => allTrips().map((t) => (typeof t.place === "string" ? C.places[t.place] : t.place)).filter((pl) => pl && !pl.hub && pl.lat != null);
-  const frameKey = () => (state.picking >= 0 || routeData() ? "" : act5().map((a) => a.id).join() + "|" + myPlaces().map((pl) => pl.lat + "," + pl.lon).join());
+  const frameKey = () => (state.picking >= 0 || routeData() ? "" : myTop().map((a) => a.id).join() + "|" + myPlaces().map((pl) => pl.lat + "," + pl.lon).join());
   function fitView() {
     fitCity(); fitKey = frameKey();
-    if (whole || !fitKey || !act5().length) return;
-    const [t, b] = freeBox(), f = mapFull(), low = b - t < 230, pts = act5().flatMap((a) => (a.polys || [a.poly]).flat().map((v) => iso(toKm(v[0], v[1]))));
+    if (whole || !fitKey || !myTop().length) return;
+    const [t, b] = freeBox(), f = mapFull(), low = b - t < 230, pts = myTop().flatMap((a) => (a.polys || [a.poly]).flat().map((v) => iso(toKm(v[0], v[1]))));
     myPlaces().filter(inCity).forEach((pl) => pts.push(iso(toKm(pl.lat, pl.lon))));
     const xs = pts.map((v) => v[0]), ys = pts.map((v) => v[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     // margini: nome del luogo in alto, pulsanti a destra, riquadro della città in basso
@@ -583,7 +584,7 @@
     ctx.beginPath(); ctx.arc(x, y - 19, 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
   }
 
-  // ---------- la città è una lastra piatta, ruotata e inclinata (iso); le prime cinque zone hanno un bordo scuro
+  // ---------- la città è una lastra piatta, ruotata e inclinata (iso); le prime tre zone hanno un bordo scuro
   const TILT = 0.68, SLAB = 6;
   let homeTurn = -0.3, TURN = -0.3, TC = Math.cos(TURN), TS = Math.sin(TURN);
   const setTurn = (a) => { TURN = a; TC = Math.cos(a); TS = Math.sin(a); };
@@ -645,8 +646,8 @@
     });
   }
   const outline = (g) => { ctx.beginPath(); g.q.forEach((v, i) => { const x = OX + v[0] * S, y = OY + v[1] * S; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.lineJoin = "round"; };
-  // le zone da riconoscere a colpo d'occhio: le prime cinque, oppure le prime tre dell'area aperta
-  const topKeys = (act) => (routeData() ? [] : act ? act.zones.slice(0, 3).map((x) => "z" + x.nil.id) : act5().map((a) => (AREAS ? "a" : "z") + a.id));
+  // le zone da riconoscere a colpo d'occhio: le prime tre, oppure le prime tre dell'area aperta
+  const topKeys = (act) => (routeData() ? [] : act ? act.zones.slice(0, 3).map((x) => "z" + x.nil.id) : myTop().map((a) => (AREAS ? "a" : "z") + a.id));
   function outlineTop(act) {
     const keys = topKeys(act), ks = BLOCKS.filter(({ b }) => keys.includes(b.key)), w = Math.max(1.8, Math.min(3, 1.8 * Math.sqrt(S / S0)));
     [["#fffaf1", w * 2.1], ["#13242e", w]].forEach(([c, lw]) => ks.forEach((k) => { outline(k.g); ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.stroke(); }));
@@ -691,7 +692,7 @@
     nightlife: { n: "Vita serale", c: [[238, 226, 222], [104, 42, 128]], real: ["londra", "amsterdam"] },
     green: { n: "Verde", c: [[238, 230, 200], [44, 112, 52]], real: ["amsterdam"] },
     quiet: { n: "Quiete", c: [[234, 230, 220], [38, 76, 142]], real: ["amsterdam"] },
-    sights: { n: "Da vedere", plain: true } // non è un voto: mappa chiara con i luoghi da vedere e le prime cinque zone in verde
+    sights: { n: "Da vedere", plain: true } // non è un voto: mappa chiara con i luoghi da vedere e le prime tre zone in verde
   };
   let mview = null;
   const viewNow = () => (routeData() || state.picking >= 0 ? null : VIEWS[mview]);
@@ -760,10 +761,10 @@
     sightHits.forEach((o) => { const q = Math.hypot(o.p[0] - x, o.p[1] - y); if (q < d) { d = q; best = o; } });
     return best;
   }
-  // riquadro del luogo toccato: i minuti dalle prime cinque zone, con i mezzi scelti nel profilo
+  // riquadro del luogo toccato: i minuti dalle prime tre zone, con i mezzi scelti nel profilo
   function sightSheet() {
     const q = SIGHTS[cityKey][state.sight], prof = readProfile(), P = Object.assign({}, DEFAULTS, readParams()), to = { name: q[0], lat: q[1], lon: q[2], egressMin: 3 };
-    const rows = (AREAS ? AREAS.ok.slice(0, 5).map((g) => ({ n: g.best.nil, name: areaName(g.a), at: `data-area="${g.a.id}"` })) : state.result.top.slice(0, 5).map((x) => ({ n: x.nil, name: x.nil.name, at: `data-zsel="${x.nil.id}"` })));
+    const rows = (AREAS ? AREAS.ok.slice(0, TOP).map((g) => ({ n: g.best.nil, name: areaName(g.a), at: `data-area="${g.a.id}"` })) : state.result.top.map((x) => ({ n: x.nil, name: x.nil.name, at: `data-zsel="${x.nil.id}"` })));
     return `<div class="peek"><span class="rk sg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGHT_D[q[3]]}"/></svg></span><span class="nm">${esc(q[0])}<small>${rows.length ? L("Quanto dista dalle tue zone") : L(SIGHT_KIND[q[3]])}</small></span></div>` +
       (rows.length ? `<div class="pchips">${rows.map((z, i) => { const l = M.bestLeg(z.n, to, prof, P, C.places, C.sports); return `<button class="pchip" ${z.at}>${i + 1} · ${esc(z.name)}<b>${l ? Math.round(l.min) + " min" : "–"}</b></button>`; }).join("")}</div>` : "");
   }
@@ -771,7 +772,7 @@
   function viewList(v, act, byArea, dark) {
     const out = [], cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, ink = dark ? "rgba(255,255,255,.8)" : "#13242e", over = "rgba(19,36,46,.6)";
     (cut.land || []).forEach((p, i) => out.push({ shape: "l" + i, polys: [p], fill: dark ? "#33402f" : "#dcdccb" }));
-    const base = dark ? "#4a4234" : "#efe4cc", topZ = v.plain ? (act ? act.zones.slice(0, 3) : state.result.top).map((x) => x.nil.id) : [], topA = v.plain && byArea ? AREAS.ok.slice(0, 5) : [];
+    const base = dark ? "#4a4234" : "#efe4cc", topZ = v.plain ? (act ? act.zones.slice(0, 3) : state.result.top).map((x) => x.nil.id) : [], topA = v.plain && byArea ? AREAS.ok.slice(0, TOP) : [];
     const zcol = (n) => (v.plain ? (topZ.includes(n.id) ? SIGHT_ZONE : base) : viewCol(v, n[mview])), acol = (g) => (v.plain ? (topA.includes(g) ? SIGHT_ZONE : base) : viewCol(v, areaScore(g.a)));
     const zone = (n) => { const s = n.id === state.selected; out.push({ key: "z" + n.id, id: n.id, shape: "z" + n.id, polys: (cut.zones && cut.zones[n.id]) || [n.poly], fill: zcol(n), line: s ? ink : n.id === hover ? over : null, lw: s ? 2.6 : 2 }); };
     if (!byArea) { C.nils.forEach(zone); return out; }
@@ -913,7 +914,7 @@
     });
     const list = [...by.values()], boxes = list.map((g) => [g.p[0] - 11, g.p[1] - 30, 22, 32]), right = W - (mapFull() ? 62 : 6);
     // i nomi non coprono i numeri della classifica
-    (AREAS ? (act ? [] : AREAS.ok.slice(0, 5).map((g) => g.a)) : state.result.top.map((x) => x.nil)).forEach((n) => { const p = n.polys ? areaPt(n) : zonePt(n); boxes.push([p[0] - 12, p[1] - 12, 24, 24]); });
+    (AREAS ? (act ? [] : AREAS.ok.slice(0, TOP).map((g) => g.a)) : state.result.top.map((x) => x.nil)).forEach((n) => { const p = n.polys ? areaPt(n) : zonePt(n); boxes.push([p[0] - 12, p[1] - 12, 24, 24]); });
     ctx.save(); ctx.font = `800 ${fs}px Overpass, system-ui`;
     list.forEach((g) => {
       g.lab = cutText(g.names.join(" · "), Math.min(170, W * 0.42)) + g.arr;
@@ -962,7 +963,7 @@
       C.areas.list.forEach((a) => { if (a.id !== act.a.id) text(a.names[0], areaPt(a), [0], R, "#7d705e"); });
       return;
     }
-    const top = AREAS.ok.slice(0, 5);
+    const top = AREAS.ok.slice(0, TOP);
     const at = spread(top.map((g) => areaPt(g.a)), RADIUS * 2 + 3); // aree vicine (es. nel Bronx)
     at.forEach((p, i) => disc(p, i + 1));
     top.forEach((g, i) => text(g.a.names[0], at[i], [25, -25, "r", "l"], B, "#13242e"));
@@ -1600,7 +1601,7 @@
   const zoneRow = (x) => `<button class="li" data-zdet="${x.nil.id}"><span class="nm">${esc(x.nil.name)}<small>${mainTrip(x)}${L("Casa")} ${M.fmtEur(x.housing)}</small></span><span class="pr">${M.fmtEur(spend(x))}</span><i class="chev"></i></button>`;
   // scheda Zone nelle città con le aree: l'area migliore con le sue zone, poi le altre aree
   function renderAreaResults() {
-    const g = AREAS.ok[0], b = g.best, rest = AREAS.ok.slice(1, 5);
+    const g = AREAS.ok[0], b = g.best, rest = AREAS.ok.slice(1, TOP);
     $("results").innerHTML = duoStrip() + `<div class="hero"><span class="badge">★ ${L("1ª di {n} aree nel budget", undefined, { n: AREAS.ok.length })}</span>` +
       `<div class="zn">${esc(areaName(g.a))}</div>${priceHTML(b)}${locHTML(g.a, b.nil.id)}${factsHTML(b)}<p class="why1">${esc(whyShort(b))}</p>` +
       `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-area="${g.a.id}">${L("Sulla mappa")}</button></div></div>` +
@@ -1786,7 +1787,7 @@
   function tradeText(t) {
     const mm = (m) => L("{m} min", undefined, { m: m });
     if (t.kind === "budget") return { k: "budget", ifs: L("+{d} di budget", undefined, { d: M.fmtEur(t.delta) }), get: AREAS ? L("Sblocchi zone a {z}", undefined, { z: [...new Set(t.zones.map((z) => areaName(AREA_OF[z.nil.id])))].join(", ") }) : L("Sblocchi {z}", undefined, { z: zlist(t.zones, t.more) }),
-      sub: t.newBest ? L("{z} diventa la 1ª", undefined, { z: tradeName(t.newBest.nil) }) : L("Entrano tra le prime 5"),
+      sub: t.newBest ? L("{z} diventa la 1ª", undefined, { z: tradeName(t.newBest.nil) }) : L("Entrano tra le prime 3"),
       big: "+" + (t.zones.length + t.more), bigS: (t.zones.length + t.more) === 1 ? L("zona") : L("zone"), good: true, data: `data-tbud="${t.budget}"` };
     if (t.kind === "time") return { k: "time", ifs: L("+{m} min a tragitto", undefined, { m: t.delta }), get: L("Risparmi {s} al mese di casa", undefined, { s: M.fmtEur(t.save) }),
       sub: L("con {z}", undefined, { z: tradeName(t.zone.nil) }) + " · " + L("{h} al mese sui mezzi", undefined, { h: sgn(t.extraHours, M.fmtH) }),
@@ -2059,14 +2060,14 @@
       const near = open && !g.best && r.all.filter((q) => AREA_OF[q.nil.id] === g.a).sort((p, q) => p.total - q.total)[0]; // area tutta fuori budget: la sua zona meno cara
       const head = `<span class="rk${num === 1 ? " one" : ""}">${num || "·"}</span><span class="nm">${esc(areaName(g.a))}<small>${partName(g.a)}, ${esc(areaRef(g.a))}</small></span><span class="pr">${g.best ? M.fmtEur(spend(g.best)) : L("fuori budget")}${g.best ? `<small>${L("al mese")}</small>` : ""}</span>`;
       box.innerHTML = open ? `<div class="peek">${head}</div>${scored() ? `<div class="smeta"><span>${L(VIEWS[mview].n)} ${viewBar(areaScore(g.a))}</span></div>` : ""}` + (g.best ? `<div class="inl">${g.zones.slice(0, 3).map(zoneRow).join("")}</div>${dayRow(g.best, true)}` : `<p class="small" style="margin:10px 0 0">${L("Qui nessuna zona rientra nel tuo budget.")}</p>${near ? dayRow(near, true) : ""}`)
-        : `<button class="peek" data-area="${g.a.id}">${head}</button><div class="pchips">${ok.slice(1, 5).map((q, i) => `<button class="pchip" data-area="${q.a.id}">${i + 2} · ${esc(areaName(q.a))}<b>${M.fmtEur(spend(q.best))}</b></button>`).join("")}</div>`;
+        : `<button class="peek" data-area="${g.a.id}">${head}</button><div class="pchips">${ok.slice(1, TOP).map((q, i) => `<button class="pchip" data-area="${q.a.id}">${i + 2} · ${esc(areaName(q.a))}<b>${M.fmtEur(spend(q.best))}</b></button>`).join("")}</div>`;
       syncSheet(); return;
     }
     if (!x) {
       const b = r.top[0];
       if (!b) { box.innerHTML = `<p class="small" style="margin:6px 0">${L("Nessuna zona nel budget")}</p>`; syncSheet(); return; }
       box.innerHTML = `<button class="peek" data-zdet="${b.nil.id}"><span class="rk one">1</span><span class="nm">${esc(b.nil.name)}<small>${b.people ? duoMins(b) : b.hours > 0 ? hoursTxt(b.hours) + " " + L("al mese in viaggio") : ""}</small></span><span class="pr">${M.fmtEur(spend(b))}<small>${L("al mese")}</small></span></button>` +
-        (r.top.length > 1 ? `<div class="pchips">${r.top.slice(1, 5).map((q, i) => `<button class="pchip" data-zsel="${q.nil.id}">${i + 2} · ${esc(q.nil.name)}<b>${M.fmtEur(spend(q))}</b></button>`).join("")}</div>` : "");
+        (r.top.length > 1 ? `<div class="pchips">${r.top.slice(1).map((q, i) => `<button class="pchip" data-zsel="${q.nil.id}">${i + 2} · ${esc(q.nil.name)}<b>${M.fmtEur(spend(q))}</b></button>`).join("")}</div>` : "");
       syncSheet(); return;
     }
     const rank = r.top.indexOf(x) + 1, pos = r.eligible.indexOf(x) + 1;
@@ -2362,7 +2363,7 @@
   function mapSteps() {
     const mouse = matchMedia("(hover:hover) and (pointer:fine)").matches, seen = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight + 1; };
     return [
-      { on: [mapSpot], t: L("La tua mappa"), d: L("Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime cinque hanno il bordo scuro: toccane una.") },
+      { on: [mapSpot], t: L("La tua mappa"), d: L("Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime tre hanno il bordo scuro: toccane una.") },
       { on: [mapSpot], demo: true, t: L("Muovila come vuoi"), d: mouse ? L("Trascina per spostarla, usa la rotella per ingrandirla e il tasto destro per girarla.") : L("Un dito per spostarla, due dita per ingrandirla e girarla.") },
       { on: [north], round: true, t: L("La bussola"), d: L("Trascinala per girare la mappa. Toccala per rimettere il nord in alto.") },
       { on: [$("msheet")], t: L("Le zone migliori"), d: L("Qui trovi la prima in classifica e, accanto, le altre. Toccane una per vedere i costi.") }

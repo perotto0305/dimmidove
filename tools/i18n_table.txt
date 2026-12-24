@@ -307,7 +307,7 @@ Ottieni ||| You get ||| Vous obtenez ||| Obtienes
 +{m} min a tragitto ||| +{m} min per trip ||| +{m} min par trajet ||| +{m} min por trayecto
 Budget a {b} ||| Budget at {b} ||| Budget à {b} ||| Presupuesto a {b}
 Casa {h}, {m} a tragitto ||| Rent {h}, {m} per trip ||| Loyer {h}, {m} par trajet ||| Alquiler {h}, {m} por trayecto
-Entrano tra le prime 5 ||| They enter your top 5 ||| Elles entrent dans votre top 5 ||| Entran en tu top 5
+Entrano tra le prime 3 ||| They enter your top 3 ||| Elles entrent dans votre top 3 ||| Entran en tu top 3
 Il budget non ti limita: hai {d} di margine ||| Your budget isn't a limit: {d} to spare ||| Le budget ne vous limite pas : {d} de marge ||| El presupuesto no te limita: {d} de margen
 La 1ª diventa {z} ||| {z} becomes #1 ||| {z} devient 1re ||| {z} pasa a ser la 1.ª
 La 1ª resta {z} ||| {z} stays #1 ||| {z} reste 1re ||| {z} sigue siendo la 1.ª
@@ -526,7 +526,7 @@ Trascinala per girare la mappa. Toccala per rimettere il nord in alto. ||| Drag 
 Le zone migliori ||| The best areas ||| Les meilleures zones ||| Las mejores zonas
 Qui trovi la prima in classifica e, accanto, le altre. Toccane una per vedere i costi. ||| Here's the top-ranked area, with the others next to it. Tap one to see the costs. ||| Voici la première du classement et, à côté, les autres. Touchez-en une pour voir les coûts. ||| Aquí está la primera de la clasificación y, al lado, las demás. Toca una para ver los costes.
 # --- "less is more" (v47): prezzo = casa + trasporti, tre schede
-Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime cinque hanno il bordo scuro: toccane una. ||| Green suits you more, red less, grey is over budget. The top five have a dark outline: tap one. ||| Vert : plus adaptée pour vous, rouge : moins, gris : hors budget. Les cinq premières ont un contour foncé : touchez-en une. ||| Verde: más adecuada para ti; rojo: menos; gris: fuera de presupuesto. Las cinco primeras tienen el borde oscuro: toca una.
+Verde è più adatta a te, rosso meno, grigio è fuori budget. Le prime tre hanno il bordo scuro: toccane una. ||| Green suits you more, red less, grey is over budget. The top three have a dark outline: tap one. ||| Vert : plus adaptée pour vous, rouge : moins, gris : hors budget. Les trois premières ont un contour foncé : touchez-en une. ||| Verde: más adecuada para ti; rojo: menos; gris: fuera de presupuesto. Las tres primeras tienen el borde oscuro: toca una.
 Miglior equilibrio complessivo: {h} di casa e {t} al mese in viaggio. ||| Best overall balance: {h} of housing and {t} a month travelling. ||| Meilleur équilibre global : {h} de logement et {t} par mois en déplacement. ||| Mejor equilibrio global: {h} de vivienda y {t} al mes de viaje.
 Rispetto a {z}: casa {dh}, viaggi {dt} al mese. ||| Compared with {z}: housing {dh}, travel {dt} a month. ||| Par rapport à {z} : logement {dh}, trajets {dt} par mois. ||| En comparación con {z}: vivienda {dh}, viajes {dt} al mes.
 Paghi {e} in più di casa rispetto a {z} (affitto più basso) ma recuperi {s} al mese. ||| You pay {e} more for housing than in {z} (lowest rent) but save {s} a month. ||| Vous payez {e} de plus de logement qu'à {z} (loyer le plus bas) mais vous gagnez {s} par mois. ||| Pagas {e} más de vivienda que en {z} (alquiler más bajo) pero recuperas {s} al mes.

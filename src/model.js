@@ -405,7 +405,7 @@
     var out = [], best = res.top[0], legs = legsOf(prof);
     var unit = (prof.budget || 0) >= 3000 ? 100 : 50, steps = [1, 2, 3, 4, 6, 8, 10].map(function (k) { return k * unit; });
     var free = res.all.filter(function (r) { return !r.excluded; });
-    // 1) più budget: zone che entrerebbero tra le prime 5 (o diventerebbero la 1ª)
+    // 1) più budget: zone che entrerebbero tra le prime mostrate (o diventerebbero la 1ª)
     if (prof.budget) {
       var last = res.top[res.top.length - 1];
       for (var i = 0; i < steps.length; i++) {
