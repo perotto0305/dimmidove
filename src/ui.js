@@ -1339,7 +1339,8 @@
     const done = () => { blank.budget = false; el.dispatchEvent(new Event("change", { bubbles: true })); syncHome(); };
     el.addEventListener("focus", () => { before = el.value || before; el.select(); });
     el.addEventListener("input", () => { blank.budget = !(+el.value > 0); });
-    el.addEventListener("blur", () => { if (!(+el.value > 0)) { el.value = before; el.dispatchEvent(new Event("change", { bubbles: true })); } });
+    // anche il numero scritto si arrotonda alla tacca più vicina: 1777 diventa 1800
+    el.addEventListener("blur", () => { const old = el.value; if (+old > 0) { if (old !== before) put(+old); } else el.value = before; if (el.value !== old) { el.dispatchEvent(new Event("change", { bubbles: true })); syncHome(); } });
     el.addEventListener("keydown", (e) => { if (e.key === "Enter") el.blur(); });
     // si calcola solo quando la scala si ferma: mentre scorre cambiano il numero e le tacche
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
