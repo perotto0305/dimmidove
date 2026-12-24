@@ -25,4 +25,15 @@ Object.keys(CITIES).forEach((c) => {
 });
 const mi = CITIES.milano, t = (z, k) => M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: { metro: true, bus: true }, trips: [{ label: "x", place: k, perMonth: 20 }], prefs: {} }, mi.nils.filter((n) => n.name.includes(z)), params("milano"), mi.places, mi.sports).all[0].trips[0];
 const pas = t("Rogoredo", "Porta Garibaldi FS"); assert(pas.oneWayMin >= 15 && pas.oneWayMin <= 32, "Passante Rogoredo -> Garibaldi " + pas.oneWayMin);
+// comuni fuori città: ogni minuto viene dagli orari, non dalla distanza (prima Hoboken era a 92 minuti da tutta New York)
+const trip = (c, z, k, modes) => { const C = CITIES[c]; return M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: modes || { metro: true, bus: true }, trips: [{ label: "x", place: k, perMonth: 20 }], prefs: {} }, C.nils.filter((n) => n.name.includes(z)), params(c), C.places, C.sports).all[0]; };
+[["newyork", "West Village", "Hoboken", 20, 45], ["newyork", "Financial District", "Jersey City", 12, 35], ["newyork", "Midtown South", "Newark", 30, 60], ["newyork", "Midtown South", "Hempstead", 55, 110], ["newyork", "St. George", "Wall Street / FiDi", 40, 70],
+  ["barcellona", "Dreta de l'Eixample", "Sant Cugat del Vallès", 35, 65], ["barcellona", "Sants", "Sitges", 45, 80], ["parigi", "Saint-Germain-l'Auxerrois", "Versailles", 40, 75]].forEach(([c, z, k, lo, hi]) => {
+  const m = trip(c, z, k).trips[0].oneWayMin; assert(m >= lo && m <= hi, z + " -> " + k + " " + m);
+});
+// l'Hudson non si attraversa a piedi, in bici costa il traghetto, in auto il tunnel
+const HB = CITIES.newyork.places["Hoboken"], WV = CITIES.newyork.nils.find((n) => n.name === "West Village"), NP = params("newyork"), bare = Object.assign({}, NP, { ferry: null });
+const leg = (m, Q) => M.bestLeg(WV, HB, { modes: m, valueOfTimeHour: 15 }, Q, CITIES.newyork.places, []);
+assert.strictEqual(Math.round(leg({ bike: true }, NP).min - leg({ bike: true }, bare).min), 35); assert.strictEqual(Math.round(leg({ car: true }, NP).eur - leg({ car: true }, bare).eur), 8);
+assert(!leg({ metro: true }, NP).ticket && leg({ metro: true }, NP).eur === 3.25, "PATH diretto: solo il suo biglietto");
 console.log("OK");

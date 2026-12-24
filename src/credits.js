@@ -14,6 +14,7 @@ var CREDITS = {
   newyork: [
     ["NYC Open Data", "", "https://opendata.cityofnewyork.us"],
     ["Metropolitan Transportation Authority (MTA)", "", "https://www.mta.info/developers"],
+    ["NJ Transit, Port Authority (PATH), NYC DOT (Staten Island Ferry)", "", ""],
     ["Zillow", "", "https://www.zillow.com/research/data/"]],
   parigi: [
     ["Ville de Paris", "ODbL", "https://opendata.paris.fr"],

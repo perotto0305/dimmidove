@@ -112,10 +112,11 @@ var PLACES_NYC = {
   "Aeroporto Newark (EWR)": { hub: true, via: ["Penn Station"], extraMin: 35, extraCost: 16, note: "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)" }
 };
 var COMUNI_NYC = {};
-[["Jersey City", 40.7178, -74.0431], ["Hoboken", 40.7440, -74.0324], ["Newark", 40.7357, -74.1724], ["Fort Lee", 40.8509, -73.9701],
- ["Weehawken", 40.7696, -74.0204], ["Yonkers", 40.9312, -73.8988], ["New Rochelle", 40.9115, -73.7824], ["White Plains", 41.0340, -73.7629],
- ["Stamford", 41.0534, -73.5387], ["Hempstead", 40.7062, -73.6187], ["Great Neck", 40.8007, -73.7285], ["Bayonne", 40.6687, -74.1143]
-].forEach(function (c) { COMUNI_NYC[c[0]] = { lat: c[1], lon: c[2], egressMin: 10, comune: true }; });
+// Il quarto numero è il biglietto in più, a tratta, di PATH, bus del New Jersey, Metro-North o LIRR (stima 2026; per i treni, abbonamento mensile diviso per i viaggi)
+[["Jersey City", 40.7178, -74.0431, 3.25], ["Hoboken", 40.7440, -74.0324, 3.25], ["Newark", 40.7357, -74.1724, 3.25], ["Fort Lee", 40.8509, -73.9701, 5],
+ ["Weehawken", 40.7696, -74.0204, 4], ["Yonkers", 40.9312, -73.8988, 6], ["New Rochelle", 40.9115, -73.7824, 6.5], ["White Plains", 41.0340, -73.7629, 7.5],
+ ["Stamford", 41.0534, -73.5387, 9], ["Hempstead", 40.7062, -73.6187, 7], ["Great Neck", 40.8007, -73.7285, 6.5], ["Bayonne", 40.6687, -74.1143, 5.5]
+].forEach(function (c) { COMUNI_NYC[c[0]] = { lat: c[1], lon: c[2], egressMin: 10, comune: true, fare: c[3] }; });
 Object.keys(COMUNI_NYC).forEach(function (k) { PLACES_NYC[k] = COMUNI_NYC[k]; });
 (function () {
   // matrice dei minuti tra stazioni: base64 di byte (255 = non raggiungibile)
@@ -139,14 +140,16 @@ CITIES.newyork = {
   }),
   places: PLACES_NYC, comuni: COMUNI_NYC, sports: NYC_DATA.sports,
   metro: { stations: NYC_DATA.metro.stations, min: NYC_DATA.metro.min, paths: NYC_DATA.metro.paths, colors: NYC_DATA.metro.colors },
-  params: { ticket: 3.0, monthlyPass: 136, busKmh: 12, condoPerSqm: 2.5, carPerKm: 0.45, metroWait: 4 },
+  params: { ticket: 3.0, monthlyPass: 136, busKmh: 12, condoPerSqm: 2.5, carPerKm: 0.45, metroWait: 4,
+            // Hudson, baia e Narrows: a piedi e in bici serve un traghetto (a nord c'è il ponte Washington), in auto un tunnel o un ponte a pedaggio
+            ferry: { min: 35, car: { min: 10, eur: 8 }, line: [[40.845, -73.957], [40.80, -73.985], [40.77, -74.008], [40.74, -74.019], [40.71, -74.025], [40.69, -74.030], [40.66, -74.045], [40.635, -74.055], [40.605, -74.045], [40.57, -74.030], [40.48, -74.000]] } },
   defaultPlace: "Times Square", stationWord: "subway", metroToggle: "Mostra le linee della subway",
   bounds: { latMin: 40.49, latMax: 40.92, lonMin: -74.26, lonMax: -73.70 },
   areaWord: "quartieri (NTA)", areas: NYC_AREAS,
   notes: {
     rent: "affitto tipico Zillow (ZORI, " + NYC_DATA.zoriMonth.slice(0, 7) + ") del codice postale in cui cade il centro del quartiere, diviso per 65 m² (alloggio tipico stimato). Dove Zillow non ha dati: mediana del borough. In dollari.",
     areas: "197 quartieri residenziali (Neighborhood Tabulation Areas 2020, NYC Open Data) con i confini ufficiali, raggruppati nelle 59 Community District Tabulation Areas ufficiali. Un'area vale quanto la sua zona migliore nel budget.",
-    metro: "subway (485 stazioni, linee express e Staten Island Railway comprese). Treni regionali (LIRR, Metro-North, PATH, NJ Transit) non inclusi. Tempi medi dagli orari ufficiali (MTA, ottobre e novembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
+    metro: "subway (485 stazioni, linee express e Staten Island Railway comprese). Il traghetto di Staten Island è incluso. PATH, NJ Transit, LIRR e Metro-North contano solo verso i comuni fuori città, con un biglietto in più stimato. Tempi medi dagli orari ufficiali (MTA, ottobre e novembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
     bus: "orari ufficiali (MTA, ottobre e novembre 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi. Esclusi i bus express, che hanno un biglietto più caro.",
     fares: "corsa $3,00 (dal 2026), abbonamento 30 giorni circa $136 (verificare su mta.info). AirTrain JFK e treni per Newark sono stime.",
     sports: "impianti all'aperto dei parchi cittadini (NYC Parks: tennis, basket/volley, calcio, atletica). Palestre, piscine e padel privati non inclusi.",
@@ -420,8 +423,8 @@ CITIES.barcellona.loc = {
 CITIES.newyork.loc = {
   en: { name: "New York", station: "subway station", toggle: "Show the subway lines", notes: {
     rent: "typical Zillow rent (ZORI, " + _zm + ") of the ZIP code containing the neighbourhood's centre, divided by 65 m² (an assumed typical flat). Where Zillow has no data: the borough median. In dollars.",
-    areas: "197 residential neighbourhoods (2020 Neighborhood Tabulation Areas, NYC Open Data) with official boundaries, grouped into the 59 official Community District Tabulation Areas. An area scores as its best zone within budget.",
-    metro: "subway (485 stations, express lines and Staten Island Railway included). Regional trains (LIRR, Metro-North, PATH, NJ Transit) not included. Average times from official timetables (MTA, October and November 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
+    areas: "197 residential neighbourhoods (2020 Neighborhood Tabulation Areas, NYC Open Data) with official boundaries, grouped into the 59 official Community District Tabulation Areas. An area scores as its best neighbourhood within budget.",
+    metro: "subway (485 stations, express lines and Staten Island Railway included). The Staten Island Ferry is included. PATH, NJ Transit, LIRR and Metro-North only count towards towns outside the city, with an estimated extra fare. Average times from official timetables (MTA, October and November 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
     bus: "official timetables (MTA, October and November 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included. Express buses are excluded: they cost more.",
     fares: "single ride $3.00 (from 2026), 30-day pass about $136 (check mta.info). AirTrain JFK and trains to Newark are estimates.",
     safety: "real data: violent crimes reported to the NYPD this year (felony assault, robbery, sexual offences, homicide) per resident of the ZIP code, split into 5 bands. In ZIP codes with few residents (e.g. Midtown, Long Island City) the score is lower than reality.",
@@ -429,7 +432,7 @@ CITIES.newyork.loc = {
   fr: { name: "New York", station: "station de métro", toggle: "Afficher les lignes du subway", notes: {
     rent: "loyer Zillow typique (ZORI, " + _zm + ") du code postal contenant le centre du quartier, divisé par 65 m² (un appartement type supposé). Sans donnée Zillow : la médiane de l'arrondissement. En dollars.",
     areas: "197 quartiers résidentiels (Neighborhood Tabulation Areas 2020, NYC Open Data) avec leurs limites officielles, regroupés dans les 59 Community District Tabulation Areas officielles. Un secteur vaut autant que sa meilleure zone dans le budget.",
-    metro: "subway (485 stations, lignes express et Staten Island Railway compris). Trains régionaux (LIRR, Metro-North, PATH, NJ Transit) non inclus. Temps moyens d'après les horaires officiels (MTA, octobre et novembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
+    metro: "subway (485 stations, lignes express et Staten Island Railway compris). Le ferry de Staten Island est inclus. PATH, NJ Transit, LIRR et Metro-North ne comptent que vers les communes hors de la ville, avec un billet en plus estimé. Temps moyens d'après les horaires officiels (MTA, octobre et novembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
     bus: "horaires officiels (MTA, octobre et novembre 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus. Bus express exclus : ils coûtent plus cher.",
     fares: "trajet simple 3,00 $ (dès 2026), pass 30 jours environ 136 $ (voir mta.info). AirTrain JFK et les trains vers Newark sont des estimations.",
     safety: "données réelles : crimes violents signalés au NYPD cette année (agressions graves, vols avec violence, infractions sexuelles, homicides) par habitant du code postal, répartis en 5 tranches. Dans les codes postaux peu peuplés (Midtown, Long Island City) la note est inférieure à la réalité.",
@@ -437,7 +440,7 @@ CITIES.newyork.loc = {
   es: { name: "Nueva York", station: "estación de metro", toggle: "Mostrar las líneas del subway", notes: {
     rent: "alquiler típico de Zillow (ZORI, " + _zm + ") del código postal que contiene el centro del barrio, dividido entre 65 m² (un piso típico supuesto). Donde Zillow no tiene datos: la mediana del distrito. En dólares.",
     areas: "197 barrios residenciales (Neighborhood Tabulation Areas 2020, NYC Open Data) con límites oficiales, agrupados en las 59 Community District Tabulation Areas oficiales. Un área vale lo que su mejor zona dentro del presupuesto.",
-    metro: "subway (485 estaciones, líneas exprés y Staten Island Railway incluidos). Trenes regionales (LIRR, Metro-North, PATH, NJ Transit) no incluidos. Tiempos medios de los horarios oficiales (MTA, octubre y noviembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
+    metro: "subway (485 estaciones, líneas exprés y Staten Island Railway incluidos). El ferri de Staten Island está incluido. PATH, NJ Transit, LIRR y Metro-North solo cuentan hacia los municipios de fuera, con un billete extra estimado. Tiempos medios de los horarios oficiales (MTA, octubre y noviembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
     bus: "horarios oficiales (MTA, octubre y noviembre de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos. Sin los autobuses exprés, que cuestan más.",
     fares: "viaje sencillo 3,00 $ (desde 2026), abono de 30 días unos 136 $ (consulta mta.info). AirTrain JFK y los trenes a Newark son estimaciones.",
     safety: "datos reales: delitos violentos denunciados al NYPD este año (agresión grave, robo con violencia, delitos sexuales, homicidio) por habitante del código postal, en 5 tramos. En códigos postales con pocos residentes (Midtown, Long Island City) la nota es inferior a la realidad.",

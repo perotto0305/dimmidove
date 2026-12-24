@@ -103,7 +103,7 @@
   // "Bus 90", "Tram 3", "Treno", con la metro o con i cambi: solo dagli orari veri
   function lineText(t) {
     const l = t.line; if (!l) return "";
-    return L(["Bus", "Tram", "Treno"][l.k]) + (l.n ? " " + l.n : "") + (/^bus \+ metro/.test(t.mode) ? " + " + (cityKey === "newyork" ? "subway" : L(C.tramNet ? "tram/metro" : "metro")) : l.ch ? " + " + L(l.ch > 1 ? "{n} cambi" : "1 cambio", undefined, { n: l.ch }) : "");
+    return L(["Bus", "Tram", "Treno", "Metro", "Traghetto"][l.k]) + (l.n ? " " + l.n : "") + (/^bus \+ metro/.test(t.mode) ? " + " + (cityKey === "newyork" ? "subway" : L(C.tramNet ? "tram/metro" : "metro")) : l.ch ? " + " + L(l.ch > 1 ? "{n} cambi" : "1 cambio", undefined, { n: l.ch }) : "");
   }
   const isHub = (t) => !!(C.places[t.place] && C.places[t.place].hub); // aeroporti: conta il mezzo che esce dalla città
   const tripMode = (t) => (isHub(t) || !t.line ? modeShort(t.mode) : lineText(t));
@@ -1861,7 +1861,7 @@
     }
     if (/^treno/.test(t.mode) && t.line) { // treno fuori dalla rete disegnata: attesa e un solo tratto, camminate comprese
       const wait = Math.max(1, Math.min(10, Math.round(t.line.h / 2))), nm = (AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name).split(" - ")[0];
-      o.legs = [{ t: "wait", min: wait, fq: o.fq }, { t: "ride", min: Math.max(1, t.oneWayMin - wait), direct: true, note: L("a piedi compreso"), name: L("Treno"), col: "#c4572e", ink: "#fff", st: [nm, o.at], ids: [nm, o.at] }];
+      o.legs = [{ t: "wait", min: wait, fq: o.fq }, { t: "ride", min: Math.max(1, t.oneWayMin - wait), direct: true, note: L("a piedi compreso"), name: L(t.line.k === 4 ? "Traghetto" : "Treno"), col: "#c4572e", ink: "#fff", st: [nm, o.at], ids: [nm, o.at] }];
     }
     if (m !== "metro" || !o.legs && !(path && path.length)) {
       if (m === "metro") o.mode = "bus"; // solo il disegno: il testo resta quello del mezzo vero

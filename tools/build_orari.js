@@ -14,11 +14,13 @@ const DEP0 = 480, DEP1 = 540, STEP = 3, CHANGE = 1;
 // class: r = rete metro dell'app, s = superficie (casella "Bus/tram"), x = altri treni (solo insieme agli altri mezzi)
 const tram = (t) => t === 0 || (t >= 900 && t < 1000), bus = (t) => t === 3 || (t >= 700 && t < 800) || t === 11, metro = (t) => t === 1 || (t >= 400 && t < 500), rail = (t) => t === 2 || (t >= 100 && t < 200);
 const std = (n, t) => (tram(t) ? ["s", "tram"] : bus(t) ? ["s", "bus"] : metro(t) ? ["r", "metro"] : rail(t) ? ["x", "treno"] : null);
+const OUTR = { nypath: 1, njrail: 1, nylirr: 1, nymnr: 1 };
 const CFG = {
   milano: { zips: ["m", "lomb"], kind: (n, t, z) => (z === "lomb" ? (bus(t) ? null : ["x", "treno"]) : std(n, t)), rail: (n) => n.replace(/^M/, "") },
   barcellona: { zips: ["tmb", "fgc", "cercanias", "tbx", "tbs", "amb"], kind: (n, t, z) => (z === "cercanias" ? (bus(t) ? null : /^R[124]/.test(n) && !/^R1\d/.test(n) ? ["r", "treno"] : ["x", "treno"]) : z === "fgc" ? ["r", "metro"] : t === 7 ? ["r", "metro"] : std(n, t)), rail: (n) => ({ S1: "L6", S2: "L6", S33: "L8", S4: "L8", S8: "L8" })[n] || n.replace(/^(L9|L10|R2)[NS]$/, "$1"), sum: { L6: 1, L8: 1 } },
   // New York: niente bus express (BxM, QM, SIM...), hanno un biglietto a parte molto più caro
-  newyork: { zips: ["nysub", "nym", "nyb", "nybx", "nyq", "nysi", "nybusco"], kind: (n, t, z) => (z === "nysub" ? ["r", "metro"] : /^(BXM|BM|QM|SIM|X)\d/i.test(n) ? null : ["s", "bus"]), rail: (n) => ({ S: "GS", H: "H", SIR: "SI" })[n] || n },
+// Verso il New Jersey e gli altri comuni (out) contano anche PATH, treni e bus del New Jersey, LIRR e Metro-North; dentro la città no, hanno un biglietto a parte
+  newyork: { zips: ["nysub", "nym", "nyb", "nybx", "nyq", "nysi", "nybusco", "siferry"], out: ["nypath", "njrail", "njbus", "nylirr", "nymnr"], kind: (n, t, z) => (z === "siferry" ? ["x", "ferry"] : z === "njbus" ? ["s", "bus"] : OUTR[z] ? ["x", "treno"] : z === "nysub" ? ["r", "metro"] : /^(BXM|BM|QM|SIM|X)\d/i.test(n) ? null : ["s", "bus"]), rail: (n) => ({ S: "GS", H: "H", SIR: "SI" })[n] || n },
   parigi: { zips: ["idfm"], kind: (n, t) => (rail(t) && /^[A-E]$/.test(n) ? ["r", "treno"] : t === 6 || t === 7 ? null : /VAL$/.test(n) ? null : std(n, t)), rail: (n) => (/^[A-E]$/.test(n) ? "RER " + n : "M" + n.replace("B", "bis")) },
   amsterdam: { zips: ["nl"], kind: (n, t) => (tram(t) || metro(t) ? ["r", tram(t) ? "tram" : "metro"] : bus(t) ? ["s", "bus"] : rail(t) && !/euro|direct|nightjet|ice/i.test(n) ? ["r", "treno"] : null), rail: (n) => (/sprinter|intercity/i.test(n) ? "NS" : n) },
   // Overground ed Elizabeth non sono nel file di Londra: corse ricostruite dai tempi stimati della rete, un treno ogni N minuti (est)
@@ -60,7 +62,7 @@ function estimated(net, C, est) {
 }
 
 // scansione delle corse in ordine di partenza: primo arrivo possibile a ogni fermata
-function scanner(net, use, wk) {
+function scanner(net, use, wk, span) { // span: minuti massimi tra la partenza e l'ultima salita
   const C = []; net.trips.forEach((t, ti) => { if (use.includes(net.lines[t.l].c)) for (let i = 1; i < t.st.length; i++) C.push([t.st[i - 1][2], t.st[i][1], t.st[i - 1][0], t.st[i][0], ti]); });
   C.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const n = C.length, dep = new Float32Array(n), arr = new Float32Array(n), from = new Int32Array(n), to = new Int32Array(n), tr = new Int32Array(n);
@@ -74,7 +76,7 @@ function scanner(net, use, wk) {
     access.forEach(([s, w]) => { if (t0 + w < S[s]) S[s] = t0 + w; });
     let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (dep[m] < t0) lo = m + 1; else hi = m; }
     for (let i = lo; i < n; i++) {
-      const t = tr[i]; if (T[t] < 0) { if (S[from[i]] > dep[i] || dep[i] > t0 + 110) continue; T[t] = i; }
+      const t = tr[i]; if (T[t] < 0) { if (S[from[i]] > dep[i] || dep[i] > t0 + (span || 110)) continue; T[t] = i; }
       const q = to[i]; if (arr[i] >= A[q]) continue;
       A[q] = arr[i]; QB[q] = T[t]; QE[q] = i;
       if (arr[i] + CHANGE < S[q]) { S[q] = arr[i] + CHANGE; PB[q] = T[t]; PE[q] = i; }
@@ -102,8 +104,8 @@ async function load(z, box) { const f = path.join(DIR, "x2", z + ".json"); if (f
 async function city(key) {
   const cfg = CFG[key], C = CITIES[key], P = params(key), wk = 1.25 / P.walkKmh * 60, B = C.bounds, all = C.nils.concat(Object.values(C.places).filter((p) => !p.hub));
   const box = [Math.min(B.latMin, ...all.map((p) => p.lat)) - 0.02, Math.max(B.latMax, ...all.map((p) => p.lat)) + 0.02, Math.min(B.lonMin, ...all.map((p) => p.lon)) - 0.03, Math.max(B.lonMax, ...all.map((p) => p.lon)) + 0.03];
-  const feeds = await Promise.all(cfg.zips.map(async (z) => ({ z: z, d: await load(z, box) })));
-  const net = network(feeds, cfg); feeds.forEach((f) => { f.date = f.d.date; f.d = null; });
+  const feeds = await Promise.all(cfg.zips.concat(cfg.out || []).map(async (z) => ({ z: z, d: await load(z, box) })));
+  const net = network(feeds.filter((f) => !(cfg.out || []).includes(f.z)), cfg), netO = cfg.out ? network(feeds, cfg) : net; feeds.forEach((f) => { f.date = f.d.date; f.d = null; });
   if (cfg.est) estimated(net, C, cfg.est);
   if (process.env.DEBUG) console.log(key, feeds.map((f) => f.z + " " + f.date).join(", "), "fermate", net.stops.length, "corse", net.trips.length);
 
@@ -129,25 +131,31 @@ async function city(key) {
   console.log("   tratte senza orario", noHop, "su", nHop);
 
   // 2. porta a porta con bus/tram, e con tutti i mezzi
-  const an = anchors(C), sb = scanner(net, "s", wk), sa = scanner(net, "rsx", wk), P2 = Object.assign({}, P, { metroMin: neu });
-  const layer = (sc, rA, rE) => {
-    const eg = an.pts.map((p) => sc.near(p, rE).map((q) => [q[0], q[1] * wk]));
+  // i comuni fuori città (comune) usano netO, che dove serve ha più linee
+  const an = anchors(C), P2 = Object.assign({}, P, { metroMin: neu });
+  const layer = (net, use, rA, rE, far) => {
+    const sc = scanner(net, use, wk, far && 175), eg = an.pts.map((p) => sc.near(p, rE).map((q) => [q[0], q[1] * wk]));
     return C.nils.map((n) => {
       const ac = sc.near(n, rA).map((q) => [q[0], q[1] * wk]), res = an.pts.map(() => []);
       hours.forEach((t) => { const A = sc.run(ac, t); an.pts.forEach((_, j) => { let b = 1e9, w = -1; eg[j].forEach((q) => { const v = A[q[0]] + q[1]; if (v < b) { b = v; w = q[0]; } }); res[j].push([b - t, b < 1e8 ? sc.legs(w) : null]); }); });
-      return res.map((r) => { if (r.some((q) => !q[1])) return null; const m = r.reduce((s, q) => s + q[0], 0) / r.length; return { m: m, g: r.slice().sort((a, b) => Math.abs(a[0] - m) - Math.abs(b[0] - m))[0][1] }; });
+      // fuori città i treni possono avere buchi di un'ora: valgono le partenze che trovano una corsa, cioè chi esce di casa per prenderla
+      return res.map((r) => { if (far) r = r.filter((q) => q[1]); if (!r.length || r.some((q) => !q[1])) return null; const m = r.reduce((s, q) => s + q[0], 0) / r.length; return { m: m, g: r.slice().sort((a, b) => Math.abs(a[0] - m) - Math.abs(b[0] - m))[0][1] }; });
     });
   };
-  const LB = layer(sb, 0.9, 0.9), LA = layer(sa, P.metroWalkKm, P.metroWalkKm), lines = [], lix = {}, main = (g, c) => { const v = g.filter((x) => c.includes(net.lines[x[0]].c)).sort((a, b) => b[1] - a[1])[0]; return v || null; };
+  const lines = [], lix = {}, sheets = (net, tag, far) => {
+  const LB = layer(net, "s", 0.9, 0.9, far), LA = layer(net, "rsx", P.metroWalkKm, far ? Math.max(1.3, P.metroWalkKm) : P.metroWalkKm, far), main = (g, c) => { const v = g.filter((x) => c.includes(net.lines[x[0]].c)).sort((a, b) => b[1] - a[1])[0]; return v || null; };
   // treni: su un binario passano più linee, conta ogni treno utile tra le due stazioni e non la singola linea
-  const both = {}, trains = (p, q) => { const k = p + ">" + q; if (both[k] === undefined) both[k] = net.trips.filter((t) => { if (net.lines[t.l].c !== "x") return false; const i = t.st.findIndex((s) => s[0] === p); return i >= 0 && t.st[i][2] >= 450 && t.st[i][2] < 570 && t.st.some((s, j) => j > i && s[0] === q); }).length; return both[k]; };
-  const lid = (g, ch) => { if (!g) return -1; let l = g[0]; if (net.lines[l].c === "x") { const h = Math.max(1, Math.min(60, Math.round(120 / Math.max(1, trains(g[2], g[3]))))); l = "x" + h; if (lix[l] === undefined) { lix[l] = lines.length; lines.push(["", 2, h]); } } if (lix[l] === undefined) { lix[l] = lines.length; const q = net.lines[l]; lines.push([q.n, { bus: 0, tram: 1, treno: 2, metro: 3 }[q.k], Math.max(1, Math.min(60, Math.round(q.h)))]); } return lix[l] * 3 + Math.min(2, ch); };
-  let b = "", bl = "", m = "", ml = "", nMix = 0; const ch = (v) => (v === null || v > ABC.length - 1 ? NO : ABC[Math.round(v)]), cmp = [];
+  const both = {}, trains = (p, q) => { const k = p + ">" + q; if (both[k] === undefined) both[k] = net.trips.filter((t) => { if (net.lines[t.l].c === "s") return false; const i = t.st.findIndex((s) => s[0] === p); return i >= 0 && t.st[i][2] >= 450 && t.st[i][2] < 570 && t.st.some((s, j) => j > i && s[0] === q); }).length; return both[k]; };
+  const lid = (g, ch) => { if (!g) return -1; let l = g[0]; if (net.lines[l].c !== "s") { const fe = net.lines[l].k === "ferry"; const h = Math.max(1, Math.min(60, Math.round(120 / Math.max(1, trains(g[2], g[3]))))); l = (fe ? "f" : "x") + h; if (lix[l] === undefined) { lix[l] = lines.length; lines.push(["", fe ? 4 : 2, h]); } } else l = tag + l; if (lix[l] === undefined) { lix[l] = lines.length; const q = net.lines[+l.slice(tag.length)]; lines.push([q.n, { bus: 0, tram: 1, treno: 2, metro: 3 }[q.k], Math.max(1, Math.min(60, Math.round(q.h)))]); } return lix[l] * 3 + Math.min(2, ch); };
+  return { LB: LB, LA: LA, main: main, lid: lid, net: net }; }, IN = sheets(net, "a"), OUTS = an.pts.some((p) => p.comune) ? sheets(netO, netO === net ? "a" : "b", true) : IN;
+  // un carattere arriva a 116 minuti in città (oltre l'ora a passi di due) e a tre ore verso i comuni fuori città (sempre a passi di due)
+  let b = "", bl = "", m = "", ml = "", nMix = 0; const top = (p) => (p.comune ? 2 * (ABC.length - 1) : 60 + 2 * (ABC.length - 61)), ch = (v, p) => { if (v === null || v === undefined) return NO; return chr(p.comune ? v / 2 : v <= 60 ? v : 60 + (v - 60) / 2); }, chr = (v) => (v === null || v > ABC.length - 1 ? NO : ABC[Math.round(v)]), cmp = [];
   C.nils.forEach((n, i) => an.pts.forEach((p, j) => {
-    const x = LB[i][j], a = LA[i][j], me = M.metroMinutes(n, p, P2), d = M.haversineKm(n, p), own = d < 0.6; let mix = null;
-    b += ch(own ? Math.min(x ? x.m : 99, d * wk) : x && x.m); bl += enc2(own || !x || x.m > ABC.length - 1 ? -1 : lid(main(x.g, "s"), x.g.length - 1));
-    if (!own && a) { const best = Math.min(me === null ? 1e9 : me, x ? x.m : 1e9); const s = main(a.g, "s"), t = a.g.length - 1; if (a.m <= best - 3 && (s || main(a.g, "x"))) mix = [a.m, lid(s || main(a.g, "x"), t)]; }
-    if (mix) nMix++; m += ch(mix && mix[0]); ml += enc2(mix && mix[0] <= ABC.length - 1 ? mix[1] : -1);
+    const { LB, LA, main, lid, net } = p.comune ? OUTS : IN, x = LB[i][j], a = LA[i][j], me = M.metroMinutes(n, p, P2), d = M.haversineKm(n, p), own = d < 0.6; let mix = null;
+    b += ch(own ? Math.min(x ? x.m : 99, d * wk) : x && x.m, p); bl += enc2(own || !x || x.m > top(p) ? -1 : lid(main(x.g, "s"), x.g.length - 1));
+    if (!own && a) { const best = Math.min(me === null ? 1e9 : me, x ? x.m : 1e9); // fuori città vale anche una corsa della rete oltre le stazioni che l'app disegna (FGC per Sant Cugat, RER C per Versailles)
+      const boat = a.g.find((q) => net.lines[q[0]].k === "ferry"), s = boat || main(a.g, p.comune ? "sx" : "s") || main(a.g, "x") || (p.comune && main(a.g, "r")), t = a.g.length - 1; if (a.m <= best - 3 && s) mix = [a.m, lid(s, t)]; }
+    if (mix) nMix++; m += ch(mix && mix[0], p); ml += enc2(mix && mix[0] <= top(p) ? mix[1] : -1);
     if (x && !own) cmp.push(x.m - (P.busAccess + P.busWait + d * P.detour / P.busKmh * 60 + (d > 4 ? P.busTransfer : 0) + Math.min(p.egressMin || 4, 4)));
   }));
   cmp.sort((x, y) => x - y); console.log("   bus veri contro stima: 10%", cmp[cmp.length * 0.1 | 0].toFixed(0), "mediana", cmp[cmp.length >> 1].toFixed(0), "90%", cmp[cmp.length * 0.9 | 0].toFixed(0), "| coppie con bus", cmp.length, "su", C.nils.length * an.pts.length, "| con bus e metro insieme", nMix, "| linee", lines.length);
@@ -156,7 +164,7 @@ async function city(key) {
   console.log("   frequenza metro:", JSON.stringify(hw), "| senza:", Object.keys(C.metro.paths).filter((k) => !hw[k]).join(" "));
   if (lines.length * 3 >= ABC.length ** 2) throw new Error("troppe linee");
   saveRail(key, neu);
-  return { date: feeds[0].date, z: an.z.length === C.nils.length ? 0 : an.z, p: an.p, lines: lines, rail: hw, hop: hop, b: b, bl: bl, m: m, ml: ml };
+  return { date: feeds[0].date, z: an.z.length === C.nils.length ? 0 : an.z, p: an.p, lines: lines, rail: hw, hop: hop, b: b, bl: bl, m: m, ml: ml, half: 1 };
 }
 
 // i minuti tra stazioni stanno nei file di rete della città
@@ -172,6 +180,6 @@ function saveRail(key, neu) {
   const old = OLD = fs.existsSync(OUT) ? require(OUT).ORARI : {};
   for (const k of ONLY.length ? ONLY : Object.keys(CFG)) old[k] = await city(k);
   if (process.env.DRY) return;
-  fs.writeFileSync(OUT, "// GENERATO da tools/build_orari.js dagli orari ufficiali (GTFS): non modificare a mano.\n// b, m = minuti medi porta a porta partendo tra le 8 e le 9 (un carattere a coppia quartiere-punto); bl, ml = linea principale e cambi (due caratteri); rail = minuti tra un treno e l'altro (negativi: stimati); hop = minuti tra le fermate di ogni linea.\nvar ORARI = " + JSON.stringify(old) + ";\nif (typeof module !== \"undefined\") module.exports = { ORARI: ORARI };\n");
+  fs.writeFileSync(OUT, "// GENERATO da tools/build_orari.js dagli orari ufficiali (GTFS): non modificare a mano.\n// b, m = minuti medi porta a porta partendo tra le 8 e le 9 (un carattere a coppia quartiere-punto; con half: oltre i 60 a passi di due; verso i comuni fuori città divisi per due); bl, ml = linea principale e cambi (due caratteri); rail = minuti tra un treno e l'altro (negativi: stimati); hop = minuti tra le fermate di ogni linea.\nvar ORARI = " + JSON.stringify(old) + ";\nif (typeof module !== \"undefined\") module.exports = { ORARI: ORARI };\n");
   console.log("scritto", OUT, Math.round(fs.statSync(OUT).size / 1024), "KB");
 })();

@@ -14,7 +14,7 @@
     return { S: (P && P.metroStations) || MS, M: (P && P.metroStations) ? P.metroMin : MM };
   }
   // Traghetto: minuti in più a piedi e in bici se il tragitto attraversa l'acqua (es. l'IJ ad Amsterdam).
-  // P.ferry = { line: [[lat, lon], ...], min: minuti di attesa e traversata }
+  // P.ferry = { line: [[lat, lon], ...], min: minuti di attesa e traversata, car: { min, eur } per tunnel e ponti a pedaggio in auto }
   function ferryMin(a, b, P) {
     if (!P || !P.ferry) return 0;
     var L = P.ferry.line, p = [a.lat, a.lon], q = [b.lat, b.lon];
@@ -94,17 +94,18 @@
     if (!m) {
       var row = {}, all = P.orari.nils; all.forEach(function (n, i) { row[n.id] = i; });
       var pts = (O.z || all.map(function (n, i) { return i; })).map(function (i) { return all[i]; }).concat(O.p.map(function (k) { return P.orari.places[k]; }));
-      ttMemo.set(O, m = { O: O, row: row, pts: pts, near: {} });
+      ttMemo.set(O, m = { O: O, row: row, pts: pts, near: {}, far: pts.map(function (p) { return !!p.comune; }) });
     }
     return m;
   }
   function ttCell(T, i, j, times, lines) {
     var k = i * T.pts.length + j, v = ABC.indexOf(T.O[times].charAt(k)); if (v < 0) return null;
     var s = T.O[lines], l = ABC.indexOf(s.charAt(2 * k)) * ABC.length + ABC.indexOf(s.charAt(2 * k + 1)), q = l >= 0 && T.O.lines[Math.floor(l / 3)];
+    if (T.O.half) v = T.far[j] ? v * 2 : v > 60 ? 60 + (v - 60) * 2 : v; // scritti così da tools/build_orari.js
     return { min: v, line: q ? { n: q[0], k: q[1], h: q[2], ch: l % 3 } : null };
   }
   // Da un quartiere a un punto qualunque: media dei 3 punti calcolati più vicini, corretta per la distanza in più o in meno.
-  // Restituisce { bus, mix } = { min, line } oppure null; line = linea principale { n: nome, k: 0 bus 1 tram 2 treno, h: minuti tra una corsa e l'altra, ch: cambi }
+  // Restituisce { bus, mix } = { min, line } oppure null; line = linea principale { n: nome, k: 0 bus 1 tram 2 treno 4 traghetto, h: minuti tra una corsa e l'altra, ch: cambi }
   function realTimes(o, dest, P) {
     var T = timetable(P), i = T && T.row[o.id]; if (i === undefined || i === null) return null;
     var key = dest.lat + "," + dest.lon, N = T.near[key];
@@ -139,7 +140,9 @@
   // Opzioni di viaggio (sola andata) da un quartiere a un punto in città.
   function legOptions(nil, dest, prof, P) {
     var d = haversineKm(nil, dest), ferry = ferryMin(nil, dest, P);
-    var opts = [];
+    var opts = [], toll = ferry && P.ferry.car || { min: 0, eur: 0 };
+    // oltre il confine (dest.fare) c'è un secondo biglietto; quello della città resta solo se si cambia mezzo
+    function fare(ln) { return dest.fare ? (ln && !ln.ch ? { eur: dest.fare, ticket: false } : { eur: dest.fare + P.ticket, ticket: true }) : { eur: P.ticket, ticket: true }; }
     if (d < 0.6) {
       opts.push({ mode: "piedi", min: Math.max(3, d * 1.25 / P.walkKmh * 60) + ferry, eur: 0, km: d });
       return opts;
@@ -149,13 +152,13 @@
     if (m) opts.push({ mode: "metro (" + m.from + " → " + m.to + ")", km: d, eur: P.ticket, ticket: true, min: m.min, route: { fi: m.fi, ti: m.ti } });
     if (useBus) {
       var est = P.busAccess + P.busWait + d * P.detour / P.busKmh * 60 + (d > 4 ? P.busTransfer : 0) + Math.min(dest.egressMin || 4, 4);
-      // con gli orari veri, dove i soli bus non arrivano entro un'ora e mezza la stima non può promettere meno
-      opts.push({ mode: "bus/tram", km: d, eur: P.ticket, ticket: true, min: real ? (real.bus ? real.bus.min : Math.max(92, est)) : est, line: real && real.bus ? real.bus.line : null });
+      // con gli orari veri, dove i soli bus non arrivano la stima non può promettere meno di un'ora e mezza né, in proporzione alla distanza, ore assurde
+      opts.push(Object.assign({ mode: "bus/tram", km: d, min: real ? (real.bus ? real.bus.min : Math.max(92, Math.min(est, dest.comune ? 190 : 150))) : est, line: real && real.bus ? real.bus.line : null }, fare(real && real.bus && real.bus.line)));
     }
     // bus e metro insieme, o un treno che la rete metro dell'app non ha: solo se fa risparmiare almeno 3 minuti
     if (real && real.mix && real.mix.line) {
-      var train = real.mix.line.k === 2, alone = Math.min(m ? m.min : 1e9, useBus && real.bus ? real.bus.min : 1e9);
-      if (useMetro && (useBus || train) && real.mix.min <= alone - 3) opts.push({ mode: train ? "treno" : "bus + metro", km: d, eur: P.ticket, ticket: true, min: real.mix.min, line: real.mix.line });
+      var train = real.mix.line.k === 2 || real.mix.line.k === 4, alone = Math.min(m ? m.min : 1e9, useBus && real.bus ? real.bus.min : 1e9);
+      if (useMetro && (useBus || train) && real.mix.min <= alone - 3) opts.push(Object.assign({ mode: train ? "treno" : "bus + metro", km: d, min: real.mix.min, line: real.mix.line }, fare(real.mix.line)));
     }
     if (prof.modes.walk) {
       var w = d * 1.25 / P.walkKmh * 60 + ferry;
@@ -165,8 +168,8 @@
       opts.push({ mode: "bici", min: d * 1.25 / P.bikeKmh * 60 + 3 + ferry, eur: 0, km: d });
     }
     if (prof.modes.car) {
-      opts.push({ mode: "auto", km: d, min: d * P.detour / P.carKmh * 60 + P.carParkMin,
-        eur: d * P.detour * P.carPerKm + (prof.carParkingPerTrip || 0) / 2 });
+      opts.push({ mode: "auto", km: d, min: d * P.detour / P.carKmh * 60 + P.carParkMin + toll.min,
+        eur: d * P.detour * P.carPerKm + toll.eur + (prof.carParkingPerTrip || 0) / 2 });
     }
     // Se nessun mezzo scelto copre il tragitto (es. solo "a piedi" e destinazione lontana), si va a piedi comunque.
     if (!opts.length) opts.push({ mode: "piedi", min: d * 1.25 / P.walkKmh * 60, eur: 0, km: d });

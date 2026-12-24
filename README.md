@@ -50,6 +50,9 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Nomi degli zip: `m` (dati.comune.milano.it ds929), `lomb` (dati.lombardia.it 3z4k-mxz9), `tmb fgc cercanias tbx tbs amb`, `idfm`, `nl` (OVapi), `nysub nym nyb nybx nyq nysi nybusco` (MTA), quasi tutti dalle copie di Mobility Database; `lon` da data.bus-data.dft.gov.uk (`/timetable/download/gtfs-file/london/`). I siti di TfL rifiutano il download automatico: non usarli.
 - Nel modello `C.params.orari`: strato `b` solo bus e tram, strato `m` bus e metro insieme o treni (solo se fa risparmiare 3 minuti). Punti qualunque: media dei 3 punti calcolati più vicini. Senza `orari` si torna alla stima a distanza.
 - Frequenza: minuti tra due corse nella stessa direzione tra le 7:30 e le 9:30. Alta fino a 8, media fino a 15, bassa oltre (soglie scelte da noi). Con più linee conta la più rara.
+- Un carattere per tempo: fino a 60 minuti a passi di uno, poi di due (116 al massimo); verso i comuni fuori città sempre a passi di due (fino a 176). Dove l'orario non trova una corsa resta la stima a distanza, con un tetto di 150 minuti (190 fuori città).
+- Comuni fuori città (`comune: true`): valgono anche le corse della rete oltre le stazioni disegnate (FGC, Rodalies, RER C). A New York in più PATH, NJ Transit, LIRR e Metro-North (`out` in build_orari.js; zip `nypath njrail njbus nylirr nymnr`), con un biglietto in più stimato per comune (`fare` in src/cities.js). Il traghetto di Staten Island (`siferry`, gratis) vale per tutti.
+- A piedi, in bici e in auto l'Hudson e i Narrows costano `params.ferry` (minuti di traghetto, tunnel e pedaggio, stime nostre).
 - New York: esclusi i bus express (biglietto più caro). Londra: Overground ed Elizabeth non sono nel file, corse ricostruite (`est` in build_orari.js).
 
 ## Barcellona (dic 2026)
