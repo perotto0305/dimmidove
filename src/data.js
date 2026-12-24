@@ -98,12 +98,12 @@ var PLACES = {
   "Cadorna FN": { lat: 45.4682, lon: 9.1755, egressMin: 3 },
   "Rogoredo FS (AV)": { lat: 45.4334, lon: 9.2389, egressMin: 3 },
   "Porta Nuova / Gae Aulenti": { lat: 45.4840, lon: 9.1900, egressMin: 4 },
-  "Gioia 22 (Intesa Sanpaolo, via Melchiorre Gioia)": { lat: 45.4857, lon: 9.1950, egressMin: 4 },
+  "Gioia 22 (Intesa Sanpaolo, via Melchiorre Gioia)": { lat: 45.4857, lon: 9.1950, egressMin: 4, old: true }, // nome di prima, per i profili già salvati
   "CityLife": { lat: 45.4780, lon: 9.1560, egressMin: 3 },
-  "Politecnico Leonardo": { lat: 45.4780, lon: 9.2270, egressMin: 4 },
-  "Politecnico Bovisa": { lat: 45.5030, lon: 9.1560, egressMin: 6 },
-  "Bocconi": { lat: 45.4500, lon: 9.1890, egressMin: 7 },
-  "Bicocca Università": { lat: 45.5140, lon: 9.2110, egressMin: 6 },
+  "Politecnico Leonardo": { lat: 45.4780, lon: 9.2270, egressMin: 4, kind: "uni", addr: "piazza Leonardo da Vinci 32" },
+  "Politecnico Bovisa": { lat: 45.5030, lon: 9.1560, egressMin: 6, kind: "uni", addr: "via La Masa 34, via Durando 10" },
+  "Bocconi": { lat: 45.4500, lon: 9.1890, egressMin: 7, kind: "uni", addr: "via Sarfatti 25" },
+  "Bicocca Università": { lat: 45.5140, lon: 9.2110, egressMin: 6, kind: "uni", addr: "piazza dell'Ateneo Nuovo 1" },
   "MIND / Rho Fiera": { lat: 45.5200, lon: 9.0870, egressMin: 6 },
   "Aeroporto Linate": { lat: 45.4490, lon: 9.2780, egressMin: 2 },
   "Aeroporto Malpensa": { hub: true, via: ["Cadorna FN", "Stazione Centrale"], extraMin: 52, extraCost: 13,
@@ -132,6 +132,26 @@ var DEFAULTS = {
 };
 
 if (typeof module !== "undefined") module.exports = { NIL_DATA: NIL_DATA, PLACES: PLACES, DEFAULTS: DEFAULTS };
+
+// Atenei, aziende e ospedali di Milano: indirizzi dai siti ufficiali o dai registri (dicembre 2026), coordinate dei numeri civici
+// del Comune (ds634, CC BY 4.0). Per UniCredit, Accenture e Luxottica il civico non c'è: punto stimato tra quelli vicini.
+[["uni", "Statale (Festa del Perdono)", 45.46035, 9.19397, "via Festa del Perdono 7"], ["uni", "Statale (Città Studi)", 45.47678, 9.23143, "via Celoria 18"],
+ ["uni", "Statale (via Conservatorio)", 45.46577, 9.20269, "via Conservatorio 7"], ["uni", "Cattolica", 45.46287, 9.17674, "largo Gemelli 1"],
+ ["uni", "IULM", 45.44265, 9.16375, "via Carlo Bo 1"], ["uni", "Vita-Salute San Raffaele", 45.50691, 9.26761, "via Olgettina 58"],
+ ["uni", "Accademia di Brera", 45.47193, 9.18777, "via Brera 28"], ["uni", "Conservatorio Verdi", 45.46498, 9.20322, "via Conservatorio 12"],
+ ["uni", "NABA", 45.44555, 9.17447, "via Darwin 20"], ["uni", "IED", 45.46100, 9.21046, "via Bezzecca 5"], ["uni", "Istituto Marangoni", 45.46749, 9.19432, "via Verri 4"],
+ ["uni", "ACME", 45.47922, 9.17272, "via Cagnola 17"], ["uni", "Raffles", 45.47844, 9.20443, "via Casati 16"], ["uni", "SAE Institute", 45.47324, 9.24453, "via Trentacoste 14"],
+ ["job", "A2A", 45.46254, 9.19751, "corso di Porta Vittoria 4"], ["job", "Accenture", 45.48243, 9.18520, "via Bonnet 10"], ["job", "Allianz", 45.47759, 9.15732, "piazza Tre Torri 3"],
+ ["job", "Amazon", 45.48062, 9.18949, "viale Monte Grappa 3"], ["job", "Banco BPM", 45.46680, 9.19348, "piazza Meda 4"], ["job", "Deloitte", 45.45663, 9.18868, "via Santa Sofia 28"],
+ ["job", "Edison", 45.46747, 9.17885, "foro Buonaparte 31"], ["job", "EY", 45.46584, 9.18281, "via Meravigli 12"], ["job", "Fastweb", 45.44297, 9.20376, "piazza Olivetti 1"],
+ ["job", "Generali", 45.47799, 9.15562, "piazza Tre Torri 1"], ["job", "Google", 45.48611, 9.18963, "via Confalonieri 4"], ["job", "Intesa Sanpaolo", 45.48542, 9.19698, "via Melchiorre Gioia 22"],
+ ["job", "KPMG", 45.48428, 9.19522, "via Pirelli 38"], ["job", "Luxottica", 45.46795, 9.17775, "piazzale Cadorna 3"], ["job", "Microsoft", 45.48175, 9.18330, "viale Pasubio 21"],
+ ["job", "PwC", 45.47880, 9.15669, "piazza Tre Torri 2"], ["job", "Sky", 45.43289, 9.24096, "via Monte Penice 7"], ["job", "Snam", 45.44128, 9.20389, "via Vezza d'Oglio 6"],
+ ["job", "UniCredit", 45.48360, 9.19030, "piazza Gae Aulenti 3"],
+ ["hosp", "Ospedale Niguarda", 45.50923, 9.18868, "piazza Ospedale Maggiore 3"], ["hosp", "Policlinico", 45.46038, 9.19591, "via Francesco Sforza 28"],
+ ["hosp", "Ospedale San Raffaele", 45.50606, 9.26785, "via Olgettina 60"], ["hosp", "Ospedale San Paolo", 45.43347, 9.15802, "via di Rudinì 8"],
+ ["hosp", "Ospedale San Carlo", 45.46917, 9.11406, "via Pio II 3"], ["hosp", "Ospedale Sacco", 45.51753, 9.12018, "via G.B. Grassi 74"]
+].forEach(function (s) { PLACES[s[1]] = { lat: s[2], lon: s[3], egressMin: 3, kind: s[0], addr: s[4], site: true }; });
 
 // Categorie sportive (dati in src/sports.js, generati da tools/fetch_sports.py)
 var SPORT_LABELS = {

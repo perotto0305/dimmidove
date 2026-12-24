@@ -127,7 +127,7 @@
     const done = new Set(), tiles = [];
     const add = (k) => tiles.push(`<button type="button" class="pt" data-add="${k}">${CARD_ART.place(k)}<span><b>${esc(kindName(k))}</b><small>+ ${L("Aggiungi")}</small></span></button>`);
     const mine = (i) => { const t = state.trips[i]; done.add(i);
-      tiles.push(`<button type="button" class="pt on" data-trip="${i}" aria-label="${esc([labelOf(t), whereOf(t), freqText(t.perMonth)].join(", "))}">${CARD_ART.place(kindOf(t), daysOf(t.perMonth))}<span><b>${esc(t.label || kindName(kindOf(t)))}</b><small>${esc(whereOf(t))}</small></span></button>`); };
+      tiles.push(`<button type="button" class="pt on" data-trip="${i}" aria-label="${esc([labelOf(t), whereOf(t), freqText(t.perMonth)].join(", "))}">${CARD_ART.place(kindOf(t), daysOf(t.perMonth))}<span><b>${esc(t.label || kindName(kindOf(t)))}</b><small>${unplaced(t) ? "+ " + L("Aggiungi") : esc(whereOf(t))}</small></span></button>`); };
     PLACE_KINDS.forEach((k) => { const i = state.trips.findIndex((t) => kindOf(t) === k); if (i >= 0) mine(i); else if (k !== "sport" || quickSport()) add(k); });
     add("other"); // sempre allo stesso posto, così si trova anche con tanti luoghi
     state.trips.forEach((t, i) => { if (!done.has(i)) mine(i); });
@@ -146,6 +146,7 @@
   // Finché non si tocca "Fatto" il luogo è in prova: draft = { t: luogo, was: com'era prima, null se è nuovo }.
   // Uscire in altro modo rimette tutto com'era: un luogo nuovo non si aggiunge, uno già presente non cambia.
   var draft = null;
+  const unplaced = (t) => !!draft && draft.open && draft.t === t; // appena aggiunto, il posto non è ancora scelto: non conta
   function keptTrips() { return draft ? state.trips.map((t) => (t === draft.t ? draft.was : t)).filter(Boolean) : state.trips; }
   function settleDraft(keep) {
     if (!draft) return;
@@ -156,7 +157,7 @@
   addEventListener("keydown", (e) => { if (e.key === "Tab") document.body.classList.add("kbd"); }, true);
   addEventListener("pointerdown", () => document.body.classList.remove("kbd"), true);
   function closeTrip(how) { // how: "ok" conferma, "pick" continua sulla mappa, altrimenti si annulla
-    const ov = $("tedit"); if (!ov) return;
+    const ov = $("tedit"); if (!ov || !how && closePicker()) return;
     const k = draft && !draft.was && state.trips.includes(draft.t) ? draft.t.k : null; if (how !== "pick") settleDraft(how === "ok");
     ov.removeAttribute("id"); ov.classList.add("out"); ov.inert = true; setTimeout(() => ov.remove(), 230); const b = how !== "ok" && k ? $("trips").querySelector(`[data-add="${k}"]`) : $("trips").querySelector(`[data-trip="${tedI}"]`); tedI = -1;
     if (b) b.focus({ preventScroll: true });
@@ -164,7 +165,7 @@
   function openTrip(i, isNew) {
     const t = state.trips[i]; closeTrip(); if (draft) { state.picking = -1; settleDraft(false); }
     i = state.trips.indexOf(t); if (i < 0) return;
-    tedI = i; draft = { t: t, was: isNew ? null : JSON.parse(JSON.stringify(t)) };
+    tedI = i; draft = { t: t, was: isNew ? null : JSON.parse(JSON.stringify(t)), open: !!isNew && typeof t.place === "string" }; // open: il posto è ancora da scegliere
     const ov = document.createElement("div"); ov.id = "tedit"; ov.className = "ted"; ov.setAttribute("data-noi18n", "");
     ov.innerHTML = `<div class="tp" role="dialog" aria-modal="true" tabindex="-1"></div>`;
     document.body.appendChild(ov); drawTrip(); ov.firstChild.focus({ preventScroll: true });
@@ -173,42 +174,63 @@
   function drawTrip() {
     const i = tedI, t = state.trips[i], ov = $("tedit"); if (!ov || !t) return;
     const pan = ov.firstChild, sport = typeof t.place === "object" && t.place.sport, custom = typeof t.place === "object" && !sport, dn = daysOf(t.perMonth), wk = t.perMonth >= 4;
-    const opts = `<optgroup label="${L("Sport: il centro più comodo per ogni zona", "Sport: the most convenient centre for each zone")}">` +
-      Object.keys(SPORT_LABELS).filter((k) => k === sport || C.sports.some((f) => f.c === k)).map((k) => `<option value="sport:${k}"${sport === k ? " selected" : ""}>${esc(sportLabel(k))} (${C.sports.filter((f) => f.c === k).length} ${L("centri", "centres")})</option>`).join("") +
-      `</optgroup><optgroup label="${L("Luoghi", "Places")}">` +
-      placeNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(placeLabel(n))}</option>`).join("") +
-      `<option value="__map"${custom ? " selected" : ""}>${L("Punto sulla mappa", "Point on the map")}${custom ? ` (${t.place.lat.toFixed(4)}, ${t.place.lon.toFixed(4)})` : ""}</option></optgroup>` +
-      `<optgroup label="${L("Comuni fuori {c}", "Towns outside {c}", { c: cname() })}">` +
-      comuneNames.map((n) => `<option value="${esc(n)}"${t.place === n ? " selected" : ""}>${esc(n)}</option>`).join("") + `</optgroup>`;
+    const open = draft && draft.open, pl = typeof t.place === "string" && C.places[t.place];
     pan.setAttribute("aria-label", labelOf(t));
     pan.style.cssText = CARD_ART.tone(kindOf(t));
     pan.innerHTML = `<div class="tpt ci"><div class="tpa"><button type="button" class="tpx" data-k="back" aria-label="${L("Indietro")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${draft && !draft.was ? "" : `<button type="button" data-k="del">${L("Rimuovi", "Remove")}</button>`}</div><div class="tpi">${CARD_ART.place(kindOf(t))}</div></div>` +
       `<div class="tpb"><label for="tpn">${L("Nome", "Name")}</label><input type="text" class="tpn" id="tpn" data-k="label" autocomplete="off" enterkeyhint="done" placeholder="${esc(sport ? sportLabel(sport) : L("Che posto è?"))}" value="${esc(t.label)}">` +
-      `<label for="tpw">${L("Dove si trova?")}</label><div class="tpr"><select id="tpw" data-k="place">${opts}</select>${custom ? `<button type="button" data-k="move">${L("Sposta", "Move")}</button>` : ""}</div>` +
+      `<label for="tpw">${L("Dove si trova?")}</label><div class="tpr"><button type="button" id="tpw" class="tpw${open ? " todo" : ""}" data-k="place" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>${open ? esc(kindOf(t) === "work" && hasKind("job") ? L("Cerca azienda o zona") : kindOf(t) === "uni" && hasKind("uni") ? L("Cerca ateneo o zona") : L("Cerca un posto")) : esc(whereOf(t)) + (pl && pl.addr ? `<small>${esc(pl.addr)}</small>` : "")}</span></button>${custom ? `<button type="button" data-k="move">${L("Sposta", "Move")}</button>` : ""}</div>` +
       `<p class="tpq">${L("Quante volte a settimana?")}</p><div class="tpd" role="group">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" data-per="${n === 7 ? 30 : n * 4}" aria-pressed="${wk && n === dn}"${wk && n <= dn ? ' class="on"' : ""}>${n}</button>`).join("")}</div>` +
       `<div class="tpm">${[1, 2].map((n) => `<button type="button" data-per="${n}" aria-pressed="${t.perMonth === n}"${t.perMonth === n ? ' class="on"' : ""}>${freqText(n)}</button>`).join("")}</div>` +
-      `</div><div class="tpf"><button type="button" class="ok" data-k="ok">${L("Fatto")}</button></div>`;
+      `</div><div class="tpf"><button type="button" class="ok" data-k="ok"${open ? " disabled" : ""}>${L("Fatto")}</button></div>`;
     pan.querySelector(".tpn").oninput = (e) => { t.label = e.target.value; renderTrips(); update(); };
     pan.querySelector(".tpn").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
-    pan.querySelector("select").onchange = (e) => {
-      const v = e.target.value;
-      if (v === "__map") { closeTrip("pick"); startPick(i); return; }
-      t.place = v.startsWith("sport:") ? { sport: v.slice(6), name: SPORT_LABELS[v.slice(6)] } : v;
-      // il pannello non va ricostruito né la lista rimessa a fuoco: su iPhone la lista si riaprirebbe da sola
-      const sp = typeof t.place === "object";
-      pan.querySelector(".tpi").innerHTML = CARD_ART.place(kindOf(t)); pan.style.cssText = CARD_ART.tone(kindOf(t));
-      pan.querySelector(".tpn").placeholder = sp ? sportLabel(t.place.sport) : L("Che posto è?");
-      const mv = pan.querySelector('[data-k="move"]'); if (mv) mv.remove();
-      e.target.querySelector('[value="__map"]').textContent = L("Punto sulla mappa", "Point on the map");
-      pan.setAttribute("aria-label", labelOf(t));
-      renderTrips(); update();
-    };
+    pan.querySelector("#tpw").onclick = () => openPicker(pan, i);
     pan.querySelectorAll("[data-per]").forEach((b) => { b.onclick = () => {
       const y = pan.querySelector(".tpb").scrollTop; t.perMonth = +b.dataset.per; renderTrips(); update(); drawTrip(); pan.querySelector(".tpb").scrollTop = y; pan.querySelector(`[data-per="${b.dataset.per}"]`).focus({ preventScroll: true });
     }; });
     pan.querySelector('[data-k="ok"]').onclick = () => closeTrip("ok"); pan.querySelector('[data-k="back"]').onclick = () => closeTrip();
     const del = pan.querySelector('[data-k="del"]'); if (del) del.onclick = () => { closeTrip("ok"); state.trips.splice(i, 1); renderTrips(); update(); };
     const mv = pan.querySelector('[data-k="move"]'); if (mv) mv.onclick = () => { closeTrip("pick"); startPick(i); };
+  }
+  // scelta del posto: elenco con ricerca, in cima quello che serve a quel tipo di luogo (atenei, aziende, sport)
+  const hasKind = (k) => placeNames.some((n) => C.places[n].kind === k);
+  function closePicker() {
+    const k = document.querySelector("#tedit .tpk"); if (!k) return false;
+    k.remove(); const b = $("tpw"); if (b) b.focus({ preventScroll: true }); return true;
+  }
+  function openPicker(pan, i) {
+    const t = state.trips[i], kind = kindOf(t), cur = typeof t.place === "string" ? t.place : t.place.sport ? "sport:" + t.place.sport : "";
+    const of = (k) => placeNames.filter((n) => (C.places[n].kind || "zone") === k && !C.places[n].old).map((n) => ({ v: n, t: placeLabel(n), s: C.places[n].addr || "" }));
+    const byName = (a) => a.sort((x, y) => x.t.localeCompare(y.t, DD_LANG));
+    const G = {
+      uni: [L("Atenei"), byName(of("uni"))], job: [L("Aziende"), byName(of("job"))], hosp: [L("Ospedali"), byName(of("hosp"))],
+      zone: [hasKind("uni") ? L("Zone e stazioni") : L("Luoghi", "Places"), of("zone")],
+      out: [L("Comuni fuori {c}", "Towns outside {c}", { c: cname() }), comuneNames.map((n) => ({ v: n, t: n, s: "" }))],
+      sport: [L("Sport: il centro più comodo per ogni zona", "Sport: the most convenient centre for each zone"), Object.keys(SPORT_LABELS).filter((k) => C.sports.some((f) => f.c === k)).map((k) => ({ v: "sport:" + k, t: sportLabel(k), s: C.sports.filter((f) => f.c === k).length + " " + L("centri", "centres") }))]
+    };
+    const order = { work: ["job", "hosp", "zone", "uni", "out", "sport"], uni: ["uni", "zone", "hosp", "out", "job", "sport"], sport: ["sport", "zone", "out", "uni", "job", "hosp"] }[kind] || ["zone", "out", "uni", "job", "hosp", "sport"];
+    const box = document.createElement("div"); box.className = "tpk"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", L("Dove si trova?"));
+    box.innerHTML = `<div class="tpkh"><button type="button" class="tpx" aria-label="${L("Indietro")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><input type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${L("Cerca un posto")}" placeholder="${esc(L("Cerca un posto"))}"></div><div class="tpkl"></div>`;
+    const list = box.querySelector(".tpkl"), inp = box.querySelector("input"), norm = (v) => noAcc(v).replace(/['’.]/g, "");
+    const map = `<button type="button" class="tpo tpo-m" data-v="__map"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>${L("Punto sulla mappa", "Point on the map")}</b><small>${L("Se il posto non è in elenco")}</small></span></button>`;
+    const draw = () => {
+      const q = norm(inp.value.trim()), rows = order.map((k) => [G[k][0], G[k][1].filter((o) => !q || norm(o.t + " " + o.v + " " + o.s).includes(q))]).filter((g) => g[1].length);
+      list.innerHTML = (q && rows.length ? "" : map) + (rows.length ? rows.map((g) => `<p>${esc(g[0])}</p>` + g[1].map((o) => `<button type="button" class="tpo" data-v="${esc(o.v)}"${o.v === cur && !(draft && draft.open) ? ' aria-current="true"' : ""}><span><b>${esc(o.t)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ""}</span></button>`).join("")).join("") : `<p class="none">${L("Nessun posto trovato")}</p>`) + (q && rows.length ? map : "");
+      list.scrollTop = 0;
+    };
+    inp.oninput = draw; inp.onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
+    box.querySelector(".tpx").onclick = closePicker;
+    list.onclick = (e) => {
+      const b = e.target.closest(".tpo"); if (!b) return;
+      const v = b.dataset.v;
+      if (v === "__map") { closePicker(); closeTrip("pick"); startPick(i); return; }
+      t.place = v.startsWith("sport:") ? { sport: v.slice(6), name: SPORT_LABELS[v.slice(6)] } : v;
+      if (draft) draft.open = false;
+      renderTrips(); update(); drawTrip(); $("tpw").focus({ preventScroll: true });
+    };
+    pan.appendChild(box); draw();
+    if (matchMedia("(hover:hover)").matches) inp.focus({ preventScroll: true });
   }
   function startPick(i) {
     // dal percorso guidato si passa alla mappa e poi si torna allo stesso passo
@@ -244,7 +266,7 @@
       sqm: +$("sqm").value || 50, budget: +$("budget").value || 0, valueOfTimeHour: +$("vot").value || 0, topN: 5,
       modes: { metro: $("m_metro").checked, bus: $("m_bus").checked, walk: $("m_walk").checked, bike: $("m_bike").checked, car: $("m_car").checked },
       carParkingPerTrip: +$("k_park").value || 0,
-      trips: state.trips.filter((t) => t.perMonth > 0),
+      trips: state.trips.filter((t) => t.perMonth > 0 && !unplaced(t)),
       prefs: { green: +$("p_green").value || 0, nightlife: +$("p_night").value || 0, quiet: +$("p_quiet").value || 0,
                safety: +$("p_safe").value || 0 },
       excludeUnsafe: $("safe_excl").checked, avoid: state.avoid, mate: duo() ? mateProfile() : null
@@ -1848,7 +1870,7 @@
       if (n && last && last.n === n) last.e = f; else { last = n ? { n: n, s: f, e: f } : null; if (last) runs.push(last); }
     }
     const c = runs.filter((r) => r.n !== home && r.n !== end).map((r) => ({ n: r.n, f: (r.s + r.e) / 2, w: (r.e - r.s) * len })).filter((r) => r.w >= 0.25);
-    placeNames.forEach((k) => { // luoghi noti a meno di 300 m dalla linea
+    placeNames.filter((k) => !C.places[k].site && !C.places[k].old).forEach((k) => { // luoghi noti a meno di 300 m dalla linea
       const p = C.places[k]; if (p.hub || !len || p.comune) return;
       const q = toKm(p.lat, p.lon), f = ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (len * len);
       if (f > 0.05 && f < 0.95 && Math.hypot(a[0] + (b[0] - a[0]) * f - q[0], a[1] + (b[1] - a[1]) * f - q[1]) < 0.3 && Math.hypot(q[0] - b[0], q[1] - b[1]) > 0.4) c.push({ n: placeLabel(k).split(" (")[0].split(" / ")[0], f: f, w: 9 });

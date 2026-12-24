@@ -665,3 +665,24 @@ Si accende quando hai scelto tutto. Potrai cambiare ogni risposta dal Profilo. |
 Inizia da capo ||| Start over ||| Tout recommencer ||| Empezar de cero
 {c}, passo {n} di {t} ||| {c}, step {n} of {t} ||| {c}, étape {n} sur {t} ||| {c}, paso {n} de {t}
 {c}, le tue zone ||| {c}, your areas ||| {c}, vos zones ||| {c}, tus zonas
+Atenei ||| Universities ||| Universités et écoles ||| Universidades
+Aziende ||| Companies ||| Entreprises ||| Empresas
+Ospedali ||| Hospitals ||| Hôpitaux ||| Hospitales
+Zone e stazioni ||| Areas and stations ||| Quartiers et gares ||| Zonas y estaciones
+Cerca un posto ||| Search for a place ||| Chercher un lieu ||| Buscar un lugar
+Cerca azienda o zona ||| Search company or area ||| Entreprise ou quartier ||| Busca empresa o zona
+Cerca ateneo o zona ||| Search university or area ||| Université ou quartier ||| Busca universidad o zona
+Se il posto non è in elenco ||| If the place isn't listed ||| Si le lieu n'est pas dans la liste ||| Si el lugar no está en la lista
+Nessun posto trovato ||| No place found ||| Aucun lieu trouvé ||| Ningún lugar encontrado
+place:Statale (Festa del Perdono) ||| University of Milan (Festa del Perdono) ||| Université de Milan (Festa del Perdono) ||| Universidad de Milán (Festa del Perdono)
+place:Statale (Città Studi) ||| University of Milan (Città Studi) ||| Université de Milan (Città Studi) ||| Universidad de Milán (Città Studi)
+place:Statale (via Conservatorio) ||| University of Milan (via Conservatorio) ||| Université de Milan (via Conservatorio) ||| Universidad de Milán (via Conservatorio)
+place:Cattolica ||| Università Cattolica ||| Università Cattolica ||| Università Cattolica
+place:Accademia di Brera ||| Brera Academy ||| Académie de Brera ||| Academia de Brera
+place:Conservatorio Verdi ||| Verdi Conservatory ||| Conservatoire Verdi ||| Conservatorio Verdi
+place:Ospedale Niguarda ||| Niguarda Hospital ||| Hôpital Niguarda ||| Hospital Niguarda
+place:Policlinico ||| Policlinico Hospital ||| Hôpital Policlinico ||| Hospital Policlinico
+place:Ospedale San Raffaele ||| San Raffaele Hospital ||| Hôpital San Raffaele ||| Hospital San Raffaele
+place:Ospedale San Paolo ||| San Paolo Hospital ||| Hôpital San Paolo ||| Hospital San Paolo
+place:Ospedale San Carlo ||| San Carlo Hospital ||| Hôpital San Carlo ||| Hospital San Carlo
+place:Ospedale Sacco ||| Sacco Hospital ||| Hôpital Sacco ||| Hospital Sacco
