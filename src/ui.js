@@ -1589,9 +1589,14 @@
     box.innerHTML = duoStrip() + `<div class="hero"><span class="badge">★ ${L("1ª di {n} zone nel budget", undefined, { n: r.eligible.length })}</span>` +
       `<div class="zn">${esc(b.nil.name)}</div>${priceHTML(b)}${factsHTML(b)}<p class="why1">${esc(whyShort(b))}</p>` +
       `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-zmap="${b.nil.id}">${L("Sulla mappa")}</button></div></div>` +
-      (rest.length ? altHead(L("Le alternative")) + tieNote(rest.filter((x) => M.tied(x, b)).map((x) => x.nil.name), rest.length) + `<div class="list">` + rest.map((x, i) =>
-        `<button class="li" data-zdet="${x.nil.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(x.nil.name)}${altSub(x)}</span><span class="pr">${M.fmtEur(spend(x))}</span><i class="chev"></i></button>`).join("") + `</div>` : "") + ZFOOT();
+      (rest.length ? altHead(L("Le alternative")) + tieNote(rest.filter((x) => M.tied(x, b)).map((x) => x.nil.name), rest.length) + `<div class="list">` + withMore(rest, r.eligible).map((x, i) =>
+        `<button class="li" data-zdet="${x.nil.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(x.nil.name)}${altSub(x)}</span><span class="pr">${M.fmtEur(spend(x))}</span><i class="chev"></i></button>`).join("") + `</div>` + moreBtn(r.eligible) : "") + ZFOOT();
   }
+  // la quarta e la quinta sono spesso quasi pari alle prime: si aprono solo a richiesta, e solo in questo elenco
+  let moreOn = false;
+  const withMore = (rest, all) => (moreOn ? rest.concat(all.slice(TOP, TOP + 2)) : rest);
+  const moreBtn = (all) => (moreOn || all.length <= TOP ? "" : `<button type="button" class="zmore" id="zmore">${all.length > TOP + 1 ? L("Mostra altre due") : L("Mostra un'altra")}</button>`);
+  $("results").addEventListener("click", (e) => { if (!e.target.closest("#zmore")) return; moreOn = true; renderResults(); const b = $("results").querySelectorAll(".list .li")[TOP - 1]; if (b) b.focus({ preventScroll: true }); });
   const altHead = (h) => `<div class="sh tsh">${h}<small>${duo() ? L("dalla più adatta a voi") : L("dalla più adatta a te")}</small></div>`;
   const altSub = (x) => (x.people ? `<small>${duoMins(x)}</small>` : x.hours > 0 ? `<small>${hoursTxt(x.hours)} ${L("al mese in viaggio")}</small>` : "");
   const ZFOOT = () => duoInvite() + `<div class="zactions"><button class="pri" data-go="v-ad">${L("Valuta un annuncio")}</button><button id="shareBtn">${L("Condividi")}</button></div>` +
@@ -1605,9 +1610,9 @@
     $("results").innerHTML = duoStrip() + `<div class="hero"><span class="badge">★ ${L("1ª di {n} aree nel budget", undefined, { n: AREAS.ok.length })}</span>` +
       `<div class="zn">${esc(areaName(g.a))}</div>${priceHTML(b)}${locHTML(g.a, b.nil.id)}${factsHTML(b)}<p class="why1">${esc(whyShort(b))}</p>` +
       `<div class="btns"><button class="btn1" data-zdet="${b.nil.id}">${L("Dettagli")}</button><button class="btn2" data-area="${g.a.id}">${L("Sulla mappa")}</button></div></div>` +
-      (rest.length ? altHead(L("Le altre aree")) + tieNote(rest.filter((q) => M.tied(q.best, b)).map((q) => areaName(q.a)), rest.length) + `<div class="list">` + rest.map((q, i) =>
+      (rest.length ? altHead(L("Le altre aree")) + tieNote(rest.filter((q) => M.tied(q.best, b)).map((q) => areaName(q.a)), rest.length) + `<div class="list">` + withMore(rest, AREAS.ok).map((q, i) =>
         `<button class="li" data-area="${q.a.id}"><span class="rk">${i + 2}</span><span class="nm">${esc(areaName(q.a))}<small>${partName(q.a)}, ${esc(areaRef(q.a))}</small>${altSub(q.best)}</span>` +
-        `<span class="pr">${M.fmtEur(spend(q.best))}</span><i class="chev"></i></button>`).join("") + `</div>` : "") + ZFOOT();
+        `<span class="pr">${M.fmtEur(spend(q.best))}</span><i class="chev"></i></button>`).join("") + `</div>` + moreBtn(AREAS.ok) : "") + ZFOOT();
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-area]"); if (!t) return;
