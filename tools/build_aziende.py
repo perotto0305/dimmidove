@@ -9,6 +9,7 @@ ALIAS={"Citi":"Citigroup","Goldman":None}
 SKIPK={"bt","ey","ns","sky","block","free","action","arm","alan","bird","wise","orange","ing","ara","reply","seat","visa","meta","apple","compass","nielsen","kiwi","ramp","coach","chime","tier"}
 KEEP_EXACT={"ing","meta","apple","visa","tier","sky","wise","seat","reply"}  # solo corrispondenza esatta
 ALIAS={'barcellona':{'Puig':'antonio puig'}}   # nome nei dati diverso da quello noto
+FIX={'barcellona':{'Puig':[41.35545,2.1248,"Plaça d'Europa 46-48, L'Hospitalet de Llobregat"]}}   # indirizzo indicato da Andrea (Google Maps), punto stimato dai civici vicini
 out={}
 for c,v in d.items():
     names=list(dict.fromkeys(L[c].split('|')+G.split('|')))
@@ -29,6 +30,7 @@ for c,v in d.items():
             o=hits[0]; seen.add(k)
             st=o['st'].strip(); st=st.title() if st.isupper() else st
             res.append([nm,round(o['y'],5),round(o['x'],5),st])
+            if nm in FIX.get(c,{}): res[-1]=[nm]+FIX[c][nm]
     out[c]=res; print(c,len(res))
 js="// Generato da tools/build_aziende.py: aziende note trovate negli uffici di OpenStreetMap (via Overture Maps), solo con la ricerca. Posizione da verificare.\nvar AZIENDE = "+json.dumps(out,ensure_ascii=False,separators=(",",":"))+";\nif (typeof module !== \"undefined\") module.exports = { AZIENDE: AZIENDE };\n"
 (Path(__file__).resolve().parent.parent/"src"/"aziende.js").write_text(js,encoding="utf-8")
