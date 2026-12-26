@@ -18,5 +18,8 @@ var SIGHTS = {
     ["British Museum", 51.5194, -0.127, "a"], ["Brick Lane", 51.5219, -0.0717, "q"], ["Hampstead Heath", 51.5608, -0.1629, "p"], ["Natural History Museum", 51.4967, -0.1764, "a"], ["Buckingham Palace", 51.5014, -0.1419, "m"], ["Tate Modern", 51.5076, -0.0994, "a"]],
   amsterdam: [["Dam", 52.3731, 4.8926, "q"], ["Rijksmuseum", 52.36, 4.8852, "a"], ["Anne Frank Huis", 52.3752, 4.884, "a"], ["Vondelpark", 52.358, 4.8686, "p"],
     ["NDSM", 52.401, 4.893, "q"], ["Johan Cruijff ArenA", 52.3143, 4.9418, "s"], ["Amsterdamse Bos", 52.313, 4.827, "p"], ["Artis", 52.366, 4.9165, "p"],
-    ["Eye", 52.3843, 4.9003, "a"], ["Westergas", 52.3862, 4.872, "q"], ["Albert Cuypmarkt", 52.3559, 4.8949, "q"], ["NEMO", 52.3738, 4.9123, "a"]]
+    ["Eye", 52.3843, 4.9003, "a"], ["Westergas", 52.3862, 4.872, "q"], ["Albert Cuypmarkt", 52.3559, 4.8949, "q"], ["NEMO", 52.3738, 4.9123, "a"]],
+  berlino: [["Brandenburger Tor", 52.5163, 13.3777, "m"], ["Fernsehturm", 52.5208, 13.4094, "m"], ["Museumsinsel", 52.5169, 13.4019, "a"], ["Tiergarten", 52.5145, 13.3501, "p"],
+    ["East Side Gallery", 52.5050, 13.4397, "m"], ["Tempelhofer Feld", 52.4730, 13.4010, "p"], ["Reichstag", 52.5186, 13.3762, "m"], ["Schloss Charlottenburg", 52.5207, 13.2955, "m"],
+    ["Olympiastadion", 52.5147, 13.2395, "s"], ["Mauerpark", 52.5435, 13.4025, "q"], ["Oberbaumbrücke", 52.5014, 13.4457, "q"], ["Gedenkstätte Berliner Mauer", 52.5352, 13.3903, "m"]]
 };

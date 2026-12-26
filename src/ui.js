@@ -754,10 +754,10 @@
   // le visuali: "per te" (solo le zone consigliate, il resto neutro), "tutte le zone" (ALL, dalla più alla meno adatta) oppure un solo aspetto, da 1 a 5, con un colore suo dal chiaro (poco) allo scuro (tanto).
   // real = città dove il voto viene da dati misurati; altrove è una stima e la legenda lo dice
   const VIEWS = {
-    safety: { n: "Sicurezza", c: [[236, 226, 205], [15, 96, 104]], real: ["newyork", "londra", "amsterdam"] },
-    nightlife: { n: "Vita serale", c: [[238, 226, 222], [104, 42, 128]], real: ["londra", "amsterdam"] },
-    green: { n: "Verde", c: [[238, 230, 200], [44, 112, 52]], real: ["amsterdam"] },
-    quiet: { n: "Quiete", c: [[234, 230, 220], [38, 76, 142]], real: ["amsterdam"] },
+    safety: { n: "Sicurezza", c: [[236, 226, 205], [15, 96, 104]], real: ["newyork", "londra", "amsterdam", "berlino"] },
+    nightlife: { n: "Vita serale", c: [[238, 226, 222], [104, 42, 128]], real: ["londra", "amsterdam", "berlino"] },
+    green: { n: "Verde", c: [[238, 230, 200], [44, 112, 52]], real: ["amsterdam", "berlino"] },
+    quiet: { n: "Quiete", c: [[234, 230, 220], [38, 76, 142]], real: ["amsterdam", "berlino"] },
     sights: { n: "Da vedere", plain: true } // non è un voto: mappa chiara con i luoghi da vedere e le prime tre zone in verde
   };
   const ALL = "all"; let mview = null;
@@ -1404,7 +1404,7 @@
       (me.hours > 0 ? `<span>${L("In viaggio")}</span><span>${M.fmtH(me.hours)}</span>` : "") + `</div>` +
       `<p style="margin:6px 0">${L("L'affitto è")} <b>${esc(rentTxt)}</b> (${L("tipico")} ${M.fmtEur(typical)}).</p>` +
       (best ? `<p style="margin:6px 0">${dBest > 0 ? L("Spendi {d} al mese in più che nella zona migliore per te ({z}).", undefined, { d: M.fmtEur(dBest), z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) }) : L("Non spendi più che nella zona migliore per te ({z}).", undefined, { z: esc(C.areas ? areaName(AREA_OF[best.nil.id]) : best.nil.name) })}</p>` : "") +
-      `<p style="margin:6px 0" class="small">${L("Sicurezza")} ${safetyHTML(nil)} · ${cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : cityKey === "amsterdam" ? L("dati del Comune") : L("stima")}</p>` +
+      `<p style="margin:6px 0" class="small">${L("Sicurezza")} ${safetyHTML(nil)} · ${cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : cityKey === "amsterdam" ? L("dati del Comune") : cityKey === "berlino" ? L("dati della Polizia") : L("stima")}</p>` +
       `<p style="margin:10px 0 0"><button class="pri" id="adMap">${L("Vedi la zona sulla mappa")}</button></p>`;
     if (evalAd.html !== html || !$("adMap")) { out.innerHTML = html; evalAd.html = html; }
   }
@@ -1603,7 +1603,7 @@
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const g = cv.getContext("2d"), F = "Overpass, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
     g.fillStyle = "#f8f0e2"; g.fillRect(0, 0, W, H);
-    g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
+    g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210", berlino: "#5b2f4a" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
     g.fillStyle = "#fff"; g.font = "800 64px " + F; g.fillText("Dimmi Dove", 70, 105);
     g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText((duo() ? L("Le nostre zone migliori a {c}", undefined, { c: cname() }) : L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() })), 70, 180);
     const mt = Math.max.apply(null, top.map(spend)), bx = 70, bw = W - 140;
@@ -1969,7 +1969,7 @@
   function zoneDetailHTML(x) {
     const r = state.result, pos = r.eligible.indexOf(x) + 1, why = x.people ? duoWhy(x) : nPlaces() ? x.why || M.explain(x, r.ref) : [], less = L("Qui trovi meno di quello che ti piace.");
     const kick = x.excluded ? L("Esclusa dalla classifica") : x.overBudget ? L("fuori budget") : L("{pos}ª di {n} zone nel budget", undefined, { pos: pos, n: r.eligible.length });
-    const src = cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : cityKey === "amsterdam" ? L("dati del Comune") : L("stima");
+    const src = cityKey === "newyork" ? L("dati NYPD") : cityKey === "londra" ? L("dati Met Police") : cityKey === "amsterdam" ? L("dati del Comune") : cityKey === "berlino" ? L("dati della Polizia") : L("stima");
     const MSt = C.metro.stations;
     const trips = x.trips.map((t, ti) => {
       if (!(t.perMonth > 0)) return "";
@@ -2312,7 +2312,7 @@
     $("city").value = cityKey;
     fillAdZones();
     document.documentElement.dataset.city = cityKey;
-    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = { milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210" }[cityKey] || "#7d3321";
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = { milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210", berlino: "#5b2f4a" }[cityKey] || "#7d3321";
     window.DD_CURRENCY = C.currency || "€";
     document.querySelectorAll(".cur").forEach((e) => { e.textContent = C.currency || "€"; });
     document.title = "Dimmi Dove · " + L("Dove vivere a", "Where to live in") + " " + cname();
@@ -2632,6 +2632,11 @@
       });
       R(30, 134, 240, 4);
       g.push(`<path d="M34 146 q9 -5 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t16 0" fill="none" stroke="${F}" stroke-width="3" stroke-linecap="round"/>`);
+    } else if (city === "berlino") { // Fernsehturm: fusto, sfera e antenna; ai lati la Porta di Brandeburgo a colonne
+      R(40, 148, 220, 4); R(146, 56, 8, 92); P("141,148 146,100 154,100 159,148"); g.push(`<circle cx="150" cy="58" r="17" fill="${F}"/>`);
+      R(138, 100, 24, 6); R(148, 4, 4, 42); P("146,46 150,16 154,46"); g.push(`<circle cx="150" cy="58" r="17" fill="none" stroke="${D}" stroke-width="2"/>`);
+      R(42, 116, 66, 8); R(42, 124, 66, 3, D); for (let x = 46; x <= 100; x += 11) R(x, 127, 6, 21); R(42, 108, 66, 4); R(70, 98, 10, 10);
+      R(192, 126, 60, 22); R(198, 112, 8, 14); R(212, 104, 8, 22); R(226, 118, 8, 8); for (let x = 196; x <= 246; x += 10) R(x, 132, 4, 8, D);
     } else { // New York: Empire State e skyline
       [[34, 104, 30], [64, 84, 28], [92, 112, 26], [176, 96, 28], [204, 118, 26], [230, 100, 30]].forEach(([x, y, w]) => { R(x, y, w, 150 - y); for (let k = y + 8; k < 140; k += 10) R(x + 5, k, w - 10, 2, D); });
       R(126, 72, 48, 78); R(134, 48, 32, 24); R(142, 30, 16, 18); R(147, 16, 6, 14); R(149, 2, 2, 14);
@@ -2640,7 +2645,7 @@
     }
     return `<svg viewBox="0 0 300 160" aria-hidden="true">${g.join("")}</svg>`;
   }
-  const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"], ["parigi", "Parigi", "#24524a", "#4a8a7a", "Francia"], ["londra", "Londra", "#2b3447", "#55658a", "Regno Unito"], ["amsterdam", "Amsterdam", "#8a4210", "#c9752c", "Paesi Bassi"]];
+  const SCENES = [["milano", "Milano", "#7d3321", "#b0562f", "Italia"], ["barcellona", "Barcellona", "#1d4a72", "#3b7fb5", "Spagna"], ["newyork", "New York", "#43306b", "#7d58b8", "Stati Uniti"], ["parigi", "Parigi", "#24524a", "#4a8a7a", "Francia"], ["londra", "Londra", "#2b3447", "#55658a", "Regno Unito"], ["amsterdam", "Amsterdam", "#8a4210", "#c9752c", "Paesi Bassi"], ["berlino", "Berlino", "#5b2f4a", "#85486d", "Germania"]];
   // il simbolo di Dimmi Dove: i sei ciottoli si uniscono, il segnaposto cade e poi salta su un ciottolo diverso per ogni città
   const MARK_P = [["M70 150c10-50 70-70 110-50 30 15 30 60 5 85-30 30-120 35-115-35z", "#5f9b6e", 130, 190], ["M200 96c40-24 100-10 120 28 14 28-6 62-40 66-44 6-90-30-80-94z", "#b8c36a", 266, 146], ["M340 120c40-20 100 10 100 60 0 40-40 60-80 50-40-10-50-90-20-110z", "#e9b85c", 386, 178],
     ["M66 250c40-30 110-30 130 10 18 36-10 86-60 90-50 4-100-60-70-100z", "#d97b3f", 128, 300], ["M216 232c40-24 100-10 110 36 8 40-30 90-80 86-50-4-70-96-30-122z", "#b5472a", 266, 296], ["M350 270c30-20 90-10 98 40 6 40-40 90-90 80-40-8-40-100-8-120z", "#8a2f1e", 398, 334]];
@@ -2655,7 +2660,7 @@
     pin.animate([{ transform: a === "none" ? at(0, 0, 1) : a, easing: "cubic-bezier(.2,.7,.5,1)" }, { transform: at((from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 90, 0.78), offset: 0.5, easing: "cubic-bezier(.5,0,.8,.4)" }, { transform: end }], { duration: 520 });
     peb.animate([{ transform: "none" }, { transform: "scale(1.12,.86)", offset: 0.35 }, { transform: "scale(.96,1.06)", offset: 0.7 }, { transform: "none" }], { duration: 420, delay: 500, easing: "ease-out" });
   }
-  const SCENE_LANG = { milano: "it", barcellona: "es", newyork: "en", parigi: "fr", londra: "en", amsterdam: "en" }; // lingua delle scritte dello splash per città
+  const SCENE_LANG = { milano: "it", barcellona: "es", newyork: "en", parigi: "fr", londra: "en", amsterdam: "en", berlino: "en" }; // lingua delle scritte dello splash per città
   const TL = (it, lg) => (lg === "it" ? it : (DD_DICT[lg] && DD_DICT[lg][it] !== undefined ? DD_DICT[lg][it] : it));
   // niente zoom della pagina (pizzico / doppio tocco), come nelle app vere: la mappa gestisce il suo zoom da sola
   ["gesturestart", "gesturechange", "gestureend"].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));

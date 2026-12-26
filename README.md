@@ -93,6 +93,17 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 ## Aree di New York (dic 2026)
 - 197 NTA raggruppate nelle 59 Community District Tabulation Areas ufficiali (il codice CDTA è l'inizio del codice NTA). Nomi brevi e riferimenti in `tools/nyc_areas.txt`, `tools/build_nyc_areas.py` genera `src/nyc_areas.js`.
 
+## Berlino (dic 2026)
+- `tools/build_berlin.py <cartella>` → `src/berlin_data.js`. File in `<cartella>` (tutti pubblici, senza chiave):
+  - `bzr.json`: WFS `https://gdi.berlin.de/services/wfs/lor_2021?service=WFS&version=2.0.0&request=GetFeature&typeNames=lor_2021:b_lor_bzr_2021&outputFormat=application/json&srsName=EPSG:4326` (143 Bezirksregionen, licenza dl-de/zero-2.0).
+  - `wl0..wl4.json`: Wohnlagen 2024, un indirizzo per riga, a pagine di 100.000: `https://gdi.berlin.de/services/wfs/wohnlagenadr2024?service=WFS&version=2.0.0&request=GetFeature&typeNames=wohnlagenadr2024:wohnlagenadr2024&count=100000&startIndex=<0,100000,...>&outputFormat=application/json&propertyName=wol,plr_name,schluessel&sortBy=schluessel` (le coordinate sono nel `bbox`, in UTM 33N).
+  - `brw.json`: Bodenrichtwerte 2025, WFS `https://gdi.berlin.de/services/wfs/brw2025` (`brw2025:brw_2025_vector`, EPSG:4326).
+  - `hz.xlsx`: `https://www.berlin.de/polizei/_assets/dienststellen/lka/fallzahlen_hz-2016-2025.xlsx` (Kriminalitätsatlas, fogli HZ_2024 e HZ_2025).
+  - `places.json`, `lc.json`, `lu.json`, `sg.json`: `python3 tools/fetch_berlin_overture.py <cartella>` (Overture Maps, ODbL).
+  - `vbb.json`: GTFS VBB (`https://www.vbb.de/vbbgtfs`) ridotto con `node tools/orari_gtfs.js vbb.zip 52.33 52.68 13.05 13.78 vbb.json`.
+- Affitto: media delle nuove locazioni 2025 (15,80 €/m², Wohnmarktreport 2026 di Berlin Hyp e CBRE) variata col valore dei terreni residenziali (esponente 0,2). Voti: sicurezza = reati contro persone e case (media 2024-2025), verde = quota di parchi e boschi, vita serale = bar, locali e ristoranti per km², quiete = poche strade grandi e pochi locali.
+- Orari: `node tools/build_orari.js <cartella con vbb.zip> berlino`. Non incluse le palestre e i centri sportivi.
+
 ## Amsterdam (dic 2026)
 - `tools/build_amsterdam.py <cartella download>` → `src/amsterdam_data.js`. File da scaricare (tutti pubblici, senza chiave):
   - `https://maps.amsterdam.nl/open_geodata/geojson_lnglat.php?KAARTLAAG=<livello>&THEMA=<tema>`: `wijk.json` (INDELING_WIJK, gebiedsindeling), `buurt.json` (INDELING_BUURT, gebiedsindeling), `woz.json` (WONINGWAARDE_2025, woningwaarde), `lijnen.json` e `punten.json` (TRAMMETRO_LIJNEN_2026 / TRAMMETRO_PUNTEN_2026, trammetro). Se un nome cambia anno: elenco su `maps.amsterdam.nl/open_geodata/`.

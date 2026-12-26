@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Dimmi Dove · Dove vivere a Milano, Barcellona, New York, Parigi, Londra e Amsterdam</title>
-<meta name="claude:search" content="Dimmi Dove: app per scegliere dove vivere a Milano, Barcellona, New York, Parigi, Londra o Amsterdam: classifica i quartieri per costo mensile totale, cioè affitto, tempo di viaggio valorizzato in euro, trasporti e preferenze. Si inseriscono luoghi abituali e frequenze in un profilo, poi si esplorano una mappa colorata e una classifica delle zone con spiegazioni. Interfaccia a schede con barra di navigazione in basso, come un'app per telefono; mappa illustrata o classica.">
+<title>Dimmi Dove · Dove vivere a Milano, Barcellona, New York, Parigi, Londra, Amsterdam e Berlino</title>
+<meta name="claude:search" content="Dimmi Dove: app per scegliere dove vivere a Milano, Barcellona, New York, Parigi, Londra, Amsterdam o Berlino: classifica i quartieri per costo mensile totale, cioè affitto, tempo di viaggio valorizzato in euro, trasporti e preferenze. Si inseriscono luoghi abituali e frequenze in un profilo, poi si esplorano una mappa colorata e una classifica delle zone con spiegazioni. Interfaccia a schede con barra di navigazione in basso, come un'app per telefono; mappa illustrata o classica.">
 <meta name="theme-color" content="#7d3321">
 <meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,6 +26,7 @@
 :root[data-city=parigi]{--bar:#24524a;--bar2:#3a7568;--acc:light-dark(#b0772b,#e0a85a)}
 :root[data-city=londra]{--bar:#2b3447;--bar2:#46557a;--acc:light-dark(#b8322a,#e9776b)}
 :root[data-city=amsterdam]{--bar:#8a4210;--bar2:#b8621d;--acc:light-dark(#1f6f8b,#6fbdd6)}
+:root[data-city=berlino]{--bar:#5b2f4a;--bar2:#85486d;--acc:light-dark(#b0742b,#e3ab62)}
 @supports not (color:light-dark(#000,#fff)){:root{--bg:#f8f0e2;--card:#fffaf1;--ink:#2c2218;--mut:#6e6150;--line:#e8d9c0;--sea:#cfe6e4;--acc:#c4572e;--brown:#a8551b}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -677,7 +678,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
 <header>
   <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#f3e3c8"/><g stroke="#fff4e4" stroke-width="8"><path d="M70 150c10-50 70-70 110-50 30 15 30 60 5 85-30 30-120 35-115-35z" fill="#5f9b6e"/><path d="M200 96c40-24 100-10 120 28 14 28-6 62-40 66-44 6-90-30-80-94z" fill="#b8c36a"/><path d="M340 120c40-20 100 10 100 60 0 40-40 60-80 50-40-10-50-90-20-110z" fill="#e9b85c"/><path d="M66 250c40-30 110-30 130 10 18 36-10 86-60 90-50 4-100-60-70-100z" fill="#d97b3f"/><path d="M216 232c40-24 100-10 110 36 8 40-30 90-80 86-50-4-70-96-30-122z" fill="#b5472a"/><path d="M350 270c30-20 90-10 98 40 6 40-40 90-90 80-40-8-40-100-8-120z" fill="#8a2f1e"/></g><path d="M256 92c-46 0-80 34-80 78 0 60 80 144 80 144s80-84 80-144c0-44-34-78-80-78z" fill="#2c2218" stroke="#fff4e4" stroke-width="10"/><circle cx="256" cy="166" r="26" fill="#fff4e4"/></svg>
   <div class="htxt" data-noi18n><button type="button" class="zback" id="hBack"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span id="hBackT"></span></button><span class="hk" id="hK"></span><h1 id="hT">Dimmi Dove</h1><p id="hS"></p></div>
-  <select id="city" aria-label="Città" tabindex="-1" hidden><option value="milano">Milano</option><option value="barcellona">Barcellona</option><option value="newyork">New York</option><option value="parigi">Parigi</option><option value="londra">Londra</option><option value="amsterdam">Amsterdam</option></select>
+  <select id="city" aria-label="Città" tabindex="-1" hidden><option value="milano">Milano</option><option value="barcellona">Barcellona</option><option value="newyork">New York</option><option value="parigi">Parigi</option><option value="londra">Londra</option><option value="amsterdam">Amsterdam</option><option value="berlino">Berlino</option></select>
   <div class="best" id="best"></div>
   <label class="langw" aria-label="Lingua / Language"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="lang" aria-label="Lingua / Language"><option value="it">IT</option><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option></select></label>
 </header>
@@ -726,7 +727,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
 
     <div class="card">
       <h2>Preferenze</h2>
-      <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Quanto conta per te ogni aspetto del quartiere? Più conta, più salgono in classifica le zone forti in quell'aspetto e scendono quelle deboli.</p><p class="small">Come funziona: ogni quartiere ha un punteggio da 1 a 5 per ciascun aspetto (3 è la media). Con “Un po'” ogni punto sopra o sotto la media vale l'1% dell'affitto medio in città per i tuoi metri quadri, con “Abbastanza” il 2%, con “Molto” il 4%. Così un quartiere molto verde (5) con “Molto” conta come se l'affitto fosse più basso dell'8%. La sicurezza pesa circa quattro volte tanto e le zone sotto la media perdono più di quanto guadagnino quelle sopra.</p><p class="small">La sicurezza è un voto da 1 a 5: a Milano, Barcellona e Parigi è una <b>stima</b> (non esistono dati ufficiali per quartiere), a New York e Londra viene dalle denunce alla polizia (NYPD, Metropolitan Police); ad Amsterdam unisce i reati registrati e quanto si sentono sicuri i residenti la sera. Con la spunta “Escludi” spariscono dalla classifica le zone con 1 o 2. Puoi anche escludere a mano qualsiasi zona: tocca la zona sulla mappa e premi “Evita questa zona”.</p></div></details>
+      <details class="help"><summary aria-label="Info"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></summary><div class="helpbody"><p class="small">Quanto conta per te ogni aspetto del quartiere? Più conta, più salgono in classifica le zone forti in quell'aspetto e scendono quelle deboli.</p><p class="small">Come funziona: ogni quartiere ha un punteggio da 1 a 5 per ciascun aspetto (3 è la media). Con “Un po'” ogni punto sopra o sotto la media vale l'1% dell'affitto medio in città per i tuoi metri quadri, con “Abbastanza” il 2%, con “Molto” il 4%. Così un quartiere molto verde (5) con “Molto” conta come se l'affitto fosse più basso dell'8%. La sicurezza pesa circa quattro volte tanto e le zone sotto la media perdono più di quanto guadagnino quelle sopra.</p><p class="small">La sicurezza è un voto da 1 a 5: a Milano, Barcellona e Parigi è una <b>stima</b> (non esistono dati ufficiali per quartiere), a New York e Londra viene dalle denunce alla polizia (NYPD, Metropolitan Police); ad Amsterdam unisce i reati registrati e quanto si sentono sicuri i residenti la sera; a Berlino conta i reati contro le persone e la casa denunciati alla polizia. Con la spunta “Escludi” spariscono dalla classifica le zone con 1 o 2. Puoi anche escludere a mano qualsiasi zona: tocca la zona sulla mappa e premi “Evita questa zona”.</p></div></details>
       <select id="p_green" class="hsel" aria-label="Verde e parchi"><option value="0" selected>Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
       <select id="p_night" class="hsel" aria-label="Vita serale"><option value="0" selected>Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
       <select id="p_quiet" class="hsel" aria-label="Quiete"><option value="0" selected>Non conta</option><option value="10">Un po'</option><option value="20">Abbastanza</option><option value="40">Molto</option></select>
@@ -863,6 +864,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
 </script>
 <script>
 /*__AMSTERDAM__*/
+/*__BERLIN__*/
 </script>
 <script>
 /*__LONDONAREAS__*/

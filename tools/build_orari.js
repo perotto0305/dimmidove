@@ -23,6 +23,8 @@ const CFG = {
   newyork: { zips: ["nysub", "nym", "nyb", "nybx", "nyq", "nysi", "nybusco", "siferry"], out: ["nypath", "njrail", "njbus", "nylirr", "nymnr"], kind: (n, t, z) => (z === "siferry" ? ["x", "ferry"] : z === "njbus" ? ["s", "bus"] : OUTR[z] ? ["x", "treno"] : z === "nysub" ? ["r", "metro"] : /^(BXM|BM|QM|SIM|X)\d/i.test(n) ? null : ["s", "bus"]), rail: (n) => ({ S: "GS", H: "H", SIR: "SI" })[n] || n },
   parigi: { zips: ["idfm"], kind: (n, t) => (rail(t) && /^[A-E]$/.test(n) ? ["r", "treno"] : t === 6 || t === 7 ? null : /VAL$/.test(n) ? null : std(n, t)), rail: (n) => (/^[A-E]$/.test(n) ? "RER " + n : "M" + n.replace("B", "bis")) },
   amsterdam: { zips: ["nl"], kind: (n, t) => (tram(t) || metro(t) ? ["r", tram(t) ? "tram" : "metro"] : bus(t) ? ["s", "bus"] : rail(t) && !/euro|direct|nightjet|ice/i.test(n) ? ["r", "treno"] : null), rail: (n) => (/sprinter|intercity/i.test(n) ? "NS" : n) },
+  // Berlino: U-Bahn e S-Bahn sono la rete dell'app (le linee S simili stanno insieme, come in tools/build_berlin.py); tram e bus stanno in superficie
+  berlino: { zips: ["vbb"], kind: (n, t) => (/^U\d$/.test(n) ? ["r", "metro"] : /^S\d+$/.test(n) ? ["r", "treno"] : t === 1000 || t === 1200 || t === 400 || t === 109 ? null : std(n, t)), rail: (n) => { const g = { S25: "S2", S26: "S2", S42: "S41", S46: "S45", S47: "S45", S75: "S7", S85: "S8", S15: "S1" }[n] || n; return /^S\d+$/.test(n) ? { S41: "S41/S42", S2: "S2/S25/S26", S45: "S45/S46/S47", S7: "S7/S75", S8: "S8/S85" }[g] || g : n; } },
   // Overground ed Elizabeth non sono nel file di Londra: corse ricostruite dai tempi stimati della rete, un treno ogni N minuti (est)
   londra: { zips: ["lon"], est: { Overground: 10, Elizabeth: 5 }, kind: (n, t) => (t === 4 || t === 6 || t === 200 ? null : n === "Tram" ? ["s", "tram"] : /^(DLR|Bakerloo|Central|Circle|District|Hammersmith|Jubilee|Metropolitan|Northern|Piccadilly|Victoria|Waterloo)/.test(n) ? ["r", "metro"] : std(n, t)), rail: (n) => ({ "Hammersmith & City": "H&C", Metropolitan: "Met", "Waterloo & City": "W&C" })[n] || n }
 };
@@ -169,7 +171,7 @@ async function city(key) {
 
 // i minuti tra stazioni stanno nei file di rete della città
 function saveRail(key, neu) {
-  const f = path.join(__dirname, "../src", { milano: "metro.js", barcellona: "bcn_metro.js", newyork: "nyc_data.js", parigi: "paris_data.js", londra: "london_data.js", amsterdam: "amsterdam_data.js" }[key]); let t = fs.readFileSync(f, "utf8");
+  const f = path.join(__dirname, "../src", { milano: "metro.js", barcellona: "bcn_metro.js", newyork: "nyc_data.js", parigi: "paris_data.js", londra: "london_data.js", amsterdam: "amsterdam_data.js", berlino: "berlin_data.js" }[key]); let t = fs.readFileSync(f, "utf8");
   if (/"minB64":"/.test(t)) t = t.replace(/("minB64":")[^"]*"/, (_, a) => a + Buffer.from(neu.flat().map((v) => (v > 250 ? 255 : v))).toString("base64") + '"');
   else if (key === "milano") t = t.replace(/var METRO_MIN = .*;/, "var METRO_MIN = " + JSON.stringify(neu) + ";");
   else { const i = t.indexOf('"min":['), j = t.indexOf("]]", i); t = t.slice(0, i) + '"min":' + JSON.stringify(neu) + t.slice(j + 2); }

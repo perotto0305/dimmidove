@@ -463,6 +463,91 @@ CITIES.amsterdam = {
   }
 };
 
+// ---------------- Berlino ----------------
+var PLACES_BER = {
+  "Alexanderplatz": { lat: 52.5219, lon: 13.4132, egressMin: 3 },
+  "Berlin Hauptbahnhof": { lat: 52.5250, lon: 13.3694, egressMin: 4 },
+  "Potsdamer Platz": { lat: 52.5096, lon: 13.3759, egressMin: 3 },
+  "Zoologischer Garten (Breitscheidplatz)": { lat: 52.5069, lon: 13.3320, egressMin: 3 },
+  "Friedrichstraße": { lat: 52.5201, lon: 13.3870, egressMin: 3 },
+  "Hackescher Markt": { lat: 52.5224, lon: 13.4023, egressMin: 3 },
+  "Kottbusser Tor": { lat: 52.4990, lon: 13.4177, egressMin: 3 },
+  "Warschauer Straße": { lat: 52.5058, lon: 13.4488, egressMin: 3 },
+  "Ostkreuz": { lat: 52.5030, lon: 13.4693, egressMin: 4 },
+  "Südkreuz": { lat: 52.4755, lon: 13.3653, egressMin: 4 },
+  "Gesundbrunnen": { lat: 52.5487, lon: 13.3883, egressMin: 4 },
+  "Schloßstraße (Steglitz)": { lat: 52.4563, lon: 13.3208, egressMin: 3 },
+  "Rathaus Spandau": { lat: 52.5359, lon: 13.1999, egressMin: 3 },
+  "Kollwitzplatz": { lat: 52.5354, lon: 13.4137, egressMin: 3 },
+  "Tempelhofer Feld": { lat: 52.4730, lon: 13.4010, egressMin: 5 },
+  "Adlershof (Wissenschaftsstadt)": { lat: 52.4350, lon: 13.5330, egressMin: 5 },
+  "Aeroporto BER": { hub: true, via: ["Berlin Hauptbahnhof", "Ostkreuz", "Südkreuz"], extraMin: 30, extraCost: 4.7, note: "treno FEX o S9 per l'aeroporto BER (~30 min, ~4,70 €; stima)" },
+  "Potsdam (stazione)": { hub: true, via: ["Zoologischer Garten", "Berlin Hauptbahnhof"], extraMin: 25, extraCost: 4.7, note: "treno regionale per Potsdam (~25 min, ~4,70 €; stima)" }
+};
+// atenei, aziende e ospedali per la scelta del posto (indirizzi dai siti ufficiali; coordinate da OpenStreetMap via Overture Maps, circa 100 m)
+[["uni", "Technische Universität Berlin", 52.5123, 13.3270, "Straße des 17. Juni 135"],
+ ["uni", "Humboldt-Universität (Mitte)", 52.5184, 13.3936, "Unter den Linden 6"],
+ ["uni", "Freie Universität (Dahlem)", 52.4511, 13.2822, "Habelschwerdter Allee 45"],
+ ["uni", "Universität der Künste", 52.5093, 13.3270, "Hardenbergstraße 33"],
+ ["uni", "HTW Berlin (Wilhelminenhof)", 52.4571, 13.5260, "Wilhelminenhofstraße 75A"],
+ ["uni", "Berliner Hochschule für Technik", 52.5449, 13.3522, "Luxemburger Straße 10"],
+ ["uni", "Hertie School", 52.5128, 13.3894, "Friedrichstraße 180"],
+ ["uni", "Berlin School of Economics and Law", 52.4855, 13.3378, "Badensche Straße 52"],
+ ["job", "Zalando", 52.5068, 13.4408, "Valeska-Gert-Straße 5"],
+ ["job", "Axel Springer", 52.5078, 13.3974, "Axel-Springer-Straße 65"],
+ ["job", "Deutsche Bahn", 52.5096, 13.3753, "Potsdamer Platz 2"],
+ ["job", "Delivery Hero", 52.5248, 13.3931, "Oranienburger Straße 70"],
+ ["job", "Microsoft", 52.5168, 13.3905, "Unter den Linden 17"],
+ ["job", "Rocket Internet", 52.5066, 13.3931, "Charlottenstraße 4"],
+ ["job", "N26", 52.5174, 13.4172, "Voltairestraße 8"],
+ ["job", "Siemens Energy", 52.5348, 13.2743, "Siemensdamm 50"],
+ ["job", "Pfizer", 52.5054, 13.3739, "Linkstraße 10"],
+ ["job", "Deutsche Welle", 52.5411, 13.3878, "Voltastraße 6"],
+ ["hosp", "Charité Campus Mitte", 52.5265, 13.3796, "Charitéplatz 1"],
+ ["hosp", "Charité Campus Virchow-Klinikum", 52.5424, 13.3451, "Augustenburger Platz 1"],
+ ["hosp", "Charité Campus Benjamin Franklin", 52.4381, 13.3170, "Hindenburgdamm 30"],
+ ["hosp", "Vivantes Klinikum Neukölln", 52.4378, 13.4597, "Rudower Straße 48"],
+ ["hosp", "Vivantes Klinikum am Urban", 52.4941, 13.4087, "Dieffenbachstraße 1"],
+ ["hosp", "Vivantes Klinikum im Friedrichshain", 52.5262, 13.4394, "Landsberger Allee 49"],
+ ["hosp", "DRK Kliniken Westend", 52.5192, 13.2769, "Spandauer Damm 130"],
+ ["hosp", "Helios Klinikum Berlin-Buch", 52.6307, 13.5110, "Schwanebecker Chaussee 50"]
+].forEach(function (s) { PLACES_BER[s[1]] = { lat: s[2], lon: s[3], egressMin: 3, kind: s[0], addr: s[4], site: true }; });
+var COMUNI_BER = {};
+[["Potsdam", 52.3906, 13.0645], ["Teltow", 52.4000, 13.2700], ["Kleinmachnow", 52.4000, 13.2300], ["Falkensee", 52.5600, 13.0930],
+ ["Hennigsdorf", 52.6370, 13.2060], ["Schönefeld", 52.3880, 13.5170], ["Ahrensfelde", 52.5790, 13.5650], ["Hoppegarten", 52.5170, 13.6900]
+].forEach(function (c) { COMUNI_BER[c[0]] = { lat: c[1], lon: c[2], egressMin: 10, comune: true }; });
+Object.keys(COMUNI_BER).forEach(function (k) { PLACES_BER[k] = COMUNI_BER[k]; });
+(function () { // matrice dei minuti tra stazioni: base64 di byte (255 = non raggiungibile)
+  var m = BERLIN_DATA.metro, n = m.stations.length, raw;
+  if (typeof atob === "function") { var b = atob(m.minB64); raw = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) raw[i] = b.charCodeAt(i); }
+  else raw = Uint8Array.from(Buffer.from(m.minB64, "base64"));
+  m.min = [];
+  for (var r = 0; r < n; r++) { var row = new Array(n); for (var c = 0; c < n; c++) { var v = raw[r * n + c]; row[c] = v === 255 ? 999 : v; } m.min.push(row); }
+})();
+CITIES.berlino = {
+  key: "berlino", name: "Berlino", currency: "€", defaultBudget: 1400,
+  nils: BERLIN_DATA.nils.map(function (b) {
+    return { id: b.id, name: b.name, lat: b.lat, lon: b.lon, rentSqm: b.rentSqm, poly: b.poly, accessMin: 5,
+             green: b.green, nightlife: b.nightlife, quiet: b.quiet, safety: b.safety };
+  }),
+  places: PLACES_BER, comuni: COMUNI_BER, sports: [],
+  metro: { stations: BERLIN_DATA.metro.stations, min: BERLIN_DATA.metro.min, paths: BERLIN_DATA.metro.paths, colors: BERLIN_DATA.metro.colors },
+  params: { ticket: 3.8, monthlyPass: 63, busKmh: 17, condoPerSqm: 2.7, metroWalkKm: 1.2, metroWait: 4 },
+  defaultPlace: "Alexanderplatz", stationWord: "stazione", metroToggle: "Mostra le linee di U-Bahn e S-Bahn",
+  bounds: { latMin: 52.33, latMax: 52.69, lonMin: 13.08, lonMax: 13.77 },
+  areaWord: "quartieri",
+  notes: {
+    rent: "stima: affitto medio delle nuove locazioni a Berlino (15,80 €/m², 2025, Wohnmarktreport 2026 di Berlin Hyp e CBRE) variato tra i quartieri secondo il valore dei terreni residenziali (Bodenrichtwerte 2025, Geoportale di Berlino). Spese stimate a parte (2,7 €/m²). Gli affitti dei contratti già in corso (Mietspiegel) sono molto più bassi.",
+    areas: "143 Bezirksregionen (LOR 2021) con i confini ufficiali del Senato di Berlino; sono ammesse le zone con almeno 200 indirizzi residenziali (Wohnlagen 2024).",
+    metro: "U-Bahn (9 linee) e S-Bahn tra le stazioni della città. Tempi medi dagli orari ufficiali (VBB, dicembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
+    bus: "orari ufficiali (VBB, dicembre 2026), minuti da porta a porta con attese e cambi, tram compresi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
+    fares: "corsa singola AB circa 3,80 € (stima), Deutschlandticket 63 € al mese (2026, vale su tutti i mezzi della città). Il treno per l'aeroporto BER e per Potsdam sono stime.",
+    safety: "dati veri: reati contro le persone e la casa (rapine, lesioni, minacce, scasso, incendi, droga) ogni 100.000 abitanti, media 2024-2025, dal Kriminalitätsatlas della Polizia di Berlino. Divisi in 5 fasce. Nelle zone con molti visitatori (Mitte, Alexanderplatz) i reati per abitante risultano più alti.",
+    prefs: "voti 1-5 da OpenStreetMap (via Overture Maps): verde = quota di parchi, giardini e boschi nella zona; vita serale = bar, locali e ristoranti per km²; quiete = poche strade grandi e pochi locali. Sono nostre misure, non giudizi dei residenti.",
+    sports: "a Berlino i centri sportivi non sono ancora inclusi."
+  }
+};
+
 // Padel e palestre da OpenStreetMap: aggiunti ai centri della città, senza doppioni entro 150 m
 (function () {
   if (typeof OSM_SPORTS === "undefined") return;
@@ -636,6 +721,35 @@ CITIES.amsterdam.loc = {
     safety: "datos reales: delitos registrados por la policía por cada 1.000 habitantes (media de los últimos 3 años) y nota de los residentes a la seguridad por la noche (2025), del Ayuntamiento (BBGA). Las dos clasificaciones pesan igual y dan 5 tramos. En el centro, los muchos visitantes elevan los delitos por habitante.",
     prefs: "notas de 1 a 5 con datos del Ayuntamiento (BBGA): zonas verdes = opinión de los residentes, distancia a un parque y superficie verde; vida nocturna = bares, restaurantes y hoteles por km²; tranquilidad = ruido del tráfico, de los locales y del vecindario según los residentes.",
     sports: "instalaciones municipales (tenis, fútbol, atletismo, pabellones, piscinas). Los gimnasios privados y el pádel aún no están incluidos." } }
+};
+CITIES.berlino.loc = {
+  en: { name: "Berlin", station: "station", toggle: "Show U-Bahn and S-Bahn lines", notes: {
+    rent: "estimate: average rent of new lettings in Berlin (€15.80/m², 2025, Wohnmarktreport 2026 by Berlin Hyp and CBRE) varied between neighbourhoods using residential land values (Bodenrichtwerte 2025, Berlin Geoportal). Service charges estimated separately (€2.7/m²). Rents of existing contracts (Mietspiegel) are much lower.",
+    areas: "143 Bezirksregionen (LOR 2021) with the official boundaries of the Berlin Senate; only areas with at least 200 residential addresses (Wohnlagen 2024) are included.",
+    metro: "U-Bahn (9 lines) and S-Bahn between stations within the city. Average times from official timetables (VBB, December 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
+    bus: "official timetables (VBB, December 2026), door-to-door minutes with waits and changes, trams included. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
+    fares: "single ticket AB about €3.80 (estimate), Deutschlandticket €63 a month (2026, valid on all public transport in the city). Trains to BER airport and Potsdam are estimates.",
+    safety: "real data: crimes against people and homes (robbery, assault, threats, burglary, arson, drugs) per 100,000 residents, average 2024-2025, from the Kriminalitätsatlas of the Berlin Police. Split into 5 bands. In areas with many visitors (Mitte, Alexanderplatz) crime per resident looks higher.",
+    prefs: "1-5 scores from OpenStreetMap (via Overture Maps): green = share of parks, gardens and woods in the area; nightlife = bars, clubs and restaurants per km²; quiet = few big roads and few venues. These are our own measures, not residents' opinions.",
+    sports: "sports centres are not included in Berlin yet." } },
+  fr: { name: "Berlin", station: "station", toggle: "Afficher les lignes de U-Bahn et de S-Bahn", notes: {
+    rent: "estimation : loyer moyen des nouvelles locations à Berlin (15,80 €/m², 2025, Wohnmarktreport 2026 de Berlin Hyp et CBRE) modulé entre quartiers selon la valeur des terrains résidentiels (Bodenrichtwerte 2025, Géoportail de Berlin). Charges estimées à part (2,7 €/m²). Les loyers des contrats en cours (Mietspiegel) sont bien plus bas.",
+    areas: "143 Bezirksregionen (LOR 2021) avec les limites officielles du Sénat de Berlin ; seules les zones d'au moins 200 adresses résidentielles (Wohnlagen 2024) sont incluses.",
+    metro: "U-Bahn (9 lignes) et S-Bahn entre les stations de la ville. Temps moyens d'après les horaires officiels (VBB, décembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
+    bus: "horaires officiels (VBB, décembre 2026), minutes porte à porte avec attentes et correspondances, tram compris. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
+    fares: "ticket simple AB environ 3,80 € (estimation), Deutschlandticket 63 € par mois (2026, valable sur tous les transports de la ville). Les trains pour l'aéroport BER et Potsdam sont des estimations.",
+    safety: "données réelles : délits contre les personnes et les logements (vols avec violence, coups, menaces, cambriolages, incendies, drogue) pour 100 000 habitants, moyenne 2024-2025, d'après le Kriminalitätsatlas de la police de Berlin. Répartis en 5 tranches. Dans les zones très fréquentées (Mitte, Alexanderplatz), les délits par habitant paraissent plus élevés.",
+    prefs: "notes de 1 à 5 issues d'OpenStreetMap (via Overture Maps) : espaces verts = part de parcs, jardins et bois dans la zone ; vie nocturne = bars, clubs et restaurants par km² ; calme = peu de grandes routes et peu d'établissements. Ce sont nos propres mesures, pas l'avis des habitants.",
+    sports: "les équipements sportifs ne sont pas encore inclus à Berlin." } },
+  es: { name: "Berlín", station: "estación", toggle: "Mostrar las líneas de U-Bahn y S-Bahn", notes: {
+    rent: "estimación: alquiler medio de las nuevas contrataciones en Berlín (15,80 €/m², 2025, Wohnmarktreport 2026 de Berlin Hyp y CBRE) ajustado entre barrios según el valor del suelo residencial (Bodenrichtwerte 2025, Geoportal de Berlín). Gastos estimados aparte (2,7 €/m²). Los alquileres de los contratos en vigor (Mietspiegel) son mucho más bajos.",
+    areas: "143 Bezirksregionen (LOR 2021) con los límites oficiales del Senado de Berlín; solo se incluyen zonas con al menos 200 direcciones residenciales (Wohnlagen 2024).",
+    metro: "U-Bahn (9 líneas) y S-Bahn entre estaciones de la ciudad. Tiempos medios de los horarios oficiales (VBB, diciembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
+    bus: "horarios oficiales (VBB, diciembre de 2026), minutos de puerta a puerta con esperas y trasbordos, tranvía incluido. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
+    fares: "billete sencillo AB unos 3,80 € (estimación), Deutschlandticket 63 € al mes (2026, válido en todo el transporte público de la ciudad). Los trenes al aeropuerto BER y a Potsdam son estimaciones.",
+    safety: "datos reales: delitos contra las personas y las viviendas (robos con violencia, lesiones, amenazas, allanamientos, incendios, drogas) por cada 100.000 habitantes, media 2024-2025, del Kriminalitätsatlas de la Policía de Berlín. Divididos en 5 tramos. En zonas con muchos visitantes (Mitte, Alexanderplatz) los delitos por habitante parecen más altos.",
+    prefs: "notas de 1 a 5 de OpenStreetMap (vía Overture Maps): zonas verdes = proporción de parques, jardines y bosques en la zona; vida nocturna = bares, clubes y restaurantes por km²; tranquilidad = pocas vías grandes y pocos locales. Son medidas nuestras, no opiniones de los residentes.",
+    sports: "las instalaciones deportivas aún no están incluidas en Berlín." } }
 };
 // orari veri (src/orari.js, tools/build_orari.js): tempi dei mezzi porta a porta e frequenza delle linee
 Object.keys(CITIES).forEach(function (k) {

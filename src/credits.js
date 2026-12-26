@@ -33,6 +33,13 @@ var CREDITS = {
     ["PDOK, ProRail", "", "https://www.pdok.nl"],
     ["OVapi, Translink", "", "https://translink.nl/open-data"],
     ["Pararius", "", "https://www.pararius.com"],
+    ["© OpenStreetMap contributors, Overture Maps Foundation", "ODbL", "https://www.openstreetmap.org/copyright"]],
+  berlino: [
+    ["Geoportal Berlin / LOR 2021, Wohnlagen 2024", "Datenlizenz Deutschland - Zero - Version 2.0", "https://gdi.berlin.de"],
+    ["Geoportal Berlin / Bodenrichtwerte 2025", "", "https://gdi.berlin.de"],
+    ["Polizei Berlin, Kriminalitätsatlas", "", "https://www.berlin.de/polizei"],
+    ["Verkehrsverbund Berlin-Brandenburg (VBB)", "CC BY 4.0", "https://www.vbb.de/vbb-services/api-open-data/datensaetze/"],
+    ["Berlin Hyp, CBRE", "", ""],
     ["© OpenStreetMap contributors, Overture Maps Foundation", "ODbL", "https://www.openstreetmap.org/copyright"]]
 };
 var CREDITS_APP = [["Overpass", "SIL Open Font License 1.1", "https://github.com/RedHatOfficial/Overpass"], ["mp4-muxer", "MIT", "https://github.com/Vanilagy/mp4-muxer"]];
