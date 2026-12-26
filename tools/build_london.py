@@ -275,7 +275,7 @@ def main():
     data = {"nils": nils, "metro": {"stations": stations, "minB64": base64.b64encode(bytes(raw)).decode(), "paths": paths,
             "colors": {k: v for k, v in colors.items() if k in edges}}, "sports": []}
     js = ("// Generato da tools/build_london.py (London Datastore, House of Commons Library, VOA/ONS, oobrien/vis).\n"
-          "// rentSqm = £/m² stimato (VOA 2019 x ONS 2026, variazione dai prezzi delle case). safety = reati violenti MPS. green = STIMA.\n"
+          "// rentSqm = affitti da tools/build_rents.py (fonti ufficiali per zona, livello degli annunci). safety = reati violenti MPS. green = STIMA.\n"
           "var LONDON_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
           "if (typeof module !== \"undefined\") module.exports = { LONDON_DATA: LONDON_DATA };\n")
     (ROOT / "src" / "london_data.js").write_text(js, encoding="utf-8")

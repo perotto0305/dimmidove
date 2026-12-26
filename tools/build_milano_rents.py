@@ -3,7 +3,7 @@ Uso: python3 tools/build_milano_rents.py [cartella dei file scaricati]   riscriv
 1) per ogni zona OMI: media tra "abitazioni civili" in stato normale e ottimo (centro della fascia min-max);
 2) zone OMI -> quartieri (NIL) in proporzione alla superficie in comune (griglia di punti di circa 60 m);
 3) l'OMI rileva i canoni dei contratti, più bassi degli annunci: tutto è moltiplicato per lo stesso numero, così la media dei quartieri
-   resta LIVELLO (tarata sugli annunci). Le differenze tra zone OMI sono rilevate, il livello è stimato; dentro una zona OMI
+   resta LIVELLO, poi portato agli annunci con due coefficienti (vedi A e B). Le differenze tra zone OMI sono rilevate, il livello è stimato; dentro una zona OMI
    i quartieri hanno lo stesso valore (es. Affori, Comasina e Bruzzano).
 4) i centri di quartiere finiti fuori dal proprio confine ufficiale vanno al baricentro del quartiere."""
 import csv, json, re, sys, unicodedata, urllib.request
@@ -61,6 +61,10 @@ for name, lat, lon, _ in rows:
     s = sum(w.values()); out[name] = (sum(rent[z] * n for z, n in w.items()) / s, sorted(((round(100 * n / s), z) for z, n in w.items()), reverse=True)[:3])
 LIVELLO = 19.5 # €/m² al mese, media semplice dei 79 quartieri
 F = LIVELLO / (sum(v[0] for v in out.values()) / len(out))
+# Il divario tra contratti OMI e annunci cresce verso la periferia: due coefficienti, ricavati una volta (26/12/2026) dal confronto con le medie
+# pubbliche degli annunci in 32 zone; errore medio per zona 8,9% -> 5,5% (verifica lasciando fuori una zona alla volta). Non contiene i valori degli annunci.
+A, B = 2.582, 0.7055
+ann = lambda v: A * (v * F) ** B
 KEEP = {"Porta Magenta", "Barona", "Washington", "Bisceglie"} # quartieri dell'app disegnati apposta diversi dal NIL
 js = (ROOT / "src/data.js").read_text()
 for name, lat, lon, r in rows:
@@ -70,7 +74,7 @@ for name, lat, lon, r in rows:
         cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
         cx, cy = min(pts, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2); la, lo = "%.4f" % cy, "%.4f" % cx
         print("centro spostato:", name, lat, lon, "->", la, lo)
-    js = js.replace(f'["{name}", {lat}, {lon}, {r},', f'["{name}", {la}, {lo}, {out[name][0] * F:.1f},')
+    js = js.replace(f'["{name}", {lat}, {lon}, {r},', f'["{name}", {la}, {lo}, {ann(out[name][0]):.1f},')
 (ROOT / "src/data.js").write_text(js)
 print("fattore", round(F, 3))
-for n, v in sorted(out.items(), key=lambda t: t[1][0] * F - old[t[0]]): print(f"{n[:34]:34} era {old[n]:4.1f}  ora {v[0] * F:5.1f}  {v[1]}")
+for n, v in sorted(out.items(), key=lambda t: ann(t[1][0]) - old[t[0]]): print(f"{n[:34]:34} era {old[n]:4.1f}  ora {ann(v[0]):5.1f}  {v[1]}")

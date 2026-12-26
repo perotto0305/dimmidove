@@ -8,7 +8,7 @@ var CREDITS = {
     ["© OpenStreetMap contributors, Overture Maps Foundation", "ODbL", "https://www.openstreetmap.org/copyright"]],
   barcellona: [
     ["Ajuntament de Barcelona, Open Data BCN", "CC BY 4.0", "https://opendata-ajuntament.barcelona.cat"],
-    ["Incasòl", "", ""],
+    ["Incasòl, Portal de Dades (Ajuntament de Barcelona)", "CC BY 4.0", "https://portaldades.ajuntament.barcelona.cat"],
     ["TMB, FGC, TRAM, AMB", "", ""],
     ["Renfe", "CC BY 4.0", "https://data.renfe.com"],
     ["© OpenStreetMap contributors, Overture Maps Foundation", "ODbL", "https://www.openstreetmap.org/copyright"]],
@@ -20,6 +20,7 @@ var CREDITS = {
     ["© OpenStreetMap contributors, Overture Maps Foundation", "ODbL", "https://www.openstreetmap.org/copyright"]],
   parigi: [
     ["Ville de Paris", "ODbL", "https://opendata.paris.fr"],
+    ["Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin", "Licence Ouverte 2.0", "https://www.data.gouv.fr/datasets/693aa2feed1bf4da603faa49/"],
     ["Île-de-France Mobilités", "Licence Ouverte 2.0, ODbL, Licence Mobilités", "https://prim.iledefrance-mobilites.fr/en/licences"],
     ["Ministère des Sports, Data ES", "Licence Ouverte 2.0", "https://equipements.sports.gouv.fr"],
     ["© OpenStreetMap contributors, Overture Maps Foundation", "ODbL", "https://www.openstreetmap.org/copyright"]],
@@ -36,10 +37,9 @@ var CREDITS = {
     ["© OpenStreetMap contributors, Overture Maps Foundation", "ODbL", "https://www.openstreetmap.org/copyright"]],
   berlino: [
     ["Geoportal Berlin / LOR 2021, Wohnlagen 2024", "Datenlizenz Deutschland - Zero - Version 2.0", "https://gdi.berlin.de"],
-    ["Geoportal Berlin / Bodenrichtwerte 2025", "", "https://gdi.berlin.de"],
     ["Polizei Berlin, Kriminalitätsatlas", "", "https://www.berlin.de/polizei"],
     ["Verkehrsverbund Berlin-Brandenburg (VBB)", "CC BY 4.0", "https://www.vbb.de/vbb-services/api-open-data/datensaetze/"],
-    ["Berlin Hyp, CBRE", "", ""],
+    ["Investitionsbank Berlin (IBB), Wohnungsmarktbericht 2025; VALUE Marktdatenbank, RegioKontext", "", "https://www.ibb.de"],
     ["© OpenStreetMap contributors, Overture Maps Foundation", "ODbL", "https://www.openstreetmap.org/copyright"]]
 };
 var CREDITS_APP = [["Overpass", "SIL Open Font License 1.1", "https://github.com/RedHatOfficial/Overpass"], ["mp4-muxer", "MIT", "https://github.com/Vanilagy/mp4-muxer"]];

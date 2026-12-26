@@ -27,7 +27,7 @@ rispetto alla zona migliore, a quella con l'affitto più basso e a quella con me
 
 ## Cosa è stimato (importante)
 Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, ATM, OpenStreetMap) non erano raggiungibili, quindi:
-- **Affitti**: quotazioni OMI 2025/2 (Agenzia delle Entrate) per zona, riportate sui quartieri con `tools/build_milano_rents.py`; il livello generale è tarato sugli annunci (stima).
+- **Affitti**: quotazioni OMI 2025/2 (Agenzia delle Entrate) per zona, riportate sui quartieri con `tools/build_milano_rents.py` e portate al livello degli annunci con due coefficienti (stima). Per le altre città vedi "Affitti: fonti e controllo".
 - **Quartieri**: 79 NIL residenziali su 88 (esclusi i NIL solo parco/agricoli), confini ufficiali del Comune (ds964) semplificati, centri messi a mano.
 - **Tempi**: orari ufficiali dei mezzi (GTFS) in tutte le città, vedi "Orari veri". Restano stimati Overground ed Elizabeth a Londra, bici, auto e piedi.
 - **Tariffe**: biglietto 2,20 €, mensile 39 €, Malpensa Express ~13 €, bus Orio ~10 € (da verificare).
@@ -59,7 +59,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Selettore città nell'intestazione; ogni città ha il suo salvataggio (localStorage) e le sue tariffe.
 - `tools/build_bcn.py` → `src/bcn_data.js` da Open Data BCN tramite API CKAN `datastore_search` (i link `/download` danno 403): 73 barris con confini ufficiali, reddito 2023, 212 stazioni metro/FGC/Rodalies, 910 centri sportivi.
 - `src/cities.js`: configurazione per città (quartieri, luoghi, comuni, sport, rete, tariffe, confini mappa, sfondo, note sulle fonti).
-- Affitti per barri STIMATI (media ~17,5 €/m² corretta per reddito e distanza dal centro).
+- Affitti per barri: contratti Incasòl, vedi "Affitti: fonti e controllo".
 - Rete: `tools/build_bcn_metro.py` → `src/bcn_metro.js`. Sequenze delle fermate scritte a mano (metro L1-L5, L9, L10, L11; FGC L6, L7, L8, L12; Rodalies R1, R2, R4), matrice dei minuti con cambi. Tram escluso.
 - Test: `node tests/test_bcn.js`.
 
@@ -82,7 +82,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 
 ## Londra (dic 2026)
 - `tools/build_london.py <cartella download>` → `src/london_data.js`. Fonti: London Datastore (data.london.gov.uk) `20od9` confini MSOA 2021, `2jkxd` prezzi delle case per MSOA, `exy3m` reati MPS per LSOA (ultimi 12 mesi), `2z0yn` MSOA Atlas (popolazione, densità), `2w1g8` locali della night time economy, `29j80` affitti VOA per borough (Q1 2019); nomi dei quartieri House of Commons Library (raw.githubusercontent.com/houseofcommonslibrary/houseofcommonslibrary.github.io/.../MSOA-Names-Latest2.csv); rete da github.com/oobrien/vis (tubecreature/data/tfl_lines.json, tfl_stations.json).
-- 552 MSOA entro 13 km da Charing Cross. Affitti STIMATI: mediana VOA 2 camere del borough × (2.350 £ ONS ott. 2026 / media VOA Londra 2019) / 62 m², variata per MSOA con la radice del rapporto dei prezzi delle case. Sicurezza = reati violenti per residente (quintili su tutta Londra). Verde = STIMA dalla distanza dai grandi parchi.
+- 552 MSOA entro 13 km da Charing Cross. Affitti: vedi "Affitti: fonti e controllo". Sicurezza = reati violenti per residente (quintili su tutta Londra). Verde = STIMA dalla distanza dai grandi parchi.
 - Centri sportivi non inclusi (Overpass non risponde da qui). Test: `node tests/test_lon.js`.
 
 ## Aree di Londra (dic 2026)
@@ -101,7 +101,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
   - `hz.xlsx`: `https://www.berlin.de/polizei/_assets/dienststellen/lka/fallzahlen_hz-2016-2025.xlsx` (Kriminalitätsatlas, fogli HZ_2024 e HZ_2025).
   - `places.json`, `lc.json`, `lu.json`, `sg.json`: `python3 tools/fetch_berlin_overture.py <cartella>` (Overture Maps, ODbL).
   - `vbb.json`: GTFS VBB (`https://www.vbb.de/vbbgtfs`) ridotto con `node tools/orari_gtfs.js vbb.zip 52.33 52.68 13.05 13.78 vbb.json`.
-- Affitto: media delle nuove locazioni 2025 (15,80 €/m², Wohnmarktreport 2026 di Berlin Hyp e CBRE) variata col valore dei terreni residenziali (esponente 0,2). Voti: sicurezza = reati contro persone e case (media 2024-2025), verde = quota di parchi e boschi, vita serale = bar, locali e ristoranti per km², quiete = poche strade grandi e pochi locali.
+- Affitto: vedi "Affitti: fonti e controllo". Voti: sicurezza = reati contro persone e case (media 2024-2025), verde = quota di parchi e boschi, vita serale = bar, locali e ristoranti per km², quiete = poche strade grandi e pochi locali.
 - Orari: `node tools/build_orari.js <cartella con vbb.zip> berlino`. Non incluse le palestre e i centri sportivi.
 
 ## Amsterdam (dic 2026)
@@ -110,7 +110,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
   - `kc/<indicatore>.csv` da BBGA: `https://api.data.amsterdam.nl/v1/bbga/kerncijfers?_format=csv&_pageSize=20000&indicatorDefinitieId=<indicatore>&jaar[gte]=2022` per BEVTOTAAL, VMISDRIJF_1000INW, VVEILIGAVOND_R, ORGROEN_R, ORGAFSPARK_M, ORGROEN_P, BHLOCVKPHORECA, VKVERKEERSLAWAAI_R, LHORECAOVERLAST_R, VGELUID_P.
   - Sport, WFS `https://api.data.amsterdam.nl/v1/wfs/sport/v2` (GeoJSON, EPSG:4326): `velden.json` (velden), `binnen.json` (binnenlocaties); `zwem.json` da `.../sport/v1` (zwembad). `stations.json`: WFS PDOK `prorail/spoorwegen`, livello `station`.
 - 101 wijken su 110: esclusi Weesp, Driemond, Waterland e le zone sotto i 1.000 abitanti o senza prezzi. Nessuna macroarea: sono poche, il distretto è nel nome.
-- Affitti STIMATI: 28,56 €/m² (Pararius Q3 2026) × (prezzo di vendita al m² della zona / media)^0,6. Sicurezza, verde, vita serale e quiete sono quintili di dati veri (vedi le note in `cities.js`).
+- Affitti: vedi "Affitti: fonti e controllo". Sicurezza, verde, vita serale e quiete sono quintili di dati veri (vedi le note in `cities.js`).
 - Rete: tram sui tracciati ufficiali, metro in sequenza, treni NS tra le stazioni in città. `C.tramNet` cambia i nomi dei mezzi ("Tram e metro", "Bus"); `C.bikeDefault` accende la bici in partenza; `params.ferry` aggiunge i minuti del traghetto a piedi e in bici quando si attraversa l'IJ.
 - Controllo del 21/12: tempi entro 4 min da quelli pubblicati (Wikipedia, Rome2rio) su metro 52 e 53 e tram 2, 17, 19, 25 e 26; affitti per distretto entro il 10% dagli annunci di buurtje.nl (ott. 2026) riportati alla stessa media, tranne Oost (+28%: lì gli annunci comprendono molte case grandi a IJburg).
 - Palestre private e padel mancano (Overpass non risponde). Test: `node tests/test_ams.js`.
@@ -179,3 +179,10 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Budget: scala da trascinare sotto la lancetta (`#ruler`, `drawRuler`, `RUL`: tacche da 50, da 200 a 12000), con frecce da tastiera e numero scrivibile (`#budget`). La classifica si ricalcola solo quando la scala si ferma. `blank` dice cosa manca; "Avanti" toccato prima porta a quel punto (`showTodo`).
 - Quattro passi, due domande per schermata, tutto visibile senza scorrere: casa e budget (`wz0`), mezzi e peso del viaggio (`wz1`, stessa scheda del Profilo), luoghi, cuori. Chi è invitato in due parte dal secondo (`wizFirst()`).
 - Ripartenza: la schermata iniziale mostra "Inizia" se non c'è niente, altrimenti "Riprendi" (passo lasciato a metà o le proprie zone) e "Inizia da capo". Si cancella solo dopo aver scelto la città (`wipe()`), mai toccando il logo. `saved()` dice cosa c'è, `wizResume()` da quale passo; il passo sta nel salvataggio (`step`).
+
+## Affitti: fonti e controllo (26/12/2026)
+- `python3 tools/build_rents.py <cartella>` riscrive `rentSqm` di Barcellona, Berlino, Parigi, Londra e Amsterdam (file elencati nello script). Va rilanciato dopo ogni `build_<città>.py`, che scrive ancora la stima vecchia. Milano: `tools/build_milano_rents.py`. New York: ZORI, invariata.
+- Fonti della forma: Berlino IBB (mediane degli annunci per Planungsraum), Parigi ANIL (annunci per arrondissement) + loyer de référence, Londra ONS per borough + prezzi delle case, Barcellona Incasòl per barri / superficie del Catasto, Amsterdam indagine Wonen in Amsterdam + prezzi di vendita.
+- Livello: annunci, spese escluse. A Milano due coefficienti e a Barcellona un solo numero sono ricavati da medie pubbliche degli annunci; i valori dei portali per zona non sono nel codice, servono solo da controllo.
+- Controllo con medie di annunci non usate per la forma: Milano (32 zone) errore medio 8,9% -> 5,5% (lasciando fuori una zona alla volta); Barcellona (10 distretti) 7,6% -> 4,4%, correlazione di rango 0,62 -> 0,78; Amsterdam (7 distretti) correlazione 0,82 -> 0,93, errore invariato 4,5%. Berlino: la stima vecchia sbagliava in media del 22% per quartiere rispetto all'IBB. New York: 0,85 su 15 quartieri di Manhattan; correggere per la metratura media (PLUTO) peggiorava, quindi non è stato fatto. Parigi e Londra: nessun controllo indipendente.
+- Metratura: `M.sizeFactor(m², params)` = (refSqm / m²)^sizeExp. Misurato a Parigi (0,16, annunci ANIL di 1-2 e 3+ stanze) e a Londra (0,39, affitti ONS per camere con metrature supposte); nelle altre città 0,25 è una stima.

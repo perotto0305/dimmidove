@@ -323,7 +323,7 @@ def build_sports():
 def main():
     nils, net, sports = build_zones(), build_net(), build_sports()
     js = ("// Generato da tools/build_amsterdam.py (Gemeente Amsterdam: maps.amsterdam.nl e BBGA; ProRail/PDOK).\n"
-          "// rentSqm = STIMA: affitto medio Pararius Q3 2026 variato con i prezzi di vendita 2025. Voti 1-5 = quintili di dati ufficiali.\n"
+          "// rentSqm = affitti da tools/build_rents.py (fonti ufficiali per zona, livello degli annunci). Voti 1-5 = quintili di dati ufficiali.\n"
           "var AMSTERDAM_DATA = " + json.dumps({"nils": nils, "metro": net, "sports": sports}, ensure_ascii=False, separators=(",", ":")) + ";\n"
           "if (typeof module !== \"undefined\") module.exports = { AMSTERDAM_DATA: AMSTERDAM_DATA };\n")
     (ROOT / "src" / "amsterdam_data.js").write_text(js, encoding="utf-8")

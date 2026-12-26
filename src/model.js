@@ -254,6 +254,10 @@
     if (marketMemo) marketMemo.set(nils, m);
     return m;
   }
+  // Le case piccole costano di più al m²: rentSqm vale per una casa di refSqm metri quadri, sotto sale e sopra scende (sizeExp, misurato a Parigi e Londra).
+  function sizeFactor(sqm, P) {
+    return P && P.sizeExp && sqm > 0 ? Math.pow((P.refSqm || 60) / Math.max(20, Math.min(150, sqm)), P.sizeExp) : 1;
+  }
   // "Posizione": differenza rispetto al quartiere medio della città (positiva = ci perdi, negativa = ci guadagni).
   function placeCost(nil, sqm, m, evo) {
     return ((m.far(nil) - m.farMean) * (evo.city || 0) + (m.rent(nil) - nil.rentSqm) * (evo.cheap || 0)) * sqm;
@@ -294,7 +298,7 @@
   function evaluate(nil, prof, P, places, sports) {
     if (prof.mate) return evaluateTwo(nil, prof, P, places, sports);
     var vot = prof.valueOfTimeHour;
-    var rent = nil.rentSqm * prof.sqm;
+    var rent = nil.rentSqm * sizeFactor(prof.sqm, P) * prof.sqm;
     var condo = P.condoPerSqm * prof.sqm;
     var minutes = 0, extraMin = 0, evo = P.evo || null, ticketLegs = 0, otherEur = 0, trips = [];
     for (var i = 0; i < prof.trips.length; i++) {
@@ -319,7 +323,7 @@
     var timeCost = (hours + extraMin / 60) * vot;
     var w = prof.prefs || {}, m = evo && P.market || null;
     // con P.evo le preferenze seguono i prezzi della città (1 = 1.000 al mese di affitto medio per quella metratura)
-    var k = m ? m.mean * prof.sqm / 1000 : 1;
+    var k = m ? m.mean * sizeFactor(prof.sqm, P) * prof.sqm / 1000 : 1;
     var prefParts = {
       verde: (nil.green - 3) * (w.green || 0) * k,
       movida: (nil.nightlife - 3) * (w.nightlife || 0) * k,
@@ -331,7 +335,7 @@
     var avoided = (prof.avoid || []).indexOf(nil.id) >= 0;
     var unsafe = !!prof.excludeUnsafe && (nil.safety || 3) <= 2;
     var housing = rent + condo;
-    var place = m && prof.trips.length ? placeCost(nil, prof.sqm, m, evo) : 0;
+    var place = m && prof.trips.length ? placeCost(nil, prof.sqm * sizeFactor(prof.sqm, P), m, evo) : 0;
     var total = housing + timeCost + transport - prefBonus + place;
     return {
       nil: nil, rent: rent, condo: condo, housing: housing, hours: hours, timeCost: timeCost,
@@ -483,6 +487,6 @@
     return { all: all, eligible: ok, top: top, ref: ref, tied: ties, params: P };
   }
 
-  var api = { metroMinutes: metroMinutes, setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, EVO: EVO, market: market, beats: beats, tied: tied, longMin: longMin, evaluate: evaluate, rank: rank, bestLeg: bestLeg, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
+  var api = { sizeFactor: sizeFactor, metroMinutes: metroMinutes, setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, EVO: EVO, market: market, beats: beats, tied: tied, longMin: longMin, evaluate: evaluate, rank: rank, bestLeg: bestLeg, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
   if (typeof module !== "undefined") module.exports = api; else root.OptimalModel = api;
 })(typeof window !== "undefined" ? window : globalThis);

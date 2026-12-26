@@ -55,11 +55,11 @@ var CITIES = {
     key: "milano", name: "Milano", currency: "€", defaultBudget: 1500, lang: "it",
     nils: NIL_DATA, places: PLACES, comuni: COMUNI, sports: SPORTS,
     metro: { stations: METRO_STATIONS, min: METRO_MIN, paths: METRO_PATHS },
-    params: {}, defaultPlace: "Duomo", stationWord: "metro", metroToggle: "Mostra le linee della metro",
+    params: { refSqm: 65, sizeExp: 0.25 }, defaultPlace: "Duomo", stationWord: "metro", metroToggle: "Mostra le linee della metro",
     bounds: { latMin: 45.400, latMax: 45.542, lonMin: 9.060, lonMax: 9.290 },
     areaWord: "quartieri (NIL)",
     notes: {
-      rent: "quotazioni OMI dell'Agenzia delle Entrate, 2° semestre 2025 (canoni di locazione, abitazioni civili), nostra elaborazione dalle 43 zone OMI ai quartieri. L'OMI sta sotto i prezzi degli annunci: tutti i valori sono alzati dell'11% (stima). Quartieri della stessa zona OMI hanno lo stesso affitto.",
+      rent: "quotazioni OMI dell'Agenzia delle Entrate, 2° semestre 2025 (canoni di locazione, abitazioni civili), nostra elaborazione dalle 43 zone OMI ai quartieri. L'OMI misura i contratti e sta sotto gli annunci, soprattutto in periferia: i valori sono portati al livello degli annunci con due coefficienti (stima, errore medio per zona circa 5%). Quartieri della stessa zona OMI hanno lo stesso affitto. Al metro quadro le case piccole costano di più e le grandi di meno: ne teniamo conto (stima).",
       areas: "79 NIL residenziali con i confini ufficiali del Comune di Milano (PGT 2030, semplificati).",
       metro: "rete ATM M1-M5 (130 stazioni) e treni di Trenord, Passante compreso (linee S e regionali). Tempi medi dagli orari ufficiali (Comune di Milano e Regione Lombardia, dicembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
       bus: "orari ufficiali (Comune di Milano e Regione Lombardia, dicembre 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
@@ -75,11 +75,11 @@ var CITIES = {
     }),
     places: PLACES_BCN, comuni: COMUNI_BCN, sports: BCN_DATA.sports,
     metro: { stations: BCN_METRO.stations, min: BCN_METRO.min, paths: BCN_METRO.paths, colors: BCN_METRO.colors },
-    params: { ticket: 1.26, monthlyPass: 21.35, busKmh: 12 }, defaultPlace: "Plaça de Catalunya", stationWord: "stazione", metroToggle: "Mostra le linee di metro e treni",
+    params: { ticket: 1.26, monthlyPass: 21.35, busKmh: 12, refSqm: 60, sizeExp: 0.25 }, defaultPlace: "Plaça de Catalunya", stationWord: "stazione", metroToggle: "Mostra le linee di metro e treni",
     bounds: { latMin: 41.314, latMax: 41.471, lonMin: 2.064, lonMax: 2.232 },
     areaWord: "barris",
     notes: {
-      rent: "stima per barri: media cittadina dei contratti registrati (circa 17,5 €/m², Incasòl 2025) corretta con il reddito disponibile del barri (Open Data BCN 2023) e la distanza dal centro. Non sono ancora gli affitti medi ufficiali per barri.",
+      rent: "affitto medio dei contratti registrati per barri (Incasòl, 2025 e 2026, dal Portal de Dades del Comune) diviso per la superficie media delle case del barri (Catasto 2026). I contratti stanno sotto gli annunci: tutti i valori sono alzati della stessa quota, circa il 29% (stima). Dove i contratti sono pochi il valore è meno sicuro. Al metro quadro le case piccole costano di più e le grandi di meno: ne teniamo conto (stima).",
       areas: "73 barris con i confini ufficiali (Open Data BCN).",
       metro: "metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) e linee Rodalies R1, R2, R4. Tempi medi dagli orari ufficiali (TMB, FGC, Renfe, TRAM e AMB, aprile e giugno 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
       bus: "orari ufficiali (TMB, FGC, Renfe, TRAM e AMB, aprile e giugno 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
@@ -185,14 +185,14 @@ CITIES.newyork = {
   }),
   places: PLACES_NYC, comuni: COMUNI_NYC, sports: NYC_DATA.sports,
   metro: { stations: NYC_DATA.metro.stations, min: NYC_DATA.metro.min, paths: NYC_DATA.metro.paths, colors: NYC_DATA.metro.colors },
-  params: { ticket: 3.0, monthlyPass: 136, busKmh: 12, condoPerSqm: 2.5, carPerKm: 0.45, metroWait: 4,
+  params: { ticket: 3.0, monthlyPass: 136, refSqm: 65, sizeExp: 0.25, busKmh: 12, condoPerSqm: 2.5, carPerKm: 0.45, metroWait: 4,
             // Hudson, baia e Narrows: a piedi e in bici serve un traghetto (a nord c'è il ponte Washington), in auto un tunnel o un ponte a pedaggio
             ferry: { min: 35, car: { min: 10, eur: 8 }, line: [[40.845, -73.957], [40.80, -73.985], [40.77, -74.008], [40.74, -74.019], [40.71, -74.025], [40.69, -74.030], [40.66, -74.045], [40.635, -74.055], [40.605, -74.045], [40.57, -74.030], [40.48, -74.000]] } },
   defaultPlace: "Times Square", stationWord: "subway", metroToggle: "Mostra le linee della subway",
   bounds: { latMin: 40.49, latMax: 40.92, lonMin: -74.26, lonMax: -73.70 },
   areaWord: "quartieri (NTA)", areas: NYC_AREAS,
   notes: {
-    rent: "affitto tipico Zillow (ZORI, " + NYC_DATA.zoriMonth.slice(0, 7) + ") del codice postale in cui cade il centro del quartiere, diviso per 65 m² (alloggio tipico stimato). Dove Zillow non ha dati: mediana del borough. In dollari.",
+    rent: "affitto tipico Zillow (ZORI, " + NYC_DATA.zoriMonth.slice(0, 7) + ") del codice postale in cui cade il centro del quartiere, diviso per 65 m² (alloggio tipico stimato). Dove Zillow non ha dati: mediana del borough. In dollari. Al metro quadro le case piccole costano di più e le grandi di meno: ne teniamo conto (stima).",
     areas: "197 quartieri residenziali (Neighborhood Tabulation Areas 2020, NYC Open Data) con i confini ufficiali, raggruppati nelle 59 Community District Tabulation Areas ufficiali. Un'area vale quanto la sua zona migliore nel budget.",
     metro: "subway (485 stazioni, linee express e Staten Island Railway comprese). Il traghetto di Staten Island è incluso. PATH, NJ Transit, LIRR e Metro-North contano solo verso i comuni fuori città, con un biglietto in più stimato. Tempi medi dagli orari ufficiali (MTA, ottobre e novembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
     bus: "orari ufficiali (MTA, ottobre e novembre 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi. Esclusi i bus express, che hanno un biglietto più caro.",
@@ -271,12 +271,12 @@ CITIES.parigi = {
   }),
   places: PLACES_PAR, comuni: COMUNI_PAR, sports: PARIS_DATA.sports,
   metro: { stations: PARIS_DATA.metro.stations, min: PARIS_DATA.metro.min, paths: PARIS_DATA.metro.paths, colors: PARIS_DATA.metro.colors },
-  params: { ticket: 2.55, monthlyPass: 90.8, busKmh: 11, condoPerSqm: 2.5 },
+  params: { ticket: 2.55, monthlyPass: 90.8, refSqm: 52, sizeExp: 0.15, busKmh: 11, condoPerSqm: 2.5 },
   defaultPlace: "Châtelet-Les Halles", stationWord: "stazione", metroToggle: "Mostra le linee di metro e RER",
   bounds: { latMin: 48.79, latMax: 48.935, lonMin: 2.20, lonMax: 2.50 },
   areaWord: "quartieri",
   notes: {
-    rent: "loyer de référence 2025 della Ville de Paris per quartiere (2 locali, non arredato, media delle epoche di costruzione): è il riferimento ufficiale dell'encadrement des loyers, calcolato sugli affitti osservati. Spese stimate a parte (2,5 €/m²).",
+    rent: "affitti degli annunci 2025 per arrondissement, case non arredate (Carte des loyers del ministero: Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin), variati dentro l'arrondissement con il loyer de référence 2025 della Ville de Paris per quartiere. Le case arredate costano di più. Spese contate a parte (2,5 €/m²). Al metro quadro le case piccole costano di più e le grandi di meno: ne teniamo conto (stima).",
     areas: "80 quartieri amministrativi con i confini ufficiali (opendata.paris.fr).",
     metro: "metro 1-14 (con 3bis e 7bis) e RER A-E nella prima cintura. Tempi medi dagli orari ufficiali (Île-de-France Mobilités, giugno 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
     bus: "orari ufficiali (Île-de-France Mobilités, giugno 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
@@ -363,12 +363,12 @@ CITIES.londra = {
   }),
   places: PLACES_LON, comuni: COMUNI_LON, sports: LONDON_DATA.sports,
   metro: { stations: LONDON_DATA.metro.stations, min: LONDON_DATA.metro.min, paths: LONDON_DATA.metro.paths, colors: LONDON_DATA.metro.colors },
-  params: { ticket: 3.6, monthlyPass: 171.7, busKmh: 11, condoPerSqm: 2.5 },
+  params: { ticket: 3.6, monthlyPass: 171.7, refSqm: 62, sizeExp: 0.35, busKmh: 11, condoPerSqm: 2.5 },
   defaultPlace: "Charing Cross / Trafalgar Square", stationWord: "stazione", metroToggle: "Mostra le linee di Tube, DLR, Overground ed Elizabeth line",
   bounds: { latMin: 51.385, latMax: 51.63, lonMin: -0.33, lonMax: 0.08 },
   areaWord: "quartieri (MSOA)", areas: LONDON_AREAS,
   notes: {
-    rent: "stima: mediana VOA degli affitti di un bilocale (2 camere) per borough, aggiornata al 2026 con l'affitto medio ONS di Londra (£2.350 a ottobre 2026), divisa per 62 m² e variata tra i quartieri dello stesso borough secondo i prezzi delle case (Land Registry). In sterline. Council tax stimata a parte (2,5 £/m²).",
+    rent: "affitto medio ufficiale ONS di una casa con 2 camere per borough (novembre 2026), diviso per 62 m² e variato tra i quartieri dello stesso borough secondo i prezzi delle case (Land Registry, stima). In sterline. Council tax stimata a parte (2,5 £/m²). Al metro quadro le case piccole costano di più e le grandi di meno: ne teniamo conto (stima).",
     areas: "552 quartieri (MSOA 2021) entro 13 km da Charing Cross, con i confini ufficiali (London Datastore) e i nomi della House of Commons Library. Li raggruppiamo in 89 aree più riconoscibili: sono una nostra scelta, non un confine ufficiale; l'area vale quanto la sua zona migliore nel budget.",
     metro: "Tube (11 linee) e DLR dagli orari; London Overground ed Elizabeth line con tempi e frequenza stimati. Tracciati da TfL e OpenStreetMap (Oliver O'Brien). Treni nazionali non inclusi. Tempi medi dagli orari ufficiali (Bus Open Data Service, dicembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
     bus: "orari ufficiali (Bus Open Data Service, dicembre 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
@@ -445,14 +445,14 @@ CITIES.amsterdam = {
   places: PLACES_AMS, comuni: COMUNI_AMS, sports: AMSTERDAM_DATA.sports,
   metro: { stations: AMSTERDAM_DATA.metro.stations, min: AMSTERDAM_DATA.metro.min, paths: AMSTERDAM_DATA.metro.paths, colors: AMSTERDAM_DATA.metro.colors },
   tramNet: true, bikeDefault: true, // rete a orari = tram + metro; la bici è accesa in partenza
-  params: { ticket: 2.4, monthlyPass: 129, busKmh: 16, condoPerSqm: 1.5, metroWalkKm: 1.2, metroWait: 4,
+  params: { ticket: 2.4, monthlyPass: 129, refSqm: 60, sizeExp: 0.25, busKmh: 16, condoPerSqm: 1.5, metroWalkKm: 1.2, metroWait: 4,
             // l'IJ divide Noord dal resto: a piedi e in bici si passa con il traghetto gratuito
             ferry: { min: 9, line: [[52.4260, 4.8000], [52.4140, 4.8500], [52.4030, 4.8780], [52.3960, 4.8900], [52.3870, 4.8935], [52.3822, 4.9010], [52.3805, 4.9100], [52.3818, 4.9250], [52.3805, 4.9450], [52.3815, 4.9600]] } },
   defaultPlace: "Dam (centro)", stationWord: "fermata", metroToggle: "Mostra le linee di tram, metro e treno",
   bounds: { latMin: 52.283, latMax: 52.430, lonMin: 4.735, lonMax: 5.025 },
   areaWord: "quartieri",
   notes: {
-    rent: "stima: affitto medio di mercato ad Amsterdam (28,56 €/m², Pararius, terzo trimestre 2026) variato tra i quartieri secondo i prezzi di vendita al m² della mappa del Comune (Woningwaarde 2025). Vale per il mercato libero, non per le case popolari. Spese stimate a parte (1,5 €/m²).",
+    rent: "stima: metà dall'affitto medio del mercato libero per quartiere (indagine del Comune Wonen in Amsterdam 2025, diviso per la metratura media stimata), metà dai prezzi di vendita al m² (Woningwaarde 2025). Il livello è quello degli annunci (28,56 €/m², Pararius, terzo trimestre 2026). Non vale per le case popolari. Spese stimate a parte (1,5 €/m²). Al metro quadro le case piccole costano di più e le grandi di meno: ne teniamo conto (stima).",
     areas: "101 quartieri (wijken) con i confini ufficiali del Comune. Fuori Weesp, Driemond e la campagna di Waterland, lontani dal centro, e le zone portuali quasi senza abitanti.",
     metro: "tram, metro (5 linee) e treni NS tra le stazioni della città. Tempi medi dagli orari ufficiali (GVB, NS e altri gestori, giugno 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
     bus: "orari ufficiali (GVB, NS e altri gestori, giugno 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
@@ -532,12 +532,12 @@ CITIES.berlino = {
   }),
   places: PLACES_BER, comuni: COMUNI_BER, sports: [],
   metro: { stations: BERLIN_DATA.metro.stations, min: BERLIN_DATA.metro.min, paths: BERLIN_DATA.metro.paths, colors: BERLIN_DATA.metro.colors },
-  params: { ticket: 3.8, monthlyPass: 63, busKmh: 17, condoPerSqm: 2.7, metroWalkKm: 1.2, metroWait: 4 },
+  params: { ticket: 3.8, monthlyPass: 63, refSqm: 65, sizeExp: 0.25, busKmh: 17, condoPerSqm: 2.7, metroWalkKm: 1.2, metroWait: 4 },
   defaultPlace: "Alexanderplatz", stationWord: "stazione", metroToggle: "Mostra le linee di U-Bahn e S-Bahn",
   bounds: { latMin: 52.33, latMax: 52.69, lonMin: 13.08, lonMax: 13.77 },
   areaWord: "quartieri",
   notes: {
-    rent: "stima: affitto medio delle nuove locazioni a Berlino (15,80 €/m², 2025, Wohnmarktreport 2026 di Berlin Hyp e CBRE) variato tra i quartieri secondo il valore dei terreni residenziali (Bodenrichtwerte 2025, Geoportale di Berlino). Spese stimate a parte (2,7 €/m²). Gli affitti dei contratti già in corso (Mietspiegel) sono molto più bassi.",
+    rent: "affitti richiesti negli annunci 2024 e 2025 per zona (IBB Wohnungsmarktbericht 2025, mediane per Planungsraum su dati VALUE Marktdatenbank), nostra media per quartiere, spese escluse. Dove gli annunci sono pochi il valore è avvicinato a quello del distretto. Nelle zone più economiche molti annunci possono essere di società pubbliche. Spese stimate a parte (2,7 €/m²). Al metro quadro le case piccole costano di più e le grandi di meno: ne teniamo conto (stima).",
     areas: "143 Bezirksregionen (LOR 2021) con i confini ufficiali del Senato di Berlino; sono ammesse le zone con almeno 200 indirizzi residenziali (Wohnlagen 2024).",
     metro: "U-Bahn (9 linee) e S-Bahn tra le stazioni della città. Tempi medi dagli orari ufficiali (VBB, dicembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
     bus: "orari ufficiali (VBB, dicembre 2026), minuti da porta a porta con attese e cambi, tram compresi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
@@ -579,7 +579,7 @@ CITIES.berlino = {
 const _zm = NYC_DATA.zoriMonth.slice(0, 7);
 CITIES.milano.loc = {
   en: { name: "Milan", station: "metro station", toggle: "Show the metro lines", notes: {
-    rent: "OMI quotations from Agenzia delle Entrate, 2nd half of 2025 (rents, ordinary homes), our processing from the 43 OMI zones to neighbourhoods. OMI sits below listing prices, so all values are raised by 11% (estimate). Neighbourhoods in the same OMI zone share the same rent.",
+    rent: "OMI quotations from Agenzia delle Entrate, 2nd half of 2025 (rents, ordinary homes), our processing from the 43 OMI zones to neighbourhoods. OMI measures contracts and sits below listings, especially in the outskirts: two coefficients bring the values to listing level (estimate, average error per zone about 5%). Neighbourhoods in the same OMI zone share the same rent. Per square metre, small homes cost more and large ones less: we take this into account (estimate).",
     areas: "79 residential NILs (neighbourhoods) with the official City of Milan boundaries (PGT 2030, simplified).",
     metro: "ATM network M1-M5 (130 stations) and Trenord trains, Passante included (S and regional lines). Average times from official timetables (City of Milan and Lombardy Region, December 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
     bus: "official timetables (City of Milan and Lombardy Region, December 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
@@ -587,7 +587,7 @@ CITIES.milano.loc = {
     safety: "estimate (1-5): there is no open data on crime by neighbourhood in Milan; built from news coverage and perception surveys.",
     sports: "City of Milan open data (listed facilities and municipal facilities under concession). Many private gyms and clubs are missing, especially padel." } },
   fr: { name: "Milan", station: "station de métro", toggle: "Afficher les lignes de métro", notes: {
-    rent: "cotations OMI de l’Agenzia delle Entrate, 2e semestre 2025 (loyers, logements ordinaires), notre calcul des 43 zones OMI vers les quartiers. L’OMI est inférieur aux prix des annonces : toutes les valeurs sont relevées de 11 % (estimation). Les quartiers d’une même zone OMI ont le même loyer.",
+    rent: "cotations OMI de l’Agenzia delle Entrate, 2e semestre 2025 (loyers, logements ordinaires), notre calcul des 43 zones OMI vers les quartiers. L’OMI mesure les contrats et reste sous les annonces, surtout en périphérie : deux coefficients ramènent les valeurs au niveau des annonces (estimation, erreur moyenne par zone d’environ 5 %). Les quartiers d’une même zone OMI ont le même loyer. Au mètre carré, les petits logements coûtent plus cher et les grands moins : nous en tenons compte (estimation).",
     areas: "79 NIL résidentiels (quartiers) avec les limites officielles de la Ville de Milan (PGT 2030, simplifiées).",
     metro: "réseau ATM M1-M5 (130 stations) et trains Trenord, Passante compris (lignes S et régionales). Temps moyens d'après les horaires officiels (Ville de Milan et Région Lombardie, décembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
     bus: "horaires officiels (Ville de Milan et Région Lombardie, décembre 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
@@ -595,7 +595,7 @@ CITIES.milano.loc = {
     safety: "estimation (1-5) : il n'existe pas de données ouvertes sur la criminalité par quartier à Milan ; construite à partir de la presse et d'enquêtes de perception.",
     sports: "données ouvertes de la Ville de Milan (équipements recensés et équipements municipaux en concession). Beaucoup de salles et clubs privés manquent, surtout le padel." } },
   es: { name: "Milán", station: "estación de metro", toggle: "Mostrar las líneas de metro", notes: {
-    rent: "cotizaciones OMI de la Agenzia delle Entrate, 2.º semestre de 2025 (alquileres, viviendas ordinarias), elaboración propia de las 43 zonas OMI a los barrios. La OMI queda por debajo de los anuncios: todos los valores se suben un 11 % (estimación). Los barrios de una misma zona OMI tienen el mismo alquiler.",
+    rent: "cotizaciones OMI de la Agenzia delle Entrate, 2.º semestre de 2025 (alquileres, viviendas ordinarias), elaboración propia de las 43 zonas OMI a los barrios. La OMI mide los contratos y queda por debajo de los anuncios, sobre todo en la periferia: dos coeficientes llevan los valores al nivel de los anuncios (estimación, error medio por zona de un 5 %). Los barrios de una misma zona OMI tienen el mismo alquiler. Por metro cuadrado, las viviendas pequeñas cuestan más y las grandes menos: lo tenemos en cuenta (estimación).",
     areas: "79 NIL residenciales (barrios) con los límites oficiales del Ayuntamiento de Milán (PGT 2030, simplificados).",
     metro: "red ATM M1-M5 (130 estaciones) y trenes de Trenord, Passante incluido (líneas S y regionales). Tiempos medios de los horarios oficiales (Ayuntamiento de Milán y Región de Lombardía, diciembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
     bus: "horarios oficiales (Ayuntamiento de Milán y Región de Lombardía, diciembre de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
@@ -605,7 +605,7 @@ CITIES.milano.loc = {
 };
 CITIES.barcellona.loc = {
   en: { name: "Barcelona", station: "station", toggle: "Show the metro and train lines", notes: {
-    rent: "estimate per barri: the city average of registered contracts (about €17.5/m², Incasòl 2025) adjusted for the barri's disposable household income (Open Data BCN 2023) and distance from the centre. These are not yet the official average rents per barri.",
+    rent: "average rent of registered contracts per barri (Incasòl, 2025 and 2026, from the city's Portal de Dades) divided by the average home size in the barri (2026 land registry). Contracts sit below listings: all values are raised by the same share, about 29% (estimate). Where contracts are few, the value is less certain. Per square metre, small homes cost more and large ones less: we take this into account (estimate).",
     areas: "73 barris with official boundaries (Open Data BCN).",
     metro: "metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) and Rodalies lines R1, R2, R4. Average times from official timetables (TMB, FGC, Renfe, TRAM and AMB, April and June 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
     bus: "official timetables (TMB, FGC, Renfe, TRAM and AMB, April and June 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
@@ -613,7 +613,7 @@ CITIES.barcellona.loc = {
     safety: "estimate (1-5): the City's Enquesta de Victimització only goes down to the 10 districts (Ciutat Vella has the highest rate); reviewed for some barris.",
     sports: "sports centres from Open Data BCN (sports facilities) plus the padel clubs from OpenStreetMap (© OpenStreetMap contributors, ODbL)." } },
   fr: { name: "Barcelone", station: "station", toggle: "Afficher les lignes de métro et de train", notes: {
-    rent: "estimation par barri : la moyenne de la ville des contrats enregistrés (environ 17,5 €/m², Incasòl 2025) ajustée selon le revenu disponible des ménages du barri (Open Data BCN 2023) et la distance au centre. Ce ne sont pas encore les loyers moyens officiels par barri.",
+    rent: "loyer moyen des contrats enregistrés par barri (Incasòl, 2025 et 2026, Portal de Dades de la Ville) divisé par la surface moyenne des logements du barri (cadastre 2026). Les contrats sont inférieurs aux annonces : toutes les valeurs sont relevées de la même part, environ 29 % (estimation). Là où les contrats sont rares, la valeur est moins sûre. Au mètre carré, les petits logements coûtent plus cher et les grands moins : nous en tenons compte (estimation).",
     areas: "73 barris avec leurs limites officielles (Open Data BCN).",
     metro: "métro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) et lignes Rodalies R1, R2, R4. Temps moyens d'après les horaires officiels (TMB, FGC, Renfe, TRAM et AMB, avril et juin 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
     bus: "horaires officiels (TMB, FGC, Renfe, TRAM et AMB, avril et juin 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
@@ -621,7 +621,7 @@ CITIES.barcellona.loc = {
     safety: "estimation (1-5) : l'Enquesta de Victimització de la Ville ne descend qu'aux 10 districts (Ciutat Vella a le taux le plus élevé) ; revue pour certains barris.",
     sports: "centres sportifs d'Open Data BCN (équipements sportifs) et clubs de padel d'OpenStreetMap (© contributeurs OpenStreetMap, ODbL)." } },
   es: { name: "Barcelona", station: "estación", toggle: "Mostrar las líneas de metro y tren", notes: {
-    rent: "estimación por barrio: la media de la ciudad de los contratos registrados (unos 17,5 €/m², Incasòl 2025) ajustada según la renta disponible de los hogares del barrio (Open Data BCN 2023) y la distancia al centro. Aún no son los alquileres medios oficiales por barrio.",
+    rent: "alquiler medio de los contratos registrados por barrio (Incasòl, 2025 y 2026, Portal de Dades del Ayuntamiento) dividido entre la superficie media de las viviendas del barrio (Catastro 2026). Los contratos quedan por debajo de los anuncios: todos los valores se suben en la misma proporción, un 29 % (estimación). Donde hay pocos contratos el valor es menos seguro. Por metro cuadrado, las viviendas pequeñas cuestan más y las grandes menos: lo tenemos en cuenta (estimación).",
     areas: "73 barrios con límites oficiales (Open Data BCN).",
     metro: "metro L1-L5, L9, L10, L11, FGC (L6, L7, L8, L12) y líneas de Rodalies R1, R2, R4. Tiempos medios de los horarios oficiales (TMB, FGC, Renfe, TRAM y AMB, abril y junio de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
     bus: "horarios oficiales (TMB, FGC, Renfe, TRAM y AMB, abril y junio de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
@@ -631,7 +631,7 @@ CITIES.barcellona.loc = {
 };
 CITIES.newyork.loc = {
   en: { name: "New York", station: "subway station", toggle: "Show the subway lines", notes: {
-    rent: "typical Zillow rent (ZORI, " + _zm + ") of the ZIP code containing the neighbourhood's centre, divided by 65 m² (an assumed typical flat). Where Zillow has no data: the borough median. In dollars.",
+    rent: "typical Zillow rent (ZORI, " + _zm + ") of the ZIP code containing the neighbourhood's centre, divided by 65 m² (an assumed typical flat). Where Zillow has no data: the borough median. In dollars. Per square metre, small homes cost more and large ones less: we take this into account (estimate).",
     areas: "197 residential neighbourhoods (2020 Neighborhood Tabulation Areas, NYC Open Data) with official boundaries, grouped into the 59 official Community District Tabulation Areas. An area scores as its best neighbourhood within budget.",
     metro: "subway (485 stations, express lines and Staten Island Railway included). The Staten Island Ferry is included. PATH, NJ Transit, LIRR and Metro-North only count towards towns outside the city, with an estimated extra fare. Average times from official timetables (MTA, October and November 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
     bus: "official timetables (MTA, October and November 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included. Express buses are excluded: they cost more.",
@@ -639,7 +639,7 @@ CITIES.newyork.loc = {
     safety: "real data: violent crimes reported to the NYPD this year (felony assault, robbery, sexual offences, homicide) per resident of the ZIP code, split into 5 bands. In ZIP codes with few residents (e.g. Midtown, Long Island City) the score is lower than reality.",
     sports: "outdoor facilities in city parks (NYC Parks: tennis, basketball/volleyball, football, athletics). Private gyms, pools and padel are not included." } },
   fr: { name: "New York", station: "station de métro", toggle: "Afficher les lignes du subway", notes: {
-    rent: "loyer Zillow typique (ZORI, " + _zm + ") du code postal contenant le centre du quartier, divisé par 65 m² (un appartement type supposé). Sans donnée Zillow : la médiane de l'arrondissement. En dollars.",
+    rent: "loyer Zillow typique (ZORI, " + _zm + ") du code postal contenant le centre du quartier, divisé par 65 m² (un appartement type supposé). Sans donnée Zillow : la médiane de l'arrondissement. En dollars. Au mètre carré, les petits logements coûtent plus cher et les grands moins : nous en tenons compte (estimation).",
     areas: "197 quartiers résidentiels (Neighborhood Tabulation Areas 2020, NYC Open Data) avec leurs limites officielles, regroupés dans les 59 Community District Tabulation Areas officielles. Un secteur vaut autant que sa meilleure zone dans le budget.",
     metro: "subway (485 stations, lignes express et Staten Island Railway compris). Le ferry de Staten Island est inclus. PATH, NJ Transit, LIRR et Metro-North ne comptent que vers les communes hors de la ville, avec un billet en plus estimé. Temps moyens d'après les horaires officiels (MTA, octobre et novembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
     bus: "horaires officiels (MTA, octobre et novembre 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus. Bus express exclus : ils coûtent plus cher.",
@@ -647,7 +647,7 @@ CITIES.newyork.loc = {
     safety: "données réelles : crimes violents signalés au NYPD cette année (agressions graves, vols avec violence, infractions sexuelles, homicides) par habitant du code postal, répartis en 5 tranches. Dans les codes postaux peu peuplés (Midtown, Long Island City) la note est inférieure à la réalité.",
     sports: "équipements de plein air des parcs de la ville (NYC Parks : tennis, basket/volley, football, athlétisme). Salles privées, piscines et padel ne sont pas inclus." } },
   es: { name: "Nueva York", station: "estación de metro", toggle: "Mostrar las líneas del subway", notes: {
-    rent: "alquiler típico de Zillow (ZORI, " + _zm + ") del código postal que contiene el centro del barrio, dividido entre 65 m² (un piso típico supuesto). Donde Zillow no tiene datos: la mediana del distrito. En dólares.",
+    rent: "alquiler típico de Zillow (ZORI, " + _zm + ") del código postal que contiene el centro del barrio, dividido entre 65 m² (un piso típico supuesto). Donde Zillow no tiene datos: la mediana del distrito. En dólares. Por metro cuadrado, las viviendas pequeñas cuestan más y las grandes menos: lo tenemos en cuenta (estimación).",
     areas: "197 barrios residenciales (Neighborhood Tabulation Areas 2020, NYC Open Data) con límites oficiales, agrupados en las 59 Community District Tabulation Areas oficiales. Un área vale lo que su mejor zona dentro del presupuesto.",
     metro: "subway (485 estaciones, líneas exprés y Staten Island Railway incluidos). El ferri de Staten Island está incluido. PATH, NJ Transit, LIRR y Metro-North solo cuentan hacia los municipios de fuera, con un billete extra estimado. Tiempos medios de los horarios oficiales (MTA, octubre y noviembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
     bus: "horarios oficiales (MTA, octubre y noviembre de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos. Sin los autobuses exprés, que cuestan más.",
@@ -657,7 +657,7 @@ CITIES.newyork.loc = {
 };
 CITIES.parigi.loc = {
   en: { name: "Paris", station: "station", toggle: "Show the metro and RER lines", notes: {
-    rent: "Ville de Paris 2025 reference rent per quartier (2 rooms, unfurnished, average over construction periods): the official benchmark of the rent cap, computed from observed rents. Service charges estimated separately (€2.5/m²).",
+    rent: "2025 listing rents per arrondissement, unfurnished homes (the ministry's Carte des loyers: Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin), varied within each arrondissement using the Ville de Paris 2025 reference rent per quartier. Furnished homes cost more. Service charges counted separately (€2.5/m²). Per square metre, small homes cost more and large ones less: we take this into account (estimate).",
     areas: "80 administrative quartiers with official boundaries (opendata.paris.fr).",
     metro: "metro 1-14 (with 3bis and 7bis) and RER A-E in the inner ring. Average times from official timetables (Île-de-France Mobilités, June 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
     bus: "official timetables (Île-de-France Mobilités, June 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
@@ -665,7 +665,7 @@ CITIES.parigi.loc = {
     safety: "estimate (1-5) per arrondissement, reviewed for some quartiers (Goutte-d'Or, La Chapelle, Les Halles…): there is no open crime data by neighbourhood in Paris.",
     sports: "national sports facilities census Data ES (Ministry of Sport), département 75: it includes private gyms and clubs." } },
   fr: { name: "Paris", station: "station", toggle: "Afficher les lignes de métro et de RER", notes: {
-    rent: "loyer de référence 2025 de la Ville de Paris par quartier (2 pièces, non meublé, moyenne des époques de construction) : la référence officielle de l'encadrement des loyers, calculée à partir des loyers observés. Charges estimées à part (2,5 €/m²).",
+    rent: "loyers d'annonce 2025 par arrondissement, logements non meublés (Carte des loyers du ministère : Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin), modulés dans chaque arrondissement selon le loyer de référence 2025 de la Ville de Paris par quartier. Les meublés coûtent plus cher. Charges comptées à part (2,5 €/m²). Au mètre carré, les petits logements coûtent plus cher et les grands moins : nous en tenons compte (estimation).",
     areas: "80 quartiers administratifs avec leurs limites officielles (opendata.paris.fr).",
     metro: "métro 1-14 (avec 3bis et 7bis) et RER A-E en petite couronne. Temps moyens d'après les horaires officiels (Île-de-France Mobilités, juin 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
     bus: "horaires officiels (Île-de-France Mobilités, juin 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
@@ -673,7 +673,7 @@ CITIES.parigi.loc = {
     safety: "estimation (1-5) par arrondissement, revue pour certains quartiers (Goutte-d'Or, La Chapelle, Les Halles…) : il n'existe pas de données ouvertes sur la délinquance par quartier à Paris.",
     sports: "recensement national des équipements sportifs Data ES (ministère des Sports), département 75 : il comprend aussi les salles et clubs privés." } },
   es: { name: "París", station: "estación", toggle: "Mostrar las líneas de metro y RER", notes: {
-    rent: "alquiler de referencia 2025 de la Ville de Paris por quartier (2 piezas, sin amueblar, media de las épocas de construcción): la referencia oficial del tope de alquileres, calculada con alquileres observados. Gastos estimados aparte (2,5 €/m²).",
+    rent: "alquileres de anuncios 2025 por arrondissement, viviendas sin amueblar (Carte des loyers del ministerio: Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin), ajustados dentro de cada arrondissement con el alquiler de referencia 2025 de la Ville de Paris por quartier. Las viviendas amuebladas cuestan más. Gastos contados aparte (2,5 €/m²). Por metro cuadrado, las viviendas pequeñas cuestan más y las grandes menos: lo tenemos en cuenta (estimación).",
     areas: "80 quartiers administrativos con sus límites oficiales (opendata.paris.fr).",
     metro: "metro 1-14 (con 3bis y 7bis) y RER A-E en la primera corona. Tiempos medios de los horarios oficiales (Île-de-France Mobilités, junio de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
     bus: "horarios oficiales (Île-de-France Mobilités, junio de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
@@ -683,7 +683,7 @@ CITIES.parigi.loc = {
 };
 CITIES.londra.loc = {
   en: { name: "London", station: "station", toggle: "Show the Tube, DLR, Overground and Elizabeth line", notes: {
-    rent: "estimate: VOA median rent of a two-bedroom flat per borough, updated to 2026 with the ONS London average rent (£2,350 in October 2026), divided by 62 m² and varied between neighbourhoods of the same borough using house prices (Land Registry). In pounds. Council tax estimated separately (£2.5/m²).",
+    rent: "official ONS average rent of a two-bedroom home per borough (November 2026), divided by 62 m² and varied between neighbourhoods of the same borough using house prices (Land Registry, estimate). In pounds. Council tax estimated separately (£2.5/m²). Per square metre, small homes cost more and large ones less: we take this into account (estimate).",
     areas: "552 neighbourhoods (2021 MSOAs) within 13 km of Charing Cross, with official boundaries (London Datastore) and House of Commons Library names. We group them into 89 more recognisable areas: this is our own choice, not an official boundary; an area scores as its best zone within budget.",
     metro: "Tube (11 lines) and DLR from timetables; London Overground and Elizabeth line with estimated times and frequency. Tracks from TfL and OpenStreetMap (Oliver O'Brien). National Rail not included. Average times from official timetables (Bus Open Data Service, December 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
     bus: "official timetables (Bus Open Data Service, December 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
@@ -691,7 +691,7 @@ CITIES.londra.loc = {
     safety: "real data: violent crimes (violence against the person, robbery, sexual offences) reported to the Metropolitan Police in the last 12 months, per resident, in 5 bands across London. In areas with few residents and many visitors (West End, City, Canary Wharf) the score is lower than reality.",
     sports: "sports centres are not included in London yet." } },
   fr: { name: "Londres", station: "station", toggle: "Afficher le Tube, le DLR, l'Overground et l'Elizabeth line", notes: {
-    rent: "estimation : loyer médian VOA d'un deux-chambres par borough, actualisé en 2026 avec le loyer moyen ONS de Londres (2 350 £ en octobre 2026), divisé par 62 m² et modulé entre quartiers d'un même borough selon les prix immobiliers (Land Registry). En livres. Council tax estimée à part (2,5 £/m²).",
+    rent: "loyer moyen officiel ONS d'un logement de deux chambres par borough (novembre 2026), divisé par 62 m² et modulé entre quartiers d'un même borough selon les prix immobiliers (Land Registry, estimation). En livres. Council tax estimée à part (2,5 £/m²). Au mètre carré, les petits logements coûtent plus cher et les grands moins : nous en tenons compte (estimation).",
     areas: "552 quartiers (MSOA 2021) à moins de 13 km de Charing Cross, avec les limites officielles (London Datastore) et les noms de la House of Commons Library. Nous les regroupons en 89 secteurs plus reconnaissables : c'est notre choix, pas une limite officielle ; un secteur vaut autant que sa meilleure zone dans le budget.",
     metro: "Tube (11 lignes) et DLR d'après les horaires ; London Overground et Elizabeth line avec temps et fréquence estimés. Tracés TfL et OpenStreetMap (Oliver O'Brien). Trains nationaux non inclus. Temps moyens d'après les horaires officiels (Bus Open Data Service, décembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
     bus: "horaires officiels (Bus Open Data Service, décembre 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
@@ -699,7 +699,7 @@ CITIES.londra.loc = {
     safety: "données réelles : crimes violents (atteintes aux personnes, vols avec violence, infractions sexuelles) signalés à la Metropolitan Police sur les 12 derniers mois, par habitant, en 5 tranches sur tout Londres. Dans les zones avec peu d'habitants et beaucoup de visiteurs (West End, City, Canary Wharf) la note est inférieure à la réalité.",
     sports: "les équipements sportifs ne sont pas encore inclus à Londres." } },
   es: { name: "Londres", station: "estación", toggle: "Mostrar el Tube, el DLR, el Overground y la Elizabeth line", notes: {
-    rent: "estimación: alquiler mediano VOA de un piso de dos dormitorios por borough, actualizado a 2026 con el alquiler medio ONS de Londres (2.350 £ en octubre de 2026), dividido entre 62 m² y ajustado entre barrios del mismo borough según los precios de la vivienda (Land Registry). En libras. Council tax estimada aparte (2,5 £/m²).",
+    rent: "alquiler medio oficial ONS de una vivienda de dos dormitorios por borough (noviembre de 2026), dividido entre 62 m² y ajustado entre barrios del mismo borough según los precios de la vivienda (Land Registry, estimación). En libras. Council tax estimada aparte (2,5 £/m²). Por metro cuadrado, las viviendas pequeñas cuestan más y las grandes menos: lo tenemos en cuenta (estimación).",
     areas: "552 barrios (MSOA 2021) a menos de 13 km de Charing Cross, con límites oficiales (London Datastore) y nombres de la House of Commons Library. Los agrupamos en 89 áreas más reconocibles: es una elección nuestra, no un límite oficial; un área vale lo que su mejor zona dentro del presupuesto.",
     metro: "Tube (11 líneas) y DLR según los horarios; London Overground y Elizabeth line con tiempos y frecuencia estimados. Trazados de TfL y OpenStreetMap (Oliver O'Brien). Trenes nacionales no incluidos. Tiempos medios de los horarios oficiales (Bus Open Data Service, diciembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
     bus: "horarios oficiales (Bus Open Data Service, diciembre de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
@@ -709,7 +709,7 @@ CITIES.londra.loc = {
 };
 CITIES.amsterdam.loc = {
   en: { name: "Amsterdam", station: "stop", toggle: "Show tram, metro and train lines", notes: {
-    rent: "estimate: average market rent in Amsterdam (€28.56/m², Pararius, third quarter 2026) varied between neighbourhoods using sale prices per m² from the city's map (Woningwaarde 2025). It applies to the free market, not to social housing. Service charges estimated separately (€1.5/m²).",
+    rent: "estimate: half from the average free-market rent per neighbourhood (the city's survey Wonen in Amsterdam 2025, divided by the estimated average home size), half from sale prices per m² (Woningwaarde 2025). The level is that of listings (€28.56/m², Pararius, third quarter 2026). It does not apply to social housing. Service charges estimated separately (€1.5/m²). Per square metre, small homes cost more and large ones less: we take this into account (estimate).",
     areas: "101 neighbourhoods (wijken) with the city's official boundaries. Weesp, Driemond and rural Waterland, far from the centre, and port areas with almost no residents are left out.",
     metro: "trams, metro (5 lines) and NS trains between stations within the city. Average times from official timetables (GVB, NS and other operators, June 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
     bus: "official timetables (GVB, NS and other operators, June 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
@@ -718,7 +718,7 @@ CITIES.amsterdam.loc = {
     prefs: "1-5 scores from city data (BBGA): green = residents' rating, distance to a park and green surface; nightlife = bars, restaurants and hotels per km²; quiet = noise from traffic, venues and the neighbourhood according to residents.",
     sports: "municipal facilities (tennis, football, athletics, sports halls, pools). Private gyms and padel are not included yet." } },
   fr: { name: "Amsterdam", station: "arrêt", toggle: "Afficher les lignes de tram, de métro et de train", notes: {
-    rent: "estimation : loyer moyen du marché à Amsterdam (28,56 €/m², Pararius, troisième trimestre 2026) modulé entre quartiers selon les prix de vente au m² de la carte de la Ville (Woningwaarde 2025). Vaut pour le marché libre, pas pour le logement social. Charges estimées à part (1,5 €/m²).",
+    rent: "estimation : moitié du loyer moyen du marché libre par quartier (enquête de la Ville Wonen in Amsterdam 2025, divisé par la surface moyenne estimée), moitié des prix de vente au m² (Woningwaarde 2025). Le niveau est celui des annonces (28,56 €/m², Pararius, troisième trimestre 2026). Ne vaut pas pour le logement social. Charges estimées à part (1,5 €/m²). Au mètre carré, les petits logements coûtent plus cher et les grands moins : nous en tenons compte (estimation).",
     areas: "101 quartiers (wijken) avec les limites officielles de la Ville. Sans Weesp, Driemond et la campagne de Waterland, loin du centre, ni les zones portuaires presque sans habitants.",
     metro: "tram, métro (5 lignes) et trains NS entre les gares de la ville. Temps moyens d'après les horaires officiels (GVB, NS et autres exploitants, juin 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
     bus: "horaires officiels (GVB, NS et autres exploitants, juin 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
@@ -727,7 +727,7 @@ CITIES.amsterdam.loc = {
     prefs: "notes de 1 à 5 issues des données de la Ville (BBGA) : espaces verts = avis des habitants, distance d'un parc et surface verte ; vie nocturne = bars, restaurants et hôtels par km² ; calme = bruit de la circulation, des établissements et du voisinage selon les habitants.",
     sports: "équipements municipaux (tennis, football, athlétisme, gymnases, piscines). Les salles privées et le padel ne sont pas encore inclus." } },
   es: { name: "Ámsterdam", station: "parada", toggle: "Mostrar las líneas de tranvía, metro y tren", notes: {
-    rent: "estimación: alquiler medio de mercado en Ámsterdam (28,56 €/m², Pararius, tercer trimestre de 2026) ajustado entre barrios según los precios de venta por m² del mapa del Ayuntamiento (Woningwaarde 2025). Vale para el mercado libre, no para la vivienda social. Gastos estimados aparte (1,5 €/m²).",
+    rent: "estimación: mitad del alquiler medio del mercado libre por barrio (encuesta municipal Wonen in Amsterdam 2025, dividido entre la superficie media estimada), mitad de los precios de venta por m² (Woningwaarde 2025). El nivel es el de los anuncios (28,56 €/m², Pararius, tercer trimestre de 2026). No vale para la vivienda social. Gastos estimados aparte (1,5 €/m²). Por metro cuadrado, las viviendas pequeñas cuestan más y las grandes menos: lo tenemos en cuenta (estimación).",
     areas: "101 barrios (wijken) con los límites oficiales del Ayuntamiento. Quedan fuera Weesp, Driemond y la zona rural de Waterland, lejos del centro, y las zonas portuarias casi sin habitantes.",
     metro: "tranvía, metro (5 líneas) y trenes NS entre estaciones de la ciudad. Tiempos medios de los horarios oficiales (GVB, NS y otros operadores, junio de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
     bus: "horarios oficiales (GVB, NS y otros operadores, junio de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
@@ -738,7 +738,7 @@ CITIES.amsterdam.loc = {
 };
 CITIES.berlino.loc = {
   en: { name: "Berlin", station: "station", toggle: "Show U-Bahn and S-Bahn lines", notes: {
-    rent: "estimate: average rent of new lettings in Berlin (€15.80/m², 2025, Wohnmarktreport 2026 by Berlin Hyp and CBRE) varied between neighbourhoods using residential land values (Bodenrichtwerte 2025, Berlin Geoportal). Service charges estimated separately (€2.7/m²). Rents of existing contracts (Mietspiegel) are much lower.",
+    rent: "asking rents in 2024 and 2025 listings by area (IBB Wohnungsmarktbericht 2025, medians per Planungsraum from VALUE Marktdatenbank), our average per neighbourhood, excluding charges. Where listings are few, the value is moved towards the district's. In the cheapest areas many listings may come from public housing companies. Service charges estimated separately (€2.7/m²). Per square metre, small homes cost more and large ones less: we take this into account (estimate).",
     areas: "143 Bezirksregionen (LOR 2021) with the official boundaries of the Berlin Senate; only areas with at least 200 residential addresses (Wohnlagen 2024) are included.",
     metro: "U-Bahn (9 lines) and S-Bahn between stations within the city. Average times from official timetables (VBB, December 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
     bus: "official timetables (VBB, December 2026), door-to-door minutes with waits and changes, trams included. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
@@ -747,7 +747,7 @@ CITIES.berlino.loc = {
     prefs: "1-5 scores from OpenStreetMap (via Overture Maps): green = share of parks, gardens and woods in the area; nightlife = bars, clubs and restaurants per km²; quiet = few big roads and few venues. These are our own measures, not residents' opinions.",
     sports: "sports centres are not included in Berlin yet." } },
   fr: { name: "Berlin", station: "station", toggle: "Afficher les lignes de U-Bahn et de S-Bahn", notes: {
-    rent: "estimation : loyer moyen des nouvelles locations à Berlin (15,80 €/m², 2025, Wohnmarktreport 2026 de Berlin Hyp et CBRE) modulé entre quartiers selon la valeur des terrains résidentiels (Bodenrichtwerte 2025, Géoportail de Berlin). Charges estimées à part (2,7 €/m²). Les loyers des contrats en cours (Mietspiegel) sont bien plus bas.",
+    rent: "loyers demandés dans les annonces 2024 et 2025 par zone (IBB Wohnungsmarktbericht 2025, médianes par Planungsraum d'après VALUE Marktdatenbank), notre moyenne par quartier, hors charges. Là où les annonces sont rares, la valeur est rapprochée de celle du district. Dans les zones les moins chères, beaucoup d'annonces peuvent venir de sociétés publiques. Charges estimées à part (2,7 €/m²). Au mètre carré, les petits logements coûtent plus cher et les grands moins : nous en tenons compte (estimation).",
     areas: "143 Bezirksregionen (LOR 2021) avec les limites officielles du Sénat de Berlin ; seules les zones d'au moins 200 adresses résidentielles (Wohnlagen 2024) sont incluses.",
     metro: "U-Bahn (9 lignes) et S-Bahn entre les stations de la ville. Temps moyens d'après les horaires officiels (VBB, décembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
     bus: "horaires officiels (VBB, décembre 2026), minutes porte à porte avec attentes et correspondances, tram compris. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
@@ -756,7 +756,7 @@ CITIES.berlino.loc = {
     prefs: "notes de 1 à 5 issues d'OpenStreetMap (via Overture Maps) : espaces verts = part de parcs, jardins et bois dans la zone ; vie nocturne = bars, clubs et restaurants par km² ; calme = peu de grandes routes et peu d'établissements. Ce sont nos propres mesures, pas l'avis des habitants.",
     sports: "les équipements sportifs ne sont pas encore inclus à Berlin." } },
   es: { name: "Berlín", station: "estación", toggle: "Mostrar las líneas de U-Bahn y S-Bahn", notes: {
-    rent: "estimación: alquiler medio de las nuevas contrataciones en Berlín (15,80 €/m², 2025, Wohnmarktreport 2026 de Berlin Hyp y CBRE) ajustado entre barrios según el valor del suelo residencial (Bodenrichtwerte 2025, Geoportal de Berlín). Gastos estimados aparte (2,7 €/m²). Los alquileres de los contratos en vigor (Mietspiegel) son mucho más bajos.",
+    rent: "alquileres pedidos en anuncios de 2024 y 2025 por zona (IBB Wohnungsmarktbericht 2025, medianas por Planungsraum según VALUE Marktdatenbank), nuestra media por barrio, sin gastos. Donde hay pocos anuncios, el valor se acerca al del distrito. En las zonas más baratas muchos anuncios pueden ser de empresas públicas. Gastos estimados aparte (2,7 €/m²). Por metro cuadrado, las viviendas pequeñas cuestan más y las grandes menos: lo tenemos en cuenta (estimación).",
     areas: "143 Bezirksregionen (LOR 2021) con los límites oficiales del Senado de Berlín; solo se incluyen zonas con al menos 200 direcciones residenciales (Wohnlagen 2024).",
     metro: "U-Bahn (9 líneas) y S-Bahn entre estaciones de la ciudad. Tiempos medios de los horarios oficiales (VBB, diciembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
     bus: "horarios oficiales (VBB, diciembre de 2026), minutos de puerta a puerta con esperas y trasbordos, tranvía incluido. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",

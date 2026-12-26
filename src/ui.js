@@ -1491,7 +1491,7 @@
     const el = $("budNote"); if (!el) return;
     if (blank.budget || blank.sqm || !(+$("budget").value > 0) || !C.nils.length) { el.hidden = true; return; }
     const m = +$("sqm").value || 50, P = Object.assign({}, DEFAULTS, readParams());
-    if (!bnCache || bnCache.k !== cityKey + m) bnCache = { k: cityKey + m, h: C.nils.map((n) => (n.rentSqm + (P.condoPerSqm || 0)) * m).sort((a, b) => a - b) };
+    if (!bnCache || bnCache.k !== cityKey + m) bnCache = { k: cityKey + m, h: C.nils.map((n) => (n.rentSqm * M.sizeFactor(m, P) + (P.condoPerSqm || 0)) * m).sort((a, b) => a - b) };
     const h = bnCache.h, b = +$("budget").value, n = h.length; let lo = 0, hi = n; while (lo < hi) { const mid = (lo + hi) >> 1; if (h[mid] <= b) lo = mid + 1; else hi = mid; }
     const k = lo, v = { c: cname(), k: k, n: n, m: m, p: M.fmtEur(Math.ceil(h[0] / 10) * 10) };
     const [cls, t] = k === 0 ? ["none", L("Ops, con questo budget in città non trovi niente: una casa di {m} m² parte da circa {p} al mese.", undefined, v)]
@@ -1991,7 +1991,7 @@
       (x.people && tripList(1) ? `<div class="sh">${avatar(1)}${L("I tragitti di {n}", undefined, { n: esc(whoName(1)) })}</div><div class="list">${tripList(1)}</div>${dayRow(x, false, 1)}` : "") +
       (why.length ? `<div class="sh">${pos === 1 ? L("Perché è prima") : L("Perché questa zona")}</div><div class="list whyl">${why.map((l) => `<div><i>${l === less ? "–" : "✓"}</i><span>${esc(l)}</span></div>`).join("")}</div>` : "") +
       `<div class="more">${more(x.hours > 0, x.people ? L("Il vostro mese in viaggio") : L("Il tuo mese in viaggio"), M.fmtH(x.hours), timeHTML(x))}${pos === 1 && !x.people ? more(true, L("Compromessi possibili"), "", tradeHTML()) : ""}${more(true, L("Come nasce la classifica"), "", scoreHTML(x))}</div>` +
-      `<p class="znote">${L("Affitto stimato")} ${(+x.nil.rentSqm).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 })} ${C.currency}/m²${st ? " · " + L("{w} {name} a ~{min} min a piedi", undefined, { w: cloc() ? cloc().station : C.stationWord, name: esc(st.name), min: st.min }) : ""}</p>` +
+      `<p class="znote">${L("Affitto stimato")} ${(x.nil.rentSqm * M.sizeFactor(+$("sqm").value || 50, C.params)).toLocaleString(DD_LOCALE[DD_LANG], { maximumFractionDigits: 1 })} ${C.currency}/m²${st ? " · " + L("{w} {name} a ~{min} min a piedi", undefined, { w: cloc() ? cloc().station : C.stationWord, name: esc(st.name), min: st.min }) : ""}</p>` +
       `<div class="btns"><button class="btn1" data-zmap="${x.nil.id}">${L("Mostra sulla mappa")}</button></div>` +
       `<button class="zavoid" data-avoid="${x.nil.id}">${state.avoid.includes(x.nil.id) ? L("Non evitare più questa zona") : L("Evita questa zona")}</button></div></div>`;
   }

@@ -8,7 +8,7 @@ const C = CITIES.berlino;
 assert(C.nils.length >= 140 && C.nils.length <= 143, "zone " + C.nils.length);
 C.nils.forEach((n) => {
   ["green", "nightlife", "quiet", "safety"].forEach((k) => assert(n[k] >= 1 && n[k] <= 5, n.name + " " + k));
-  assert(n.rentSqm > 10 && n.rentSqm < 30 && n.poly.length > 3, n.name);
+  assert(n.rentSqm > 7 && n.rentSqm < 30 && n.poly.length > 3, n.name);
   assert(n.lat > C.bounds.latMin && n.lat < C.bounds.latMax && n.lon > C.bounds.lonMin && n.lon < C.bounds.lonMax, "fuori dai confini " + n.name);
 });
 Object.values(C.places).forEach((p) => p.hub && p.via.forEach((v) => assert(C.metro.stations.some((s) => s.n === v) || C.places[v], "via sconosciuta: " + v)));

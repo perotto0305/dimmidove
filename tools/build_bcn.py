@@ -108,7 +108,7 @@ def main():
             sports.append({"c": c, "n": r["name"].strip(), "a": addr, "lat": round(lat, 5), "lon": round(lon, 5)})
     out = {"barris": barris, "stations": stations, "sports": sports}
     js = ("// Generato da tools/build_bcn.py da Open Data BCN (barris, reddito 2023, trasporti, equipaggiamenti sportivi).\n"
-          "// rentSqm è una STIMA: media cittadina ~17,5 €/m² scalata col reddito del barri.\n"
+          "// rentSqm = affitti da tools/build_rents.py (fonti ufficiali per zona, livello degli annunci).\n"
           "var BCN_DATA = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
           "if (typeof module !== \"undefined\") module.exports = { BCN_DATA: BCN_DATA };\n")
     dest = Path(__file__).resolve().parent.parent / "src" / "bcn_data.js"

@@ -252,7 +252,7 @@ def main():
     net = build_net()
     data = {"nils": nils, "metro": net}
     js = ("// Generato da tools/build_berlin.py (Geoportal Berlin / LOR 2021, Bodenrichtwerte 2025, Polizei Berlin, VBB, OpenStreetMap via Overture).\n"
-          "// rentSqm = STIMA: affitto medio delle nuove locazioni 2025 (15,8 €/m²) variato con il valore dei terreni. Voti 1-5 = quintili.\n"
+          "// rentSqm = affitti da tools/build_rents.py (fonti ufficiali per zona, livello degli annunci). Voti 1-5 = quintili.\n"
           "var BERLIN_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
           "if (typeof module !== \"undefined\") module.exports = { BERLIN_DATA: BERLIN_DATA };\n")
     (ROOT / "src" / "berlin_data.js").write_text(js, encoding="utf-8")

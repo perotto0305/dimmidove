@@ -231,7 +231,7 @@ def main():
 
     data = {"nils": nils, "metro": {"stations": stations, "minB64": base64.b64encode(bytes(raw)).decode(), "paths": paths, "colors": colors}, "sports": sports}
     js = ("// Generato da tools/build_paris.py (opendata.paris.fr, Île-de-France Mobilités, Data ES).\n"
-          "// rentSqm = loyer de référence 2025 (2 pièces, non meublé, media delle epoche). green/nightlife/quiet/safety = STIME 1-5.\n"
+          "// rentSqm = affitti da tools/build_rents.py (fonti ufficiali per zona, livello degli annunci). green/nightlife/quiet/safety = STIME 1-5.\n"
           "var PARIS_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
           "if (typeof module !== \"undefined\") module.exports = { PARIS_DATA: PARIS_DATA };\n")
     (ROOT / "src" / "paris_data.js").write_text(js, encoding="utf-8")
