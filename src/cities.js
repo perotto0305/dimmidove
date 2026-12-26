@@ -548,6 +548,20 @@ CITIES.berlino = {
   }
 };
 
+// aziende note trovabili solo con la ricerca (src/aziende.js): uffici di OpenStreetMap, posizione da verificare; non compaiono nell'elenco corto
+(function () {
+  if (typeof AZIENDE === "undefined") return;
+  Object.keys(AZIENDE).forEach(function (k) {
+    var C = CITIES[k]; if (!C) return;
+    var low = Object.keys(C.places).map(function (n) { return n.toLowerCase(); });
+    AZIENDE[k].forEach(function (a) {
+      var n = a[0].toLowerCase();
+      if (low.some(function (p) { return p === n || p.indexOf(n + " ") === 0 || p.indexOf(n + " (") === 0; })) return;
+      C.places[a[0]] = { lat: a[1], lon: a[2], egressMin: 3, kind: "job", addr: a[3], site: true, more: true };
+    });
+  });
+})();
+
 // Padel e palestre da OpenStreetMap: aggiunti ai centri della città, senza doppioni entro 150 m
 (function () {
   if (typeof OSM_SPORTS === "undefined") return;

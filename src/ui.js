@@ -203,7 +203,7 @@
   }
   function openPicker(pan, i) {
     const t = state.trips[i], kind = kindOf(t), cur = typeof t.place === "string" ? t.place : t.place.sport ? "sport:" + t.place.sport : "";
-    const of = (k) => placeNames.filter((n) => (C.places[n].kind || (isAir(n) ? "air" : "zone")) === k && !C.places[n].old).map((n) => ({ v: n, t: placeLabel(n), s: C.places[n].addr || "" }));
+    const of = (k) => placeNames.filter((n) => (C.places[n].kind || (isAir(n) ? "air" : "zone")) === k && !C.places[n].old).map((n) => ({ v: n, t: placeLabel(n), s: C.places[n].addr || "", m: !!C.places[n].more }));
     const byName = (a) => a.sort((x, y) => x.t.localeCompare(y.t, DD_LANG));
     const G = {
       uni: [L("Atenei"), byName(of("uni"))], air: [L("Aeroporti", "Airports"), byName(of("air"))], job: [L("Aziende"), byName(of("job"))], hosp: [L("Ospedali"), byName(of("hosp"))],
@@ -218,7 +218,7 @@
     const list = box.querySelector(".tpkl"), inp = box.querySelector("input"), norm = (v) => noAcc(v).replace(/['’.]/g, "");
     const map = `<button type="button" class="tpo tpo-m" data-v="__map"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>${L("Punto sulla mappa", "Point on the map")}</b><small>${L("Se il posto non è in elenco")}</small></span></button>`;
     const draw = () => {
-      const q = norm(inp.value.trim()), rows = order.map((k) => [G[k][0], G[k][1].filter((o) => !q || norm(o.t + " " + o.v + " " + o.s).includes(q))]).filter((g) => g[1].length);
+      const q = norm(inp.value.trim()), rows = order.map((k) => [G[k][0], G[k][1].filter((o) => q ? norm(o.t + " " + o.v + " " + o.s).includes(q) : !o.m)]).filter((g) => g[1].length);
       list.innerHTML = (kind === "air" || (q && rows.length) ? "" : map) + (rows.length ? rows.map((g) => `<p>${esc(g[0])}</p>` + g[1].map((o) => `<button type="button" class="tpo" data-v="${esc(o.v)}"${o.v === cur && !(draft && draft.open) ? ' aria-current="true"' : ""}><span><b>${esc(o.t)}</b>${o.s ? `<small>${esc(o.s)}</small>` : ""}</span></button>`).join("")).join("") : `<p class="none">${L("Nessun posto trovato")}</p>`) + (q && rows.length ? map : "");
       list.scrollTop = 0;
     };
