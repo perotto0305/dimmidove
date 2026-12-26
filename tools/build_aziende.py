@@ -8,13 +8,14 @@ OK=set("hq headquarters head office offices nyc ny new york london uk italia ita
 ALIAS={"Citi":"Citigroup","Goldman":None}
 SKIPK={"bt","ey","ns","sky","block","free","action","arm","alan","bird","wise","orange","ing","ara","reply","seat","visa","meta","apple","compass","nielsen","kiwi","ramp","coach","chime","tier"}
 KEEP_EXACT={"ing","meta","apple","visa","tier","sky","wise","seat","reply"}  # solo corrispondenza esatta
+ALIAS={'barcellona':{'Puig':'antonio puig'}}   # nome nei dati diverso da quello noto
 out={}
 for c,v in d.items():
     names=list(dict.fromkeys(L[c].split('|')+G.split('|')))
     ofs=[(norm(o['n']),o) for o in v if o['n'] and o['st'] and o['op']!='permanently_closed' and o['cf']>=0.3]
     res, seen = [], set()
     for nm in names:
-        k=norm(nm)
+        k=ALIAS.get(c,{}).get(nm) or norm(nm)
         if len(k)<2 or k in seen: continue
         hits=[]
         for n,o in ofs:
