@@ -458,8 +458,9 @@ button.li:active,button.trow:active,button.prow:active{transform:none;background
 /* percorso guidato: due domande per schermata, tutte visibili senza scorrere */
 body.wiz.wz0 .mvg,body.wiz.wz1 .szg,body.wiz.wz1 .mvg>h3:first-child{display:none}
 body.wiz #mvQ{margin:0 0 12px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
+@media(min-height:721px){body.wiz #homes{grid-template-columns:1fr 1fr;gap:14px 12px}body.wiz #homes i{height:clamp(76px,12.4vh,116px)}body.wiz #homes small{display:inline;margin-left:6px}}
+@media(max-height:520px){body.wiz #lbDrag{display:none}body.wiz .bnote{padding:5px 10px;font-size:12.5px}}
 @media(min-height:641px){
-  body.wiz #homes{grid-template-columns:1fr 1fr;gap:14px 12px}body.wiz #homes i{height:clamp(76px,12.4vh,116px)}body.wiz #homes small{display:inline;margin-left:6px}
   body.wiz .mvs{grid-template-columns:repeat(3,1fr);gap:14px 12px}body.wiz .mvs svg{aspect-ratio:120/70}body.wiz .mvs label{font-size:13.5px}
 }
 @media(min-width:700px){#duo{align-items:center;justify-content:center}#duo .pin{width:430px;border-radius:30px}}@media(prefers-reduced-motion:reduce){#duo,#duo .pin{animation:none}}
