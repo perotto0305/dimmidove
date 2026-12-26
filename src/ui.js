@@ -1485,6 +1485,21 @@
   }
   if (document.fonts) document.fonts.ready.then(() => fitNum());
   // la scala del budget: scorre sotto la lancetta, una tacca ogni 50
+  // una frase sotto la scala dice cosa aspettarsi dal budget scelto, secondo l'affitto di tutte le zone della città per la casa scelta
+  let bnCache = null;
+  function budNote() {
+    const el = $("budNote"); if (!el) return;
+    if (blank.budget || blank.sqm || !(+$("budget").value > 0) || !C.nils.length) { el.hidden = true; return; }
+    const m = +$("sqm").value || 50, P = Object.assign({}, DEFAULTS, readParams());
+    if (!bnCache || bnCache.k !== cityKey + m) bnCache = { k: cityKey + m, h: C.nils.map((n) => (n.rentSqm + (P.condoPerSqm || 0)) * m).sort((a, b) => a - b) };
+    const h = bnCache.h, b = +$("budget").value, n = h.length; let lo = 0, hi = n; while (lo < hi) { const mid = (lo + hi) >> 1; if (h[mid] <= b) lo = mid + 1; else hi = mid; }
+    const k = lo, v = { c: cname(), k: k, n: n, m: m, p: M.fmtEur(Math.ceil(h[0] / 10) * 10) };
+    const [cls, t] = k === 0 ? ["none", L("Ops, con questo budget in città non trovi niente: una casa di {m} m² parte da circa {p} al mese.", undefined, v)]
+      : k <= Math.max(1, Math.round(n * 0.04)) ? ["tight", k === 1 ? L("Budget da equilibristi: in città ci sta una sola zona su {n}.", undefined, v) : L("Budget da equilibristi: in città ci stanno solo {k} zone su {n}.", undefined, v)]
+      : k >= n * 0.8 ? ["free", L("Che budget! Puoi scegliere quasi ovunque.", undefined, v)]
+      : ["ok", L("{k} zone su {n} rientrano nel budget.", undefined, v)];
+    el.className = "bnote " + cls; if (el.textContent !== t) el.textContent = t; el.hidden = false;
+  }
   const RUL = { px: 0.36, lo: 200, hi: 12000, step: 50 };
   function drawRuler(v) {
     const el = $("ruler"), half = 230 / RUL.px, a = Math.max(RUL.lo, Math.ceil((v - half) / RUL.step) * RUL.step), b = Math.min(RUL.hi, v + half);
@@ -1504,7 +1519,7 @@
     $("budCur").textContent = cur; $("budCur").parentElement.classList.toggle("pre", cur !== "€");
     fitNum(); bu.setAttribute("aria-label", L("Budget al mese"));
     $("bud").classList.toggle("off", blank.budget);
-    drawRuler(+bu.value || 0);
+    drawRuler(+bu.value || 0); budNote();
     MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
     const box = $("tline"), v = $("vot"), DO = { 8: L("leggo un libro"), 15: L("ascolto musica"), 25: L("guardo l'ora"), 40: L("è tempo perso") };
     if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("");
@@ -1523,10 +1538,10 @@
   // toccando il numero si seleziona: si scrive subito sopra; Invio chiude la tastiera; se resta vuoto torna il numero di prima
   (() => {
     const el = $("budget"), ru = $("ruler"); let before = el.value, grab = null, raf = 0;
-    const put = (v) => { el.value = Math.max(RUL.lo, Math.min(RUL.hi, Math.round(v / RUL.step) * RUL.step)); fitNum(); };
+    const put = (v) => { el.value = Math.max(RUL.lo, Math.min(RUL.hi, Math.round(v / RUL.step) * RUL.step)); fitNum(); budNote(); };
     const done = () => { blank.budget = false; el.dispatchEvent(new Event("change", { bubbles: true })); syncHome(); };
     el.addEventListener("focus", () => { before = el.value || before; el.select(); });
-    el.addEventListener("input", () => { blank.budget = !(+el.value > 0); });
+    el.addEventListener("input", () => { blank.budget = !(+el.value > 0); budNote(); });
     // anche il numero scritto si arrotonda alla tacca più vicina: 1777 diventa 1800
     el.addEventListener("blur", () => { const old = el.value; if (+old > 0) { if (old !== before) put(+old); } else el.value = before; if (el.value !== old) { el.dispatchEvent(new Event("change", { bubbles: true })); syncHome(); } });
     el.addEventListener("keydown", (e) => { if (e.key === "Enter") el.blur(); });

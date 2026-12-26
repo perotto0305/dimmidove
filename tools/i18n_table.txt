@@ -707,3 +707,8 @@ Aggiornato il 24 dicembre 2026 ||| Updated 24 December 2026 ||| Mis à jour le 2
 Le tue zone ||| Your areas ||| Vos quartiers ||| Tus zonas
 Mostra altre due ||| Show two more ||| Afficher deux autres ||| Mostrar dos más
 Mostra un'altra ||| Show one more ||| En afficher une autre ||| Mostrar una más
+Ops, con questo budget in città non trovi niente: una casa di {m} m² parte da circa {p} al mese. ||| Oops, with this budget you won't find anything in {c}: a {m} m² home starts at around {p} a month. ||| Oups, avec ce budget vous ne trouverez rien à {c} : un logement de {m} m² commence à environ {p} par mois. ||| Vaya, con este presupuesto no encontrarás nada en {c}: una casa de {m} m² empieza en torno a {p} al mes.
+Budget da equilibristi: in città ci sta una sola zona su {n}. ||| Tightrope budget: in {c} only one area out of {n} fits. ||| Budget d'équilibriste : à {c}, une seule zone sur {n} convient. ||| Presupuesto de equilibrista: en {c} solo cabe una zona de {n}.
+Budget da equilibristi: in città ci stanno solo {k} zone su {n}. ||| Tightrope budget: in {c} only {k} areas out of {n} fit. ||| Budget d'équilibriste : à {c}, seulement {k} zones sur {n} conviennent. ||| Presupuesto de equilibrista: en {c} solo caben {k} zonas de {n}.
+Che budget! Puoi scegliere quasi ovunque. ||| What a budget! In {c} you can pick almost anywhere. ||| Quel budget ! À {c}, vous pouvez choisir presque partout. ||| ¡Menudo presupuesto! En {c} puedes elegir casi en cualquier sitio.
+{k} zone su {n} rientrano nel budget. ||| {k} areas out of {n} fit your budget. ||| {k} zones sur {n} rentrent dans votre budget. ||| {k} zonas de {n} entran en tu presupuesto.

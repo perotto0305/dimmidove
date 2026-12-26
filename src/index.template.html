@@ -286,11 +286,12 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .budn{display:flex;justify-content:center;align-items:baseline;gap:6px;transition:opacity .2s}.budn.pre{flex-direction:row-reverse}.bud.off .budn{opacity:.4}.budn .cur{font-size:20px;font-weight:700;color:var(--mut)}
 .budn input[type=number]{box-sizing:content-box;height:38px;min-height:38px;margin:0;padding:4px 3px 0;border:0;border-radius:11px;background:none;color:var(--ink);font:800 36px/38px Overpass,system-ui,sans-serif;letter-spacing:-.03em;text-align:center;appearance:textfield;-moz-appearance:textfield}
 .budn input::-webkit-inner-spin-button,.budn input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.bnote{margin:6px 0 0;padding:8px 12px;border-radius:14px;font-size:13.5px;font-weight:600;line-height:1.3;color:#6b4a1f;background:#f7e6c4}.bnote[hidden]{display:none}.bnote.none{color:#7a2a1f;background:#f6d9d2}.bnote.ok{color:#1f5a43;background:#dcebdf}.bnote.free{color:#4b4a8a;background:#e6e4f4}
 .ruler{position:relative;height:66px;margin:2px -20px 0;overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.ruler:active{cursor:grabbing}.ruler:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:14px}
 .ruler svg{position:absolute;left:50%;top:0;width:1px;height:66px;overflow:visible;pointer-events:none}.ruler path{stroke:#b9a68b;stroke-width:2.2;stroke-linecap:round}.ruler path.g{stroke:var(--ink);stroke-width:3}.ruler text{text-anchor:middle;font:700 13.5px Overpass,system-ui,sans-serif;fill:var(--mut)}
 .ruler::before{content:"";position:absolute;z-index:1;left:50%;top:3px;width:5px;height:40px;margin-left:-2.5px;border-radius:5px;background:#b5472a;pointer-events:none}
 .ruler::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--card),transparent 24%,transparent 76%,var(--card))}
-body.wiz .ruler{--card:#fffaf1}
+body.wiz .ruler{--card:#fffaf1}body.wiz .bnote{margin-top:2px;padding:6px 11px;font-size:13.5px}
 .cqs{margin:-4px 0 10px;font-size:13.5px;line-height:1.35;color:var(--mut)}
 .cq{text-wrap:balance;margin:18px 0 8px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
 .tline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -697,6 +698,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
           <div class="budn"><input type="number" id="budget" value="1500" min="0" step="1" inputmode="numeric" enterkeyhint="done"><span class="cur" id="budCur">€</span></div>
           <div id="ruler" class="ruler" role="slider" tabindex="0"><svg aria-hidden="true"></svg></div>
         </div>
+        <p id="budNote" class="bnote" role="status" hidden></p>
       </div>
       <div class="mvg">
       <h3 class="cq">Come ti sposti</h3>
