@@ -17,17 +17,23 @@ var ARRIVO = (function () {
     if (n.children.length !== txt.length) n.innerHTML = txt.split("").map(function () { return "<i></i>"; }).join("");
     [].forEach.call(n.children, function (c, k) {
       var from = +c.textContent || 0, to = txt[k], left = 5 + k * 3; clearInterval(c.tm); c.className = "";
-      if (matchMedia("(prefers-reduced-motion:reduce)").matches) { c.textContent = to; return; }
-      setTimeout(function () { c.tm = setInterval(function () { left--; from = (from + 1) % 10; c.textContent = left > 0 ? from : to; c.className = left > 0 ? left % 2 ? "fa" : "fb" : ""; if (left <= 0) clearInterval(c.tm); }, 55); }, wait);
+      if (matchMedia("(prefers-reduced-motion:reduce)").matches) { digit(c, to); return; }
+      setTimeout(function () { c.tm = setInterval(function () { left--; from = (from + 1) % 10; digit(c, left > 0 ? from : to); c.className = left > 0 ? left % 2 ? "fa" : "fb" : ""; if (left <= 0) clearInterval(c.tm); }, 55); }, wait);
     });
   }
+  // camminate e attese di fila diventano un tratto solo, così i puntini restano regolari
+  function join(legs) {
+    return legs.reduce(function (o, l) { var p = o[o.length - 1]; if (p && p.k === "walk" && l.k === "walk") o[o.length - 1] = { k: "walk", min: p.min + l.min }; else if (l.min > 0) o.push(l); return o; }, []);
+  }
+  // l'uno ha l'asta spostata a sinistra: si ricentra nella paletta
+  function digit(c, v) { c.textContent = v; c.style.textIndent = String(v) === "1" ? "1.8px" : ""; }
   function mount(ov, d) {
     ov.innerHTML = '<div class="ar"><div class="ar-h"><span>' + esc(d.cityName) + "</span><h2>" + esc(d.title) + '</h2></div><div class="ar-tabs">' +
       d.places.map(function (p, i) { return '<button type="button" data-p="' + i + '">' + esc(p.name) + "</button>"; }).join("") + '</div><div class="ar-road"><i class="ar-to"></i>' +
       d.zones.map(function (z, i) {
         return '<button type="button" class="ar-r r' + i + '" data-az="' + z.id + '">' + nameHTML(z) + '<span class="ar-p">' + esc(z.price) + '</span><span class="ar-way"><span class="ar-mn"><span class="ar-fl"></span><small>min</small></span><span class="ar-tk"><span class="ar-line"><i class="ar-home">' + HOUSE + '</i><span class="ar-legs"></span></span></span></span></button>';
       }).join("") + '</div><div class="ar-f">' + (d.day ? '<button type="button" class="ar-go" data-day="' + d.zones[0].id + '">' + esc(d.day) + "</button>" : "") +
-      '<div class="ar-l">' + d.links.map(function (l) { return '<button type="button" ' + l[0] + ">" + ICO[l[2]] + esc(l[1]) + "</button>"; }).join("") + "</div></div></div>";
+      '<div class="ar-l">' + d.links.map(function (l) { return '<button type="button" ' + l[0] + ">" + ICO[l[2]] + "<span>" + esc(l[1]) + "</span></button>"; }).join("") + "</div></div></div>";
     var el = ov.firstChild;
     function set(p, first) {
       var P = d.places[p], mx = Math.max.apply(null, P.to.map(function (t) { return t.min; }));
@@ -35,7 +41,7 @@ var ARRIVO = (function () {
       el.querySelectorAll(".ar-r").forEach(function (r, i) {
         var t = P.to[i];
         r.querySelector(".ar-line").style.width = (t.min / mx * 100).toFixed(1) + "%";
-        r.querySelector(".ar-legs").innerHTML = t.legs.map(function (l) { return '<i class="lg l-' + l.k + '" style="flex:' + l.min + (l.col ? ";--c:" + l.col + ";--i:" + l.ink : "") + '">' + (l.name ? "<u>" + esc(l.name) + "</u>" : "") + "</i>"; }).join("");
+        r.querySelector(".ar-legs").innerHTML = join(t.legs).map(function (l) { return '<i class="lg l-' + l.k + '" style="flex:' + l.min + (l.col ? ";--c:" + l.col + ";--i:" + l.ink : "") + '">' + (l.name ? "<u>" + esc(l.name) + "</u>" : "") + "</i>"; }).join("");
         flip(r.querySelector(".ar-fl"), (t.min < 10 ? "0" : "") + t.min, first ? 0 : i * 90);
       });
     }
