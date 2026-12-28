@@ -1578,9 +1578,9 @@
   function syncHearts(pop) {
     const box = $("hearts"), left = Math.max(0, HEARTS - heartsUsed()), foc = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset : null;
     const NM = { p_green: L("Verde e parchi"), p_night: L("Vita serale"), p_quiet: L("Quiete"), p_safe: L("Sicurezza") };
-    box.innerHTML = `<p class="hi">${L("Hai sei cuori: mettili su quello che conta di più.")}</p><div class="hgrid">` + H_IDS.map((id) => {
+    box.innerHTML = `<p class="hi">${L("Hai sei cuori: mettili su quello che conta di più, fino a tre per cartolina.")}</p><div class="hgrid">` + H_IDS.map((id) => {
       const n = $(id).selectedIndex, lv = L(["Non conta", "Un po'", "Abbastanza", "Molto"][n]);
-      return `<div class="hc${n ? " on" : ""}"><button type="button" class="ha" data-h="${id}" data-d="1" aria-label="${esc(NM[id])}: ${esc(lv)}. ${esc(L("Aggiungi un cuore"))}">${HEART_ART.card(id, n, pop === id)}<span>${esc(NM[id])}<small>${esc(lv)}</small></span></button>` +
+      return `<div class="hc${n ? " on" : ""}"><button type="button" class="ha" data-h="${id}" data-d="1" aria-label="${esc(NM[id])}: ${esc(lv)}. ${esc(L("Aggiungi un cuore"))}">${HEART_ART.card(id, n, pop === id)}<span>${esc(NM[id])}<small>${esc(lv)}<i class="h3">${[0, 1, 2].map((i) => HEART_ART.one(i < n)).join("")}</i></small></span></button>` +
         (n ? `<button type="button" class="hm" data-h="${id}" data-d="-1" aria-label="${esc(NM[id])}: ${esc(L("Togli un cuore"))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 12h12"/></svg></button>` : "") + `</div>`;
     }).join("") + `</div><div class="hl${left ? "" : " end"}" role="status">${left ? Array.from({ length: HEARTS }, (_, i) => HEART_ART.one(i < left)).join("") : ""}<span>${left ? L("Cuori rimasti: {n}", undefined, { n: left }) : L("Li hai usati tutti: togline uno per spostarlo.")}</span></div>`;
     if (foc && foc.h) { const b = box.querySelector(`[data-h="${foc.h}"][data-d="${foc.d}"]`) || box.querySelector(`[data-h="${foc.h}"]`); if (b) b.focus({ preventScroll: true }); }
@@ -1588,7 +1588,8 @@
   $("hearts").addEventListener("click", (e) => {
     const b = e.target.closest("[data-h]"); if (!b) return;
     const s = $(b.dataset.h), d = +b.dataset.d, n = s.selectedIndex + d;
-    if (n < 0 || n > 3) return;
+    if (n < 0) return;
+    if (n > 3) { const l = $("hearts").querySelector(".hl"); l.querySelector("span").textContent = L("Tre cuori sono il massimo per una cartolina."); l.classList.remove("no"); void l.offsetWidth; l.classList.add("no"); return; }
     if (d > 0 && heartsUsed() >= HEARTS) { const l = $("hearts").querySelector(".hl"); l.classList.remove("no"); void l.offsetWidth; l.classList.add("no"); return; }
     s.selectedIndex = n; s.dispatchEvent(new Event("change", { bubbles: true })); syncHearts(d > 0 ? s.id : null);
   });
