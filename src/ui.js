@@ -1598,31 +1598,46 @@
   document.addEventListener("click", (e) => { const t = btnOf(e); if (!t) return; pendBtn = null; runBtn(t.id); });
   // immagine (PNG) con le 3 zone migliori, condivisa dal telefono o scaricata
   function buildShare() {
-    const top = AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3); if (!top.length) return null;
-    const title = (x) => (AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name);
+    const top = best3(); if (!top.length) return null;
+    const d = arrivoData(top), P = d.places[0], mx = P ? Math.max(...P.to.map((t) => t.min)) : 0, bar = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210", berlino: "#5b2f4a" })[cityKey] || "#7d3321";
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const g = cv.getContext("2d"), F = "Overpass, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-    g.fillStyle = "#f8f0e2"; g.fillRect(0, 0, W, H);
-    g.fillStyle = ({ milano: "#7d3321", barcellona: "#1d4a72", newyork: "#43306b", parigi: "#24524a", londra: "#2b3447", amsterdam: "#8a4210", berlino: "#5b2f4a" })[cityKey] || "#7d3321"; g.fillRect(0, 0, W, 230);
-    g.fillStyle = "#fff"; g.font = "800 64px " + F; g.fillText("Dimmi Dove", 70, 105);
-    g.font = "40px " + F; g.fillStyle = "#d9e6e1"; g.fillText((duo() ? L("Le nostre zone migliori a {c}", undefined, { c: cname() }) : L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() })), 70, 180);
-    const mt = Math.max.apply(null, top.map(spend)), bx = 70, bw = W - 140;
-    top.forEach((x, i) => {
-      const y = 290 + i * 330;
-      g.fillStyle = "#fff"; g.beginPath(); g.roundRect(50, y - 30, W - 100, 300, 28); g.fill();
-      g.fillStyle = ACC(); g.font = "800 70px " + F; g.fillText(String(i + 1), bx, y + 62);
-      g.fillStyle = "#2c2218"; g.font = "800 52px " + F;
-      const full = title(x); let nm = full; while (g.measureText(nm).width > bw - 110 && nm.length > 4) nm = nm.slice(0, -2);
-      g.fillText(nm === full ? nm : nm + "…", bx + 70, y + 60);
-      g.font = "800 46px " + F; g.fillText(M.fmtEur(spend(x)) + " " + L("al mese"), bx, y + 135);
-      const sc = bw / mt; let cx = bx; [[x.housing, COLS.casa], [x.transport, COLS.trasp]].forEach((s) => { g.fillStyle = s[1]; g.fillRect(cx, y + 160, s[0] * sc, 26); cx += s[0] * sc; });
-      g.fillStyle = "#555"; g.font = "30px " + F;
-      g.fillText(L("Casa", "Housing") + " " + M.fmtEur(x.housing) + "  ·  " + L("Trasporti", "Transport") + " " + M.fmtEur(x.transport) + (x.hours > 0 ? "  ·  " + L("In viaggio") + " " + M.fmtH(x.hours) : ""), bx, y + 238);
+    const g = cv.getContext("2d"), F = "Overpass, system-ui, -apple-system, Segoe UI, Roboto, sans-serif", R = W - 64, LX = 300;
+    const box = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+    const put = (s, x, y, font, c, al) => { g.font = font + " " + F; g.fillStyle = c; g.textAlign = al || "left"; g.fillText(s, x, y); };
+    const fit = (s, w, size, min) => { while (size > min) { g.font = "800 " + size + "px " + F; if (g.measureText(s).width <= w) break; size -= 2; } let t = s; while (g.measureText(t === s ? t : t + "…").width > w && t.length > 4) t = t.slice(0, -1); return [t === s ? t : t.trim() + "…", size]; };
+    const title = duo() ? L("Le nostre zone migliori a {c}", undefined, { c: cname() }) : L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() });
+    g.fillStyle = bar; g.fillRect(0, 0, W, H); box(0, 250, W, H, [80, 80, 0, 0], "#fffaf1");
+    put("Dimmi Dove", 64, 92, "600 38px", "rgba(251,240,222,.85)");
+    const h = fit(title, W - 128, 66, 40); put(h[0], 64, 172, "800 " + h[1] + "px", "#fbf0de");
+    if (P) { // la linea d'arrivo con il luogo dove vai di più
+      put(P.name, R - 48, 328, "700 34px", "#6e6150", "right");
+      box(R - 13, 316, 13, 924, 6, "#2c2218"); g.beginPath(); g.arc(R - 6.5, 316, 18, 0, 7); g.fillStyle = "#fffaf1"; g.fill(); g.lineWidth = 13; g.strokeStyle = "#2c2218"; g.stroke();
+    }
+    const house = (x, y, k, c) => { g.save(); g.translate(x, y - 12 * k); g.scale(k, k); g.fillStyle = c; g.fill(new Path2D("M1.500 12.500 12 3l10.500 9.500H20V21H4v-8.500z")); g.restore(); };
+    d.zones.forEach((z, i) => {
+      const y = 452 + i * 282, big = i ? 48 : 64, pr = P ? R - 40 : R, nm = ARRIVO.split(z.name);
+      put(z.price, pr, y, "800 " + big + "px", "#2c2218", "right"); const pw = g.measureText(z.price).width;
+      const n = fit(nm[0], pr - pw - 64 - 30, big, 34); put(n[0], 64, y, "800 " + n[1] + "px", "#2c2218");
+      if (nm[1]) { g.font = "400 32px " + F; put(fitLine(g, nm[1], pr - 64), 64, y + 44, "400 32px", "#2c2218"); }
+      if (!P) return;
+      const t = P.to[i], cy = y + (nm[1] ? 112 : 84), ds = String(t.min).padStart(2, "0");
+      [...ds].forEach((c, k) => { box(64 + k * 58, cy - 38, 53, 76, 12, "#f3e6cd"); put(c, 64 + k * 58 + 26.5, cy + 18, "800 50px", "#2c2218", "center"); });
+      put("min", 64 + ds.length * 58 + 8, cy + 18, "400 34px", "#6e6150");
+      const hs = i ? 2.6 : 3.4, x1 = R - 16, x0 = Math.min(x1 - 130, x1 - (x1 - LX) * t.min / mx); house(x0, cy, hs, i ? "#bfa98a" : ACC());
+      const legs = ARRIVO.join(t.legs), a = x0 + 24 * hs + 10, tot = legs.reduce((q, l) => q + l.min, 0); let x = a; const tags = [];
+      legs.forEach((l, k) => {
+        const w = (x1 - a) * l.min / tot;
+        if (l.k === "ride") { g.fillStyle = l.col; g.fillRect(x, cy - 10, w, 20); if (l.name) tags.push([l, x + w / 2, k === legs.length - 1]); }
+        else { const m = Math.max(1, Math.round(w / 20)); g.fillStyle = "#a3977f"; for (let q = 0; q < m; q++) { g.beginPath(); g.arc(x + w * (q + 0.5) / m, cy, 5, 0, 7); g.fill(); } }
+        x += w;
+      });
+      tags.forEach(([l, c, last]) => { g.font = "800 32px " + F; const w = g.measureText(l.name).width + 34, m = last ? Math.min(c, x1 - w / 2 - 10) : c; box(m - w / 2, cy - 30, w, 60, 12, l.col); put(l.name, m, cy + 12, "800 32px", l.ink, "center"); });
     });
-    g.fillStyle = "#777"; g.font = "28px " + F; g.fillText(L("Stime: casa e trasporti, al mese"), 70, H - 50);
-    const text = (duo() ? L("Le nostre zone migliori a {c}", undefined, { c: cname() }) : L("Le mie zone migliori a {c}", "My best zones in {c}", { c: cname() })) + ": " + top.map((x, i) => (i + 1) + ". " + title(x) + " (" + M.fmtEur(spend(x)) + ")").join(" · ");
+    put(L("Stime: casa e trasporti, al mese"), 64, H - 48, "400 30px", "#6e6150");
+    const text = title + ": " + d.zones.map((z, i) => (i + 1) + ". " + z.name + " (" + z.price + ")").join(" · ");
     return { cv: cv, text: text };
   }
+  function fitLine(g, s, w) { let t = s; while (g.measureText(t === s ? t : t + "…").width > w && t.length > 4) t = t.slice(0, -1); return t === s ? t : t.trim() + "…"; }
   function shareResult() {
     const sh = buildShare(); if (!sh) return;
     const cv = sh.cv, text = sh.text;
@@ -2394,8 +2409,8 @@
     ov.onclick = () => { ov.onclick = null; go(); };
   }
   // dati per la schermata di arrivo (src/arrivo.js): le tre zone e la strada da ognuna a tutti i luoghi, dal più frequente
-  function arrivo(ov, toMap) {
-    const top = AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3), b = top[0];
+  function arrivoData(top) {
+    const b = top[0];
     // aeroporti e simili: prima la strada fino alla stazione, poi il collegamento, che nel modello è un tempo fisso
     const legs = (x, t) => {
       const hub = C.places[t.place] && C.places[t.place].hub ? C.places[t.place] : null, q = hub ? Object.assign({}, t, { mode: t.mode.split(" + ")[0], oneWayMin: Math.max(1, t.oneWayMin - hub.extraMin) }) : t;
@@ -2405,12 +2420,17 @@
     };
     const order = b.trips.map((t, i) => i).filter((i) => b.trips[i].perMonth > 0).sort((p, q) => b.trips[q].perMonth - b.trips[p].perMonth);
     const places = order.map((i) => { const t = b.trips[i]; return { name: (t.who ? whoName(1) + ": " : "") + t.label, to: top.map((x) => ({ min: x.trips[i].oneWayMin, legs: legs(x, x.trips[i]) })) }; });
+    return { places: places, zones: top.map((x) => ({ id: x.nil.id, name: AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name, price: M.fmtEur(spend(x)) })) };
+  }
+  const best3 = () => (AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3));
+  function arrivo(ov, toMap) {
+    const top = best3(), b = top[0];
     ov.classList.add("arr");
-    const d = {
-      cityName: cname(), title: L("Io cercherei casa qui"), places: places,
-      zones: top.map((x) => ({ id: x.nil.id, name: AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name, price: M.fmtEur(spend(x)) })),
-      day: dayData(b) ? L("Guarda la tua giornata") : "", links: [["data-amap", L("Vai alla mappa"), "map"], ["data-ashare", L("Condividi"), "share"]]
-    };
+    const d = Object.assign(arrivoData(top), {
+      cityName: cname(), title: L("Io cercherei casa qui"),
+      // chi è stato invitato deve rimandare il link: in quel caso è il pulsante principale
+      main: duo() && state.duo.reply ? ["data-dsend", L("Manda il risultato a {n}", undefined, { n: whoName(1) })] : dayData(b) ? [`data-day="${b.nil.id}"`, L("Guarda la tua giornata")] : null, links: [["data-amap", L("Vai alla mappa"), "map"], ["data-ashare", L("Condividi"), "share"]]
+    });
     ARRIVO.mount(ov, d);
     ov.addEventListener("click", (e) => {
       if (e.target.closest("[data-amap]")) toMap(); else if (e.target.closest("[data-ashare]")) shareResult();
