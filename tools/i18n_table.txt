@@ -296,8 +296,16 @@ place:Aeroporto Heathrow ||| Heathrow Airport ||| Aéroport d'Heathrow ||| Aerop
 place:Aeroporto London City ||| London City Airport ||| Aéroport de London City ||| Aeropuerto London City
 place:Aeroporto Gatwick ||| Gatwick Airport ||| Aéroport de Gatwick ||| Aeropuerto de Gatwick
 place:Aeroporto Stansted ||| Stansted Airport ||| Aéroport de Stansted ||| Aeropuerto de Stansted
-note:Gatwick Express da Victoria (~32 min, ~£22; stima) ||| Gatwick Express from Victoria (~32 min, ~£22; estimate) ||| Gatwick Express depuis Victoria (~32 min, ~22 £ ; estimation) ||| Gatwick Express desde Victoria (~32 min, ~22 £; estimación)
-note:Stansted Express da Liverpool Street (~50 min, ~£24; stima) ||| Stansted Express from Liverpool Street (~50 min, ~£24; estimate) ||| Stansted Express depuis Liverpool Street (~50 min, ~24 £ ; estimation) ||| Stansted Express desde Liverpool Street (~50 min, ~24 £; estimación)
+place:Aeroporto Luton ||| Luton Airport ||| Aéroport de Luton ||| Aeropuerto de Luton
+note:treno Southern da Victoria (~33 min, ~£10,70; stima) ||| Southern train from Victoria (~33 min, ~£10.70; estimate) ||| train Southern depuis Victoria (~33 min, ~10,70 £ ; estimation) ||| tren Southern desde Victoria (~33 min, ~10,70 £; estimación)
+note:treno Southern da Clapham Junction (~26 min, ~£9; stima) ||| Southern train from Clapham Junction (~26 min, ~£9; estimate) ||| train Southern depuis Clapham Junction (~26 min, ~9 £ ; estimation) ||| tren Southern desde Clapham Junction (~26 min, ~9 £; estimación)
+note:treno Thameslink da London Bridge (~30 min, ~£10,70; stima) ||| Thameslink train from London Bridge (~30 min, ~£10.70; estimate) ||| train Thameslink depuis London Bridge (~30 min, ~10,70 £ ; estimation) ||| tren Thameslink desde London Bridge (~30 min, ~10,70 £; estimación)
+note:treno Thameslink da Farringdon (~40 min, ~£10,70; stima) ||| Thameslink train from Farringdon (~40 min, ~£10.70; estimate) ||| train Thameslink depuis Farringdon (~40 min, ~10,70 £ ; estimation) ||| tren Thameslink desde Farringdon (~40 min, ~10,70 £; estimación)
+note:treno Thameslink da St Pancras (~44 min, ~£10,70; stima) ||| Thameslink train from St Pancras (~44 min, ~£10.70; estimate) ||| train Thameslink depuis St Pancras (~44 min, ~10,70 £ ; estimation) ||| tren Thameslink desde St Pancras (~44 min, ~10,70 £; estimación)
+note:treno e navetta DART da St Pancras (~35 min, ~£17,20; stima) ||| train and DART shuttle from St Pancras (~35 min, ~£17.20; estimate) ||| train et navette DART depuis St Pancras (~35 min, ~17,20 £ ; estimation) ||| tren y lanzadera DART desde St Pancras (~35 min, ~17,20 £; estimación)
+note:treno e navetta DART da West Hampstead (~35 min, ~£14,80; stima) ||| train and DART shuttle from West Hampstead (~35 min, ~£14.80; estimate) ||| train et navette DART depuis West Hampstead (~35 min, ~14,80 £ ; estimation) ||| tren y lanzadera DART desde West Hampstead (~35 min, ~14,80 £; estimación)
+note:Stansted Express da Liverpool Street (~48 min, ~£21; stima) ||| Stansted Express from Liverpool Street (~48 min, ~£21; estimate) ||| Stansted Express depuis Liverpool Street (~48 min, ~21 £ ; estimation) ||| Stansted Express desde Liverpool Street (~48 min, ~21 £; estimación)
+note:Stansted Express da Tottenham Hale (~36 min, ~£19; stima) ||| Stansted Express from Tottenham Hale (~36 min, ~£19; estimate) ||| Stansted Express depuis Tottenham Hale (~36 min, ~19 £ ; estimation) ||| Stansted Express desde Tottenham Hale (~36 min, ~19 £; estimación)
 # --- compromessi (scheda Zone)
 Compromessi possibili ||| Possible trade-offs ||| Compromis possibles ||| Compromisos posibles
 Se… ||| If… ||| Si… ||| Si…

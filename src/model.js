@@ -199,10 +199,10 @@
     var vot = prof.valueOfTimeHour / 60;
     var cands = [];
     if (dest.hub) {
-      dest.via.forEach(function (v) {
-        legOptions(nil, resolvePlace(v, places), prof, P).forEach(function (o) {
-          cands.push(Object.assign({}, o, { min: o.min + dest.extraMin, eur: o.eur + dest.extraCost,
-            hubCost: dest.extraCost, mode: o.mode + " + " + dest.note, via: v }));
+      // links: una stazione di partenza per riga, ognuna con i suoi minuti e il suo prezzo; via: più stazioni, stessi valori
+      (dest.links || dest.via.map(function (v) { return { via: v, min: dest.extraMin, eur: dest.extraCost, note: dest.note }; })).forEach(function (k) {
+        legOptions(nil, resolvePlace(k.via, places), prof, P).forEach(function (o) {
+          cands.push(Object.assign({}, o, { min: o.min + k.min, eur: o.eur + k.eur, hub: { min: k.min, note: k.note, at: k.via.name || k.via, train: !!dest.links }, mode: o.mode + " + " + k.note, via: k.via }));
         });
       });
     } else {
@@ -310,7 +310,7 @@
       trips.push({ label: t.label || (typeof t.place === "string" ? (root.placeLabel ? root.placeLabel(t.place) : t.place) : t.place.sport && root.sportLabel ? root.sportLabel(t.place.sport) : (t.place.name ? (root.placeLabel ? root.placeLabel(t.place.name) : t.place.name) : "Luogo")), place: typeof t.place === "string" ? t.place : (t.place.name || "punto"),
         facility: leg.facility ? leg.facility.n + ", " + leg.facility.a : null, facilityRef: leg.facility || null,
         mode: leg.mode, oneWayMin: Math.round(leg.min), perMonth: t.perMonth,
-        dest: leg.facility ? { lat: leg.facility.lat, lon: leg.facility.lon } : (leg.destPt || null), route: leg.route || null, line: leg.line || null });
+        dest: leg.facility ? { lat: leg.facility.lat, lon: leg.facility.lon } : (leg.destPt || null), route: leg.route || null, line: leg.line || null, hub: leg.hub || null });
     }
     var transitEur = Math.min(ticketLegs * P.ticket, ticketLegs > 0 ? P.monthlyPass : 0);
     var usePass = ticketLegs * P.ticket > P.monthlyPass;

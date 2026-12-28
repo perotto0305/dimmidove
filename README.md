@@ -85,6 +85,8 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - 552 MSOA entro 13 km da Charing Cross. Affitti STIMATI: mediana VOA 2 camere del borough × (2.350 £ ONS ott. 2026 / media VOA Londra 2019) / 62 m², variata per MSOA con la radice del rapporto dei prezzi delle case. Sicurezza = reati violenti per residente (quintili su tutta Londra). Verde = STIMA dalla distanza dai grandi parchi.
 - Centri sportivi non inclusi (Overpass non risponde da qui). Test: `node tests/test_lon.js`.
 
+- Aeroporti di Gatwick, Luton e Stansted: `links` in `PLACES_LON` (`src/cities.js`), una riga per stazione di partenza con minuti, prezzo e nota; il modello sceglie la stazione migliore. Dati scritti a mano il 28/12/2026, non da un orario: minuti da stanstedairport.com, london-luton.co.uk, lutonairportexpress.co.uk (32 minuti "a partire da" con la navetta DART, noi 35), londontravelgeek.co.uk e rome2rio (Clapham Junction); prezzi contactless fuori punta da ltfares.com e destinationwellknown.com. In punta (6:30-9:30 e 16-19) costano di più, fino a £19,20 per Gatwick. L'attesa del treno non è inclusa. Cambiando una nota vanno cambiate anche `NOTE_KEYS` in `ui.js` e la riga `note:` in `tools/i18n_table.txt`.
+
 ## Aree di Londra (dic 2026)
 - I 552 MSOA sono raggruppati in 89 aree riconoscibili: nomi, parte di città, riferimento in 4 lingue e id in `tools/london_areas.txt`. `tools/build_london_areas.py` genera `src/london_areas.js` (contorni delle aree e Tamigi, ricavato dallo sfondo OSM).
 - Raggruppamento nostro, controllato con le posizioni dei quartieri (riferimenti OS del pacchetto npm `london-districts`, dall'elenco di Wikipedia) e delle stazioni TfL; "a nord di", "tra X e Y" verificati con le coordinate.
