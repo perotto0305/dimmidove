@@ -721,3 +721,4 @@ Budget da equilibristi: in città ci sta una sola zona su {n}. ||| Tightrope bud
 Budget da equilibristi: in città ci stanno solo {k} zone su {n}. ||| Tightrope budget: in {c} only {k} areas out of {n} fit. ||| Budget d'équilibriste : à {c}, seulement {k} zones sur {n} conviennent. ||| Presupuesto de equilibrista: en {c} solo caben {k} zonas de {n}.
 Che budget! Puoi scegliere quasi ovunque. ||| What a budget! In {c} you can pick almost anywhere. ||| Quel budget ! À {c}, vous pouvez choisir presque partout. ||| ¡Menudo presupuesto! En {c} puedes elegir casi en cualquier sitio.
 {k} zone su {n} rientrano nel budget. ||| {k} areas out of {n} fit your budget. ||| {k} zones sur {n} rentrent dans votre budget. ||| {k} zonas de {n} entran en tu presupuesto.
+Io cercherei casa qui ||| I’d live here ||| Je chercherais ici ||| Yo buscaría casa aquí

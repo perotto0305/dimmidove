@@ -2386,8 +2386,7 @@
       const toMap = () => { ov.classList.add("out"); show("v-map"); window.scrollTo(0, 0); setTimeout(() => { ov.remove(); mapTourSoon(); }, 450); };
       if (!sh) { toMap(); return; }
       ov.classList.add("res");
-      const kind = (/[?&]arrivo=(\w+)/.exec(location.search) || [])[1];
-      if (kind) { arrivo(ov, kind, toMap); return; }
+      if ((AREAS ? AREAS.ok[0].best : state.result.top[0]).trips.some((t) => t.perMonth > 0)) { arrivo(ov, toMap); return; }
       const bestZ = AREAS ? AREAS.ok[0] && AREAS.ok[0].best : state.result.top[0];
       ov.innerHTML = `<div class="fbox"><img src="${sh.cv.toDataURL("image/png")}" alt="" class="fimg"><div class="fbtns">${bestZ && dayData(bestZ) ? `<button class="fday" data-day="${bestZ.nil.id}">${L("Guarda la tua giornata")}</button>` : ""}${duo() && state.duo.reply ? `<button class="pri" data-dsend>${L("Manda il risultato a {n}", undefined, { n: esc(whoName(1)) })}</button>` : `<button class="pri" id="finShare">${L("Condividi il risultato")}</button>`}<button id="finMap">${L("Vai alla mappa")}</button></div></div>`;
       if ($("finShare")) $("finShare").onclick = shareResult; $("finMap").onclick = toMap;
@@ -2395,18 +2394,24 @@
     ov.onclick = () => { ov.onclick = null; go(); };
   }
   // dati per la schermata di arrivo (src/arrivo.js): le tre zone e la strada da ognuna a tutti i luoghi, dal più frequente
-  function arrivo(ov, kind, toMap) {
+  function arrivo(ov, toMap) {
     const top = AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3), b = top[0];
-    const legs = (x, t) => (dayTrip(x, t).legs || (modeCat(t.mode) === "walk" ? [{ t: "walk", min: t.oneWayMin }] : [{ t: "ride", min: t.oneWayMin, name: modeShort(t.mode), col: "#8d8171", ink: "#fff" }])).map((l) => ({ k: l.t === "ride" ? "ride" : "walk", min: l.min, name: l.t === "ride" ? l.name : "", col: l.col, ink: l.ink }));
-    const order = b.trips.map((t, i) => i).filter((i) => b.trips[i].perMonth > 0).sort((p, q) => b.trips[q].perMonth - b.trips[p].perMonth), all = allTrips().filter((t) => t.perMonth > 0);
-    const places = order.map((i) => { const t = b.trips[i], src = all.find((q) => q.label === t.label && (q.who || 0) === (t.who || 0)) || t; return { name: (t.who ? whoName(1) + ": " : "") + t.label, art: CARD_ART.place(kindOf(src)), to: top.map((x) => ({ min: x.trips[i].oneWayMin, legs: legs(x, x.trips[i]) })) }; });
+    // aeroporti e simili: prima la strada fino alla stazione, poi il collegamento, che nel modello è un tempo fisso
+    const legs = (x, t) => {
+      const hub = C.places[t.place] && C.places[t.place].hub ? C.places[t.place] : null, q = hub ? Object.assign({}, t, { mode: t.mode.split(" + ")[0], oneWayMin: Math.max(1, t.oneWayMin - hub.extraMin) }) : t;
+      const l = (dayTrip(x, q).legs || (modeCat(q.mode) === "walk" ? [{ t: "walk", min: q.oneWayMin }] : [{ t: "ride", min: q.oneWayMin, name: modeShort(q.mode), col: "#8d8171", ink: "#fff" }])).slice();
+      if (hub) l.push({ t: "ride", min: hub.extraMin, name: DD_X("note", hub.note, hub.note).split(" (")[0], col: "#2c2218", ink: "#fff" });
+      return l.map((s) => ({ k: s.t === "ride" ? "ride" : "walk", min: s.min, name: s.t === "ride" ? s.name : "", col: s.col, ink: s.ink }));
+    };
+    const order = b.trips.map((t, i) => i).filter((i) => b.trips[i].perMonth > 0).sort((p, q) => b.trips[q].perMonth - b.trips[p].perMonth);
+    const places = order.map((i) => { const t = b.trips[i]; return { name: (t.who ? whoName(1) + ": " : "") + t.label, to: top.map((x) => ({ min: x.trips[i].oneWayMin, legs: legs(x, x.trips[i]) })) }; });
     ov.classList.add("arr");
     const d = {
-      kind: kind, cityName: cname(), title: L("Io cercherei casa qui"), walk: L("a piedi"), places: places,
+      cityName: cname(), title: L("Io cercherei casa qui"), places: places,
       zones: top.map((x) => ({ id: x.nil.id, name: AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name, price: M.fmtEur(spend(x)) })),
       day: dayData(b) ? L("Guarda la tua giornata") : "", links: [["data-amap", L("Vai alla mappa")], ["data-ashare", L("Condividi")]]
     };
-    ov.arrivo = d; ARRIVO.mount(ov, d);
+    ARRIVO.mount(ov, d);
     ov.addEventListener("click", (e) => {
       if (e.target.closest("[data-amap]")) toMap(); else if (e.target.closest("[data-ashare]")) shareResult();
       else { const z = e.target.closest("[data-az]"); if (z) { ov.remove(); show("v-zones"); openZone(+z.dataset.az); } }
