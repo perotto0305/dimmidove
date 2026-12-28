@@ -672,6 +672,51 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
 @media(max-height:480px) and (max-width:1099px){
   body[data-view=v-map] .zoom{flex-direction:row}body[data-view=v-map] .msearch{right:auto;width:190px}.zoom #zreset+.lay{margin-top:0}body[data-view=v-map] #mviews{left:202px;right:200px;top:12px}body[data-view=v-map] .mapwrap:has(.lay[data-lay=show_sport]:not([hidden])) #mviews{right:244px}body[data-view=v-map] .mapwrap .legend{display:none}body[data-view=v-map] .msheet .pchips{display:none}
 }
+/* schermata di arrivo (src/arrivo.js) */
+#finder.arr{padding:0;display:block;background:#fffaf1;color:#2c2218;overflow:hidden}
+.ar{width:100%;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
+.ar button{font-family:inherit;box-shadow:none;border:0;background:none;color:inherit;width:auto;min-height:0;text-align:left;cursor:pointer;padding:0;border-radius:0}
+.ar-h{flex:none;padding:calc(20px + var(--safe-t)) 22px 12px}
+.ar-h span{font-size:14px;color:var(--mut)}
+#finder .ar-h h2{font-size:30px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0;padding:0;color:inherit}
+.ar-t{min-width:0}.ar-t b{display:block;font-weight:800;line-height:1.12}.ar-t em{display:block;font-style:normal;font-size:14px;line-height:1.25}.ar-t small{display:block;font-size:14px;color:var(--mut);line-height:1.3;margin-top:2px}
+.ar-p{font-weight:800;white-space:nowrap}
+.ar-f{flex:none;padding:10px 22px max(12px,var(--safe-b))}
+.ar .ar-go{display:block;width:100%;background:var(--bar);color:#fbf0de;font-weight:800;font-size:17px;padding:15px;border-radius:20px;text-align:center}
+.ar-l{display:flex;justify-content:center;gap:28px}.ar .ar-l button{padding:13px 4px;font-weight:700;font-size:15px;color:var(--bar)}
+/* mappa */
+.k-mappa{position:relative}.k-mappa .ar-map{flex:1;min-height:150px;overflow:hidden;background:#e9dfca}.ar-map svg{display:block;width:100%;height:100%}
+.k-mappa .ar-list{flex:none;padding:4px 22px 0}
+.ar .ar-z{display:grid;grid-template-columns:26px 1fr auto;align-items:baseline;width:100%;padding:9px 0}
+.ar-z+.ar-z{border-top:1px solid #e8d9c0!important}.ar-n{font-style:normal;font-weight:800;color:var(--acc)}
+.ar-z b,.ar-z .ar-p,.ar-n{font-size:17px}.ar-z.z0 b,.ar-z.z0 .ar-p,.ar-z.z0 .ar-n{font-size:25px}
+/* targhe */
+.ar-wall{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:4px 22px;overflow:auto}
+.ar .ar-s{display:block}.ar .ar-s.s1,.ar .ar-s.s2{width:82%}.ar .ar-s.s2{align-self:flex-end}
+.ar .ar-s.s0{width:100%}
+.ar-plate{--w:1;display:grid;place-content:center;text-align:center;position:relative;padding:20px 16px 17px;container-type:normal;text-transform:uppercase}
+.s0 .ar-plate{min-height:122px}.s1 .ar-plate,.s2 .ar-plate{min-height:74px;padding:14px 12px 11px}
+.ar-plate b{font-weight:700;line-height:1.05;letter-spacing:.02em;font-size:min(46px,calc((min(100vw,560px) - 90px)/var(--k)/.68))}
+.s1 .ar-plate b,.s2 .ar-plate b{font-size:min(27px,calc((min(100vw,560px)*.82 - 74px)/var(--k)/.68))}
+.ar-plate em{font-style:normal;font-weight:600;font-size:17px;letter-spacing:.03em;margin-top:4px}.s1 .ar-plate em,.s2 .ar-plate em{font-size:13px;margin-top:2px}
+.ar-c{display:block;margin-top:9px;font-size:15px;color:#4d4234}.ar-c strong{color:#2c2218;font-size:17px;margin-right:5px}.s0 .ar-c strong{font-size:24px}
+.w-milano .ar-plate{background:#f3f1ec;color:#1d1c1a;box-shadow:inset 0 0 0 5px #f3f1ec,inset 0 0 0 7px #1d1c1a,0 0 0 1px #c9c2b4,0 3px 0 #b9b0a0}
+.w-barcellona .ar-plate{background:#dcd8d0;color:#2a2826;box-shadow:0 0 0 1px #b9b3a8,0 3px 0 #a39c90}
+.w-newyork .ar-plate{background:#00684a;color:#fff;border-radius:7px;box-shadow:inset 0 0 0 4px #00684a,inset 0 0 0 6px #fff,0 3px 0 #004430;text-transform:none}
+.w-parigi .ar-plate{background:#1c3f8f;color:#fff;box-shadow:inset 0 0 0 7px #2d6a4c,inset 0 0 0 8px #10331f,0 3px 0 #10264f}
+.w-londra .ar-plate{background:#fbfbf8;color:#161616;box-shadow:inset 0 0 0 2px #161616,0 0 0 2px #fbfbf8,0 4px 0 #b4b4ae}.w-londra .ar-plate em{color:#c1121f}
+.w-amsterdam .ar-plate{background:#1f3f95;color:#fff;border-radius:3px;box-shadow:inset 0 0 0 4px #1f3f95,inset 0 0 0 6px #fff,0 3px 0 #132963;text-transform:none}
+.w-berlino .ar-plate{background:#fbfbf8;color:#161616;border-radius:4px;box-shadow:inset 0 0 0 4px #fbfbf8,inset 0 0 0 6px #161616,0 0 0 1px #c9c9c2,0 3px 0 #b4b4ae;text-transform:none}
+/* strada */
+.ar-road{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;justify-content:space-evenly;padding:34px 34px 0 22px}
+.ar-to{position:absolute;right:31px;top:26px;bottom:6px;width:6px;border-radius:3px;background:#2c2218}.ar-to span{position:absolute;right:-9px;top:-27px;font-weight:800;font-size:15px;white-space:nowrap}
+.ar .ar-r{display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 12px;padding-right:14px;position:relative}
+.ar-r b,.ar-r .ar-p{font-size:18px}.ar-r.r0 b,.ar-r.r0 .ar-p{font-size:26px}.ar-r>small{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.ar-line{grid-column:1/-1;justify-self:end;display:flex;align-items:center;height:34px;min-width:48px;margin-right:-14px;position:relative}
+.ar-home{flex:none;width:26px;height:26px;margin-right:3px}.ar-home svg{display:block;fill:var(--acc)}.r0 .ar-home{width:34px;height:34px}
+.lg{min-width:3px;height:10px;position:relative}.lg.l-ride{background:var(--c)}.lg.l-walk{background:radial-gradient(circle,#8d8171 2.2px,transparent 2.6px) 0 50%/9px 9px repeat-x}
+.lg u{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-decoration:none;font:800 13px Overpass,sans-serif;background:var(--c);color:var(--i);padding:5px 8px 3px;border-radius:5px;white-space:nowrap}
+@media(max-height:640px){.ar-h{padding-top:calc(12px + var(--safe-t));padding-bottom:6px}#finder .ar-h h2{font-size:25px}.ar .ar-z{padding:6px 0}.s0 .ar-plate{min-height:88px;padding:14px 12px 11px}.s1 .ar-plate,.s2 .ar-plate{min-height:56px;padding:11px 12px 8px}.ar-c{margin-top:6px}.ar .ar-go{padding:12px}.ar .ar-l button{padding:10px 4px}}
 </style>
 </head>
 <body>
@@ -899,6 +944,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
 /*__CARDS__*/
 /*__HEARTS__*/
 /*__FINDER__*/
+/*__ARRIVO__*/
 /*__UI__*/
 </script>
 </body>

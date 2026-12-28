@@ -2386,11 +2386,51 @@
       const toMap = () => { ov.classList.add("out"); show("v-map"); window.scrollTo(0, 0); setTimeout(() => { ov.remove(); mapTourSoon(); }, 450); };
       if (!sh) { toMap(); return; }
       ov.classList.add("res");
+      const kind = (/[?&]arrivo=(\w+)/.exec(location.search) || [])[1];
+      if (kind) { arrivo(ov, kind, toMap); return; }
       const bestZ = AREAS ? AREAS.ok[0] && AREAS.ok[0].best : state.result.top[0];
       ov.innerHTML = `<div class="fbox"><img src="${sh.cv.toDataURL("image/png")}" alt="" class="fimg"><div class="fbtns">${bestZ && dayData(bestZ) ? `<button class="fday" data-day="${bestZ.nil.id}">${L("Guarda la tua giornata")}</button>` : ""}${duo() && state.duo.reply ? `<button class="pri" data-dsend>${L("Manda il risultato a {n}", undefined, { n: esc(whoName(1)) })}</button>` : `<button class="pri" id="finShare">${L("Condividi il risultato")}</button>`}<button id="finMap">${L("Vai alla mappa")}</button></div></div>`;
       if ($("finShare")) $("finShare").onclick = shareResult; $("finMap").onclick = toMap;
     });
     ov.onclick = () => { ov.onclick = null; go(); };
+  }
+  // dati per la schermata di arrivo (src/arrivo.js): le tre zone, cosa cambia rispetto alla prima, la strada verso il luogo principale
+  function arrivo(ov, kind, toMap) {
+    const top = AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3), b = top[0], T = mainOf(b, b.people ? 0 : undefined) || b.trips.find((t) => t.perMonth > 0), ti = b.trips.indexOf(T);
+    const name = (x) => (AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name), at = T.facilityRef ? T.label : dayTrip(b, T).at;
+    const diff = (x) => {
+      const e = Math.round(spend(x) - spend(b)), m = x.trips[ti].oneWayMin - T.oneWayMin;
+      const eu = Math.abs(e) < 10 ? "" : L(e < 0 ? "{e} in meno" : "{e} in più", undefined, { e: M.fmtEur(Math.abs(e)) }), mi = !m ? "" : L(m > 0 ? "{m} min in più" : "{m} min in meno", undefined, { m: Math.abs(m) });
+      return [eu, mi].filter(Boolean).join(", ") || L("quasi uguale alla prima");
+    };
+    const legs = (x) => { const t = x.trips[ti], o = dayTrip(x, t); return (o.legs || (modeCat(t.mode) === "walk" && [{ t: "walk", min: t.oneWayMin }]) || [{ t: "ride", min: t.oneWayMin, name: modeShort(t.mode), col: "#8d8171", ink: "#fff" }]).map((l) => ({ k: l.t === "ride" ? "ride" : "walk", min: l.min, name: l.t === "ride" ? l.name : "", col: l.col, ink: l.ink })); };
+    ov.classList.add("arr");
+    ARRIVO.mount(ov, {
+      kind: kind, city: cityKey, cityName: cname(), title: L("Io cercherei casa qui"), at: at,
+      zones: top.map((x, i) => ({ id: x.nil.id, name: name(x), price: M.fmtEur(spend(x)), min: x.trips[ti].oneWayMin, legs: legs(x), sub: i ? diff(x) : L("al mese, {p} a {m} min", undefined, { p: at, m: T.oneWayMin }) })),
+      day: dayData(b) ? L("Guarda la tua giornata") : "", links: [["data-amap", L("Vai alla mappa")], ["data-ashare", L("Condividi")]],
+      map: (w, h) => arrivoMap(top, T, at, w, h)
+    });
+    ov.addEventListener("click", (e) => {
+      if (e.target.closest("[data-amap]")) toMap(); else if (e.target.closest("[data-ashare]")) shareResult();
+      else { const z = e.target.closest("[data-az]"); if (z) { ov.remove(); show("v-zones"); openZone(+z.dataset.az); } }
+    });
+  }
+  // la città vista dall'alto, ritagliata attorno alle tre zone e al luogo principale
+  function arrivoMap(top, T, at, w, h) {
+    const keys = top.map((x) => (AREAS ? "a" + AREA_OF[x.nil.id].id : "z" + x.nil.id)), list = viewList(null, null, !!AREAS, false), km = baseOf().km;
+    const polys = list.map((b) => ({ i: keys.indexOf(b.key), p: b.polys.map((q) => q.map((v) => toKm(v[0], v[1]))) }));
+    const pt = T.dest ? toKm(T.dest.lat, T.dest.lon) : null, box = [1e9, -1e9, 1e9, -1e9], grow = (v) => { box[0] = Math.min(box[0], v[0]); box[1] = Math.max(box[1], v[0]); box[2] = Math.min(box[2], v[1]); box[3] = Math.max(box[3], v[1]); };
+    polys.forEach((b) => { if (b.i >= 0) b.p.forEach((q) => q.forEach(grow)); }); if (pt) grow(pt);
+    const s = Math.min((w - 60) / (box[1] - box[0]), (h - 50) / (box[3] - box[2])), ox = w / 2 - (box[0] + box[1]) / 2 * s, oy = h / 2 - (box[2] + box[3]) / 2 * s;
+    const X = (v) => (ox + v[0] * s).toFixed(1), Y = (v) => (oy + v[1] * s).toFixed(1), near = (q) => q.some((v) => { const x = ox + v[0] * s, y = oy + v[1] * s; return x > -60 && x < w + 60 && y > -60 && y < h + 60; });
+    const D = (l, shut) => l.filter(near).map((q) => "M" + q.map((v) => X(v) + " " + Y(v)).join("L") + (shut ? "Z" : "")).join("");
+    const city = D([].concat(...polys.map((b) => b.p)), true), mid = (p) => { const q = p.reduce((a, c) => (c.length > a.length ? c : a)), b = [0, 1].map((k) => (Math.min(...q.map((v) => v[k])) + Math.max(...q.map((v) => v[k]))) / 2); return b; };
+    const on = polys.filter((b) => b.i >= 0).sort((a, b) => b.i - a.i);
+    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${city}" fill="#f8f0e2" stroke="#f8f0e2"/><path d="${D(km.p, true)}" fill="#cfdcb0"/><path d="${D(km.w, true)}" fill="#a9d3dc"/><path d="${D(km.c)}" fill="none" stroke="#a9d3dc" stroke-width="2.5"/>` +
+      on.map((b) => `<path d="${D(b.p, true)}" fill="var(--acc)" fill-opacity="${b.i ? 0.5 : 1}"/>`).join("") + [[1, 1.4], [0, 2.4]].map(([k, lw]) => `<path d="${D(km.r[k])}" fill="none" stroke="#8d7a60" stroke-opacity="${k ? 0.22 : 0.42}" stroke-width="${lw}" stroke-linejoin="round" stroke-linecap="round"/>`).join("") +
+      (pt ? `<circle cx="${X(pt)}" cy="${Y(pt)}" r="6" fill="#2c2218" stroke="#fffaf1" stroke-width="2.5"/><text x="${X(pt)}" y="${+Y(pt) - 13}" text-anchor="middle" font-size="14" font-weight="700" fill="#2c2218" stroke="#fffaf1" stroke-width="4" paint-order="stroke">${esc(at)}</text>` : "") +
+      on.map((b) => { const c = mid(b.p); return `<text x="${X(c)}" y="${+Y(c) + (b.i ? 8 : 12)}" text-anchor="middle" font-size="${b.i ? 22 : 34}" font-weight="800" fill="${b.i ? "#2c2218" : "#fff"}">${b.i + 1}</text>`; }).join("") + "</svg>";
   }
   const wizHasPlace = () => state.trips.some((t) => t.perMonth > 0);
   const WIZ_TXT = () => [
