@@ -13,13 +13,23 @@ var ARRIVO = (function () {
   function split(n) { var m = /^(.*) \((.*)\)$/.exec(n); if (m) return [m[1], m[2]]; var p = n.split(/ - | · /); return [p[0], p.slice(1).join(", ")]; }
   function nameHTML(z) { var p = split(z.name); return '<span class="ar-t"><b>' + esc(p[0]) + "</b>" + (p[1] ? "<em>" + esc(p[1]) + "</em>" : "") + "</span>"; }
   // i minuti girano come le palette di una stazione
+  // n.tm: il giro in corso (attesa compresa). Se si cambia luogo prima che finisca si ferma lì, altrimenti resta acceso e riscrive i minuti vecchi
   function flip(n, txt, wait) {
+    clearTimeout(n.tm); clearInterval(n.tm);
     if (n.children.length !== txt.length) n.innerHTML = txt.split("").map(function () { return "<i></i>"; }).join("");
-    [].forEach.call(n.children, function (c, k) {
-      var from = +c.textContent || 0, to = txt[k], left = 5 + k * 3; clearInterval(c.tm); c.className = "";
-      if (matchMedia("(prefers-reduced-motion:reduce)").matches) { digit(c, to); return; }
-      setTimeout(function () { c.tm = setInterval(function () { left--; from = (from + 1) % 10; digit(c, left > 0 ? from : to); c.className = left > 0 ? left % 2 ? "fa" : "fb" : ""; if (left <= 0) clearInterval(c.tm); }, 55); }, wait);
-    });
+    var cs = [].slice.call(n.children), left = 0;
+    var from = cs.map(function (c) { c.className = ""; return +c.textContent || 0; });
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) { cs.forEach(function (c, k) { digit(c, txt[k]); }); return; }
+    n.tm = setTimeout(function () {
+      n.tm = setInterval(function () {
+        left++;
+        cs.forEach(function (c, k) {
+          var go = 5 + k * 3 - left; if (go < 0) return;
+          digit(c, go ? (from[k] + left) % 10 : txt[k]); c.className = go ? go % 2 ? "fa" : "fb" : "";
+        });
+        if (left >= 5 + (cs.length - 1) * 3) clearInterval(n.tm);
+      }, 55);
+    }, wait);
   }
   // camminate e attese di fila diventano un tratto solo, così i puntini restano regolari
   function join(legs) {

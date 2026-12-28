@@ -2312,6 +2312,7 @@
   document.addEventListener("pointercancel", () => { ptrDown = false; }, true);
   ["input", "change"].forEach((ev) => document.addEventListener(ev, (e) => {
     if (!FIELDS.includes(e.target.id)) return;
+    if (ev === "change" && e.isTrusted && isCheck(e.target)) return; // un clic su una casella manda input e change: si calcola una volta sola
     if (ptrDown && ev === "change") { updLater = true; return; }
     update();
   }));
