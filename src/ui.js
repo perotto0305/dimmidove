@@ -64,7 +64,7 @@
   const cloc = () => (DD_LANG !== "it" && C.loc && (C.loc[DD_LANG] || C.loc.en)) || null;
   const cname = () => (cloc() ? cloc().name : C.name);
   const exclText = (e) => L(e);
-  const NOTE_KEYS = ["Malpensa Express (~52 min, ~13 €; stima)", "bus da Centrale (~55 min, ~10 €; stima)", "AirTrain JFK (~15 min, ~$8,75; stima)", "bus Q70 LaGuardia Link (~20 min, gratis; stima)", "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)", "RER B Charles de Gaulle (~35 min, ~14 €; stima)", "metro 14 Orly (~25 min, ~14 €; stima)", "Gatwick Express da Victoria (~32 min, ~£22; stima)", "Stansted Express da Liverpool Street (~50 min, ~£24; stima)", "treno NS per Schiphol (~11 min, ~5 €; stima)", "treno NS per Utrecht (~27 min, ~10 €; stima)", "treno NS per Haarlem (~14 min, ~6 €; stima)", "treno NS per Almere (~22 min, ~7 €; stima)"];
+  const NOTE_KEYS = ["Malpensa Express (~52 min, ~13 €; stima)", "bus da Centrale (~55 min, ~10 €; stima)", "AirTrain JFK (~15 min, ~$8,75; stima)", "bus Q70 LaGuardia Link (~20 min, gratis; stima)", "NJ Transit + AirTrain Newark (~35 min, ~$16; stima)", "RER B Charles de Gaulle (~35 min, ~14 €; stima)", "metro 14 Orly (~25 min, ~14 €; stima)", "treno Southern da Victoria (~33 min, ~£10,70; stima)", "treno Southern da Clapham Junction (~26 min, ~£9; stima)", "treno Thameslink da London Bridge (~30 min, ~£10,70; stima)", "treno Thameslink da Farringdon (~40 min, ~£10,70; stima)", "treno Thameslink da St Pancras (~44 min, ~£10,70; stima)", "treno e navetta DART da St Pancras (~35 min, ~£17,20; stima)", "treno e navetta DART da West Hampstead (~35 min, ~£14,80; stima)", "Stansted Express da Liverpool Street (~48 min, ~£21; stima)", "Stansted Express da Tottenham Hale (~36 min, ~£19; stima)", "treno NS per Schiphol (~11 min, ~5 €; stima)", "treno NS per Utrecht (~27 min, ~10 €; stima)", "treno NS per Haarlem (~14 min, ~6 €; stima)", "treno NS per Almere (~22 min, ~7 €; stima)"];
   const metroKey = () => (cityKey === "newyork" ? "subway" : C.tramNet ? "mtram" : "metro");
   // dove la rete a orari comprende i tram (Amsterdam) i mezzi sono "Tram e metro" e "Bus"
   const modeName = (n) => L(C.tramNet ? ({ Metro: "Tram e metro", "Bus/tram": "Bus" })[n] || n : n);
@@ -107,6 +107,8 @@
     return L(["Bus", "Tram", "Treno", "Metro", "Traghetto"][l.k]) + (l.n ? " " + l.n : "") + (/^bus \+ metro/.test(t.mode) ? " + " + (cityKey === "newyork" ? "subway" : L(C.tramNet ? "tram/metro" : "metro")) : l.ch ? " + " + L(l.ch > 1 ? "{n} cambi" : "1 cambio", undefined, { n: l.ch }) : "");
   }
   const isHub = (t) => !!(C.places[t.place] && C.places[t.place].hub); // aeroporti: conta il mezzo che esce dalla città
+  // il collegamento verso l'aeroporto: "treno Southern da Victoria"; corto (senza stazione) dove la stazione è già scritta
+  const hubText = (h, short) => { const n = DD_X("note", h.note, h.note).split(" (")[0]; return short ? n.split(/ (?:da|from|depuis|desde) /)[0] : n; };
   const tripMode = (t) => (isHub(t) || !t.line ? modeShort(t.mode) : lineText(t));
   const labelOf = (t) => t.label || (typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) : placeLabel(t.place.name || "Luogo"));
   // ---------- luoghi
@@ -1237,12 +1239,12 @@
       const col = /^bus/.test(t.mode) ? "#e0a43a" : /^bici/.test(t.mode) ? "#2f6f5e" : /^auto/.test(t.mode) ? "#6e6150" : "#2c2218";
       dash(o, de, col, 5, /^piedi/.test(t.mode) ? [2, 7] : /^bus/.test(t.mode) ? [14, 8] : [1, 0]);
       const mid = [(o[0] + de[0]) / 2, (o[1] + de[1]) / 2];
-      tag(mid, tripMode(t) + " · " + t.oneWayMin + " min", col);
+      tag(mid, tripMode(t) + " · " + (t.oneWayMin - (t.hub ? t.hub.min : 0)) + " min", col);
     }
     dot(o, ACC());
     ctx.beginPath(); ctx.arc(de[0], de[1], 8, 0, 7); ctx.fillStyle = "#2c2218"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
     ctx.beginPath(); ctx.arc(de[0], de[1], 3, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
-    tag(o, x.nil.name.split(" - ")[0], ACC(), true); tag(de, tripName(t), "#2c2218", true);
+    tag(o, x.nil.name.split(" - ")[0], ACC(), true); tag(de, t.hub ? placeLabel(t.hub.at).split(" (")[0] : tripName(t), "#2c2218", true);
     drawTags();
   }
   function routeText() {
@@ -1251,9 +1253,10 @@
     const head = `${esc(x.nil.name)} → <b>${esc(tripName(t))}</b> · ${t.oneWayMin} min`;
     const metro = t.route && /^metro/.test(t.mode) && metroPath(t.route.fi, t.route.ti);
     const fq = tripFreq(t), freq = fq ? " · " + freqHTML(fq) : "";
-    if (!metro) return head + ` · ${esc(tripMode(t))}${freq}`;
+    const link = t.hub ? esc(DD_X("note", t.hub.note, t.hub.note)) : "";
+    if (!metro) return head + ` · ${esc(tripMode(t))}${link && " + " + link}${freq}`;
     const steps = metro.map((sg, i) => `<span class="rl" style="background:${lineCol(sg.ln)};color:${inkFor(lineCol(sg.ln))}">${esc(lineName(sg.ln))}</span> ${esc(MSt[sg.st[0]].n)} → ${esc(MSt[sg.st[sg.st.length - 1]].n)} <span class="small">(${sg.st.length === 2 ? L("1 fermata") : L("{n} fermate", undefined, { n: sg.st.length - 1 })})</span>`);
-    return head + freq + `<br>${L("A piedi fino a {s}", undefined, { s: esc(MSt[t.route.fi].n) })} → ` + steps.join(` → ${L("cambio")} → `) + ` → ${L("a piedi fino a destinazione")}`;
+    return head + freq + `<br>${L("A piedi fino a {s}", undefined, { s: esc(MSt[t.route.fi].n) })} → ` + steps.join(` → ${L("cambio")} → `) + ` → ${link || L("a piedi fino a destinazione")}`;
   }
   function renderRouteInfo() {
     const box = $("routeInfo"); if (!box) return;
@@ -1990,6 +1993,7 @@
       if (!(t.perMonth > 0)) return "";
       const c = modeCat(t.mode), mp = t.route && c === "metro" && metroPath(t.route.fi, t.route.ti);
       let sub = mp ? mp.map((sg) => `<span class="lnc" style="background:${lineCol(sg.ln)};color:${inkFor(lineCol(sg.ln))}">${esc(lineName(sg.ln))}</span>`).join("") + "→ " + esc(MSt[t.route.ti].n) : esc(tripMode(t));
+      if (t.hub) sub += " + " + esc(hubText(t.hub, !!mp));
       if (t.facility) sub = esc(facText(t.facility)) + " · " + sub;
       const fq = tripFreq(t); if (fq) sub += `<span class="fql">${freqHTML(fq)}</span>`;
       const tag = t.dest ? `button class="trow" data-route="${x.nil.id}:${ti}"` : `div class="trow"`;
@@ -2414,9 +2418,9 @@
     const b = top[0];
     // aeroporti e simili: prima la strada fino alla stazione, poi il collegamento, che nel modello è un tempo fisso
     const legs = (x, t) => {
-      const hub = C.places[t.place] && C.places[t.place].hub ? C.places[t.place] : null, q = hub ? Object.assign({}, t, { mode: t.mode.split(" + ")[0], oneWayMin: Math.max(1, t.oneWayMin - hub.extraMin) }) : t;
+      const hub = t.hub, q = hub ? Object.assign({}, t, { mode: t.mode.replace(" + " + hub.note, ""), oneWayMin: Math.max(1, t.oneWayMin - hub.min) }) : t;
       const l = (dayTrip(x, q).legs || (modeCat(q.mode) === "walk" ? [{ t: "walk", min: q.oneWayMin }] : [{ t: "ride", min: q.oneWayMin, name: modeShort(q.mode), col: "#8d8171", ink: "#fff" }])).slice();
-      if (hub) l.push({ t: "ride", min: hub.extraMin, name: DD_X("note", hub.note, hub.note).split(" (")[0], col: "#2c2218", ink: "#fff" });
+      if (hub) l.push({ t: "ride", min: hub.min, name: hub.train ? L("Treno") : hubText(hub), col: "#2c2218", ink: "#fff" });
       return l.map((s) => ({ k: s.t === "ride" ? "ride" : "walk", min: s.min, name: s.t === "ride" ? s.name : "", col: s.col, ink: s.ink }));
     };
     const order = b.trips.map((t, i) => i).filter((i) => b.trips[i].perMonth > 0).sort((p, q) => b.trips[q].perMonth - b.trips[p].perMonth);

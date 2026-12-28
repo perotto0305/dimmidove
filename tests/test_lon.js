@@ -19,6 +19,15 @@ const leg = M.metroLeg({ lat: 51.5308, lon: -0.1238 }, { lat: 51.5054, lon: -0.0
 assert(leg && leg.min > 12 && leg.min < 40, "King's Cross -> Canary Wharf " + (leg && leg.min));
 const leg2 = M.metroLeg({ lat: 51.4627, lon: -0.1145 }, { lat: 51.5152, lon: -0.1419 }, P);
 assert(leg2 && leg2.min > 8 && leg2.min < 30, "Brixton -> Oxford Circus " + (leg2 && leg2.min));
+// aeroporti con più stazioni: ognuno parte dalla stazione comoda per chi ci abita vicino
+const air = (lat, lon, a) => M.bestLeg({ id: "x", lat: lat, lon: lon }, "Aeroporto " + a, prof, P, C.places, []);
+const from = (lat, lon, a, st, lo, hi) => { const l = air(lat, lon, a); assert(l.hub.note.includes("da " + st), a + ": " + l.mode); assert(l.min > lo && l.min < hi, a + " " + l.min); };
+from(51.4600, -0.1680, "Gatwick", "Clapham Junction", 28, 50);
+from(51.5000, -0.0900, "Gatwick", "London Bridge", 32, 50);
+from(51.5290, -0.1290, "Luton", "St Pancras", 36, 55);
+from(51.5510, -0.1960, "Luton", "West Hampstead", 36, 55);
+from(51.5150, -0.0780, "Stansted", "Liverpool Street", 50, 65);
+from(51.5860, -0.0700, "Stansted", "Tottenham Hale", 38, 60);
 // aree: ogni zona sta in una e una sola area, con testi in tutte le lingue
 const seen = new Set();
 C.areas.list.forEach((a) => {

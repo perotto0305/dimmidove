@@ -313,8 +313,20 @@ var PLACES_LON = {
   "Wembley Stadium": { lat: 51.5560, lon: -0.2796, egressMin: 6 },
   "Aeroporto Heathrow": { lat: 51.4713, lon: -0.4524, egressMin: 6 },
   "Aeroporto London City": { lat: 51.5036, lon: 0.0488, egressMin: 4 },
-  "Aeroporto Gatwick": { hub: true, via: ["Victoria"], extraMin: 32, extraCost: 22, note: "Gatwick Express da Victoria (~32 min, ~£22; stima)" },
-  "Aeroporto Stansted": { hub: true, via: ["Liverpool Street"], extraMin: 50, extraCost: 24, note: "Stansted Express da Liverpool Street (~50 min, ~£24; stima)" }
+// aeroporti con più stazioni di partenza: sceglie il modello. Minuti di treno (Luton: fino al terminal, con la navetta DART);
+  // prezzi contactless fuori punta da novembre 2026 (West Hampstead da luglio), Luton con £4,90 di DART. Fonti nel README.
+  "Aeroporto Gatwick": { hub: true, links: [
+    { via: "Victoria", min: 33, eur: 10.7, note: "treno Southern da Victoria (~33 min, ~£10,70; stima)" },
+    { via: { name: "Clapham Junction", lat: 51.4648, lon: -0.1720 }, min: 26, eur: 9, note: "treno Southern da Clapham Junction (~26 min, ~£9; stima)" },
+    { via: "London Bridge", min: 30, eur: 10.7, note: "treno Thameslink da London Bridge (~30 min, ~£10,70; stima)" },
+    { via: { name: "Farringdon", lat: 51.5202, lon: -0.1047 }, min: 40, eur: 10.7, note: "treno Thameslink da Farringdon (~40 min, ~£10,70; stima)" },
+    { via: "King's Cross St Pancras", min: 44, eur: 10.7, note: "treno Thameslink da St Pancras (~44 min, ~£10,70; stima)" }] },
+  "Aeroporto Luton": { hub: true, links: [
+    { via: "King's Cross St Pancras", min: 35, eur: 17.2, note: "treno e navetta DART da St Pancras (~35 min, ~£17,20; stima)" },
+    { via: { name: "West Hampstead", lat: 51.5485, lon: -0.1918 }, min: 35, eur: 14.8, note: "treno e navetta DART da West Hampstead (~35 min, ~£14,80; stima)" }] },
+  "Aeroporto Stansted": { hub: true, links: [
+    { via: "Liverpool Street", min: 48, eur: 21, note: "Stansted Express da Liverpool Street (~48 min, ~£21; stima)" },
+    { via: { name: "Tottenham Hale", lat: 51.5884, lon: -0.0599 }, min: 36, eur: 19, note: "Stansted Express da Tottenham Hale (~36 min, ~£19; stima)" }] }
 };
 // atenei, aziende e ospedali per la scelta del posto (indirizzi da siti ufficiali; coordinate da dati comunali; Londra da fermate, codici postali e Wikipedia, circa 100 m)
 [["uni", "City St George's (Northampton Square)", 51.5279, -0.1025, "Northampton Square, EC1"],
@@ -372,7 +384,7 @@ CITIES.londra = {
     areas: "552 quartieri (MSOA 2021) entro 13 km da Charing Cross, con i confini ufficiali (London Datastore) e i nomi della House of Commons Library. Li raggruppiamo in 89 aree più riconoscibili: sono una nostra scelta, non un confine ufficiale; l'area vale quanto la sua zona migliore nel budget.",
     metro: "Tube (11 linee) e DLR dagli orari; London Overground ed Elizabeth line con tempi e frequenza stimati. Tracciati da TfL e OpenStreetMap (Oliver O'Brien). Treni nazionali non inclusi. Tempi medi dagli orari ufficiali (Bus Open Data Service, dicembre 2026), giorno feriale, partenza tra le 8 e le 9, attese e cambi compresi.",
     bus: "orari ufficiali (Bus Open Data Service, dicembre 2026), minuti da porta a porta con attese e cambi. Frequenza nell'ora di punta: alta fino a 8 minuti tra una corsa e l'altra, media fino a 15, bassa oltre. Ritardi e traffico non inclusi.",
-    fares: "corsa Tube zone 1-2 £3,60 (ora di punta, marzo 2026), Travelcard mensile zone 1-2 £171,70 (tfl.gov.uk). Gatwick e Stansted Express sono stime.",
+    fares: "corsa Tube zone 1-2 £3,60 (ora di punta, marzo 2026), Travelcard mensile zone 1-2 £171,70 (tfl.gov.uk). Treni per Gatwick, Luton e Stansted: prezzi contactless fuori punta e minuti tipici, senza l'attesa del treno.",
     safety: "dati veri: reati violenti (violenza alla persona, rapine, reati sessuali) denunciati alla Metropolitan Police negli ultimi 12 mesi, per abitante del quartiere, divisi in 5 fasce su tutta Londra. Nelle zone con pochi residenti e molti visitatori (West End, City, Canary Wharf) il voto risulta più basso del reale.",
     sports: "a Londra i centri sportivi non sono ancora inclusi."
   }
@@ -687,7 +699,7 @@ CITIES.londra.loc = {
     areas: "552 neighbourhoods (2021 MSOAs) within 13 km of Charing Cross, with official boundaries (London Datastore) and House of Commons Library names. We group them into 89 more recognisable areas: this is our own choice, not an official boundary; an area scores as its best zone within budget.",
     metro: "Tube (11 lines) and DLR from timetables; London Overground and Elizabeth line with estimated times and frequency. Tracks from TfL and OpenStreetMap (Oliver O'Brien). National Rail not included. Average times from official timetables (Bus Open Data Service, December 2026), weekday, leaving between 8 and 9 am, waits and changes included.",
     bus: "official timetables (Bus Open Data Service, December 2026), door-to-door minutes with waits and changes. Peak-hour frequency: high up to 8 minutes between services, medium up to 15, low beyond that. Delays and traffic not included.",
-    fares: "Tube single zones 1-2 £3.60 (peak, March 2026), monthly Travelcard zones 1-2 £171.70 (tfl.gov.uk). Gatwick and Stansted Express are estimates.",
+    fares: "Tube single zones 1-2 £3.60 (peak, March 2026), monthly Travelcard zones 1-2 £171.70 (tfl.gov.uk). Trains to Gatwick, Luton and Stansted: off-peak contactless fares and typical minutes, without the wait for the train.",
     safety: "real data: violent crimes (violence against the person, robbery, sexual offences) reported to the Metropolitan Police in the last 12 months, per resident, in 5 bands across London. In areas with few residents and many visitors (West End, City, Canary Wharf) the score is lower than reality.",
     sports: "sports centres are not included in London yet." } },
   fr: { name: "Londres", station: "station", toggle: "Afficher le Tube, le DLR, l'Overground et l'Elizabeth line", notes: {
@@ -695,7 +707,7 @@ CITIES.londra.loc = {
     areas: "552 quartiers (MSOA 2021) à moins de 13 km de Charing Cross, avec les limites officielles (London Datastore) et les noms de la House of Commons Library. Nous les regroupons en 89 secteurs plus reconnaissables : c'est notre choix, pas une limite officielle ; un secteur vaut autant que sa meilleure zone dans le budget.",
     metro: "Tube (11 lignes) et DLR d'après les horaires ; London Overground et Elizabeth line avec temps et fréquence estimés. Tracés TfL et OpenStreetMap (Oliver O'Brien). Trains nationaux non inclus. Temps moyens d'après les horaires officiels (Bus Open Data Service, décembre 2026), jour de semaine, départ entre 8 h et 9 h, attentes et correspondances comprises.",
     bus: "horaires officiels (Bus Open Data Service, décembre 2026), minutes porte à porte avec attentes et correspondances. Fréquence aux heures de pointe : élevée jusqu'à 8 minutes entre deux passages, moyenne jusqu'à 15, faible au-delà. Retards et circulation non inclus.",
-    fares: "trajet Tube zones 1-2 3,60 £ (heure de pointe, mars 2026), Travelcard mensuelle zones 1-2 171,70 £ (tfl.gov.uk). Gatwick et Stansted Express sont des estimations.",
+    fares: "trajet Tube zones 1-2 3,60 £ (heure de pointe, mars 2026), Travelcard mensuelle zones 1-2 171,70 £ (tfl.gov.uk). Trains pour Gatwick, Luton et Stansted : tarifs sans contact en heures creuses et minutes habituelles, sans l'attente du train.",
     safety: "données réelles : crimes violents (atteintes aux personnes, vols avec violence, infractions sexuelles) signalés à la Metropolitan Police sur les 12 derniers mois, par habitant, en 5 tranches sur tout Londres. Dans les zones avec peu d'habitants et beaucoup de visiteurs (West End, City, Canary Wharf) la note est inférieure à la réalité.",
     sports: "les équipements sportifs ne sont pas encore inclus à Londres." } },
   es: { name: "Londres", station: "estación", toggle: "Mostrar el Tube, el DLR, el Overground y la Elizabeth line", notes: {
@@ -703,7 +715,7 @@ CITIES.londra.loc = {
     areas: "552 barrios (MSOA 2021) a menos de 13 km de Charing Cross, con límites oficiales (London Datastore) y nombres de la House of Commons Library. Los agrupamos en 89 áreas más reconocibles: es una elección nuestra, no un límite oficial; un área vale lo que su mejor zona dentro del presupuesto.",
     metro: "Tube (11 líneas) y DLR según los horarios; London Overground y Elizabeth line con tiempos y frecuencia estimados. Trazados de TfL y OpenStreetMap (Oliver O'Brien). Trenes nacionales no incluidos. Tiempos medios de los horarios oficiales (Bus Open Data Service, diciembre de 2026), día laborable, salida entre las 8 y las 9, esperas y trasbordos incluidos.",
     bus: "horarios oficiales (Bus Open Data Service, diciembre de 2026), minutos de puerta a puerta con esperas y trasbordos. Frecuencia en hora punta: alta hasta 8 minutos entre servicios, media hasta 15, baja a partir de ahí. Retrasos y tráfico no incluidos.",
-    fares: "viaje Tube zonas 1-2 3,60 £ (hora punta, marzo de 2026), Travelcard mensual zonas 1-2 171,70 £ (tfl.gov.uk). Gatwick y Stansted Express son estimaciones.",
+    fares: "viaje Tube zonas 1-2 3,60 £ (hora punta, marzo de 2026), Travelcard mensual zonas 1-2 171,70 £ (tfl.gov.uk). Trenes a Gatwick, Luton y Stansted: tarifas contactless en hora valle y minutos habituales, sin la espera del tren.",
     safety: "datos reales: delitos violentos (violencia contra las personas, robos con violencia, delitos sexuales) denunciados a la Metropolitan Police en los últimos 12 meses, por habitante, en 5 tramos en todo Londres. En zonas con pocos residentes y muchos visitantes (West End, City, Canary Wharf) la nota es inferior a la realidad.",
     sports: "las instalaciones deportivas aún no están incluidas en Londres." } }
 };
