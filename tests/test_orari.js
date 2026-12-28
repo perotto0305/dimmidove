@@ -15,7 +15,12 @@ Object.keys(CITIES).forEach((c) => {
     const b = both[x.nil.id].trips[i]; if (/^(bus \+|treno)/.test(b.mode)) seen.mix++;
     assert(b.oneWayMin <= t.oneWayMin && b.oneWayMin <= by[x.nil.id].trips[i].oneWayMin, "più mezzi non possono allungare: " + c + " " + x.nil.name + " " + t.label);
   }));
-  assert(seen.line > seen.bus * 0.2 && seen.mix > 0, c + JSON.stringify(seen));
+  // bus e metro insieme, o treno: contati su tutti i luoghi (a Parigi sono pochi e un campione può non averne)
+  const mixed = O.p.reduce((s, k) => s + C.nils.filter((z) => /^(bus \+|treno)/.test(M.bestLeg(z, k, { valueOfTimeHour: 15, modes: { metro: true, bus: true } }, P, C.places, []).mode)).length, 0);
+  assert(seen.line > seen.bus * 0.2 && mixed > n * O.p.length * 0.01, c + JSON.stringify(seen) + mixed);
+  // minuti tra strada e binario: uno per stazione, contati a salire e a scendere
+  assert.strictEqual(O.acc.length, C.metro.stations.length, c + " acc"); assert(O.acc.every((v) => v >= 0 && v <= 50) && O.acc.some((v) => v > 0), c + " acc");
+  { const z = C.nils.find((q) => M.metroLeg(q, C.places[O.p[0]], P)), a = M.metroLeg(z, C.places[O.p[0]], P), Q = Object.assign({}, P, { stationAcc: O.acc.map(() => 0) }), b = M.metroLeg(z, C.places[O.p[0]], Q); assert(a.min >= b.min && a.min - b.min <= 10, c + " accesso"); }
   // punto qualunque, vicino a un luogo noto: tempo simile; senza orari: stima
   const k = O.p[0], p = C.places[k], one = (pl, Q) => M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: { bus: true }, trips: [{ label: "x", place: pl, perMonth: 20 }], prefs: {} }, C.nils, Q || P, C.places, C.sports).all.slice().sort((q, r) => (q.nil.id < r.nil.id ? -1 : 1)).map((x) => x.trips[0].oneWayMin);
   const e = one(k), f = one({ lat: p.lat + 0.001, lon: p.lon, name: "punto" }), d = e.map((v, i) => Math.abs(v - f[i])).sort((q, r) => q - r);
@@ -36,4 +41,6 @@ const HB = CITIES.newyork.places["Hoboken"], WV = CITIES.newyork.nils.find((n) =
 const leg = (m, Q) => M.bestLeg(WV, HB, { modes: m, valueOfTimeHour: 15 }, Q, CITIES.newyork.places, []);
 assert.strictEqual(Math.round(leg({ bike: true }, NP).min - leg({ bike: true }, bare).min), 35); assert.strictEqual(Math.round(leg({ car: true }, NP).eur - leg({ car: true }, bare).eur), 8);
 assert(!leg({ metro: true }, NP).ticket && leg({ metro: true }, NP).eur === 3.25, "PATH diretto: solo il suo biglietto");
+// Londra: la metro profonda costa minuti anche a piedi (controprova con il pianificatore di TfL, dic 2026)
+assert(M.stationAccess(CITIES.londra.metro.stations.findIndex((s) => /^Brixton/.test(s.n)), params("londra")) >= 3);
 console.log("OK");

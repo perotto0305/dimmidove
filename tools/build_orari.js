@@ -14,6 +14,11 @@ const DEP0 = 480, DEP1 = 540, STEP = 3, CHANGE = 1;
 // class: r = rete metro dell'app, s = superficie (casella "Bus/tram"), x = altri treni (solo insieme agli altri mezzi)
 const tram = (t) => t === 0 || (t >= 900 && t < 1000), bus = (t) => t === 3 || (t >= 700 && t < 800) || t === 11, metro = (t) => t === 1 || (t >= 400 && t < 500), rail = (t) => t === 2 || (t >= 100 && t < 200);
 const std = (n, t) => (tram(t) ? ["s", "tram"] : bus(t) ? ["s", "bus"] : metro(t) ? ["r", "metro"] : rail(t) ? ["x", "treno"] : null);
+// Minuti tra la strada e il binario (acc, per ogni stazione, a salire e a scendere) e cambio minimo tra due treni (chg). Tram e bus: zero, si sale dalla strada.
+// Parigi, Berlino e Barcellona: valori tipici di pathways.txt e transfers.txt nei loro orari ufficiali; New York: cambio da transfers.txt della MTA.
+// Londra: differenza media misurata con il pianificatore di TfL (dic 2026). Dove manca una fonte (acc di Milano, New York, Amsterdam) media di Parigi e Berlino: STIMA.
+const STATION = { milano: { metro: 1.7, treno: 2.1, chg: 2.5 }, barcellona: { metro: 1, treno: 1.5, chg: 1.6 }, newyork: { metro: 1.7, treno: 2.1, chg: 3 }, parigi: { metro: 1.4, treno: 1.7, chg: 2.5 },
+  londra: { metro: 4, treno: 3, chg: 4, line: { DLR: 2 } }, amsterdam: { metro: 1.7, treno: 2.1, chg: 2.5 }, berlino: { metro: 2, treno: 2.5, chg: 2.5 } };
 const OUTR = { nypath: 1, njrail: 1, nylirr: 1, nymnr: 1 };
 const CFG = {
   milano: { zips: ["m", "lomb"], kind: (n, t, z) => (z === "lomb" ? (bus(t) ? null : ["x", "treno"]) : std(n, t)), rail: (n) => n.replace(/^M/, "") },
@@ -37,7 +42,7 @@ function grid(pts) { // ricerca dei punti vicini
 }
 const enc2 = (v) => (v < 0 ? NO + NO : ABC[Math.floor(v / ABC.length)] + ABC[v % ABC.length]);
 
-function network(feeds, cfg) {
+function network(feeds, cfg, sta) {
   const stops = [], trips = [], lines = [], lix = {}, seen = new Set();
   feeds.forEach(({ z, d }) => {
     const base = stops.length; d.stops.forEach((s) => stops.push(s));
@@ -52,7 +57,7 @@ function network(feeds, cfg) {
   // frequenza: partenze tra le 7:30 e le 9:30 nella stessa direzione alla fermata "tipica" della linea (mediana delle fermate)
   trips.forEach((t) => t.st.slice(0, -1).forEach((s, i) => { if (s[2] >= 450 && s[2] < 570) { const at = lines[t.l].at; const k = s[0] + "/" + t.st[i + 1][0]; at[k] = (at[k] || 0) + 1; } }));
   lines.forEach((l) => { const v = Object.values(l.at).sort((a, b) => a - b); l.h = v.length ? 120 / v[Math.floor(v.length / 2)] : 120; delete l.at; });
-  return { stops: stops, trips: trips, lines: lines };
+  return { stops: stops, trips: trips, lines: lines, sta: sta };
 }
 
 function estimated(net, C, est) {
@@ -70,7 +75,10 @@ function scanner(net, use, wk, span) { // span: minuti massimi tra la partenza e
   const n = C.length, dep = new Float32Array(n), arr = new Float32Array(n), from = new Int32Array(n), to = new Int32Array(n), tr = new Int32Array(n);
   C.forEach((c, i) => { dep[i] = c[0]; arr[i] = c[1]; from[i] = c[2]; to[i] = c[3]; tr[i] = c[4]; });
   const used = new Uint8Array(net.stops.length); for (let i = 0; i < n; i++) used[from[i]] = used[to[i]] = 1;
-  const near = grid(net.stops), foot = net.stops.map((s, i) => (used[i] ? near(s[0], s[1], 0.35).filter((q) => used[q[0]] && q[0] !== i).map((q) => [q[0], q[1] * wk + CHANGE]) : []));
+  // minuti tra strada e binario di ogni fermata: il più comodo tra i mezzi che la servono
+  const acc = new Float32Array(net.stops.length).fill(1e9), sta = net.sta; net.trips.forEach((t) => { const l = net.lines[t.l]; if (!use.includes(l.c)) return; const v = (sta.line && sta.line[l.n]) || sta[l.k] || 0; t.st.forEach((s) => { if (v < acc[s[0]]) acc[s[0]] = v; }); });
+  const chg = (s, q, w) => (acc[s] && acc[q] ? Math.max(sta.chg, w + CHANGE) : w + CHANGE + acc[s] + acc[q]); // tra due binari si resta in stazione, altrimenti si passa dalla strada
+  const near = grid(net.stops), same = Float32Array.from(acc, (v) => (v && v < 1e8 ? sta.chg : CHANGE)), foot = net.stops.map((s, i) => (used[i] ? near(s[0], s[1], 0.35).filter((q) => used[q[0]] && q[0] !== i).map((q) => [q[0], chg(i, q[0], q[1] * wk)]) : []));
   const S = new Float32Array(net.stops.length), A = new Float32Array(net.stops.length), T = new Int32Array(net.trips.length), PB = new Int32Array(net.stops.length), PE = new Int32Array(net.stops.length), QB = new Int32Array(net.stops.length), QE = new Int32Array(net.stops.length);
   // access: [[fermata, minuti a piedi]] ; restituisce gli arrivi alle fermate (senza la camminata finale)
   const run = (access, t0) => {
@@ -81,14 +89,14 @@ function scanner(net, use, wk, span) { // span: minuti massimi tra la partenza e
       const t = tr[i]; if (T[t] < 0) { if (S[from[i]] > dep[i] || dep[i] > t0 + (span || 110)) continue; T[t] = i; }
       const q = to[i]; if (arr[i] >= A[q]) continue;
       A[q] = arr[i]; QB[q] = T[t]; QE[q] = i;
-      if (arr[i] + CHANGE < S[q]) { S[q] = arr[i] + CHANGE; PB[q] = T[t]; PE[q] = i; }
+      if (arr[i] + same[q] < S[q]) { S[q] = arr[i] + same[q]; PB[q] = T[t]; PE[q] = i; }
       const f = foot[q]; for (let j = 0; j < f.length; j++) { const u = f[j][0], v = arr[i] + f[j][1]; if (v < S[u]) { S[u] = v; PB[u] = T[t]; PE[u] = i; } }
     }
     return A;
   };
   // le corse prese per arrivare alla fermata q: [[linea, minuti a bordo]]
   const legs = (q) => { const out = []; let b = QB[q], e = QE[q], g = 0; while (b >= 0 && g++ < 8) { const s = from[b]; out.unshift([net.trips[tr[b]].l, arr[e] - dep[b], s, to[e]]); b = PB[s]; e = PE[s]; } return out; };
-  return { run: run, legs: legs, used: used, near: (p, r) => near(p.lat, p.lon, r).filter((q) => used[q[0]]) };
+  return { run: run, legs: legs, used: used, acc: acc, near: (p, r) => near(p.lat, p.lon, r).filter((q) => used[q[0]]) };
 }
 
 // punti di arrivo: i quartieri (a Londra e New York un campione ben distribuito) e i luoghi dell'app
@@ -107,17 +115,17 @@ async function city(key) {
   const cfg = CFG[key], C = CITIES[key], P = params(key), wk = 1.25 / P.walkKmh * 60, B = C.bounds, all = C.nils.concat(Object.values(C.places).filter((p) => !p.hub));
   const box = [Math.min(B.latMin, ...all.map((p) => p.lat)) - 0.02, Math.max(B.latMax, ...all.map((p) => p.lat)) + 0.02, Math.min(B.lonMin, ...all.map((p) => p.lon)) - 0.03, Math.max(B.lonMax, ...all.map((p) => p.lon)) + 0.03];
   const feeds = await Promise.all(cfg.zips.concat(cfg.out || []).map(async (z) => ({ z: z, d: await load(z, box) })));
-  const net = network(feeds.filter((f) => !(cfg.out || []).includes(f.z)), cfg), netO = cfg.out ? network(feeds, cfg) : net; feeds.forEach((f) => { f.date = f.d.date; f.d = null; });
+  const net = network(feeds.filter((f) => !(cfg.out || []).includes(f.z)), cfg, STATION[key]), netO = cfg.out ? network(feeds, cfg, STATION[key]) : net; feeds.forEach((f) => { f.date = f.d.date; f.d = null; });
   if (cfg.est) estimated(net, C, cfg.est);
   if (process.env.DEBUG) console.log(key, feeds.map((f) => f.z + " " + f.date).join(", "), "fermate", net.stops.length, "corse", net.trips.length);
 
   // 1. minuti tra le stazioni della rete dell'app
-  const st = C.metro.stations, sr = scanner(net, "r", wk), at = st.map((s) => sr.near(s, 0.25).map((q) => [q[0], 0])), old = C.metro.min, neu = old.map((r) => r.slice()), hours = []; for (let t = DEP0; t < DEP1; t += STEP) hours.push(t);
+  const st = C.metro.stations, sr = scanner(net, "r", wk), at0 = st.map((s) => sr.near(s, 0.25)), stAcc = at0.map((a) => (a.length ? Math.min(...a.map((q) => sr.acc[q[0]])) : 0)), at = at0.map((a, i) => a.map((q) => [q[0], sr.acc[q[0]] - stAcc[i]])), old = C.metro.min, neu = old.map((r) => r.slice()), hours = []; for (let t = DEP0; t < DEP1; t += STEP) hours.push(t);
   let miss = 0;
   st.forEach((s, i) => {
     if (!at[i].length) { miss++; return; }
     const sum = new Float64Array(st.length), cnt = new Uint16Array(st.length);
-    hours.forEach((t) => { const A = sr.run(at[i], t); st.forEach((_, j) => { let b = 1e9; at[j].forEach((q) => { if (A[q[0]] < b) b = A[q[0]]; }); if (b < 1e8) { sum[j] += b - t; cnt[j]++; } }); });
+    hours.forEach((t) => { const A = sr.run(at[i], t); st.forEach((_, j) => { let b = 1e9; at[j].forEach((q) => { if (A[q[0]] + q[1] < b) b = A[q[0]] + q[1]; }); if (b < 1e8) { sum[j] += b - t; cnt[j]++; } }); });
     st.forEach((_, j) => { if (i !== j && cnt[j] === hours.length) neu[i][j] = Math.min(250, Math.max(1, Math.round(sum[j] / cnt[j] - P.metroWait))); });
   });
   const diff = []; old.forEach((r, i) => r.forEach((v, j) => { if (i < j && v < 200 && neu[i][j] < 200) diff.push(neu[i][j] - v); })); diff.sort((a, b) => a - b);
@@ -134,29 +142,34 @@ async function city(key) {
 
   // 2. porta a porta con bus/tram, e con tutti i mezzi
   // i comuni fuori città (comune) usano netO, che dove serve ha più linee
-  const an = anchors(C), P2 = Object.assign({}, P, { metroMin: neu });
+  const an = anchors(C), acc10 = stAcc.map((v) => Math.round(v * 10)), P2 = Object.assign({}, P, { metroMin: neu, stationAcc: acc10 });
   const layer = (net, use, rA, rE, far) => {
-    const sc = scanner(net, use, wk, far && 175), eg = an.pts.map((p) => sc.near(p, rE).map((q) => [q[0], q[1] * wk]));
+    const sc = scanner(net, use, wk, far && 175), eg = an.pts.map((p) => sc.near(p, rE).map((q) => [q[0], q[1] * wk + sc.acc[q[0]]]));
     return C.nils.map((n) => {
-      const ac = sc.near(n, rA).map((q) => [q[0], q[1] * wk]), res = an.pts.map(() => []);
+      const ac = sc.near(n, rA).map((q) => [q[0], q[1] * wk + sc.acc[q[0]]]), res = an.pts.map(() => []);
       hours.forEach((t) => { const A = sc.run(ac, t); an.pts.forEach((_, j) => { let b = 1e9, w = -1; eg[j].forEach((q) => { const v = A[q[0]] + q[1]; if (v < b) { b = v; w = q[0]; } }); res[j].push([b - t, b < 1e8 ? sc.legs(w) : null]); }); });
       // fuori città i treni possono avere buchi di un'ora: valgono le partenze che trovano una corsa, cioè chi esce di casa per prenderla
       return res.map((r) => { if (far) r = r.filter((q) => q[1]); if (!r.length || r.some((q) => !q[1])) return null; const m = r.reduce((s, q) => s + q[0], 0) / r.length; return { m: m, g: r.slice().sort((a, b) => Math.abs(a[0] - m) - Math.abs(b[0] - m))[0][1] }; });
     });
   };
   const lines = [], lix = {}, sheets = (net, tag, far) => {
-  const LB = layer(net, "s", 0.9, 0.9, far), LA = layer(net, "rsx", P.metroWalkKm, far ? Math.max(1.3, P.metroWalkKm) : P.metroWalkKm, far), main = (g, c) => { const v = g.filter((x) => c.includes(net.lines[x[0]].c)).sort((a, b) => b[1] - a[1])[0]; return v || null; };
+  const LB = layer(net, "s", 0.9, 0.9, far), LA = layer(net, "rsx", P.metroWalkKm, far ? Math.max(1.3, P.metroWalkKm) : P.metroWalkKm, far), LR = far && layer(net, "rx", P.metroWalkKm, Math.max(1.3, P.metroWalkKm), far), main = (g, c) => { const v = g.filter((x) => c.includes(net.lines[x[0]].c)).sort((a, b) => b[1] - a[1])[0]; return v || null; };
   // treni: su un binario passano più linee, conta ogni treno utile tra le due stazioni e non la singola linea
   const both = {}, trains = (p, q) => { const k = p + ">" + q; if (both[k] === undefined) both[k] = net.trips.filter((t) => { if (net.lines[t.l].c === "s") return false; const i = t.st.findIndex((s) => s[0] === p); return i >= 0 && t.st[i][2] >= 450 && t.st[i][2] < 570 && t.st.some((s, j) => j > i && s[0] === q); }).length; return both[k]; };
   const lid = (g, ch) => { if (!g) return -1; let l = g[0]; if (net.lines[l].c !== "s") { const fe = net.lines[l].k === "ferry"; const h = Math.max(1, Math.min(60, Math.round(120 / Math.max(1, trains(g[2], g[3]))))); l = (fe ? "f" : "x") + h; if (lix[l] === undefined) { lix[l] = lines.length; lines.push(["", fe ? 4 : 2, h]); } } else l = tag + l; if (lix[l] === undefined) { lix[l] = lines.length; const q = net.lines[+l.slice(tag.length)]; lines.push([q.n, { bus: 0, tram: 1, treno: 2, metro: 3 }[q.k], Math.max(1, Math.min(60, Math.round(q.h)))]); } return lix[l] * 3 + Math.min(2, ch); };
-  return { LB: LB, LA: LA, main: main, lid: lid, net: net }; }, IN = sheets(net, "a"), OUTS = an.pts.some((p) => p.comune) ? sheets(netO, netO === net ? "a" : "b", true) : IN;
+  return { LB: LB, LA: LA, LR: LR, main: main, lid: lid, net: net }; }, IN = sheets(net, "a"), OUTS = an.pts.some((p) => p.comune) ? sheets(netO, netO === net ? "a" : "b", true) : IN;
   // un carattere arriva a 116 minuti in città (oltre l'ora a passi di due) e a tre ore verso i comuni fuori città (sempre a passi di due)
   let b = "", bl = "", m = "", ml = "", nMix = 0; const top = (p) => (p.comune ? 2 * (ABC.length - 1) : 60 + 2 * (ABC.length - 61)), ch = (v, p) => { if (v === null || v === undefined) return NO; return chr(p.comune ? v / 2 : v <= 60 ? v : 60 + (v - 60) / 2); }, chr = (v) => (v === null || v > ABC.length - 1 ? NO : ABC[Math.round(v)]), cmp = [];
   C.nils.forEach((n, i) => an.pts.forEach((p, j) => {
-    const { LB, LA, main, lid, net } = p.comune ? OUTS : IN, x = LB[i][j], a = LA[i][j], me = M.metroMinutes(n, p, P2), d = M.haversineKm(n, p), own = d < 0.6; let mix = null;
+    const { LB, LA, LR, main, lid, net } = p.comune ? OUTS : IN, x = LB[i][j], y = p.comune && LR[i][j]; let a = LA[i][j];
+    // fuori città, se il treno da solo ci mette al massimo 5 minuti in più che con il bus, vale il treno: lo può prendere anche chi non sceglie il bus
+    if (y && a && main(a.g, "s") && y.m <= a.m + 5) a = y;
+    const me = M.metroMinutes(n, p, P2), d = M.haversineKm(n, p), own = d < 0.6; let mix = null;
     b += ch(own ? Math.min(x ? x.m : 99, d * wk) : x && x.m, p); bl += enc2(own || !x || x.m > top(p) ? -1 : lid(main(x.g, "s"), x.g.length - 1));
-    if (!own && a) { const best = Math.min(me === null ? 1e9 : me, x ? x.m : 1e9); // fuori città vale anche una corsa della rete oltre le stazioni che l'app disegna (FGC per Sant Cugat, RER C per Versailles)
-      const boat = a.g.find((q) => net.lines[q[0]].k === "ferry"), s = boat || main(a.g, p.comune ? "sx" : "s") || main(a.g, "x") || (p.comune && main(a.g, "r")), t = a.g.length - 1; if (a.m <= best - 3 && s) mix = [a.m, lid(s, t)]; }
+    if (!own && a) { // fuori città vale anche una corsa della rete oltre le stazioni che l'app disegna (FGC per Sant Cugat, RER C per Versailles)
+      const boat = a.g.find((q) => net.lines[q[0]].k === "ferry"), s = boat || main(a.g, p.comune ? "sx" : "s") || main(a.g, "x") || (p.comune && main(a.g, "r")), t = a.g.length - 1;
+      // un treno serve anche a chi non ha scelto il bus: si confronta solo con la metro (con i bus lo confronta poi il modello)
+      const best = Math.min(me === null ? 1e9 : me, x && !(s && net.lines[s[0]].c !== "s") ? x.m : 1e9); if (a.m <= best - 3 && s) mix = [a.m, lid(s, t)]; }
     if (mix) nMix++; m += ch(mix && mix[0], p); ml += enc2(mix && mix[0] <= top(p) ? mix[1] : -1);
     if (x && !own) cmp.push(x.m - (P.busAccess + P.busWait + d * P.detour / P.busKmh * 60 + (d > 4 ? P.busTransfer : 0) + Math.min(p.egressMin || 4, 4)));
   }));
@@ -166,7 +179,7 @@ async function city(key) {
   console.log("   frequenza metro:", JSON.stringify(hw), "| senza:", Object.keys(C.metro.paths).filter((k) => !hw[k]).join(" "));
   if (lines.length * 3 >= ABC.length ** 2) throw new Error("troppe linee");
   saveRail(key, neu);
-  return { date: feeds[0].date, z: an.z.length === C.nils.length ? 0 : an.z, p: an.p, lines: lines, rail: hw, hop: hop, b: b, bl: bl, m: m, ml: ml, half: 1 };
+  return { date: feeds[0].date, z: an.z.length === C.nils.length ? 0 : an.z, p: an.p, lines: lines, rail: hw, hop: hop, acc: acc10, b: b, bl: bl, m: m, ml: ml, half: 1 };
 }
 
 // i minuti tra stazioni stanno nei file di rete della città
@@ -182,6 +195,6 @@ function saveRail(key, neu) {
   const old = OLD = fs.existsSync(OUT) ? require(OUT).ORARI : {};
   for (const k of ONLY.length ? ONLY : Object.keys(CFG)) old[k] = await city(k);
   if (process.env.DRY) return;
-  fs.writeFileSync(OUT, "// GENERATO da tools/build_orari.js dagli orari ufficiali (GTFS): non modificare a mano.\n// b, m = minuti medi porta a porta partendo tra le 8 e le 9 (un carattere a coppia quartiere-punto; con half: oltre i 60 a passi di due; verso i comuni fuori città divisi per due); bl, ml = linea principale e cambi (due caratteri); rail = minuti tra un treno e l'altro (negativi: stimati); hop = minuti tra le fermate di ogni linea.\nvar ORARI = " + JSON.stringify(old) + ";\nif (typeof module !== \"undefined\") module.exports = { ORARI: ORARI };\n");
+  fs.writeFileSync(OUT, "// GENERATO da tools/build_orari.js dagli orari ufficiali (GTFS): non modificare a mano.\n// b, m = minuti medi porta a porta partendo tra le 8 e le 9 (un carattere a coppia quartiere-punto; con half: oltre i 60 a passi di due; verso i comuni fuori città divisi per due); bl, ml = linea principale e cambi (due caratteri); rail = minuti tra un treno e l'altro (negativi: stimati); hop = minuti tra le fermate di ogni linea; acc = decimi di minuto tra la strada e il binario di ogni stazione.\nvar ORARI = " + JSON.stringify(old) + ";\nif (typeof module !== \"undefined\") module.exports = { ORARI: ORARI };\n");
   console.log("scritto", OUT, Math.round(fs.statSync(OUT).size / 1024), "KB");
 })();

@@ -50,6 +50,11 @@
   }
   // Miglior tragitto in metro: a piedi alla stazione, attesa, rete (cambi inclusi), a piedi a destinazione.
   // Senza matrice dei tempi (es. Barcellona) il tratto in treno è stimato dalla distanza tra le stazioni.
+  // minuti tra la strada e il binario di una stazione (scale, tornelli, corridoi), da tools/build_orari.js
+  function stationAccess(i, P) {
+    var a = P.stationAcc || (P.orari && P.orari.t.acc);
+    return a ? a[i] / 10 : 0;
+  }
   function metroLeg(o, dest, P) {
     var N = net(P), A = nearStations(o, 4, P.metroWalkKm, N.S), B = nearStations(dest, 4, P.metroWalkKm, N.S), best = null;
     var wk = 1.25 / P.walkKmh * 60, fA = {}, fB = {};
@@ -64,7 +69,7 @@
           var dd = haversineKm(N.S[a.i], N.S[b.i]);
           ride = dd * 1.25 / (P.metroApproxKmh || 28) * 60 + (dd > 2.5 ? (P.metroTransfer || 4) : 0);
         }
-        var walkA = a.d * wk + fA[a.i], walkB = b.d * wk + fB[b.i];
+        var walkA = a.d * wk + fA[a.i] + stationAccess(a.i, P), walkB = b.d * wk + fB[b.i] + stationAccess(b.i, P);
         var t = walkA + P.metroWait + ride + walkB;
         if (!best || t < best.min) best = { min: t, from: N.S[a.i].n, to: N.S[b.i].n, walk: walkA + walkB, fi: a.i, ti: b.i };
       });
@@ -157,7 +162,8 @@
     }
     // bus e metro insieme, o un treno che la rete metro dell'app non ha: solo se fa risparmiare almeno 3 minuti
     if (real && real.mix && real.mix.line) {
-      var train = real.mix.line.k === 2 || real.mix.line.k === 4, alone = Math.min(m ? m.min : 1e9, useBus && real.bus ? real.bus.min : 1e9);
+      var train = real.mix.line.k === 2 || real.mix.line.k === 4;
+      var alone = Math.min(m ? m.min : 1e9, !train && useBus && real.bus ? real.bus.min : 1e9); // il treno si confronta con la metro: tra treno e bus sceglie poi bestLeg
       if (useMetro && (useBus || train) && real.mix.min <= alone - 3) opts.push(Object.assign({ mode: train ? "treno" : "bus + metro", km: d, min: real.mix.min, line: real.mix.line }, fare(real.mix.line)));
     }
     if (prof.modes.walk) {
@@ -172,7 +178,7 @@
         eur: d * P.detour * P.carPerKm + toll.eur + (prof.carParkingPerTrip || 0) / 2 });
     }
     // Se nessun mezzo scelto copre il tragitto (es. solo "a piedi" e destinazione lontana), si va a piedi comunque.
-    if (!opts.length) opts.push({ mode: "piedi", min: d * 1.25 / P.walkKmh * 60, eur: 0, km: d });
+    if (!opts.length) opts.push({ mode: "piedi", min: d * 1.25 / P.walkKmh * 60 + ferry, eur: 0, km: d });
     return opts;
   }
 
@@ -483,6 +489,6 @@
     return { all: all, eligible: ok, top: top, ref: ref, tied: ties, params: P };
   }
 
-  var api = { metroMinutes: metroMinutes, setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, EVO: EVO, market: market, beats: beats, tied: tied, longMin: longMin, evaluate: evaluate, rank: rank, bestLeg: bestLeg, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
+  var api = { metroMinutes: metroMinutes, stationAccess: stationAccess, setZoneName: setZoneName, ferryMin: ferryMin, nearestMetro: nearestMetro, metroLeg: metroLeg, haversineKm: haversineKm, EVO: EVO, market: market, beats: beats, tied: tied, longMin: longMin, evaluate: evaluate, rank: rank, bestLeg: bestLeg, explain: explain, tradeoffs: tradeoffs, tripMin: tripMin, legsOf: legsOf, fmtEur: fmtEur, fmtH: fmtH };
   if (typeof module !== "undefined") module.exports = api; else root.OptimalModel = api;
 })(typeof window !== "undefined" ? window : globalThis);

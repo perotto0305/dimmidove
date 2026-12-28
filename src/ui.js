@@ -2081,7 +2081,7 @@
     if (m === "metro" && t.route && !(path && path.length)) {
       // la rete disegnata non collega le due stazioni (es. tram 29 ad Amsterdam): si mostrano partenza e arrivo, senza fermate
       const a = S[t.route.fi], b = S[t.route.ti], wait = Math.round(P.metroWait), wk = 1.25 / P.walkKmh * 60;
-      const down = Math.round(M.haversineKm(t.dest, b) * wk), up = Math.round(M.haversineKm(x.nil, a) * wk), ride = t.oneWayMin - wait - down - up;
+      const down = Math.round(M.haversineKm(t.dest, b) * wk + M.stationAccess(t.route.ti, P)), up = Math.round(M.haversineKm(x.nil, a) * wk + M.stationAccess(t.route.fi, P)), ride = t.oneWayMin - wait - down - up;
       if (ride > 0) o.legs = [{ t: "walk", min: up }, { t: "wait", min: wait }, { t: "ride", min: ride, direct: true, name: modeShort(t.mode), col: "#c4572e", ink: "#fff", st: [cleanSt(a.n), cleanSt(b.n)], ids: [a.n, b.n] }, { t: "walk", min: down }];
     }
     if (/^treno/.test(t.mode) && t.line) { // treno fuori dalla rete disegnata: attesa e un solo tratto, camminate comprese
@@ -2097,8 +2097,8 @@
       // minuti: quelli del modello; il tratto in treno è diviso tra le linee in proporzione alla distanza
       const f0 = lineFreq(path[0].ln), wk = 1.25 / P.walkKmh * 60, wait = f0 ? Math.max(1, Math.min(10, Math.round(f0.h / 2))) : Math.round(P.metroWait), CH = 4, nCh = path.length - 1;
       const net = MM && MM[t.route.fi][t.route.ti] < 999 ? MM[t.route.fi][t.route.ti] : 0;
-      const down = Math.min(Math.round(M.haversineKm(t.dest, S[t.route.ti]) * wk), Math.max(0, t.oneWayMin - wait - 1));
-      let ride = net ? Math.round(net + P.metroWait - wait) : t.oneWayMin - wait - down - Math.round(M.haversineKm(x.nil, S[t.route.fi]) * wk);
+      const down = Math.min(Math.round(M.haversineKm(t.dest, S[t.route.ti]) * wk + M.stationAccess(t.route.ti, P)), Math.max(0, t.oneWayMin - wait - 1));
+      let ride = net ? Math.round(net + P.metroWait - wait) : t.oneWayMin - wait - down - Math.round(M.haversineKm(x.nil, S[t.route.fi]) * wk + M.stationAccess(t.route.fi, P));
       ride = Math.max(path.length, Math.min(ride, t.oneWayMin - wait - down));
       const up = Math.max(0, t.oneWayMin - wait - down - ride), change = nCh && ride - nCh * CH >= path.length ? CH : 0, run = ride - nCh * change;
       const km = path.map((s) => s.st.slice(1).reduce((q, v, i) => q + M.haversineKm(S[s.st[i]], S[v]) + 0.4, 0.1)), tot = km.reduce((a, b) => a + b, 0);
