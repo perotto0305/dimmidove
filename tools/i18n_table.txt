@@ -493,7 +493,7 @@ Fonte: Regione Lombardia, stima 2020. Non è il dato della tua linea. ||| Source
 {s}, dalle {a} alle {b}: circa il <b>{p}%</b> dell’ora più affollata. ||| {s}, {a} to {b}: about <b>{p}%</b> of its busiest hour. ||| {s}, de {a} à {b} : environ <b>{p} %</b> de l’heure la plus chargée. ||| {s}, de {a} a {b}: cerca del <b>{p}%</b> de su hora más concurrida.
 Dato stimato dalle stazioni dei treni vicine (Renfe, 2018). ||| Estimated from nearby train stations (Renfe, 2018). ||| Donnée estimée à partir des gares voisines (Renfe, 2018). ||| Dato estimado a partir de las estaciones de tren cercanas (Renfe, 2018).
 Posizione ||| Location ||| Emplacement ||| Ubicación
-Hai sei cuori: mettili su quello che conta di più, fino a tre per cartolina. ||| You have six hearts: put them on what matters most, up to three per card. ||| Vous avez six cœurs : placez-les sur ce qui compte le plus, jusqu'à trois par carte. ||| Tienes seis corazones: ponlos en lo que más te importa, hasta tres por tarjeta.
+Hai sei cuori: mettili su quello che conta di più. ||| You have six hearts: put them on what matters most. ||| Vous avez six cœurs : placez-les sur ce qui compte le plus. ||| Tienes seis corazones: ponlos en lo que más te importa.
 Tre cuori sono il massimo per una cartolina. ||| Three hearts is the most a card can take. ||| Trois cœurs, c'est le maximum par carte. ||| Tres corazones es el máximo por tarjeta.
 Aggiungi un cuore ||| Add a heart ||| Ajouter un cœur ||| Añadir un corazón
 Togli un cuore ||| Remove a heart ||| Retirer un cœur ||| Quitar un corazón
