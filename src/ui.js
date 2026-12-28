@@ -1626,15 +1626,16 @@
       const t = P.to[i], cy = y + (nm[1] ? 112 : 84), ds = String(t.min).padStart(2, "0");
       [...ds].forEach((c, k) => { box(64 + k * 58, cy - 38, 53, 76, 12, "#f3e6cd"); put(c, 64 + k * 58 + 26.5, cy + 18, "800 50px", "#2c2218", "center"); });
       put("min", 64 + ds.length * 58 + 8, cy + 18, "400 34px", "#6e6150");
-      const hs = i ? 2.6 : 3.4, x1 = R - 16, x0 = Math.min(x1 - 130, x1 - (x1 - LX) * t.min / mx); house(x0, cy, hs, i ? "#bfa98a" : ACC());
+      const hs = i ? 2.6 : 3.4, x1 = R - 16, x0 = Math.min(x1 - (t.legs.length === 1 ? 270 : 130), x1 - (x1 - LX) * t.min / mx); house(x0, cy, hs, i ? "#bfa98a" : ACC());
       const legs = ARRIVO.join(t.legs), a = x0 + 24 * hs + 10, tot = legs.reduce((q, l) => q + l.min, 0); let x = a; const tags = [];
       legs.forEach((l, k) => {
         const w = (x1 - a) * l.min / tot;
-        if (l.k === "ride") { g.fillStyle = l.col; g.fillRect(x, cy - 10, w, 20); if (l.name) tags.push([l, x + w / 2, k === legs.length - 1]); }
+        if (l.k === "ride") { g.fillStyle = l.col; g.fillRect(x, cy - 10, w, 20); }
         else { const m = Math.max(1, Math.round(w / 20)); g.fillStyle = "#a3977f"; for (let q = 0; q < m; q++) { g.beginPath(); g.arc(x + w * (q + 0.5) / m, cy, 5, 0, 7); g.fill(); } }
+        if (l.name) tags.push([l, x + w / 2, k === legs.length - 1]);
         x += w;
       });
-      tags.forEach(([l, c, last]) => { g.font = "800 32px " + F; const w = g.measureText(l.name).width + 34, m = last ? Math.min(c, x1 - w / 2 - 10) : c; box(m - w / 2, cy - 30, w, 60, 12, l.col); put(l.name, m, cy + 12, "800 32px", l.ink, "center"); });
+      tags.forEach(([l, c, last]) => { g.font = "800 32px " + F; const w = g.measureText(l.name).width + 34, m = last ? Math.min(c, x1 - w / 2 - 10) : c; box(m - w / 2, cy - 30, w, 60, 12, l.col || "#8d8171"); put(l.name, m, cy + 12, "800 32px", l.ink || "#fff", "center"); });
     });
     put(L("Stime: casa e trasporti, al mese"), 64, H - 48, "400 30px", "#6e6150");
     const text = title + ": " + d.zones.map((z, i) => (i + 1) + ". " + z.name + " (" + z.price + ")").join(" · ");
@@ -2423,7 +2424,7 @@
       const hub = t.hub, q = hub ? Object.assign({}, t, { mode: t.mode.replace(" + " + hub.note, ""), oneWayMin: Math.max(1, t.oneWayMin - hub.min) }) : t;
       const l = (dayTrip(x, q).legs || (modeCat(q.mode) === "walk" ? [{ t: "walk", min: q.oneWayMin }] : [{ t: "ride", min: q.oneWayMin, name: modeShort(q.mode), col: "#8d8171", ink: "#fff" }])).slice();
       if (hub) l.push({ t: "ride", min: hub.min, name: hub.train ? L("Treno") : hubText(hub), col: "#2c2218", ink: "#fff" });
-      return l.map((s) => ({ k: s.t === "ride" ? "ride" : "walk", min: s.min, name: s.t === "ride" ? s.name : "", col: s.col, ink: s.ink }));
+      return l.map((s) => ({ k: s.t === "ride" ? "ride" : "walk", min: s.min, name: s.t === "ride" ? s.name : l.length === 1 ? modeShort("piedi") : "", col: s.col, ink: s.ink }));
     };
     const order = b.trips.map((t, i) => i).filter((i) => b.trips[i].perMonth > 0).sort((p, q) => b.trips[q].perMonth - b.trips[p].perMonth);
     const places = order.map((i) => { const t = b.trips[i]; return { name: (t.who ? whoName(1) + ": " : "") + t.label, to: top.map((x) => ({ min: x.trips[i].oneWayMin, legs: legs(x, x.trips[i]) })) }; });
