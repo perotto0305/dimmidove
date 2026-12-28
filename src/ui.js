@@ -2409,7 +2409,7 @@
     const d = {
       cityName: cname(), title: L("Io cercherei casa qui"), places: places,
       zones: top.map((x) => ({ id: x.nil.id, name: AREAS ? areaName(AREA_OF[x.nil.id]) : x.nil.name, price: M.fmtEur(spend(x)) })),
-      day: dayData(b) ? L("Guarda la tua giornata") : "", links: [["data-amap", L("Vai alla mappa")], ["data-ashare", L("Condividi")]]
+      day: dayData(b) ? L("Guarda la tua giornata") : "", links: [["data-amap", L("Vai alla mappa"), "map"], ["data-ashare", L("Condividi"), "share"]]
     };
     ARRIVO.mount(ov, d);
     ov.addEventListener("click", (e) => {

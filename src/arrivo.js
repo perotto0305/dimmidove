@@ -4,6 +4,10 @@
 // places[p].to[z] è il viaggio dalla zona z al luogo p.
 var ARRIVO = (function () {
   var HOUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 12.500 12 3l10.500 9.500H20V21H4v-8.500z"/></svg>';
+  var ICO = {
+    map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v8h14v-8"/></svg>'
+  };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   // "Loreto - Casoretto - NoLo" e "Sorbonne (5e)": il nome in grande, il resto sotto
   function split(n) { var m = /^(.*) \((.*)\)$/.exec(n); if (m) return [m[1], m[2]]; var p = n.split(/ - | · /); return [p[0], p.slice(1).join(", ")]; }
@@ -23,7 +27,7 @@ var ARRIVO = (function () {
       d.zones.map(function (z, i) {
         return '<button type="button" class="ar-r r' + i + '" data-az="' + z.id + '">' + nameHTML(z) + '<span class="ar-p">' + esc(z.price) + '</span><span class="ar-way"><span class="ar-mn"><span class="ar-fl"></span><small>min</small></span><span class="ar-tk"><span class="ar-line"><i class="ar-home">' + HOUSE + '</i><span class="ar-legs"></span></span></span></span></button>';
       }).join("") + '</div><div class="ar-f">' + (d.day ? '<button type="button" class="ar-go" data-day="' + d.zones[0].id + '">' + esc(d.day) + "</button>" : "") +
-      '<div class="ar-l">' + d.links.map(function (l) { return '<button type="button" ' + l[0] + ">" + esc(l[1]) + "</button>"; }).join("") + "</div></div></div>";
+      '<div class="ar-l">' + d.links.map(function (l) { return '<button type="button" ' + l[0] + ">" + ICO[l[2]] + esc(l[1]) + "</button>"; }).join("") + "</div></div></div>";
     var el = ov.firstChild;
     function set(p, first) {
       var P = d.places[p], mx = Math.max.apply(null, P.to.map(function (t) { return t.min; }));
