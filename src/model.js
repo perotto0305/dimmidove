@@ -158,7 +158,7 @@
     if (useBus) {
       var est = P.busAccess + P.busWait + d * P.detour / P.busKmh * 60 + (d > 4 ? P.busTransfer : 0) + Math.min(dest.egressMin || 4, 4);
       // con gli orari veri, dove i soli bus non arrivano la stima non può promettere meno di un'ora e mezza né, in proporzione alla distanza, ore assurde
-      opts.push(Object.assign({ mode: "bus/tram", km: d, min: real ? (real.bus ? real.bus.min : Math.max(92, Math.min(est, dest.comune ? 190 : 150))) : est, line: real && real.bus ? real.bus.line : null }, fare(real && real.bus && real.bus.line)));
+      opts.push(Object.assign({ mode: "bus/tram", km: d, min: real ? (real.bus ? real.bus.min : Math.max(92, Math.min(est, dest.comune ? 190 : 125))) : est, line: real && real.bus ? real.bus.line : null }, fare(real && real.bus && real.bus.line)));
     }
     // bus e metro insieme, o un treno che la rete metro dell'app non ha: solo se fa risparmiare almeno 3 minuti
     if (real && real.mix && real.mix.line) {
