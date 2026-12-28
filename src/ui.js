@@ -2119,9 +2119,11 @@
     const all = ts.map((q) => Object.assign(dayTrip(x, q.t), { i: q.i })); if (!all.length) return null;
     const main = all.find((o) => o.kind === "work") || all.find((o) => o.kind === "study") || all.find((o) => o.kind === "other" && o.per >= 12) || null;
     if (main && main.kind === "other") main.kind = "work";
-    const nm = (z) => (AREAS ? areaName(AREA_OF[z.nil.id]) : z.nil.name), top = AREAS ? AREAS.ok.slice(0, 3).map((g) => g.best) : state.result.top.slice(0, 3);
-    const cmp = main ? [x].concat(top.filter((z) => z !== x)).slice(0, 3).map((z) => ({ name: nm(z), min: z.trips[main.i].oneWayMin })) : [];
-    return { city: cityKey, zone: x.nil.name, main: main, others: all.filter((o) => o !== main).slice(0, 3), compare: cmp, crowd: CROWD[cityKey] || null, crowdAll: CROWD_ALL[cityKey] || null, crowdEst: CROWD_EST[cityKey] || null, icons: ACT_SVG };
+    // scontrini del riepilogo: questa zona e le altre consigliate, con tutti i luoghi (aeroporti compresi)
+    const prof = readProfile(), bill = (z) => ({ zone: AREAS ? areaName(AREA_OF[z.nil.id]) : z.nil.name, home: z.housing, transport: z.transport, hours: z.hours, sqm: prof.sqm, budget: prof.budget,
+      trips: z.trips.filter((t) => t.perMonth > 0).map((t) => [tripName(t), t.perMonth * 2, t.oneWayMin]).sort((a, b) => b[1] * b[2] - a[1] * a[2]) });
+    const bills = [x].concat(best3().filter((z) => z !== x)).slice(0, 3).map(bill);
+    return { city: cityKey, zone: x.nil.name, main: main, others: all.filter((o) => o !== main).slice(0, 3), bills: bills, duo: !!x.people, crowd: CROWD[cityKey] || null, crowdAll: CROWD_ALL[cityKey] || null, crowdEst: CROWD_EST[cityKey] || null, icons: ACT_SVG };
   }
   // pulsante in ogni zona: senza luoghi utili (nessuno, o solo aeroporti) invita ad aggiungerne uno
   function dayRow(x, inZone, w) {
@@ -2129,7 +2131,7 @@
     const ok = !!dayData(x), sub = !ok ? L("Aggiungi un luogo, come il lavoro, per vederla") : inZone ? L("Vivendo a {z}", undefined, { z: x.nil.name }) : L("Dalla sveglia al rientro, con i tuoi tragitti");
     return `<button class="dayrow" ${ok ? `data-day="${x.nil.id}"` : "data-dayadd"}>${DAY_ICO}<span>${L("Guarda la tua giornata")}<small>${esc(sub)}</small></span></button>`;
   }
-  function openDay(id, w) { const x = byNil(id), d = x && dayData(x, w); if (d) { d.onShare = (what, ids, P, msg, box) => shareDay(x, what, ids, P, msg, box); DayStory.open(d); } }
+  function openDay(id, w) { const x = byNil(id), d = x && dayData(x, w); if (d) { d.onShare = (what, ids, P, msg, box) => shareDay(x, what, ids, P, msg, box); d.onBill = (cv, z) => cv.toBlob((b) => shareImage(b, "dimmi-dove-scontrino.png", L("Un mese a {z}", undefined, { z: z })), "image/png"); DayStory.open(d); } }
   // ---- giornata condivisa: il link contiene solo zona, orari e luoghi scelti (dopo il #, quindi non arriva al server)
   const APP_URL = "https://perotto0305.github.io/dimmidove/";
   const DAY_MODES = ["metro", "bus", "walk", "bike", "car", "mix"]; // mix = bus e metro insieme, o treno
@@ -2168,7 +2170,7 @@
         const r = M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, modes: q.mode === "mix" ? { metro: true, bus: true } : { [q.mode]: true }, trips: [q.trip], prefs: {}, avoid: [] }, [u.nil], P, C.places, C.sports), y = r.all[0];
         if (!x) { x = y; state.result = r; } else x.trips = x.trips.concat(y.trips);
       });
-      const d = x && dayData(x); if (d) { d.fix = u.fix; d.compare = []; }
+      const d = x && dayData(x); if (d) { d.fix = u.fix; d.duo = false; d.bills = [{ zone: u.nil.name, hours: x.trips.reduce((s, t) => s + t.oneWayMin * t.perMonth / 30, 0), trips: x.trips.map((t) => [labelOf(t), t.perMonth * 2, t.oneWayMin]) }]; }
       return d;
     } catch (e) { return null; } finally { state.result = keep; }
   }

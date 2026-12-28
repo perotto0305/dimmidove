@@ -412,13 +412,7 @@ Per arrivare alle {a} esci alle {b}. ||| To arrive by {a}, leave at {b}. ||| Pou
 {h} ore ||| {h} hours ||| {h} heures ||| {h} horas
 Rientri a casa alle <b>{a}</b>, dopo {d} di viaggio. ||| Back home at <b>{a}</b>, after travelling {d}. ||| Retour à la maison à <b>{a}</b>, après {d} de trajet. ||| Vuelves a casa a las <b>{a}</b>, tras {d} de viaje.
 In viaggio ||| Travelling ||| En trajet ||| En trayecto
-Lavoro e pausa ||| Work and break ||| Travail et pause ||| Trabajo y descanso
-Studio e pausa ||| Study and break ||| Études et pause ||| Estudio y descanso
-Attività ||| Activity ||| Activité ||| Actividad
 Tempo libero ||| Free time ||| Temps libre ||| Tiempo libre
-Sonno ||| Sleep ||| Sommeil ||| Sueño
-Prepararsi ||| Getting ready ||| Se préparer ||| Prepararse
-Vivere a {z} ||| Living in {z} ||| Vivre à {z} ||| Vivir en {z}
 {t} libere, {v} in viaggio ||| {t} free, {v} travelling ||| {t} libres, {v} en trajet ||| {t} libres, {v} en trayecto
 Inizi alle ||| You start at ||| Vous commencez à ||| Empiezas a las
 Prima ||| Earlier ||| Plus tôt ||| Antes
@@ -427,9 +421,8 @@ Ore di lavoro ||| Working hours ||| Heures de travail ||| Horas de trabajo
 Ore di studio ||| Study hours ||| Heures d'études ||| Horas de estudio
 Meno ||| Less ||| Moins ||| Menos
 Più ||| More ||| Plus ||| Más
-Andata e ritorno: {x} ||| Round trip: {x} ||| Aller-retour : {x} ||| Ida y vuelta: {x}
 I tempi di viaggio sono la stima dell’app, senza ritardi. Contiamo 8 ore di sonno e 45 minuti per prepararsi. ||| Travel times are the app’s estimate, without delays. We count 8 hours of sleep and 45 minutes to get ready. ||| Les temps de trajet sont l’estimation de l’app, sans retards. On compte 8 heures de sommeil et 45 minutes pour se préparer. ||| Los tiempos de viaje son la estimación de la app, sin retrasos. Contamos 8 horas de sueño y 45 minutos para prepararse.
-Rivedi ||| Watch again ||| Revoir ||| Ver otra vez
+Rivedi ||| Replay ||| Revoir ||| Repetir
 Pausa ||| Pause ||| Pause ||| Pausa
 Riprendi ||| Resume ||| Reprendre ||| Reanudar
 traghetto compreso ||| ferry included ||| ferry compris ||| ferri incluido
@@ -730,3 +723,20 @@ Budget da equilibristi: in città ci stanno solo {k} zone su {n}. ||| Tightrope 
 Che budget! Puoi scegliere quasi ovunque. ||| What a budget! In {c} you can pick almost anywhere. ||| Quel budget ! À {c}, vous pouvez choisir presque partout. ||| ¡Menudo presupuesto! En {c} puedes elegir casi en cualquier sitio.
 {k} zone su {n} rientrano nel budget. ||| {k} areas out of {n} fit your budget. ||| {k} zones sur {n} rentrent dans votre budget. ||| {k} zonas de {n} entran en tu presupuesto.
 Io cercherei casa qui ||| I’d live here ||| Je chercherais ici ||| Yo buscaría casa aquí
+Un mese qui ti costa ||| A month here costs you ||| Un mois ici vous coûte ||| Un mes aquí te cuesta
+Un mese qui vi costa ||| A month here costs you both ||| Un mois ici vous coûte à deux ||| Un mes aquí os cuesta
+Un mese di viaggi ||| A month of travel ||| Un mois de trajets ||| Un mes de viajes
+Un mese ||| One month ||| Un mois ||| Un mes
+Un mese a {z} ||| A month in {z} ||| Un mois à {z} ||| Un mes en {z}
+{m} m², un mese ||| {m} m², one month ||| {m} m², un mois ||| {m} m², un mes
+Casa e spese ||| Housing and bills ||| Loyer et charges ||| Casa y gastos
+{x}, {n} viaggi ||| {x}, {n} trips ||| {x}, {n} trajets ||| {x}, {n} viajes
+{x}, 1 viaggio ||| {x}, 1 trip ||| {x}, 1 trajet ||| {x}, 1 viaje
+Altri {n} luoghi ||| {n} more places ||| {n} autres lieux ||| Otros {n} lugares
+Soldi ||| Money ||| Argent ||| Dinero
+Tempo in viaggio ||| Travel time ||| Temps de trajet ||| Tiempo de viaje
+Resto su {b} ||| Left from {b} ||| Reste sur {b} ||| Queda de {b}
+Oltre i {b} ||| Over {b} by ||| Au-delà de {b} ||| Por encima de {b}
+Condividi lo scontrino ||| Share the receipt ||| Partager le ticket ||| Compartir el tique
+Rivedi con questi orari ||| Watch again with these hours ||| Revoir avec ces horaires ||| Ver otra vez con este horario
+Video ||| Video ||| Vidéo ||| Vídeo
