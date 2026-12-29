@@ -2132,7 +2132,7 @@
   }
   function openDay(id, w) { const x = byNil(id), d = x && dayData(x, w); if (d) { d.onShare = (what, ids, P, msg, box) => shareDay(x, what, ids, P, msg, box); DayStory.open(d); } }
   // ---- giornata condivisa: il link contiene solo zona, orari e luoghi scelti (dopo il #, quindi non arriva al server)
-  const APP_URL = "https://perotto0305.github.io/dimmidove/";
+  const APP_URL = "https://dimmidove.app/";
   const DAY_MODES = ["metro", "bus", "walk", "bike", "car", "mix"]; // mix = bus e metro insieme, o treno
   function dayPack(x, ids, P) {
     const r4 = (v) => Math.round(v * 1e4) / 1e4;

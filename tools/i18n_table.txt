@@ -641,7 +641,7 @@ Non ti registri, non usiamo cookie e non contiamo le visite. ||| You don't sign 
 Quando condividi ||| When you share ||| Quand vous partagez ||| Cuando compartes
 Il link contiene quello che scegli di mandare, per esempio luoghi e budget. Chi riceve il link può leggerlo. ||| The link contains what you choose to send, such as places and budget. Anyone with the link can read it. ||| Le lien contient ce que vous choisissez d'envoyer, par exemple lieux et budget. Toute personne qui a le lien peut le lire. ||| El enlace contiene lo que eliges enviar, por ejemplo lugares y presupuesto. Quien tenga el enlace puede leerlo.
 Chi ospita il sito ||| Who hosts the site ||| Qui héberge le site ||| Quién aloja el sitio
-Il sito è su GitHub Pages, che registra l'indirizzo IP di chi lo visita per motivi di sicurezza. ||| The site is on GitHub Pages, which logs visitors' IP addresses for security reasons. ||| Le site est sur GitHub Pages, qui enregistre l'adresse IP des visiteurs pour des raisons de sécurité. ||| El sitio está en GitHub Pages, que registra la dirección IP de quienes lo visitan por motivos de seguridad.
+Il sito è su Cloudflare, che registra l'indirizzo IP di chi lo visita per motivi di sicurezza. ||| The site is on Cloudflare, which logs visitors' IP addresses for security reasons. ||| Le site est sur Cloudflare, qui enregistre l'adresse IP des visiteurs pour des raisons de sécurité. ||| El sitio está en Cloudflare, que registra la dirección IP de quienes lo visitan por motivos de seguridad.
 Cancellare tutto ||| Deleting everything ||| Tout effacer ||| Borrarlo todo
 Cancella i dati di questo sito dalle impostazioni del browser. ||| Clear this site's data in your browser settings. ||| Effacez les données de ce site dans les réglages du navigateur. ||| Borra los datos de este sitio en los ajustes del navegador.
 Colora la mappa per ||| Colour the map by ||| Colorer la carte selon ||| Colorear el mapa por
@@ -721,7 +721,7 @@ Nomi di aziende e atenei ||| Company and university names ||| Noms d'entreprises
 Servono solo a indicare dove si trova una sede. Non abbiamo legami con loro e nessuno ci paga per esserci. ||| They only show where a site is. We have no ties with them and nobody pays to be listed. ||| Ils indiquent seulement où se trouve un site. Nous n'avons aucun lien avec eux et personne ne paie pour y figurer. ||| Solo indican dónde está una sede. No tenemos vínculos con ellas y nadie paga por aparecer.
 Fonti e licenze ||| Sources and licences ||| Sources et licences ||| Fuentes y licencias
 L'elenco completo è in "Da dove vengono i numeri". ||| The full list is in "Where the numbers come from". ||| La liste complète est dans « D'où viennent les chiffres ». ||| La lista completa está en «De dónde salen los números».
-Aggiornato il 24 dicembre 2026 ||| Updated 24 December 2026 ||| Mis à jour le 24 décembre 2026 ||| Actualizado el 24 de diciembre de 2026
+Aggiornato il 29 dicembre 2026 ||| Updated 29 December 2026 ||| Mis à jour le 29 décembre 2026 ||| Actualizado el 29 de diciembre de 2026
 Le tue zone ||| Your areas ||| Vos quartiers ||| Tus zonas
 Mostra altre due ||| Show two more ||| Afficher deux autres ||| Mostrar dos más
 Mostra un'altra ||| Show one more ||| En afficher une autre ||| Mostrar una más
