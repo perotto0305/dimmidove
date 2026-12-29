@@ -1653,9 +1653,10 @@
   }
   function shareImage(blob, name, text) {
     const file = new File([blob], name, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: text }).catch((e) => { if (e.name !== "AbortError") preview(); }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: text }).then(() => CONTA("condiviso")).catch((e) => { if (e.name !== "AbortError") preview(); }); return; }
     preview();
     function preview() {
+      CONTA("condiviso");
       // dove non si può condividere/scaricare (pagina incorporata): anteprima da salvare con tasto destro o pressione lunga + testo da copiare
       const url = URL.createObjectURL(blob), ov = document.createElement("div");
       ov.style.cssText = "position:fixed;inset:0;background:rgba(15,42,46,.88);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px";
@@ -1876,7 +1877,7 @@
   function duoSend(home, box) {
     const url = duoURL(home), first = !duo(), text = !first ? L("Ho aggiunto i miei luoghi: ecco le zone giuste per noi due") : L("Cerchiamo casa insieme? Aggiungi i tuoi luoghi e vediamo la zona giusta per entrambi");
     // mandato l'invito, il pannello passa all'attesa della risposta
-    const done = (s) => { if (first) state.duo.wait = true; else { state.duo.reply = false; state.duo.sent = duoKey(); } update(); if (first && s) { openDuo(); box = $("duo"); } if (s) msg(s); };
+    const done = (s) => { CONTA("condiviso"); if (first) state.duo.wait = true; else { state.duo.reply = false; state.duo.sent = duoKey(); } update(); if (first && s) { openDuo(); box = $("duo"); } if (s) msg(s); };
     const msg = (s) => { const m = box && box.querySelector(".dmsg"); if (m) m.textContent = s; };
     const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => done(L("Link copiato: incollalo nella chat."))).catch(() => {
       msg(L("Copia questo link:")); done(); if (!box) return;
@@ -1923,7 +1924,7 @@
       `<label for="duoN">${L("Il tuo nome")}</label><input id="duoN" maxlength="14" autocomplete="given-name" value="${esc(d.n || "")}">` + (d.plan ? "" : `<div class="d2"><div><label for="duoM">${L("Metri quadri")}</label><input id="duoM" type="number" inputmode="numeric" value="${h.sqm}"></div><div><label for="duoB">${L("Budget in due, al mese")}</label><input id="duoB" type="number" inputmode="numeric" value="${h.budget}"></div></div>`) +
       `<button type="button" class="go">${L("Manda l’invito")}</button><button type="button" class="go two" data-k="here">${L("Rispondiamo da questo telefono")}</button><p class="dmsg" role="status"></p><small class="nt">${L("Nel link ci sono i tuoi luoghi e quello che ti piace: li vede solo chi lo riceve, noi non li salviamo.")}</small>` + (d.plan ? LK("drop", L("Cerca solo per te")) : LK("paste", L("Hai ricevuto un link? Incollalo qui"))));
     const n = ov.querySelector("#duoN"), gos = ov.querySelectorAll(".go"), chk = () => gos.forEach((b) => { b.disabled = !n.value.trim(); }); n.oninput = chk; chk();
-    const keep = () => { state.duo = { n: n.value.trim(), wait: false, plan: !!d.plan }; if (!d.plan) state.duo.home = { sqm: Math.max(10, Math.min(1000, +ov.querySelector("#duoM").value || h.sqm)), budget: Math.max(0, +ov.querySelector("#duoB").value || h.budget) }; };
+    const keep = () => { CONTA("due"); state.duo = { n: n.value.trim(), wait: false, plan: !!d.plan }; if (!d.plan) state.duo.home = { sqm: Math.max(10, Math.min(1000, +ov.querySelector("#duoM").value || h.sqm)), budget: Math.max(0, +ov.querySelector("#duoB").value || h.budget) }; };
     gos[0].onclick = () => { keep(); duoSend(state.duo.home || curHome(), ov); };
     on(ov, "here", () => { keep(); herePanel(); }); on(ov, "paste", () => openDuo(true)); on(ov, "drop", duoDrop);
   }
@@ -1977,7 +1978,7 @@
       `<label for="duoN">${L("Il tuo nome")}</label><input id="duoN" maxlength="14" autocomplete="given-name"><button type="button" class="go" disabled>${L("Inizia")}</button>`);
     ov.onLeave = later || null;
     const i = ov.querySelector("#duoN"), go = ov.querySelector(".go"); i.oninput = () => { go.disabled = !i.value.trim(); };
-    go.onclick = () => { const me = i.value.trim(); enter(null); state.duo.n = me; renderTrips(); update(); tourStage(4); startWizard(!nPlaces()); window.scrollTo(0, 0); };
+    go.onclick = () => { CONTA("iniziato"); const me = i.value.trim(); enter(null); state.duo.n = me; renderTrips(); update(); tourStage(4); startWizard(!nPlaces()); window.scrollTo(0, 0); };
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-duo],[data-dsend]"); if (!t) return;
@@ -2237,12 +2238,12 @@
     const code = dayPack(x, ids, P), text = L("Come sarebbe una mia giornata a {z}", undefined, { z: x.nil.name });
     if (what === "link") {
       const url = (location.hostname === "localhost" ? location.href.split("#")[0] : APP_URL) + "#g=" + code;
-      const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => msg(L("Link copiato."))).catch(() => {
+      const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { CONTA("condiviso"); msg(L("Link copiato.")); }).catch(() => {
         msg(L("Copia questo link:")); let i = box.querySelector(".dshu");
         if (!i) { i = document.createElement("input"); i.className = "dshu"; i.readOnly = true; i.setAttribute("aria-label", "Link"); box.querySelector(".dshm").after(i); }
         i.value = url; i.focus(); i.select();
       });
-      if (navigator.share) navigator.share({ title: "Dimmi Dove", text: text, url: url }).catch((e) => { if (e.name !== "AbortError") copy(); }); else copy();
+      if (navigator.share) navigator.share({ title: "Dimmi Dove", text: text, url: url }).then(() => CONTA("condiviso")).catch((e) => { if (e.name !== "AbortError") copy(); }); else copy();
       return;
     }
     const u = dayUnpack(code), d = u && dayShared(u); if (!d) { msg(what === "video" ? L("Non riesco a creare il video.") : L("Non riesco a creare l’immagine.")); return; }
@@ -2464,7 +2465,7 @@
     ov.innerHTML = `<div class="fload">${FINDER.html()}<button class="fskip">${L("Salta")}</button></div>`;
     document.body.appendChild(ov);
     const go = FINDER.run(ov, T, () => {
-      wizEnd(); update();
+      wizEnd(); update(); CONTA("finito");
       const sh = buildShare();
       const toMap = () => { ov.classList.add("out"); show("v-map"); window.scrollTo(0, 0); setTimeout(() => { ov.remove(); mapTourSoon(); }, 450); };
       if (!sh) { toMap(); return; }
@@ -2878,6 +2879,7 @@
     ov.addEventListener("click", (e) => {
       const b = e.target.closest("[data-who]"); if (!b) return;
       try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e2) { /* niente storage */ }
+      CONTA("iniziato"); if (b.dataset.who === "2") CONTA("due");
       state.duo = b.dataset.who === "2" ? { n: "", plan: true } : null;
       syncHome(); wizRender(); save(); leave(done);
     });
@@ -2899,7 +2901,7 @@
     $("lang").value = DD_LANG; ddTranslateDom(); renderCity(); renderTrips(); update();
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
     // chi ha finito ritrova le sue zone, chi ha lasciato a metà il passo in cui era, gli altri iniziano
-    const resume = () => { if (saved() === "done") mapTourSoon(); else { startWizard(false, wizResume()); startTour(); } };
+    const resume = () => { if (saved() === "done") mapTourSoon(); else { CONTA("iniziato"); startWizard(false, wizResume()); startTour(); } };
     const home = (force) => { const first = !wizSeen(); showSplash({ resume: resume, start: () => showWho(() => startTour(!first)) }, force); };
     const intro = () => { if (saved() !== "done") startWizard(!fresh, fresh ? wizResume() : 0); home(); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
@@ -2911,6 +2913,7 @@
     const logo = document.querySelector("header .logo");
     logo.setAttribute("role", "button"); logo.setAttribute("aria-label", "Dimmi Dove");
     logo.addEventListener("click", () => home(true));
+    CONTA("visita");
     if (window.ddBoot) window.ddBoot(); // tutto è al suo posto: via la copertura d'avvio
   }
   // dal vecchio indirizzo si sta già andando a dimmidove.app: qui si parte solo se il passaggio non riesce

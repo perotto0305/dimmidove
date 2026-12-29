@@ -1,7 +1,11 @@
 {
-  // Cloudflare pubblica la cartella docs su dimmidove.app
+  // Cloudflare pubblica la cartella docs su dimmidove.app. worker/index.js riceve solo gli indirizzi che non sono file: il contatore anonimo
   "name": "dimmidove",
+  "main": "./worker/index.js",
   "compatibility_date": "2026-12-29",
   "assets": { "directory": "./docs" },
-  "previews": {} // serve per le copie di prova dei rami diversi da main
+  "durable_objects": { "bindings": [{ "name": "CONTI", "class_name": "Conti" }] },
+  "migrations": [{ "tag": "conti-1", "new_sqlite_classes": ["Conti"] }],
+  // copie di prova dei rami diversi da main: hanno un contatore loro, separato da quello vero
+  "previews": { "durable_objects": { "bindings": [{ "name": "CONTI", "class_name": "Conti" }] } }
 }

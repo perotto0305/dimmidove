@@ -324,7 +324,7 @@ var DayStory = (function () {
         c.innerHTML = "<h2>" + T("Il video è pronto") + '</h2><video class="dvc" src="' + url + '" controls playsinline muted autoplay loop></video><p class="dshm" role="status"></p>' + (can ? '<button class="dshk">' + T("Invia il video") + "</button>" : "") +
           '<a class="dshd' + (can ? "" : " pri") + '" href="' + url + '" download="dimmi-dove-giornata.mp4">' + T("Salva il video") + '</a><button class="dshx">' + T("Chiudi") + "</button>";
         c.querySelector(".dshx").onclick = closeSheet; c.focus({ preventScroll: true });
-        if (can) c.querySelector(".dshk").onclick = function () { navigator.share({ files: [file] }).catch(function (e) { if (e.name !== "AbortError") c.querySelector(".dshm").textContent = T("Invio non riuscito: salva il video e mandalo dalla chat."); }); };
+        if (can) c.querySelector(".dshk").onclick = function () { navigator.share({ files: [file] }).then(function () { CONTA("condiviso"); }).catch(function (e) { if (e.name !== "AbortError") c.querySelector(".dshm").textContent = T("Invio non riuscito: salva il video e mandalo dalla chat."); }); };
       }).catch(function () {
         if (!stopped()) { c.innerHTML = "<h2>" + T("Il video si è interrotto") + "</h2><p>" + T("Chiudi e riprova, tenendo aperta la pagina.") + '</p><button class="dshx">' + T("Chiudi") + "</button>"; c.querySelector(".dshx").onclick = closeSheet; }
       }).then(function () { st.el.remove(); if (lock) lock.release(); });
