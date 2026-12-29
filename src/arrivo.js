@@ -1,6 +1,6 @@
 // Schermata di arrivo, dopo la ricerca: le tre zone consigliate e la strada verso i tuoi luoghi, uno alla volta.
 // Solo disegno: i dati li prepara ui.js (arrivo).
-// d = { cityName, title, main: [attributo, testo], links, zones: [{ id, name, price }], places: [{ name, to: [{ min, legs: [{ k, min, name, col, ink }] }] }] }
+// d = { cityName, title, main: [attributo, testo], links, ask: domanda finale già in HTML, zones: [{ id, name, price }], places: [{ name, to: [{ min, legs: [{ k, min, name, col, ink }] }] }] }
 // places[p].to[z] è il viaggio dalla zona z al luogo p.
 var ARRIVO = (function () {
   var HOUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 12.500 12 3l10.500 9.500H20V21H4v-8.500z"/></svg>';
@@ -43,7 +43,7 @@ var ARRIVO = (function () {
       d.zones.map(function (z, i) {
         return '<button type="button" class="ar-r r' + i + '" data-az="' + z.id + '">' + nameHTML(z) + '<span class="ar-p">' + esc(z.price) + '</span><span class="ar-way"><span class="ar-mn"><span class="ar-fl"></span><small>min</small></span><span class="ar-tk"><span class="ar-line"><i class="ar-home">' + HOUSE + '</i><span class="ar-legs"></span></span></span></span></button>';
       }).join("") + '</div><div class="ar-f">' + (d.main ? '<button type="button" class="ar-go" ' + d.main[0] + ">" + esc(d.main[1]) + "</button>" : "") +
-      '<div class="ar-l">' + d.links.map(function (l) { return '<button type="button" ' + l[0] + ">" + ICO[l[2]] + "<span>" + esc(l[1]) + "</span></button>"; }).join("") + "</div></div></div>";
+      '<div class="ar-l">' + d.links.map(function (l) { return '<button type="button" ' + l[0] + ">" + ICO[l[2]] + "<span>" + esc(l[1]) + "</span></button>"; }).join("") + "</div>" + (d.ask || "") + "</div></div>";
     var el = ov.firstChild;
     function set(p, first) {
       var P = d.places[p], mx = Math.max.apply(null, P.to.map(function (t) { return t.min; }));

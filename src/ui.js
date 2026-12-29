@@ -1752,8 +1752,16 @@
   $("results").addEventListener("click", (e) => { if (!e.target.closest("#zmore")) return; moreOn = true; renderResults(); const b = $("results").querySelectorAll(".list .li")[TOP - 1]; if (b) b.focus({ preventScroll: true }); });
   const altHead = (h) => `<div class="sh tsh">${h}<small>${duo() ? L("dalla più adatta a voi") : L("dalla più adatta a te")}</small></div>`;
   const altSub = (x) => (x.people ? `<small>${duoMins(x)}</small>` : x.hours > 0 ? `<small>${hoursTxt(x.hours)} ${L("al mese in viaggio")}</small>` : "");
+  // "Ti è stato utile?": si chiede una volta sola per telefono, la risposta è solo un numero nel contatore (src/conta.js)
+  const USE_KEY = "dimmidove-utile";
+  const askUse = () => { try { if (localStorage.getItem(USE_KEY)) return ""; } catch (e) { return ""; } return `<div class="ask" role="group" aria-label="${L("Ti è stato utile?")}"><span>${L("Ti è stato utile?")}</span><button type="button" data-use="si">${L("Sì")}</button><button type="button" data-use="no">${L("No")}</button></div>`; };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-use]"); if (!b) return;
+    CONTA("utile-" + b.dataset.use); try { localStorage.setItem(USE_KEY, b.dataset.use); } catch (e2) { /* storage non disponibile */ }
+    document.querySelectorAll(".ask").forEach((a) => { a.innerHTML = `<span role="status">${L("Grazie, ci aiuta a migliorare.")}</span>`; });
+  });
   const ZFOOT = () => duoInvite() + `<div class="zactions">${ADS ? `<button class="pri" data-go="v-ad">${L("Valuta un annuncio")}</button>` : ""}<button id="shareBtn">${L("Condividi")}</button></div>` +
-    `<div class="zlinks"><button id="wizAgain">${L("Rifai il percorso guidato")}</button><button data-go="v-src">${L("Da dove vengono i numeri")}</button><button data-go="v-priv">Privacy</button></div>`;
+    askUse() + `<div class="zlinks"><button id="wizAgain">${L("Rifai il percorso guidato")}</button><button data-go="v-src">${L("Da dove vengono i numeri")}</button><button data-go="v-priv">Privacy</button></div>`;
 
   const mainTrip = (x) => { if (x.people) return duoMins(x) + " · "; const t = x.trips.filter((q) => q.perMonth > 0).sort((p, q) => q.perMonth - p.perMonth)[0]; return t ? `${esc(t.label)} ${t.oneWayMin} min · ` : ""; };
   const zoneRow = (x) => `<button class="li" data-zdet="${x.nil.id}"><span class="nm">${esc(x.nil.name)}<small>${mainTrip(x)}${L("Casa")} ${M.fmtEur(x.housing)}</small></span><span class="pr">${M.fmtEur(spend(x))}</span><i class="chev"></i></button>`;
@@ -2496,7 +2504,7 @@
     const top = best3(), b = top[0];
     ov.classList.add("arr");
     const d = Object.assign(arrivoData(top), {
-      cityName: cname() + (duo() ? " · " + duoNames() : ""), title: L("Io cercherei casa qui"),
+      cityName: cname() + (duo() ? " · " + duoNames() : ""), title: L("Io cercherei casa qui"), ask: pair() && !duo() ? "" : askUse(), // in due si chiede quando ci sono tutte e due le persone
       // chi è stato invitato deve rimandare il link: in quel caso è il pulsante principale
       main: pair() && !duo() && !state.duo.wait ? ["data-duo", L("Ora tocca all’altra persona")] : duo() && state.duo.reply ? ["data-dsend", L("Manda il risultato a {n}", undefined, { n: whoName(1) })] : dayData(b) ? [`data-day="${b.nil.id}"`, L("Guarda la tua giornata")] : null, links: [["data-amap", L("Vai alla mappa"), "map"], ["data-ashare", L("Condividi"), "share"]]
     });

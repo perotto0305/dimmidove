@@ -200,7 +200,7 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Anteprima del link: `node tools/anteprima/fai.js` rifà `src/pwa/anteprima.png`.
 
 ## Contatore anonimo (dic 2026)
-- `src/conta.js` manda a `/conta` cinque passi: visita, iniziato, finito, condiviso, due (ricerca in coppia avviata), una volta per apertura, con la provenienza `utm_source/utm_campaign/utm_content` (oppure "diretto" o "link-condiviso"). Niente cookie, niente salvato sul telefono.
+- `src/conta.js` manda a `/conta` questi passi: visita, iniziato, finito, condiviso, due (ricerca in coppia avviata), utile-si e utile-no (risposta a "Ti è stato utile?", `askUse` in `src/ui.js`, una volta per telefono), una volta per apertura, con la provenienza `utm_source/utm_campaign/utm_content` (oppure "diretto" o "link-condiviso"). Niente cookie, niente salvato sul telefono.
 - `worker/index.js` somma i totali per giorno in un Durable Object SQLite (piano gratuito di Cloudflare). I file di `docs` restano serviti direttamente, senza passare dal Worker. Le copie di prova dei rami hanno un contatore separato.
 - I numeri si leggono su dimmidove.app/conteggi con la parola segreta `CHIAVE` (Secret del Worker, mai nella repo).
 - Prova locale: `npx wrangler dev --var CHIAVE:prova`. Se cambia cosa si conta, aggiornare la pagina Privacy.
