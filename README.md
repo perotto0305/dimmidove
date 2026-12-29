@@ -190,6 +190,6 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 
 ## Indirizzo del sito (dimmidove.app)
 - Hosting: Cloudflare (Worker `dimmidove` con soli file statici, vedi `wrangler.jsonc`), cartella `docs`. Non aggiungere un file `CNAME` in `docs`: GitHub Pages rimanderebbe subito al dominio e i dati salvati sul vecchio indirizzo non si potrebbero più passare.
-- `src/trasloco.js`: sul vecchio indirizzo prende i dati salvati e apre dimmidove.app, che li importa solo se arrivano dal vecchio sito e se non ce ne sono già. Pubblicare su `main` solo quando dimmidove.app risponde.
+- `src/trasloco.js`: sul vecchio indirizzo prende i dati salvati e apre dimmidove.app, che li importa solo se arrivano dal vecchio sito e se non ce ne sono già. Si pubblica in due passi: prima con `GO = false`, poi, quando dimmidove.app ha la versione nuova, con `GO = true`.
 - Repo privata: GitHub Pages gratuito si spegne, e con lui il passaggio dal vecchio indirizzo.
 - Anteprima del link: `node tools/anteprima/fai.js` rifà `src/pwa/anteprima.png`.

@@ -1,10 +1,12 @@
 // Cambio di indirizzo: dal vecchio sito (perotto0305.github.io/dimmidove) a dimmidove.app.
 // I dati salvati nel browser non seguono l'indirizzo: il vecchio sito li passa al nuovo dopo il "#", che non arriva a nessun server.
 (function () {
+  var GO = false; // true = il vecchio sito rimanda al nuovo. Accenderlo solo quando dimmidove.app ha già questa versione
   var OLD = "https://perotto0305.github.io", NEW = "https://dimmidove.app/", KEY = /^(dimmidove-[\w-]+|optimal-milano-v1)$/;
   var enc = function (s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   var dec = function (s) { return decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))); };
   if (location.origin === OLD) {
+    if (!GO) return;
     if (navigator.onLine === false) return; // senza rete la copia installata continua a funzionare
     var d = {}, h = location.hash, n = 0;
     try { Object.keys(localStorage).forEach(function (k) { if (KEY.test(k)) { d[k] = localStorage.getItem(k); n++; } }); } catch (e) { /* storage non disponibile */ }
