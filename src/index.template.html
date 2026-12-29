@@ -116,7 +116,7 @@ nav.tabs button.on{color:var(--acc);font-weight:600}
 @media(max-width:1099px){body[data-view=v-profile] #best{display:none}}
 #routeInfo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.7}#routeInfo button{margin-top:6px;min-height:0;padding:4px 10px;font-size:13px}.rl{display:inline-block;color:#fff;font-weight:700;border-radius:6px;padding:0 6px;font-size:12px}.routebtn{margin-top:4px;min-height:0;padding:2px 8px;font-size:12px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}.routebtn.on{background:var(--acc);color:#fff}
 #splash{position:fixed;top:0;left:0;right:0;bottom:0;height:100%;z-index:100;overflow:hidden;background:#7d3321;color:#fbf0de;transition:opacity .5s;cursor:pointer}
-#splash.out,#cpick.out{opacity:0}
+#splash.out,#cpick.out{opacity:0}#cpick.out{z-index:100;pointer-events:none}
 /* copertura d'avvio: c'è già nel primo pezzo di pagina e copre le schede finché l'app non è pronta (start in ui.js la toglie). Titolo nello stesso punto della schermata iniziale */
 #boot{position:fixed;inset:0;z-index:98;background:var(--boot,#7d3321);color:#fbf0de}
 html:has(#boot),html:has(#boot) body{background:var(--boot,#7d3321)}
