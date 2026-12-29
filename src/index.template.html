@@ -150,6 +150,7 @@ html:has(#boot),html:has(#boot) body{background:var(--boot,#7d3321)}
 .cw-out{opacity:0;pointer-events:none}
 #cwho h2,.cw-out h2{margin:0;padding:0;font-size:clamp(28px,7.4vw,40px);line-height:1.12;font-weight:800;color:#fbf0de;text-align:center;outline:none;text-wrap:balance}
 .cw-b{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.16);color:#fbf0de;box-shadow:none}
+.cw-a{text-align:center}.cw-a b{display:block;font-size:22px;font-weight:800;line-height:1.2}.cw-a p{margin:4px 0 0;font-size:15px;color:#fbf0de;opacity:.9}#cwho:has(.cw-a){padding-top:calc(30px + env(safe-area-inset-top,0px))}
 .cw-g{display:grid;gap:16px;width:min(100%,330px)}
 .cw-c{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;padding:0;border:0;border-radius:24px;overflow:hidden;background:#fffaf1;color:#2c2218;text-align:left;box-shadow:0 10px 24px rgba(10,4,2,.22);transition:transform .12s}.cw-c:active{transform:scale(.98)}
 .cw-c i{display:block}.cw-c svg{display:block;width:100%;height:clamp(96px,19vh,168px)}.cw-c span{display:block;padding:13px 18px 14px}.cw-c b{display:block;font-size:20px;font-weight:800;line-height:1.2}.cw-c small{display:block;font-size:14px;font-weight:400;line-height:1.35;color:#5d5142;margin-top:2px}
@@ -879,7 +880,7 @@ addEventListener("load", function () { setTimeout(ddBoot, window.DD_MOVING ? 600
         <li><b>I tuoi dati restano qui</b><span>Luoghi, budget e preferenze si salvano solo in questo browser. Non li riceviamo e non li vediamo.</span></li>
         <li><b>Niente account né pubblicità</b><span>Non ti registri e non usiamo cookie.</span></li>
         <li><b>Contiamo le visite, senza cookie</b><span>Usiamo Cloudflare Web Analytics per sapere quante visite riceve l'app, da quali paesi, siti e tipi di dispositivo, e quanto è veloce. Vediamo solo numeri complessivi: niente profili, e i tuoi luoghi e il tuo budget non vengono inviati.</span></li>
-        <li><b>Contiamo i passi, non le persone</b><span>L'app ci manda un segnale quando si apre, quando il percorso inizia e finisce, quando condividi, quando cerchi in due e quando rispondi a "Ti è stato utile?", insieme al nome dell'annuncio da cui arrivi. Sommiamo solo i totali del giorno: nessun codice che ti riconosca, nessun luogo, nessun budget.</span></li>
+        <li><b>Contiamo i passi, non le persone</b><span>L'app ci manda un segnale quando si apre, quando tocchi lo schermo la prima volta, quando il percorso inizia e finisce, quando condividi, quando cerchi in due e quando rispondi a "Ti è stato utile?", insieme al nome dell'annuncio da cui arrivi. Sommiamo solo i totali del giorno: nessun codice che ti riconosca, nessun luogo, nessun budget.</span></li>
         <li><b>Quando condividi</b><span>Il link contiene quello che scegli di mandare, per esempio luoghi e budget. Chi riceve il link può leggerlo.</span></li>
         <li><b>Chi ospita il sito</b><span>Il sito è su Cloudflare, che registra l'indirizzo IP di chi lo visita per motivi di sicurezza.</span></li>
         <li><b>Cancellare tutto</b><span>Il pulsante qui sotto toglie da questo browser tutto quello che hai inserito.</span></li>

@@ -4,7 +4,7 @@
 // /conteggi        la pagina con i numeri, protetta dalla parola segreta CHIAVE (pannello Cloudflare > Settings > Variables and Secrets)
 import { DurableObject } from "cloudflare:workers";
 
-const STEPS = [["visita", "Aperture"], ["iniziato", "Iniziato"], ["finito", "Finito"], ["condiviso", "Condiviso"], ["due", "In due"], ["utile-si", "Utile: sì"], ["utile-no", "Utile: no"]];
+const STEPS = [["visita", "Aperture"], ["tocco", "Primo tocco"], ["iniziato", "Iniziato"], ["finito", "Finito"], ["condiviso", "Condiviso"], ["due", "In due"], ["utile-si", "Utile: sì"], ["utile-no", "Utile: no"]];
 const SRC = /^[a-z0-9_-]{1,30}(\/[a-z0-9_-]{1,30}){0,2}$/;
 const MAX_SRC = 80; // provenienze diverse in un giorno: oltre finiscono in "altro", così nessuno può riempire il contatore di nomi inventati
 

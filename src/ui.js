@@ -2876,10 +2876,10 @@
   }
 
   // dopo la città: casa per una persona o per due. In due si decide subito, così spazio e budget sono già quelli della casa comune
-  function showWho(done) {
+  function showWho(done, brand) {
     const sc = SCENES.find((s) => s[0] === cityKey), ov = document.createElement("div"); ov.id = "cwho"; ov.setAttribute("data-noi18n", ""); ov.style.setProperty("--a", sc[2]); ov.style.setProperty("--b", sc[3]);
     const card = (k, t, d) => `<button type="button" class="cw-c" data-who="${k}"><i>${CARD_ART.who(k)}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`;
-    ov.innerHTML = `<button type="button" class="cw-b" aria-label="${esc(L("Indietro"))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 tabindex="-1">${esc(L("Per chi cerchi casa?"))}</h2><div class="cw-g">` +
+    ov.innerHTML = `<button type="button" class="cw-b" aria-label="${esc(L("Indietro"))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>${brand ? `<div class="cw-a"><b>Dimmi Dove</b><p>${esc(L("Trova il quartiere giusto in cui vivere"))} · ${esc(L(sc[1]))}</p></div>` : ""}<h2 tabindex="-1">${esc(L("Per chi cerchi casa?"))}</h2><div class="cw-g">` +
       card(1, L("Solo per me"), L("Guardo i tuoi luoghi e i tuoi gusti")) + card(2, L("In due"), L("Metto insieme i luoghi e i gusti di entrambi")) + `</div>`;
     let closed = false; const leave = (next) => { if (closed) return; closed = true; ov.removeAttribute("id"); ov.className = "cw-out"; ov.inert = true; next(); setTimeout(() => ov.remove(), 450); };
     ov.back = () => leave(() => showCityPicker(() => showWho(done)));
@@ -2905,12 +2905,16 @@
     const code = (/^#g=([\w-]+)$/.exec(location.hash) || [])[1], got = code && dayUnpack(code);
     let shared = null;
     if (got) { const k = cityKey; cityKey = got.city; C = CITIES[cityKey]; setupCity(); shared = dayShared(got); cityKey = k; C = CITIES[k]; }
+    // chi arriva da un annuncio su una città (utm_campaign=milano) e non ha ancora niente di salvato trova già quella città, senza schermata iniziale né scelta
+    let ad = null; try { ad = (new URLSearchParams(location.search).get("utm_campaign") || "").toLowerCase(); } catch (e) { /* indirizzo illeggibile */ }
+    let had = null; try { had = localStorage.getItem(CITY_KEY); } catch (e) { /* niente storage */ }
+    if (location.hash || !Object.prototype.hasOwnProperty.call(CITIES, ad || "") || (had && had !== ad)) ad = null; else { cityKey = ad; C = CITIES[ad]; }
     enterCity(hotData && hotData.fields ? hotData : load());
     $("lang").value = DD_LANG; ddTranslateDom(); renderCity(); renderTrips(); update();
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
     // chi ha finito ritrova le sue zone, chi ha lasciato a metà il passo in cui era, gli altri iniziano
     const resume = () => { if (saved() === "done") mapTourSoon(); else { CONTA("iniziato"); startWizard(false, wizResume()); startTour(); } };
-    const home = (force) => { const first = !wizSeen(); showSplash({ resume: resume, start: () => showWho(() => startTour(!first)) }, force); };
+    const home = (force) => { const first = !wizSeen(); const go = () => showWho(() => startTour(!first), ad && !force); if (ad && !force && !saved()) go(); else showSplash({ resume: resume, start: go }, force); };
     const intro = () => { if (saved() !== "done") startWizard(!fresh, fresh ? wizResume() : 0); home(); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
     const inv = (/^#d=([\w-]+)$/.exec(location.hash) || [])[1], dl = inv && duoUnpack(inv);
@@ -2922,6 +2926,7 @@
     logo.setAttribute("role", "button"); logo.setAttribute("aria-label", "Dimmi Dove");
     logo.addEventListener("click", () => home(true));
     CONTA("visita");
+    addEventListener("pointerdown", () => CONTA("tocco"), { once: true, capture: true }); // distingue chi apre e se ne va da chi prova
     if (window.ddBoot) window.ddBoot(); // tutto è al suo posto: via la copertura d'avvio
   }
   // dal vecchio indirizzo si sta già andando a dimmidove.app: qui si parte solo se il passaggio non riesce
