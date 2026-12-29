@@ -2,5 +2,6 @@
   // Cloudflare pubblica la cartella docs su dimmidove.app
   "name": "dimmidove",
   "compatibility_date": "2026-12-29",
-  "assets": { "directory": "./docs" }
+  "assets": { "directory": "./docs" },
+  "previews": {} // serve per le copie di prova dei rami diversi da main
 }
