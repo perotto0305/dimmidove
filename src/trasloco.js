@@ -14,7 +14,7 @@
       return NEW + (n ? "#m=" + enc(JSON.stringify([d, h])) : h);
     };
     var app = navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-    if (!app) { location.replace(go()); return; }
+    if (!app) { window.DD_MOVING = true; location.replace(go()); return; } // DD_MOVING: intanto resta la copertura d'avvio (ui.js)
     // app installata dal vecchio indirizzo: rimandarla la trasformerebbe in una pagina del browser. Resta un'app e un avviso spiega come spostarla
     document.addEventListener("DOMContentLoaded", function () {
       var l = document.documentElement.lang, T = {

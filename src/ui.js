@@ -2832,8 +2832,11 @@
     const logo = document.querySelector("header .logo");
     logo.setAttribute("role", "button"); logo.setAttribute("aria-label", "Dimmi Dove");
     logo.addEventListener("click", () => home(true));
+    if (window.ddBoot) window.ddBoot(); // tutto è al suo posto: via la copertura d'avvio
   }
-  if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+  // dal vecchio indirizzo si sta già andando a dimmidove.app: qui si parte solo se il passaggio non riesce
+  if (window.DD_MOVING) setTimeout(start, 5000);
+  else if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 
   // installabile come app quando è ospitata su un sito proprio (https)
   if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai")) {
