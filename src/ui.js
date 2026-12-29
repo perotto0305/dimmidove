@@ -2860,8 +2860,8 @@
       if (closed) return; closed = true;
       const city = SCENES[cur][0];
       if (city !== cityKey) { $("city").value = city; $("city").dispatchEvent(new Event("change")); }
-      wipe();
-      ov.classList.add("out"); setTimeout(() => { ov.remove(); done(); }, 450);
+      wipe(); done(); // la schermata dopo è già sotto mentre questa svanisce: se no si vede per un attimo il budget
+      ov.classList.add("out"); setTimeout(() => ov.remove(), 450);
     }
     ov.querySelector("#cpGo").addEventListener("click", pick);
     ov.querySelector(".sp-lang").addEventListener("click", (e) => {
