@@ -187,3 +187,9 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Budget: scala da trascinare sotto la lancetta (`#ruler`, `drawRuler`, `RUL`: tacche da 50, da 200 a 12000), con frecce da tastiera e numero scrivibile (`#budget`). La classifica si ricalcola solo quando la scala si ferma. `blank` dice cosa manca; "Avanti" toccato prima porta a quel punto (`showTodo`).
 - Quattro passi, due domande per schermata, tutto visibile senza scorrere: casa e budget (`wz0`), mezzi e peso del viaggio (`wz1`, stessa scheda del Profilo), luoghi, cuori. Chi è invitato in due parte dal secondo (`wizFirst()`).
 - Ripartenza: la schermata iniziale mostra "Inizia" se non c'è niente, altrimenti "Riprendi" (passo lasciato a metà o le proprie zone) e "Inizia da capo". Si cancella solo dopo aver scelto la città (`wipe()`), mai toccando il logo. `saved()` dice cosa c'è, `wizResume()` da quale passo; il passo sta nel salvataggio (`step`).
+
+## Indirizzo del sito (dimmidove.app)
+- Hosting previsto: Cloudflare Pages collegato alla repo, ramo `main`, comando `exit 0`, cartella `docs`. Non aggiungere un file `CNAME` in `docs`: GitHub Pages rimanderebbe subito al dominio e i dati salvati sul vecchio indirizzo non si potrebbero più passare.
+- `src/trasloco.js`: sul vecchio indirizzo prende i dati salvati e apre dimmidove.app, che li importa solo se arrivano dal vecchio sito e se non ce ne sono già. Pubblicare su `main` solo quando dimmidove.app risponde.
+- Repo privata: GitHub Pages gratuito si spegne, e con lui il passaggio dal vecchio indirizzo.
+- Anteprima del link: `node tools/anteprima/fai.js` rifà `src/pwa/anteprima.png`.
