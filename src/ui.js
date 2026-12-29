@@ -6,7 +6,7 @@
   let cityKey = (() => { try { return localStorage.getItem(CITY_KEY); } catch (e) { return null; } })();
   if (!CITIES[cityKey]) cityKey = "milano";
   let C = CITIES[cityKey];
-  const storeKey = () => cityKey === "milano" ? "optimal-milano-v1" : "dimmidove-" + cityKey + "-v1";
+  const storeKey = (k = cityKey) => k === "milano" ? "optimal-milano-v1" : "dimmidove-" + k + "-v1";
   const FIELDS = ["sqm", "budget", "vot", "m_metro", "m_bus", "m_walk", "m_bike", "m_car", "p_green", "p_night", "p_quiet", "p_safe", "safe_excl",
                   "k_ticket", "k_pass", "k_tkmh", "k_condo", "k_car", "k_park", "show_metro", "show_sport"];
   const TOP = 3; // quante zone (o aree) si consigliano: mappa, elenco, compromessi
@@ -42,7 +42,9 @@
   }
 
   // ---------- navigazione a schede
-  const SUB_VIEWS = ["v-ad", "v-src", "v-priv"]; // pagine aperte dalla scheda Zone, con "Indietro"
+  const ADS = false; // "Valuta un annuncio": tolto per ora (Andrea, 29/12/2026). Con true tornano la pagina e il pulsante nella scheda Zone
+  $("v-ad").hidden = !ADS;
+  const SUB_VIEWS = (ADS ? ["v-ad"] : []).concat("v-src", "v-priv"); // pagine aperte dalla scheda Zone, con "Indietro"
   function show(view) {
     if (document.body.classList.contains("wiz") && view !== "v-profile") return;
     if (SUB_VIEWS.includes(view) && matchMedia("(min-width:1100px)").matches) { closeZone(); $(view).scrollIntoView({ behavior: "smooth", block: "center" }); return; } // sul computer sono già nella pagina
@@ -1518,7 +1520,7 @@
     const m = +$("sqm").value || 50, cut = cutOf(m), cur = C.currency || "€", bu = $("budget"), hb = $("homes");
     if (!hb.firstChild) hb.innerHTML = CUTS.map((c, i) => `<button type="button" role="radio" data-m="${c.m}"><i>${CARD_ART.plan(i)}</i><span></span></button>`).join("");
     CUTS.forEach((c, i) => { const b = hb.children[i], on = c === cut && !blank.sqm; b.lastElementChild.innerHTML = `${esc(L(c.n))}<small>${on ? m : c.m} m²</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-    $("lbCut").textContent = L("Che casa cerchi?"); $("lbBudget").textContent = L("Quanto puoi spendere al mese?"); $("lbDrag").textContent = L("Trascina la scala, oppure tocca il numero e scrivilo.");
+    $("lbCut").textContent = pair() ? L("Che casa cercate?") : L("Che casa cerchi?"); $("lbBudget").textContent = pair() ? L("Quanto potete spendere in due, al mese?") : L("Quanto puoi spendere al mese?"); $("lbDrag").textContent = L("Trascina la scala, oppure tocca il numero e scrivilo.");
     $("budCur").textContent = cur; $("budCur").parentElement.classList.toggle("pre", cur !== "€");
     fitNum(); bu.setAttribute("aria-label", L("Budget al mese"));
     $("bud").classList.toggle("off", blank.budget);
@@ -1749,7 +1751,7 @@
   $("results").addEventListener("click", (e) => { if (!e.target.closest("#zmore")) return; moreOn = true; renderResults(); const b = $("results").querySelectorAll(".list .li")[TOP - 1]; if (b) b.focus({ preventScroll: true }); });
   const altHead = (h) => `<div class="sh tsh">${h}<small>${duo() ? L("dalla più adatta a voi") : L("dalla più adatta a te")}</small></div>`;
   const altSub = (x) => (x.people ? `<small>${duoMins(x)}</small>` : x.hours > 0 ? `<small>${hoursTxt(x.hours)} ${L("al mese in viaggio")}</small>` : "");
-  const ZFOOT = () => duoInvite() + `<div class="zactions"><button class="pri" data-go="v-ad">${L("Valuta un annuncio")}</button><button id="shareBtn">${L("Condividi")}</button></div>` +
+  const ZFOOT = () => duoInvite() + `<div class="zactions">${ADS ? `<button class="pri" data-go="v-ad">${L("Valuta un annuncio")}</button>` : ""}<button id="shareBtn">${L("Condividi")}</button></div>` +
     `<div class="zlinks"><button id="wizAgain">${L("Rifai il percorso guidato")}</button><button data-go="v-src">${L("Da dove vengono i numeri")}</button><button data-go="v-priv">Privacy</button></div>`;
 
   const mainTrip = (x) => { if (x.people) return duoMins(x) + " · "; const t = x.trips.filter((q) => q.perMonth > 0).sort((p, q) => q.perMonth - p.perMonth)[0]; return t ? `${esc(t.label)} ${t.oneWayMin} min · ` : ""; };
@@ -1771,9 +1773,12 @@
   });
 
   // ---------- casa in due: si invita con un link, l'altra persona fa il suo percorso e rimanda il link con i due profili.
-  // state.duo = { n: il mio nome, wait: invito mandato, mate: profilo dell'altra persona, reply: devo ancora rimandare il link, solo: casa di prima }
+  // state.duo = { n: il mio nome, wait: invito mandato, mate: profilo dell'altra persona, reply: devo ancora rimandare il link, solo: casa di prima,
+  //   plan: "In due" scelto all'inizio, sent: cosa c'era nell'ultimo link, here: sta rispondendo l'altra persona su questo telefono (back = le mie risposte), local: hanno risposto dallo stesso telefono }
   const DUO_COL = ["#1f7a8c", "#c2557a"], DUO_MODES = ["metro", "bus", "walk", "bike", "car"], DUO_PREFS = ["p_green", "p_night", "p_quiet", "p_safe"];
   const duo = () => (state.duo && state.duo.mate ? state.duo : null);
+  // si cerca per due, anche se l'altra persona non ha ancora risposto
+  function pair() { const d = state.duo; return !!d && !!(d.mate || d.plan || d.wait); }
   const whoName = (w) => (w ? duo().mate.n : L("Tu"));
   const duoNames = () => L("{a} e {b}", undefined, { a: L("Tu"), b: duo().mate.n });
   const avatarOf = (n, w) => `<i class="av" style="background:${DUO_COL[w]}" aria-hidden="true">${esc([...String(n || "?")][0])}</i>`;
@@ -1789,7 +1794,7 @@
   // a chi conviene la zona: equilibrata se la differenza al mese è piccola (meno di 4 ore, o di un terzo di chi viaggia di più)
   function duoBalance(x) {
     const [a, b] = x.people.map((q) => q.hours), d = Math.abs(a - b), n = whoName(1);
-    if (d < Math.max(4, Math.max(a, b) / 3)) return L("Equilibrata: viaggiate più o meno lo stesso.");
+    if (d < Math.max(4, Math.max(a, b) / 3)) return L("Equilibrata: passate in viaggio quasi le stesse ore al mese.");
     return a < b ? L("Più comoda per te: {n} viaggia {h} in più al mese.", undefined, { n: n, h: hoursTxt(d) }) : L("Più comoda per {n}: tu viaggi {h} in più al mese.", undefined, { n: n, h: hoursTxt(d) });
   }
   // la zona che ognuno sceglierebbe da solo, con la stessa casa
@@ -1806,17 +1811,20 @@
     else if (A === X) out.push(L("È la tua prima scelta; {n} preferirebbe {b}.", undefined, { n: n, b: B }));
     else if (B === X) out.push(L("È la prima scelta di {n}; tu preferiresti {a}.", undefined, { n: n, a: A }));
     else if (A === B) out.push(L("Per ognuno di voi vincerebbe {a}, ma in due conviene di più questa.", undefined, { a: A }));
-    else out.push(L("Per te vincerebbe {a}, per {n} {b}: questa è il punto d’incontro.", undefined, { a: A, n: n, b: B }));
+    else out.push(L("Per te vincerebbe {a}, mentre {n} sceglierebbe {b}. Questa è il punto d’incontro.", undefined, { a: A, n: n, b: B }));
     return out;
   }
   const DUO_ICO = '<span class="avs" aria-hidden="true"><i class="av" style="background:#1f7a8c"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7.500 8-7.500s8 2.500 8 7.500z"/></svg></i><i class="av" style="background:#c2557a"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7.500 8-7.500s8 2.500 8 7.500z"/></svg></i></span>';
   const duoBtn = (cls) => {
-    const d = state.duo, on = duo();
-    return `<button type="button" class="duorow ${cls}" data-duo>${on ? `<span class="avs">${avatar(0)}${avatar(1)}</span>` : DUO_ICO}<span>${on ? esc(duoNames()) : d && d.wait ? L("Invito mandato") : L("Cercate casa in due?")}<small>${on ? (d.reply ? L("Manda il risultato a {n}", undefined, { n: esc(whoName(1)) }) : L("La classifica conta i luoghi di entrambi")) : d && d.wait ? L("Quando ti risponde, apri il link che ti manda") : L("Mandi un link e trovate la zona giusta per entrambi")}</small></span><i class="chev"></i></button>`;
+    const d = state.duo, on = duo(), n = on && esc(whoName(1));
+    const [t, sub] = on ? [esc(duoNames()), d.reply ? L("Manda il risultato a {n}", undefined, { n: n }) : duoStale() ? L("Hai cambiato qualcosa: rimanda il link a {n}", undefined, { n: n }) : L("La classifica conta i luoghi di entrambi")]
+      : d && d.wait ? [L("Invito mandato"), L("Quando ti risponde, apri il link che ti manda")]
+      : d && d.plan ? [L("Manca l’altra persona"), L("Per ora la classifica conta solo i tuoi luoghi")] : [L("Cercate casa in due?"), L("Trovate la zona giusta per entrambi")];
+    return `<button type="button" class="duorow ${cls}" data-duo>${on ? `<span class="avs">${avatar(0)}${avatar(1)}</span>` : DUO_ICO}<span>${t}<small>${sub}</small></span><i class="chev"></i></button>`;
   };
-  const duoStrip = () => (duo() ? duoBtn("top") : "");
-  const duoInvite = () => (!duo() && nPlaces() ? duoBtn("") : "");
-  const duoRow = () => (nPlaces() ? duoBtn("") : "");
+  const duoStrip = () => (pair() ? duoBtn("top") : "");
+  const duoInvite = () => (!pair() && nPlaces() ? duoBtn("") : "");
+  const duoRow = () => (pair() || nPlaces() ? duoBtn("") : "");
   // ---- link: solo dopo il #, quindi non arriva a nessun server
   const MODE_BITS = () => DUO_MODES.reduce((b, k, i) => b | ($("m_" + k).checked ? 1 << i : 0), 0);
   function packMe(n) {
@@ -1825,7 +1833,11 @@
       state.trips.filter((t) => t.perMonth > 0).slice(0, 12).map((t) => [t.label || "", typeof t.place === "string" ? t.place : t.place.sport ? [t.place.sport] : [r4(t.place.lat), r4(t.place.lon)], t.perMonth, t.k || ""])];
   }
   const packMate = (m) => [m.n, m.modes, m.vot, m.prefs, m.unsafe ? 1 : 0, m.trips.map((t) => [t.label, typeof t.place === "string" ? t.place : t.place.sport ? [t.place.sport] : [t.place.lat, t.place.lon], t.perMonth, t.k || ""])];
-  const duoURL = (home) => (location.hostname === "localhost" ? location.href.split("#")[0] : APP_URL) + "#d=" + b64(JSON.stringify([1, cityKey, home.sqm, home.budget, packMe(state.duo.n), duo() ? packMate(duo().mate) : 0]));
+  const duoURL = (home) => (/^localhost$|\.workers\.dev$/.test(location.hostname) ? location.href.split("#")[0] : APP_URL) + "#d=" + b64(JSON.stringify([1, cityKey, home.sqm, home.budget, packMe(state.duo.n), duo() ? packMate(duo().mate) : 0]));
+  // le mie risposte sono cambiate dopo l'ultimo link mandato o ricevuto: l'altra persona vede ancora quelle vecchie
+  const duoKey = () => JSON.stringify([+$("sqm").value, +$("budget").value, packMe(state.duo.n)]);
+  const duoStale = () => { const d = duo(); return !!d && !d.reply && !d.local && !!d.sent && nPlaces() > 0 && d.sent !== duoKey(); };
+  const asPerson = (pack) => duoUnpack(b64(JSON.stringify([1, cityKey, 50, 1000, pack, 0]))).from;
   function duoUnpack(code) {
     try {
       const a = JSON.parse(unb64(code)), num = (v, lo, hi) => typeof v === "number" && v >= lo && v <= hi, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1854,64 +1866,112 @@
   }
   const DX = () => `<button type="button" class="dx" aria-label="${L("Chiudi")}">×</button>`;
   const setHome = (sqm, budget) => { $("sqm").value = sqm; $("budget").value = budget; };
+  const curHome = () => ({ sqm: +$("sqm").value || 50, budget: +$("budget").value || 0 });
+  // mette nel profilo le risposte di una persona arrivate da un link
+  function loadPerson(m) {
+    DUO_MODES.forEach((k, i) => { $("m_" + k).checked = !!(m.modes >> i & 1); });
+    const near = (id, v) => { const o = [...$(id).options].map((q) => +q.value); $(id).value = String(o.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a))); };
+    near("vot", m.vot); DUO_PREFS.forEach((id, i) => near(id, m.prefs[i])); $("safe_excl").checked = m.unsafe; state.trips = JSON.parse(JSON.stringify(m.trips));
+  }
   function duoSend(home, box) {
-    const url = duoURL(home), text = duo() ? L("Ho aggiunto i miei luoghi: ecco le zone giuste per noi due") : L("Cerchiamo casa insieme? Aggiungi i tuoi luoghi e vediamo la zona giusta per entrambi");
-    const done = () => { if (duo()) state.duo.reply = false; else state.duo.wait = true; update(); };
+    const url = duoURL(home), first = !duo(), text = !first ? L("Ho aggiunto i miei luoghi: ecco le zone giuste per noi due") : L("Cerchiamo casa insieme? Aggiungi i tuoi luoghi e vediamo la zona giusta per entrambi");
+    // mandato l'invito, il pannello passa all'attesa della risposta
+    const done = (s) => { if (first) state.duo.wait = true; else { state.duo.reply = false; state.duo.sent = duoKey(); } update(); if (first && s) { openDuo(); box = $("duo"); } if (s) msg(s); };
     const msg = (s) => { const m = box && box.querySelector(".dmsg"); if (m) m.textContent = s; };
-    const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { msg(L("Link copiato: incollalo nella chat.")); done(); }).catch(() => {
+    const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => done(L("Link copiato: incollalo nella chat."))).catch(() => {
       msg(L("Copia questo link:")); done(); if (!box) return;
       let i = box.querySelector(".durl"); if (!i) { i = document.createElement("input"); i.className = "durl"; i.readOnly = true; i.setAttribute("aria-label", "Link"); box.querySelector(".dmsg").after(i); }
       i.value = url; i.focus(); i.select();
     });
-    if (navigator.share) navigator.share({ title: "Dimmi Dove", text: text, url: url }).then(done).catch((e) => { if (e.name !== "AbortError") copy(); }); else copy();
+    if (navigator.share) navigator.share({ title: "Dimmi Dove", text: text, url: url }).then(() => done(L("Link mandato."))).catch((e) => { if (e.name !== "AbortError") copy(); }); else copy();
   }
+  // si torna a cercare per una persona sola, con la casa di prima
+  function duoDrop() {
+    const old = state.duo, h = curHome(); state.duo = null; if (old.solo) setHome(old.solo.sqm, old.solo.budget);
+    closeDuo(); state.route = null; update(); tToast(L("Ora la classifica è solo tua"), () => { state.duo = old; setHome(h.sqm, h.budget); update(); });
+  }
+  const openPasted = (ov, v) => { const m = /#d=([\w-]+)/.exec(v), u = m && duoUnpack(m[1]); if (u) openDuoLink(u); else ov.querySelector(".dmsg").textContent = L("Questo link non è completo: chiedi di inviarlo di nuovo."); };
+  const LK = (k, t) => `<button type="button" class="lk" data-k="${k}">${t}</button>`;
   function openDuo(paste) {
-    if (duo()) {
-      const ov = duoPanel(`<div class="avs">${avatar(0)}${avatar(1)}</div><div class="dhd"><h2>${esc(duoNames())}</h2>${DX()}</div><p>${L("Casa da {m} m², fino a {b} al mese in due.", undefined, { m: +$("sqm").value || 50, b: M.fmtEur(+$("budget").value || 0) })} ${L("Per cambiarla vai nel Profilo.")}</p>` +
-        `<button type="button" class="go">${L("Manda il risultato a {n}", undefined, { n: esc(whoName(1)) })}</button><p class="dmsg" role="status"></p><small class="nt">${L("Se cambi i tuoi luoghi, rimanda il link: l’altra persona non li vede da sola.")}</small><button type="button" class="lk">${L("Togli {n} e cerca per te", undefined, { n: esc(whoName(1)) })}</button>`);
-      ov.querySelector(".go").onclick = () => duoSend({ sqm: +$("sqm").value || 50, budget: +$("budget").value || 0 }, ov);
-      ov.querySelector(".lk").onclick = () => { const old = state.duo, home = [$("sqm").value, $("budget").value]; state.duo = null; if (old.solo) setHome(old.solo.sqm, old.solo.budget); closeDuo(); state.route = null; update(); tToast(L("Ora la classifica è solo tua"), () => { state.duo = old; setHome(home[0], home[1]); update(); }); };
-      return;
-    }
+    const d = state.duo || {}, on = (ov, k, f) => { const b = ov.querySelector(`[data-k="${k}"]`); if (b) b.onclick = f; };
     if (paste) {
-      const ov = duoPanel(`<div class="dhd"><h2>${L("Incolla il link ricevuto")}</h2>${DX()}</div><label for="duoL">Link</label><input id="duoL" type="url" autocomplete="off" placeholder="https://…#d=…"><p class="dmsg" role="status"></p><button type="button" class="go">${L("Apri")}</button>`);
-      ov.querySelector(".go").onclick = () => { const m = /#d=([\w-]+)/.exec($("duoL").value), u = m && duoUnpack(m[1]); if (u) openDuoLink(u); else ov.querySelector(".dmsg").textContent = L("Questo link non è completo: chiedi di inviarlo di nuovo."); };
+      const ov = duoPanel(`<div class="dhd"><h2>${L("Incolla il link ricevuto")}</h2>${DX()}</div><label for="duoL">Link</label><input id="duoL" type="text" autocomplete="off" placeholder="${L("Incolla qui")}"><p class="dmsg" role="status"></p><button type="button" class="go">${L("Apri")}</button>`);
+      ov.querySelector(".go").onclick = () => openPasted(ov, $("duoL").value);
       return;
     }
-    const d = state.duo || {}, h = d.home || { sqm: +$("sqm").value || 50, budget: +$("budget").value || 0 };
-    const ov = duoPanel(`<div class="dhd"><h2>${L("Cercate casa in due?")}</h2>${DX()}</div><p>${L("Mandi un link, l’altra persona aggiunge i suoi luoghi e vedete le zone giuste per entrambi.")}</p>` +
-      `<label for="duoN">${L("Il tuo nome")}</label><input id="duoN" maxlength="14" autocomplete="given-name" value="${esc(d.n || "")}"><div class="d2"><div><label for="duoM">${L("Metri quadri")}</label><input id="duoM" type="number" inputmode="numeric" value="${h.sqm}"></div><div><label for="duoB">${L("Budget in due, al mese")}</label><input id="duoB" type="number" inputmode="numeric" value="${h.budget}"></div></div>` +
-      `<button type="button" class="go">${d.wait ? L("Manda di nuovo l’invito") : L("Manda l’invito")}</button><p class="dmsg" role="status"></p><small class="nt">${L("Nel link ci sono i tuoi luoghi e quello che ti piace: li vede solo chi lo riceve, noi non li salviamo.")}</small><button type="button" class="lk">${L("Hai ricevuto un link? Incollalo qui")}</button>`);
-    const n = ov.querySelector("#duoN"), go = ov.querySelector(".go"), chk = () => { go.disabled = !n.value.trim(); }; n.oninput = chk; chk();
-    go.onclick = () => {
-      const home = { sqm: Math.max(10, Math.min(1000, +ov.querySelector("#duoM").value || h.sqm)), budget: Math.max(0, +ov.querySelector("#duoB").value || h.budget) };
-      state.duo = { n: n.value.trim(), wait: !!d.wait, home: home }; duoSend(home, ov);
-    };
-    ov.querySelector(".lk").onclick = () => openDuo(true);
+    if (!nPlaces()) { // senza i miei luoghi il link non direbbe nulla
+      const ov = duoPanel(`<div class="dhd"><h2>${L("Prima aggiungi i tuoi luoghi")}</h2>${DX()}</div><p>${L("Ne basta uno, come il lavoro: serve per trovare la zona giusta per entrambi.")}</p><button type="button" class="go">${L("Aggiungi un luogo")}</button>` + LK("drop", L("Cerca solo per te")));
+      ov.querySelector(".go").onclick = () => { closeDuo(); show("v-profile"); openPsheet(1); };
+      on(ov, "drop", duoDrop); return;
+    }
+    if (duo()) {
+      const n = esc(whoName(1)), h = curHome();
+      const ov = duoPanel(`<div class="avs">${avatar(0)}${avatar(1)}</div><div class="dhd"><h2>${esc(duoNames())}</h2>${DX()}</div><p>${L("Casa da {m} m², fino a {b} al mese in due.", undefined, { m: h.sqm, b: M.fmtEur(h.budget) })} ${L("Per cambiarla vai nel Profilo.")}</p>` +
+        `<button type="button" class="go">${L("Manda il risultato a {n}", undefined, { n: n })}</button><p class="dmsg" role="status"></p>` +
+        (d.local ? LK("edit", L("Cambia le risposte di {n}", undefined, { n: n })) : `<small class="nt">${duoStale() ? L("Hai cambiato qualcosa: finché non rimandi il link, {n} vede le risposte di prima.", undefined, { n: n }) : L("Se cambi i tuoi luoghi, rimanda il link: l’altra persona non li vede da sola.")}</small>`) + LK("drop", L("Togli {n} e cerca per te", undefined, { n: n })));
+      ov.querySelector(".go").onclick = () => duoSend(curHome(), ov);
+      on(ov, "edit", () => duoHere(d.mate.n, d.n, d.mate)); on(ov, "drop", duoDrop); return;
+    }
+    if (d.wait) { // nell'app installata il link di risposta può aprirsi nel browser: qui si incolla
+      const ov = duoPanel(`<div class="dhd"><h2>${L("Invito mandato")}</h2>${DX()}</div><p class="dmsg" role="status"></p><p>${L("Quando ti risponde, tocca il suo link. Se si apre fuori dall’app, copia il messaggio e incollalo qui.")}</p><label for="duoL">${L("La sua risposta")}</label><input id="duoL" type="text" autocomplete="off" placeholder="${L("Incolla qui")}"><button type="button" class="go" disabled>${L("Apri")}</button>` +
+        LK("again", L("Manda di nuovo l’invito")) + LK("here", L("Siete insieme? Rispondete da questo telefono")) + LK("drop", L("Cerca solo per te")));
+      const i = ov.querySelector("#duoL"), go = ov.querySelector(".go"); i.oninput = () => { go.disabled = !i.value.trim(); }; go.onclick = () => openPasted(ov, i.value);
+      on(ov, "again", () => duoSend(d.home || curHome(), ov)); on(ov, "here", () => herePanel()); on(ov, "drop", duoDrop); return;
+    }
+    const h = d.home || curHome();
+    const ov = duoPanel(`<div class="dhd"><h2>${d.plan ? L("Ora tocca all’altra persona") : L("Cercate casa in due?")}</h2>${DX()}</div><p>${L("Mandi un link, l’altra persona aggiunge i suoi luoghi e vedete le zone giuste per entrambi.")}${d.plan ? " " + L("Casa da {m} m², fino a {b} al mese in due.", undefined, { m: h.sqm, b: M.fmtEur(h.budget) }) : ""}</p>` +
+      `<label for="duoN">${L("Il tuo nome")}</label><input id="duoN" maxlength="14" autocomplete="given-name" value="${esc(d.n || "")}">` + (d.plan ? "" : `<div class="d2"><div><label for="duoM">${L("Metri quadri")}</label><input id="duoM" type="number" inputmode="numeric" value="${h.sqm}"></div><div><label for="duoB">${L("Budget in due, al mese")}</label><input id="duoB" type="number" inputmode="numeric" value="${h.budget}"></div></div>`) +
+      `<button type="button" class="go">${L("Manda l’invito")}</button><button type="button" class="go two" data-k="here">${L("Rispondiamo da questo telefono")}</button><p class="dmsg" role="status"></p><small class="nt">${L("Nel link ci sono i tuoi luoghi e quello che ti piace: li vede solo chi lo riceve, noi non li salviamo.")}</small>` + (d.plan ? LK("drop", L("Cerca solo per te")) : LK("paste", L("Hai ricevuto un link? Incollalo qui"))));
+    const n = ov.querySelector("#duoN"), gos = ov.querySelectorAll(".go"), chk = () => gos.forEach((b) => { b.disabled = !n.value.trim(); }); n.oninput = chk; chk();
+    const keep = () => { state.duo = { n: n.value.trim(), wait: false, plan: !!d.plan }; if (!d.plan) state.duo.home = { sqm: Math.max(10, Math.min(1000, +ov.querySelector("#duoM").value || h.sqm)), budget: Math.max(0, +ov.querySelector("#duoB").value || h.budget) }; };
+    gos[0].onclick = () => { keep(); duoSend(state.duo.home || curHome(), ov); };
+    on(ov, "here", () => { keep(); herePanel(); }); on(ov, "paste", () => openDuo(true)); on(ov, "drop", duoDrop);
+  }
+  // ---- stesso telefono: l'altra persona risponde qui, poi tornano le mie risposte con le sue accanto. Nessun link
+  function herePanel() {
+    const ov = duoPanel(`<div class="dhd"><h2>${L("Passa il telefono")}</h2>${DX()}</div><p>${L("L’altra persona dice come si sposta, dove va e cosa conta. Poi vedete le zone per entrambi.")}</p><label for="duoN">${L("Il nome dell’altra persona")}</label><input id="duoN" maxlength="14" autocomplete="off"><button type="button" class="go" disabled>${L("Inizia")}</button>`);
+    const i = ov.querySelector("#duoN"), go = ov.querySelector(".go"); i.oninput = () => { go.disabled = !i.value.trim(); };
+    go.onclick = () => duoHere(i.value.trim(), state.duo.n);
+  }
+  function duoHere(n, mine, was) {
+    const d = state.duo, back = snapshot(), h = d.home || curHome(), f = $("finder"); back.duo = null; back.fresh = false;
+    closeDuo(); closeZone(); if (f) f.remove();
+    state.duo = { n: n, mate: asPerson(packMe(mine)), reply: true, here: true, back: back, prev: d, solo: d.solo || (d.plan ? undefined : curHome()) };
+    setHome(h.sqm, h.budget); state.trips = []; state.route = null; state.selected = null; if (was) loadPerson(was); // da correggere: si parte da quello che aveva detto
+    renderTrips(); tourStage(4); startWizard(!was); update(); syncHearts();
+  }
+  // l'altra persona ha finito (o ha saltato senza luoghi: resta tutto come prima)
+  function hereEnd() {
+    const d = duo(); if (!d || !d.here) return;
+    const p = nPlaces() ? asPerson(packMe(d.n)) : null, h = curHome(), v = state.view;
+    applySnapshot(d.back); state.view = v;
+    if (p) { setHome(h.sqm, h.budget); state.duo = { n: d.mate.n, mate: p, local: true, plan: !!d.prev.plan, solo: d.solo }; } else state.duo = d.prev;
+    renderTrips(); syncHearts(); syncHome();
   }
   // link ricevuto: un invito (faccio il mio percorso) oppure la risposta (vedo le zone per due). later = cosa fare se si chiude senza accettare
   function openDuoLink(u, later) {
     const city = L(CITIES[u.city].name), n = esc(u.from.n), eur = (v) => { const k = window.DD_CURRENCY; window.DD_CURRENCY = CITIES[u.city].currency || "€"; const s = M.fmtEur(v); window.DD_CURRENCY = k; return s; };
     const home = L("Casa da {m} m², fino a {b} al mese in due.", undefined, { m: u.sqm, b: eur(u.budget) });
+    const was = (() => { try { return JSON.parse(localStorage.getItem(storeKey(u.city))).duo; } catch (e) { return null; } })();
     const enter = (mine) => {
       const ov = $("duo"); if (ov) ov.onLeave = null; closeDuo(); closeZone(); closePsheet();
       save(); cityKey = u.city; C = CITIES[cityKey]; try { localStorage.setItem(CITY_KEY, cityKey); } catch (e) { /* storage non disponibile */ }
       enterCity(load());
       const old = state.duo || {}, solo = old.solo || { sqm: $("sqm").value, budget: $("budget").value };
       if (mine) { fresh = false; blank = Object.assign({}, NONE); }
-      if (mine && !nPlaces()) { // altro telefono o altro browser: il mio profilo torna dal link
-        DUO_MODES.forEach((k, i) => { $("m_" + k).checked = !!(mine.modes >> i & 1); });
-        const near = (id, v) => { const o = [...$(id).options].map((q) => +q.value); $(id).value = String(o.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a))); };
-        near("vot", mine.vot); DUO_PREFS.forEach((id, i) => near(id, mine.prefs[i])); $("safe_excl").checked = mine.unsafe; state.trips = JSON.parse(JSON.stringify(mine.trips));
-      }
+      if (mine && (!nPlaces() || (old.n && old.n !== mine.n))) loadPerson(mine); // altro telefono, altro browser, o qui aveva risposto l'altra persona: il mio profilo torna dal link
       setHome(u.sqm, u.budget);
-      state.duo = { n: mine ? mine.n : "", mate: u.from, reply: !mine, solo: solo }; state.route = null; state.selected = null;
+      state.duo = { n: mine ? mine.n : "", mate: u.from, reply: !mine, solo: solo, sent: mine ? JSON.stringify([u.sqm, u.budget, packMate(mine)]) : null }; state.route = null; state.selected = null;
     };
     if (u.to) {
-      const ov = duoPanel(`<div class="avs">${avatarOf(u.to.n, 0)}${avatarOf(u.from.n, 1)}</div><div class="dhd"><h2>${L("{n} ha aggiunto i suoi luoghi", undefined, { n: n })}</h2></div><p>${L("Ora la classifica di {c} conta tutti e due.", undefined, { c: esc(city) })} ${esc(home)}</p><button type="button" class="go">${L("Vedi le vostre zone")}</button>`);
+      const ov = duoPanel(`<div class="avs">${avatarOf(u.to.n, 0)}${avatarOf(u.from.n, 1)}</div><div class="dhd"><h2>${was && was.mate && was.mate.n === u.from.n ? L("{n} ha aggiornato le sue risposte", undefined, { n: n }) : L("{n} ha aggiunto i suoi luoghi", undefined, { n: n })}</h2></div><p>${L("Ora la classifica di {c} conta tutti e due.", undefined, { c: esc(city) })} ${esc(home)}</p><button type="button" class="go">${L("Vedi le vostre zone")}</button>`);
       ov.onLeave = later || null;
       ov.querySelector(".go").onclick = () => { enter(u.to); if (document.body.classList.contains("wiz")) wizEnd(); try { localStorage.setItem(WIZ_KEY, "1"); } catch (e) { /* storage non disponibile */ } renderTrips(); update(); show("v-zones"); window.scrollTo(0, 0); };
       return;
+    }
+    if (was && was.wait && !was.mate && was.n === u.from.n) { // chi ha mandato l'invito lo riapre: non deve rispondere a sé stesso
+      const ov = duoPanel(`<div class="dhd"><h2>${L("Questo è il tuo invito")}</h2>${DX()}</div><p>${L("Mandalo a chi cerca casa con te: lo apre dal suo telefono e aggiunge i suoi luoghi.")}</p><button type="button" class="go">${L("Ho capito")}</button>`);
+      ov.onLeave = later || null; ov.querySelector(".go").onclick = closeDuo; return;
     }
     const ov = duoPanel(`<div class="avs">${avatarOf(u.from.n, 1)}</div><div class="dhd"><h2>${L("{n} cerca casa con te a {c}", undefined, { n: n, c: esc(city) })}</h2></div><p>${esc(home)}</p><p>${L("Aggiungi i tuoi luoghi e quello che ti piace: alla fine vedete le zone giuste per entrambi.")}</p>` +
       `<label for="duoN">${L("Il tuo nome")}</label><input id="duoN" maxlength="14" autocomplete="given-name"><button type="button" class="go" disabled>${L("Inizia")}</button>`);
@@ -2029,7 +2089,7 @@
   }
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
   // tasto (o gesto) Indietro del telefono: chiude il pannello aperto o torna al passo prima, invece di uscire dall'app
-  const topLayer = () => $("tour") ? endTour : $("duo") ? closeDuo : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
+  const topLayer = () => $("tour") ? endTour : $("cwho") ? $("cwho").back : $("duo") ? closeDuo : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
     : document.body.classList.contains("wiz") && wizStep > wizFirst() ? () => wizAct("back") : null;
   const backGuard = () => { try { if (topLayer() && !(history.state && history.state.dd)) history.pushState({ dd: 1 }, ""); } catch (e) { /* pagina incorporata */ } };
   document.addEventListener("click", () => setTimeout(backGuard), true);
@@ -2251,7 +2311,7 @@
     const placeOf = (t) => (typeof t.place === "string" ? placeLabel(t.place) : t.place.sport ? sportLabel(t.place.sport) + " · " + L("il centro più vicino") : L("Punto sulla mappa"));
     const safe = ot("p_safe") + ($("safe_excl").checked ? " · " + L("escluse le meno sicure") : "");
     box.innerHTML =
-      duoRow() + `<div class="list"><div class="lh">${duo() ? L("La vostra casa") : L("Casa")}</div>` +
+      duoRow() + `<div class="list"><div class="lh">${pair() ? L("La vostra casa") : L("Casa")}</div>` +
       row(0, L("Metri quadri"), (+$("sqm").value || 50) + " m²") + row(0, L("Budget"), M.fmtEur(+$("budget").value || 0) + L("/mese")) +
       row(0, L("Peso del viaggio"), esc(ot("vot"))) + row(0, L("Come ti sposti"), esc(modes)) + `</div>` +
       `<div class="list"><div class="lh">${L("I tuoi luoghi")}</div>` +
@@ -2305,7 +2365,7 @@
     if (!Object.values(prof.modes).some(Boolean)) { if (!fresh && !document.body.classList.contains("wiz")) $("m_metro").checked = $("m_bus").checked = true; prof.modes.metro = prof.modes.bus = true; }
     state.result = M.rank(prof, C.nils, readParams(), C.places, C.sports);
     groupAreas();
-    renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); evalAd(); syncSegs(); syncLayers(); setHeader(); renderPsum();
+    renderBest(); renderResults(); renderSheet(); renderAvoid(); renderRouteInfo(); if (ADS) evalAd(); syncSegs(); syncLayers(); setHeader(); renderPsum();
     if (state.zdet != null) { if (byNil(state.zdet)) openZone(state.zdet); else closeZone(); }
     drawMap(); save();
     window.claude?.hot?.snapshot?.(snapshot);
@@ -2392,6 +2452,8 @@
   const wizResume = () => { const f = wizFirst(); for (let k = f; k < wizStep; k++) if (k < 2 ? homeTodo(k) : !wizHasPlace()) return k; return Math.max(f, wizStep); };
   function wizEnd() {
     tourStage(4); fresh = false; if (homeTodo()) homeFill();
+    blank = Object.assign({}, NONE); // chi è invitato non vede il passo della casa: spazio e budget arrivano dal link e risultano scelti
+    hereEnd();
     document.body.classList.remove("wiz");
     try { localStorage.setItem(WIZ_KEY, "1"); } catch (e) { /* storage non disponibile */ }
     wizCards().forEach((c) => c.classList.remove("wizcur"));
@@ -2433,9 +2495,9 @@
     const top = best3(), b = top[0];
     ov.classList.add("arr");
     const d = Object.assign(arrivoData(top), {
-      cityName: cname(), title: L("Io cercherei casa qui"),
+      cityName: cname() + (duo() ? " · " + duoNames() : ""), title: L("Io cercherei casa qui"),
       // chi è stato invitato deve rimandare il link: in quel caso è il pulsante principale
-      main: duo() && state.duo.reply ? ["data-dsend", L("Manda il risultato a {n}", undefined, { n: whoName(1) })] : dayData(b) ? [`data-day="${b.nil.id}"`, L("Guarda la tua giornata")] : null, links: [["data-amap", L("Vai alla mappa"), "map"], ["data-ashare", L("Condividi"), "share"]]
+      main: pair() && !duo() && !state.duo.wait ? ["data-duo", L("Ora tocca all’altra persona")] : duo() && state.duo.reply ? ["data-dsend", L("Manda il risultato a {n}", undefined, { n: whoName(1) })] : dayData(b) ? [`data-day="${b.nil.id}"`, L("Guarda la tua giornata")] : null, links: [["data-amap", L("Vai alla mappa"), "map"], ["data-ashare", L("Condividi"), "share"]]
     });
     ARRIVO.mount(ov, d);
     ov.addEventListener("click", (e) => {
@@ -2445,8 +2507,8 @@
   }
   const wizHasPlace = () => state.trips.some((t) => t.perMonth > 0);
   const WIZ_TXT = () => [
-    [duo() ? L("La vostra casa") : L("La tua casa", "Your home"), L("Che casa cerchi e quanto puoi spendere.")],
-    [duo() && duo().reply ? L("I tuoi spostamenti") : L("Come ti sposti"), L("I mezzi che usi e quanto ti pesa il viaggio.")],
+    [pair() ? L("La vostra casa") : L("La tua casa", "Your home"), pair() ? L("Che casa cercate e quanto potete spendere in due.") : L("Che casa cerchi e quanto puoi spendere.")],
+    [duo() && duo().here ? L("Tocca a {n}", undefined, { n: duo().n }) : duo() && duo().reply ? L("I tuoi spostamenti") : L("Come ti sposti"), pair() && !duo() ? L("Prima le tue risposte, poi tocca all’altra persona.") : L("I mezzi che usi e quanto ti pesa il viaggio.")],
     [L("I tuoi luoghi", "Your places"), L("Dove vai durante il mese: lavoro, studio, sport, amici.", "Where you go each month: work, study, sport, friends.")],
     [L("Cosa conta per te", "What matters to you"), L("Quartiere, sicurezza e stile di vita.", "Neighbourhood, safety and lifestyle.")]];
   function wizTop() {
@@ -2557,7 +2619,7 @@
     ].filter((s) => (s.on[0] === mapSpot || seen(s.on[0])));
   }
   function mapTour() {
-    if (mapTold() || !W || !state.result || !state.result.top.length || ["tour", "tedit", "day", "psheet", "splash", "cpick", "finder"].some((id) => $(id))) return;
+    if (mapTold() || !W || !state.result || !state.result.top.length || ["tour", "tedit", "day", "psheet", "splash", "cpick", "cwho", "finder"].some((id) => $(id))) return;
     if (/\bwiz\b/.test(document.body.className) || state.picking >= 0 || state.zdet != null || routeData() || state.selected != null || state.area != null) return;
     const r = cv.getBoundingClientRect(); if (!r.height || r.top < 0 || r.bottom > innerHeight + 60) return;
     if (mview) { mview = null; state.sight = null; renderViews(); renderSheet(); drawMap(); }
@@ -2724,7 +2786,7 @@
   }, { passive: false });
   // schermata iniziale. on.start = percorso nuovo (dopo la scelta della città), on.resume = si torna a quello che c'era; niente si cancella finché non si sceglie la città
   function showSplash(on, force) {
-    if (document.getElementById("splash") || document.getElementById("cpick")) return;
+    if ($("splash") || $("cpick") || $("cwho")) return;
     let seen = false; try { seen = !!sessionStorage.getItem("dimmidove-splash"); } catch (e) { /* niente storage */ }
     if (seen && !force) { on.resume(); return; }
     const scenes = SCENES, was = saved();
@@ -2787,7 +2849,6 @@
     wheel.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(cur + 1, true); else if (e.key === "ArrowLeft") go(cur - 1, true); else if (e.key === "Enter") pick(); });
     function pick() {
       if (closed) return; closed = true;
-      try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
       const city = SCENES[cur][0];
       if (city !== cityKey) { $("city").value = city; $("city").dispatchEvent(new Event("change")); }
       wipe();
@@ -2803,6 +2864,24 @@
     });
     requestAnimationFrame(() => { go(cur, false); paint(); ov.classList.add("in"); });
     addEventListener("resize", () => { if (document.body.contains(ov)) go(cur, false); });
+  }
+
+  // dopo la città: casa per una persona o per due. In due si decide subito, così spazio e budget sono già quelli della casa comune
+  function showWho(done) {
+    const sc = SCENES.find((s) => s[0] === cityKey), ov = document.createElement("div"); ov.id = "cwho"; ov.setAttribute("data-noi18n", ""); ov.style.setProperty("--a", sc[2]); ov.style.setProperty("--b", sc[3]);
+    const card = (k, t, d) => `<button type="button" class="cw-c" data-who="${k}"><i>${CARD_ART.who(k)}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`;
+    ov.innerHTML = `<button type="button" class="cw-b" aria-label="${esc(L("Indietro"))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 tabindex="-1">${esc(L("Per chi cerchi casa?"))}</h2><div class="cw-g">` +
+      card(1, L("Solo per me"), L("Guardo i tuoi luoghi e i tuoi gusti")) + card(2, L("In due"), L("Metto insieme i luoghi e i gusti di entrambi")) + `</div>`;
+    let closed = false; const leave = (next) => { if (closed) return; closed = true; ov.removeAttribute("id"); ov.className = "cw-out"; ov.inert = true; next(); setTimeout(() => ov.remove(), 450); };
+    ov.back = () => leave(() => showCityPicker(() => showWho(done)));
+    ov.querySelector(".cw-b").onclick = ov.back;
+    ov.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-who]"); if (!b) return;
+      try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e2) { /* niente storage */ }
+      state.duo = b.dataset.who === "2" ? { n: "", plan: true } : null;
+      syncHome(); wizRender(); save(); leave(done);
+    });
+    document.body.appendChild(ov); ov.querySelector("h2").focus({ preventScroll: true });
   }
 
   function dayBad() {
@@ -2821,7 +2900,7 @@
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
     // chi ha finito ritrova le sue zone, chi ha lasciato a metà il passo in cui era, gli altri iniziano
     const resume = () => { if (saved() === "done") mapTourSoon(); else { startWizard(false, wizResume()); startTour(); } };
-    const home = (force) => { const first = !wizSeen(); showSplash({ resume: resume, start: () => startTour(!first) }, force); };
+    const home = (force) => { const first = !wizSeen(); showSplash({ resume: resume, start: () => showWho(() => startTour(!first)) }, force); };
     const intro = () => { if (saved() !== "done") startWizard(!fresh, fresh ? wizResume() : 0); home(); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
     const inv = (/^#d=([\w-]+)$/.exec(location.hash) || [])[1], dl = inv && duoUnpack(inv);

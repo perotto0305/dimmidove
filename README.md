@@ -41,9 +41,14 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 4. **Verde / vita serale**: OpenStreetMap (parchi, bar/ristoranti per km²) invece dei punteggi manuali.
 
 ## Casa in due (dic 2026)
-- Chi ha già un risultato manda un link (`#d=`, dati solo nel link, nessun server); l'altra persona aggiunge luoghi, mezzi e cuori e rimanda il link.
+- Dopo la città si sceglie "Solo per me" o "In due" (`showWho` in `src/ui.js`, `state.duo.plan`): in due, casa e budget del primo passo sono già quelli comuni. Chi ha scelto da solo trova "Cercate casa in due?" in Zone e nel Profilo.
+- L'altra persona risponde con un link (`#d=`, dati solo nel link, nessun server) e rimanda il suo, oppure dallo stesso telefono (`duoHere`, `hereEnd`), senza link. La risposta si può anche incollare nell'app installata.
+- Se le risposte cambiano dopo l'ultimo link, l'app dice di rimandarlo (`duoStale`).
 - Modello: `prof.mate` in `evaluateTwo` (src/model.js). Una casa sola (m² e budget comuni), tempi, trasporti e preferenze sommati, più metà della differenza tra i due tempi (`FAIR` = 0,5, scelto da noi): chi sta peggio pesa di più.
 - Prova: `node tests/test_due.js`.
+
+## Valuta un annuncio (sospeso)
+- Tolto dall'app il 29/12/2026 su richiesta di Andrea. Il codice resta: `ADS = true` in `src/ui.js` lo riaccende.
 
 ## Orari veri (dic 2026)
 - `tools/orari_gtfs.js` legge un GTFS (giorno feriale, 7:00-10:30, solo l'area della città); `tools/build_orari.js <cartella zip> [città]` calcola i tempi porta a porta partendo ogni 3 minuti tra le 8 e le 9 e scrive `src/orari.js`, più i minuti tra stazioni nei file di rete. Per calcolare più città insieme: `OUT=file.js`, poi si uniscono.

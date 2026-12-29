@@ -594,20 +594,17 @@ Il vostro mese in viaggio ||| Your month on the move, together ||| Votre mois en
 Migliore per voi ||| Best for you two ||| Le meilleur pour vous deux ||| La mejor para los dos
 Le nostre zone migliori a {c} ||| Our best areas in {c} ||| Nos meilleures zones à {c} ||| Nuestras mejores zonas en {c}
 La vostra casa ||| Your home together ||| Votre logement à deux ||| Vuestra casa
-Equilibrata: viaggiate più o meno lo stesso. ||| Balanced: you both travel about the same. ||| Équilibré : vous voyagez à peu près autant tous les deux. ||| Equilibrada: viajáis más o menos lo mismo.
 Più comoda per te: {n} viaggia {h} in più al mese. ||| Easier for you: {n} travels {h} more a month. ||| Plus pratique pour vous : {n} voyage {h} de plus par mois. ||| Más cómoda para ti: {n} viaja {h} más al mes.
 Più comoda per {n}: tu viaggi {h} in più al mese. ||| Easier for {n}: you travel {h} more a month. ||| Plus pratique pour {n} : vous voyagez {h} de plus par mois. ||| Más cómoda para {n}: tú viajas {h} más al mes.
 È la prima scelta di tutti e due. ||| It is the first choice for both of you. ||| C’est le premier choix de vous deux. ||| Es la primera opción de los dos.
 È la tua prima scelta; {n} preferirebbe {b}. ||| It is your first choice; {n} would prefer {b}. ||| C’est votre premier choix ; {n} préférerait {b}. ||| Es tu primera opción; {n} preferiría {b}.
 È la prima scelta di {n}; tu preferiresti {a}. ||| It is {n}’s first choice; you would prefer {a}. ||| C’est le premier choix de {n} ; vous préféreriez {a}. ||| Es la primera opción de {n}; tú preferirías {a}.
 Per ognuno di voi vincerebbe {a}, ma in due conviene di più questa. ||| Each of you alone would pick {a}, but this one works better for two. ||| Chacun de vous choisirait {a}, mais à deux celui-ci convient mieux. ||| Cada uno elegiría {a}, pero para dos conviene más esta.
-Per te vincerebbe {a}, per {n} {b}: questa è il punto d’incontro. ||| Yours would be {a}, {n}’s would be {b}: this is the meeting point. ||| Pour vous ce serait {a}, pour {n} {b} : voici le point de rencontre. ||| Para ti ganaría {a}, para {n} {b}: este es el punto de encuentro.
 Invito mandato ||| Invite sent ||| Invitation envoyée ||| Invitación enviada
 Cercate casa in due? ||| Looking for a home together? ||| Vous cherchez à deux ? ||| ¿Buscáis casa entre dos?
 Manda il risultato a {n} ||| Send the result to {n} ||| Envoyer le résultat à {n} ||| Envía el resultado a {n}
 La classifica conta i luoghi di entrambi ||| The ranking counts both of your places ||| Le classement tient compte de vos lieux à tous deux ||| La clasificación cuenta los lugares de los dos
 Quando ti risponde, apri il link che ti manda ||| When you get a reply, open the link you receive ||| À la réponse, ouvrez le lien que vous recevez ||| Cuando te responda, abre el enlace que te mande
-Mandi un link e trovate la zona giusta per entrambi ||| Send a link and find the right area for both of you ||| Envoyez un lien et trouvez le quartier qui convient à vous deux ||| Mandas un enlace y encontráis la zona adecuada para los dos
 Ho aggiunto i miei luoghi: ecco le zone giuste per noi due ||| I added my places: here are the right areas for us two ||| J’ai ajouté mes lieux : voici les quartiers qui nous conviennent ||| He añadido mis lugares: aquí están las zonas para los dos
 Cerchiamo casa insieme? Aggiungi i tuoi luoghi e vediamo la zona giusta per entrambi ||| Shall we look for a home together? Add your places and we’ll see the right area for both ||| On cherche un logement ensemble ? Ajoute tes lieux et on verra le quartier qui nous convient ||| ¿Buscamos casa juntos? Añade tus lugares y vemos la zona adecuada para los dos
 Link copiato: incollalo nella chat. ||| Link copied: paste it in your chat. ||| Lien copié : collez-le dans votre conversation. ||| Enlace copiado: pégalo en el chat.
@@ -733,3 +730,37 @@ Budget da equilibristi: in città ci stanno solo {k} zone su {n}. ||| Tightrope 
 Che budget! Puoi scegliere quasi ovunque. ||| What a budget! In {c} you can pick almost anywhere. ||| Quel budget ! À {c}, vous pouvez choisir presque partout. ||| ¡Menudo presupuesto! En {c} puedes elegir casi en cualquier sitio.
 {k} zone su {n} rientrano nel budget. ||| {k} areas out of {n} fit your budget. ||| {k} zones sur {n} rentrent dans votre budget. ||| {k} zonas de {n} entran en tu presupuesto.
 Io cercherei casa qui ||| I’d live here ||| Je chercherais ici ||| Yo buscaría casa aquí
+Per chi cerchi casa? ||| Who is the home for? ||| Pour qui cherchez-vous ? ||| ¿Para quién buscas casa?
+Solo per me ||| Just me ||| Juste pour moi ||| Solo para mí
+In due ||| Two of us ||| À deux ||| Para dos
+Guardo i tuoi luoghi e i tuoi gusti ||| I look at your places and what you like ||| Je regarde vos lieux et vos goûts ||| Miro tus lugares y tus gustos
+Metto insieme i luoghi e i gusti di entrambi ||| I bring together both your places and tastes ||| Je réunis les lieux et les goûts de chacun ||| Junto los lugares y los gustos de los dos
+Che casa cercate? ||| What home are you two looking for? ||| Quel logement cherchez-vous ? ||| ¿Qué casa buscáis?
+Quanto potete spendere in due, al mese? ||| How much can you spend together per month? ||| Quel budget mensuel à deux ? ||| ¿Cuánto podéis gastar entre los dos al mes?
+Che casa cercate e quanto potete spendere in due. ||| The home you want and what you can spend together. ||| Le logement que vous cherchez et votre budget à deux. ||| Qué casa buscáis y cuánto podéis gastar entre los dos.
+Tocca a {n} ||| {n}’s turn ||| Au tour de {n} ||| Le toca a {n}
+Prima le tue risposte, poi tocca all’altra persona. ||| Your answers first, then it’s the other person’s turn. ||| D’abord vos réponses, puis celles de l’autre personne. ||| Primero tus respuestas, luego las de la otra persona.
+Ora tocca all’altra persona ||| Now it’s the other person’s turn ||| Au tour de l’autre personne ||| Ahora le toca a la otra persona
+Manca l’altra persona ||| The other person is missing ||| Il manque l’autre personne ||| Falta la otra persona
+Per ora la classifica conta solo i tuoi luoghi ||| For now the ranking only counts your places ||| Pour l’instant, le classement ne compte que vos lieux ||| Por ahora la clasificación solo cuenta tus lugares
+Trovate la zona giusta per entrambi ||| Find the area that suits you both ||| Trouvez la zone qui convient à tous les deux ||| Encontrad la zona adecuada para los dos
+Equilibrata: passate in viaggio quasi le stesse ore al mese. ||| Balanced: you both spend about the same hours travelling each month. ||| Équilibrée : vous passez presque autant d’heures en trajet par mois. ||| Equilibrada: pasáis casi las mismas horas al mes en desplazamientos.
+Per te vincerebbe {a}, mentre {n} sceglierebbe {b}. Questa è il punto d’incontro. ||| On your own you’d get {a}, while {n} would get {b}. This is where you meet. ||| Pour vous, ce serait {a}, pour {n} ce serait {b}. Cette zone est le point de rencontre. ||| Para ti ganaría {a}, mientras que {n} elegiría {b}. Esta es el punto de encuentro.
+Hai cambiato qualcosa: rimanda il link a {n} ||| You changed something: send {n} the link again ||| Vous avez changé quelque chose : renvoyez le lien à {n} ||| Has cambiado algo: reenvía el enlace a {n}
+Hai cambiato qualcosa: finché non rimandi il link, {n} vede le risposte di prima. ||| You changed something: until you send the link again, {n} sees your old answers. ||| Vous avez changé quelque chose : tant que vous ne renvoyez pas le lien, {n} voit vos anciennes réponses. ||| Has cambiado algo: hasta que reenvíes el enlace, {n} ve tus respuestas de antes.
+Link mandato. ||| Link sent. ||| Lien envoyé. ||| Enlace enviado.
+Prima aggiungi i tuoi luoghi ||| Add your places first ||| Ajoutez d’abord vos lieux ||| Primero añade tus lugares
+Ne basta uno, come il lavoro: serve per trovare la zona giusta per entrambi. ||| One is enough, such as work: it helps find the right area for both of you. ||| Un seul suffit, comme le travail : il sert à trouver la bonne zone pour vous deux. ||| Con uno basta, como el trabajo: sirve para encontrar la zona adecuada para los dos.
+Cerca solo per te ||| Search just for you ||| Chercher pour vous seulement ||| Buscar solo para ti
+Cambia le risposte di {n} ||| Change {n}’s answers ||| Modifier les réponses de {n} ||| Cambiar las respuestas de {n}
+Quando ti risponde, tocca il suo link. Se si apre fuori dall’app, copia il messaggio e incollalo qui. ||| When they reply, tap their link. If it opens outside the app, copy the message and paste it here. ||| Quand vous recevez la réponse, touchez le lien. S’il s’ouvre hors de l’app, copiez le message et collez-le ici. ||| Cuando te responda, toca su enlace. Si se abre fuera de la app, copia el mensaje y pégalo aquí.
+La sua risposta ||| Their reply ||| Sa réponse ||| Su respuesta
+Siete insieme? Rispondete da questo telefono ||| Together now? Answer on this phone ||| Vous êtes ensemble ? Répondez sur ce téléphone ||| ¿Estáis juntos? Responded desde este teléfono
+Rispondiamo da questo telefono ||| We’ll answer on this phone ||| Répondre sur ce téléphone ||| Respondemos desde este teléfono
+Passa il telefono ||| Hand over the phone ||| Passez le téléphone ||| Pasa el teléfono
+L’altra persona dice come si sposta, dove va e cosa conta. Poi vedete le zone per entrambi. ||| The other person says how they get around, where they go and what matters. Then you see the areas for both. ||| L’autre personne indique ses trajets, ses lieux et ce qui compte. Puis vous voyez les zones pour vous deux. ||| La otra persona dice cómo se mueve, adónde va y qué le importa. Luego veis las zonas para los dos.
+Il nome dell’altra persona ||| The other person’s name ||| Le prénom de l’autre personne ||| El nombre de la otra persona
+{n} ha aggiornato le sue risposte ||| {n} updated their answers ||| {n} a mis à jour ses réponses ||| {n} ha actualizado sus respuestas
+Questo è il tuo invito ||| This is your own invite ||| C’est votre propre invitation ||| Esta es tu propia invitación
+Mandalo a chi cerca casa con te: lo apre dal suo telefono e aggiunge i suoi luoghi. ||| Send it to the person you’re looking with: they open it on their phone and add their places. ||| Envoyez-la à la personne qui cherche avec vous : elle l’ouvre sur son téléphone et ajoute ses lieux. ||| Envíala a quien busca casa contigo: la abre en su teléfono y añade sus lugares.
+Incolla qui ||| Paste here ||| Collez ici ||| Pega aquí
