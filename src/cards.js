@@ -61,6 +61,11 @@ var CARD_ART = (function () {
     // la banconota a colori resta nel caricamento (finder.js)
     bill: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#2c2218" opacity=".17"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
     // colori di un tipo di luogo, per la sua schermata
+    // per chi si cerca casa: una finestra con una persona, o una più larga con due e un cuore sul tetto
+    who: function (n) {
+      return n === 1 ? ART.svg("blue", R(20, 62, 26, 28, "m") + R(116, 54, 24, 36, "m") + R(94, 20, 8, 18) + P("M42 46L80 14l38 32z") + R(49, 46, 62, 44) + R(62, 52, 36, 38, "b", 3) + man(80, 90, 1) + BASE)
+        : ART.svg("ochre", R(12, 58, 26, 32, "m") + R(122, 64, 26, 26, "m") + R(108, 20, 8, 18) + P("M28 46L80 10l52 36z") + R(35, 46, 90, 44) + P("M80 41c-13-8-9-17-4-16 2 0 4 2 4 4 0-2 2-4 4-4 5-1 9 8-4 16z", "b") + R(47, 52, 66, 38, "b", 3) + man(66, 90, 1) + man(94, 90, 1) + BASE);
+    },
     tone: function (k) { return ART.vars((places[k] || places.other)[0]); },
     mode: function (id) { return ART.svg(modes[id][0], modes[id][1], "20 0 120 100"); },
     place: function (k, days) { var p = places[k] || places.other; return ART.svg(p[0], p[1] + (days == null ? "" : week(days))); },
