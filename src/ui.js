@@ -1466,7 +1466,7 @@
       box.innerHTML = [...s.options].map((o) => `<button type="button" role="radio" aria-checked="${o.value === s.value}"${o.value === s.value ? ' class="on"' : ""} data-v="${o.value}">${esc(o.text)}</button>`).join("");
     });
   }
-  // ---------- casa: casa e banconota con spazio e budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
+  // ---------- casa: tagli di casa e cifre del budget, quanto pesa il viaggio, disegni dei mezzi (i campi veri restano #sqm, #budget, #vot, m_*)
   const MODES = ["m_metro", "m_bus", "m_walk", "m_bike", "m_car"];
   // chi inizia non trova nulla di già scelto (mezzi, peso del viaggio, cuori): sceglie lui. Chi salta riceve i valori di partenza della città
   const NONE = { sqm: false, budget: false, vot: false };
@@ -1482,22 +1482,17 @@
   // tagli di casa: ognuno vale una metratura tipica; una metratura diversa (vecchi profili, link in due) accende il taglio più vicino e resta com'è
   const CUTS = [{ m: 30, n: "Monolocale", to: 40 }, { m: 50, n: "Bilocale", to: 63 }, { m: 75, n: "Trilocale", to: 88 }, { m: 100, n: "4 locali o più", to: 1e9 }];
   const cutOf = (m) => CUTS.find((c) => m < c.to);
-  // il campo è largo quanto il numero, così la valuta gli resta accanto
-  const pen = document.createElement("canvas").getContext("2d");
-  function fitNum() {
-    const el = $("budget"), px = parseFloat(getComputedStyle(el).fontSize) || 36, t = el.value || "0";
-    pen.font = `800 ${px}px Overpass, system-ui`; el.style.width = Math.ceil(pen.measureText(t).width - px * 0.03 * (t.length - 1)) + 4 + "px";
-  }
-  if (document.fonts) document.fonts.ready.then(() => fitNum());
-  // la scala del budget: scorre sotto la lancetta, una tacca ogni 50
-  // una frase sotto la scala dice cosa aspettarsi dal budget scelto, secondo l'affitto di tutte le zone della città per la casa scelta
+  // una frase sotto le cifre dice cosa aspettarsi dal budget scelto, secondo l'affitto di tutte le zone della città per la casa scelta
   let bnCache = null;
+  function rents(m) {
+    const P = Object.assign({}, DEFAULTS, readParams());
+    if (!bnCache || bnCache.k !== cityKey + m) bnCache = { k: cityKey + m, h: C.nils.map((n) => (n.rentSqm + (P.condoPerSqm || 0)) * m).sort((a, b) => a - b) };
+    return bnCache.h;
+  }
   function budNote() {
     const el = $("budNote"); if (!el) return;
     if (blank.budget || blank.sqm || !(+$("budget").value > 0) || !C.nils.length) { el.hidden = true; return; }
-    const m = +$("sqm").value || 50, P = Object.assign({}, DEFAULTS, readParams());
-    if (!bnCache || bnCache.k !== cityKey + m) bnCache = { k: cityKey + m, h: C.nils.map((n) => (n.rentSqm + (P.condoPerSqm || 0)) * m).sort((a, b) => a - b) };
-    const h = bnCache.h, b = +$("budget").value, n = h.length; let lo = 0, hi = n; while (lo < hi) { const mid = (lo + hi) >> 1; if (h[mid] <= b) lo = mid + 1; else hi = mid; }
+    const m = +$("sqm").value || 50, h = rents(m), b = +$("budget").value, n = h.length; let lo = 0, hi = n; while (lo < hi) { const mid = (lo + hi) >> 1; if (h[mid] <= b) lo = mid + 1; else hi = mid; }
     const k = lo, v = { c: cname(), k: k, n: n, m: m, p: M.fmtEur(Math.ceil(h[0] / 10) * 10) };
     const [cls, t] = k === 0 ? ["none", L("Ops, con questo budget in città non trovi niente: una casa di {m} m² parte da circa {p} al mese.", undefined, v)]
       : k <= Math.max(1, Math.round(n * 0.04)) ? ["tight", k === 1 ? L("Budget da equilibristi: in città ci sta una sola zona su {n}.", undefined, v) : L("Budget da equilibristi: in città ci stanno solo {k} zone su {n}.", undefined, v)]
@@ -1505,30 +1500,45 @@
       : ["ok", L("{k} zone su {n} rientrano nel budget.", undefined, v)];
     el.className = "bnote " + cls; if (el.textContent !== t) el.textContent = t; el.hidden = false;
   }
-  const RUL = { px: 0.36, lo: 200, hi: 12000, step: 50 };
-  function drawRuler(v) {
-    const el = $("ruler"), half = 230 / RUL.px, a = Math.max(RUL.lo, Math.ceil((v - half) / RUL.step) * RUL.step), b = Math.min(RUL.hi, v + half);
-    let t = "";
-    for (let e = a; e <= b; e += RUL.step) {
-      const x = ((e - v) * RUL.px).toFixed(1), big = e % 500 === 0;
-      t += `<path d="M${x} 9v${big ? 30 : e % 250 === 0 ? 21 : 13}"${big ? ' class="g"' : ""}/>` + (big ? `<text x="${x}" y="59">${e}</text>` : "");
+  const BUD = { lo: 200, hi: 12000 };
+  // cinque cifre da toccare, a passi regolari dalle zone meno care (una su dieci) a quasi tutte, per la città e la casa scelta
+  function amounts() {
+    const h = rents(+$("sqm").value || 50), n = h.length, a = h[Math.floor(n * 0.1)], z = h[Math.min(n - 1, Math.floor(n * 0.95))], out = [];
+    for (let i = 0; i < 5; i++) {
+      const v = a * Math.pow(z / a, i / 4), st = v < 2000 ? 50 : v < 5000 ? 100 : 250; let r = Math.ceil(v / st) * st;
+      if (i && r <= out[i - 1]) r = out[i - 1] + st;
+      out.push(r);
     }
-    el.firstElementChild.innerHTML = t;
-    el.setAttribute("aria-valuemin", RUL.lo); el.setAttribute("aria-valuemax", RUL.hi); el.setAttribute("aria-valuenow", v); el.setAttribute("aria-valuetext", M.fmtEur(v)); el.setAttribute("aria-label", L("Budget al mese"));
+    return out;
+  }
+  // l'ultima casella è "Altra cifra": un campo vero, che mostra anche i valori che non sono tra le cinque cifre
+  function syncBud() {
+    const box = $("bud"), oth = $("budOther"), cell = oth.closest("label"), v = +$("budget").value || 0, A = C.nils.length ? amounts() : [];
+    let on = false;
+    [...box.querySelectorAll("button")].forEach((b, i) => {
+      const y = !blank.budget && A[i] === v; on = on || y;
+      b.dataset.b = A[i] || ""; b.textContent = A[i] ? M.fmtEur(A[i]) : ""; b.classList.toggle("on", y); b.setAttribute("aria-checked", y);
+    });
+    const own = !blank.budget && !on && v > 0, edit = document.activeElement === oth;
+    cell.classList.toggle("on", own); cell.classList.toggle("edit", edit);
+    $("budOthT").textContent = own ? M.fmtEur(v) : L("Altra cifra");
+    if (!edit) oth.value = own ? v : "";
+    oth.style.width = Math.max(1, oth.value.length) + "ch";
+    budNote();
   }
   function syncHome() {
-    const m = +$("sqm").value || 50, cut = cutOf(m), cur = C.currency || "€", bu = $("budget"), hb = $("homes");
+    const m = +$("sqm").value || 50, cut = cutOf(m), cur = C.currency || "€", hb = $("homes");
     if (!hb.firstChild) hb.innerHTML = CUTS.map((c, i) => `<button type="button" role="radio" data-m="${c.m}"><i>${CARD_ART.plan(i)}</i><span></span></button>`).join("");
     CUTS.forEach((c, i) => { const b = hb.children[i], on = c === cut && !blank.sqm; b.lastElementChild.innerHTML = `${esc(L(c.n))}<small>${on ? m : c.m} m²</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-    $("lbCut").textContent = pair() ? L("Che casa cercate?") : L("Che casa cerchi?"); $("lbBudget").textContent = pair() ? L("Quanto potete spendere in due, al mese?") : L("Quanto puoi spendere al mese?"); $("lbDrag").textContent = L("Trascina la scala, oppure tocca il numero e scrivilo.");
+    $("lbCut").textContent = pair() ? L("Che casa cercate?") : L("Che casa cerchi?"); $("lbBudget").textContent = pair() ? L("Quanto potete spendere in due, al mese?") : L("Quanto puoi spendere al mese?"); $("lbDrag").textContent = L("Affitto massimo, spese comprese.");
     $("budCur").textContent = cur; $("budCur").parentElement.classList.toggle("pre", cur !== "€");
-    fitNum(); bu.setAttribute("aria-label", L("Budget al mese"));
-    $("bud").classList.toggle("off", blank.budget);
-    drawRuler(+bu.value || 0); budNote();
+    $("budOther").setAttribute("aria-label", L("Altra cifra"));
+    syncBud();
     MODES.forEach((id) => { const i = $(id).nextElementSibling; if (!i.firstChild) i.innerHTML = CARD_ART.mode(id); });
     const box = $("tline"), v = $("vot"), DO = { 8: L("leggo un libro"), 15: L("ascolto musica"), 25: L("guardo l'ora"), 40: L("è tempo perso") };
     if (!box.firstChild) box.innerHTML = [...v.options].map((o) => `<button type="button" role="radio" data-v="${o.value}"><i>${CARD_ART.stop(o.value)}</i><span></span></button>`).join("");
     [...v.options].forEach((o, i) => { const b = box.children[i], on = i === v.selectedIndex && !blank.vot; b.lastElementChild.innerHTML = `${esc(o.text)}<small>${esc(DO[o.value])}</small>`; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    document.querySelectorAll(".miss").forEach((el) => el.classList.remove("miss"));
     if (wizStep < 2) wizRender();
   }
   $("tline").addEventListener("click", (e) => {
@@ -1540,39 +1550,26 @@
     const b = e.target.closest("[data-m]"); if (!b || b.classList.contains("on")) return;
     blank.sqm = false; $("sqm").value = b.dataset.m; $("sqm").dispatchEvent(new Event("change", { bubbles: true })); syncHome();
   });
-  // toccando il numero si seleziona: si scrive subito sopra; Invio chiude la tastiera; se resta vuoto torna il numero di prima
+  // budget: si tocca una cifra, oppure si scrive la propria in "Altra cifra". Mentre si scrive vale già; se resta vuoto torna la scelta di prima
   (() => {
-    const el = $("budget"), ru = $("ruler"); let before = el.value, grab = null, raf = 0;
-    const put = (v) => { el.value = Math.max(RUL.lo, Math.min(RUL.hi, Math.round(v / RUL.step) * RUL.step)); fitNum(); budNote(); };
-    const done = () => { blank.budget = false; el.dispatchEvent(new Event("change", { bubbles: true })); syncHome(); };
-    el.addEventListener("focus", () => { before = el.value || before; el.select(); });
-    el.addEventListener("input", () => { blank.budget = !(+el.value > 0); budNote(); });
-    // anche il numero scritto si arrotonda alla tacca più vicina: 1777 diventa 1800
-    el.addEventListener("blur", () => { const old = el.value; if (+old > 0) { if (old !== before) put(+old); } else el.value = before; if (el.value !== old) { el.dispatchEvent(new Event("change", { bubbles: true })); syncHome(); } });
-    el.addEventListener("keydown", (e) => { if (e.key === "Enter") el.blur(); });
-    // si calcola solo quando la scala si ferma: mentre scorre cambiano il numero e le tacche
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    ru.addEventListener("pointerdown", (e) => { if (e.button) return; stop(); if (document.activeElement === el) el.blur(); grab = { x: e.clientX, v: +el.value || 0, sp: 0, at: e.timeStamp, lx: e.clientX }; ru.setPointerCapture(e.pointerId); $("bud").classList.remove("off"); });
-    ru.addEventListener("pointermove", (e) => {
-      if (!grab) return;
-      const v = Math.max(RUL.lo, Math.min(RUL.hi, grab.v - (e.clientX - grab.x) / RUL.px)), dt = e.timeStamp - grab.at;
-      if (dt > 0) { grab.sp = 0.6 * (e.clientX - grab.lx) / dt + 0.4 * grab.sp; grab.at = e.timeStamp; grab.lx = e.clientX; }
-      grab.now = v; put(v); drawRuler(v);
+    const el = $("budget"), oth = $("budOther"); let before = null;
+    const done = () => { el.dispatchEvent(new Event("change", { bubbles: true })); syncHome(); };
+    $("bud").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-b]"); if (!b || !+b.dataset.b || b.classList.contains("on")) return;
+      blank.budget = false; el.value = b.dataset.b; done();
     });
-    // lasciandola in corsa continua un poco, poi si ferma sulla tacca più vicina
-    const end = (e) => {
-      if (!grab) return;
-      const from = grab.now === undefined ? grab.v : grab.now, sp = e.type === "pointerup" && e.timeStamp - grab.at < 60 && !calmMotion() ? grab.sp : 0; grab = null;
-      put(from - sp * 190 / RUL.px); const to = +el.value, t0 = performance.now(), ms = Math.abs(to - from) < RUL.step || calmMotion() ? 0 : 420;
-      if (!ms) { done(); return; }
-      const go = (t) => { const k = Math.min(1, (t - t0) / ms), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); put(v); drawRuler(v); if (k < 1) raf = requestAnimationFrame(go); else { raf = 0; put(to); done(); } };
-      raf = requestAnimationFrame(go);
-    };
-    ru.addEventListener("pointerup", end); ru.addEventListener("pointercancel", end);
-    ru.addEventListener("keydown", (e) => {
-      const d = { ArrowRight: 50, ArrowUp: 50, ArrowLeft: -50, ArrowDown: -50, PageUp: 500, PageDown: -500 }[e.key]; if (!d) return;
-      e.preventDefault(); put((+el.value || 0) + d); done();
+    oth.addEventListener("focus", () => { before = { v: el.value, b: blank.budget }; syncBud(); oth.select(); });
+    oth.addEventListener("input", () => {
+      oth.value = oth.value.replace(/\D/g, "").slice(0, 5);
+      const ok = +oth.value >= BUD.lo; el.value = ok ? Math.min(BUD.hi, +oth.value) : before.v; blank.budget = ok ? false : before.b;
+      syncBud(); wizRender();
     });
+    oth.addEventListener("blur", () => {
+      if (+oth.value > 0) { el.value = Math.max(BUD.lo, Math.min(BUD.hi, +oth.value)); blank.budget = false; }
+      if (before && (el.value !== before.v || blank.budget !== before.b)) done(); else syncBud();
+      before = null;
+    });
+    oth.addEventListener("keydown", (e) => { if (e.key === "Enter") oth.blur(); });
   })();
   // ---------- preferenze: sei cuori da attaccare a quattro cartoline (i <select> nascosti tengono il valore: 0, 1, 2, 3 cuori = 0, 10, 20, 40)
   const HEARTS = 6, H_IDS = ["p_green", "p_night", "p_quiet", "p_safe"];
@@ -2536,10 +2533,12 @@
     else if (k === "skip") { homeFill(); syncHearts(); wizEnd(); show("v-profile"); update(); }
     window.scrollTo(0, 0);
   }
-  // "Avanti" toccato troppo presto: porta a quello che manca
+  // "Avanti" toccato troppo presto: porta a quello che manca e lo scuote, se no sembra un pulsante rotto
   function showTodo() {
     const k = homeTodo(wizStep), c = wizCard(), y = { sqm: $("lbCut"), budget: $("lbBudget"), modes: $("mvQ"), vot: $("tlQ") }[k];
     c.scrollTo({ top: y.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - 16, behavior: calmMotion() ? "auto" : "smooth" });
+    const box = { sqm: $("homes"), budget: $("bud"), modes: c.querySelector(".mvs"), vot: $("tline") }[k];
+    [y, box, document.querySelector(".wn-hint")].forEach((el) => { el.classList.remove("miss"); void el.offsetWidth; el.classList.add("miss"); clearTimeout(el._miss); el._miss = setTimeout(() => el.classList.remove("miss"), 1600); });
   }
   let drawn = -1;
   function wizRender() {
@@ -2556,7 +2555,7 @@
     const n = wizNav(), todo = wizStep < 2 && homeTodo(wizStep), block = !!todo || (wizStep === 2 && !wizHasPlace()), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
     go.textContent = wizStep === 3 ? L("Trova la mia zona") : L("Avanti");
     go.disabled = block && !todo; go.classList.toggle("wait", !!todo); go.setAttribute("aria-disabled", block);
-    hint.textContent = todo ? (todo === "sqm" ? L("Scegli che casa cerchi") : todo === "budget" ? L("Trascina la scala per scegliere il budget") : todo === "modes" ? L("Scegli almeno un mezzo per continuare") : L("Ora scegli quanto ti pesa il viaggio")) : block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
+    hint.textContent = todo ? (todo === "sqm" ? L("Scegli che casa cerchi") : todo === "budget" ? L("Ora scegli quanto puoi spendere") : todo === "modes" ? L("Scegli almeno un mezzo per continuare") : L("Ora scegli quanto ti pesa il viaggio")) : block ? L("Aggiungi almeno un luogo per continuare", "Add at least one place to continue") : "";
     hint.style.display = block ? "block" : "none";
     wizFit();
   }
@@ -2584,7 +2583,7 @@
   const wizSteps = () => { const c = wizCard(), go = document.querySelector(".wn-go"); return [[
     { t: L("Ti aiuto a trovare dove vivere"), d: L("Rispondi in quattro schermate: la casa, come ti sposti, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte.") },
     { on: [$("lbCut"), $("homes")], t: L("Che casa cerchi"), d: L("Tocca il taglio più vicino a quello che vuoi. I metri quadri sono indicativi.") },
-    { on: [$("lbBudget"), $("bud")], t: L("Il tuo budget"), d: L("Trascina la scala fino alla cifra giusta. È l'affitto massimo al mese.") },
+    { on: [$("lbBudget"), $("bud")], t: L("Il tuo budget"), d: L("Tocca la cifra più vicina alla tua, oppure scrivila in Altra cifra. È l'affitto massimo al mese.") },
     { on: [go], t: L("Poi tocca Avanti"), d: L("Si accende quando hai scelto tutto. Potrai cambiare ogni risposta dal Profilo.") }
   ], [
     { on: [$("mvQ"), c.querySelector(".mvs")], t: L("I mezzi che usi"), d: L("Tocca tutti quelli che usi: si accendono. Un altro tocco li spegne.") },

@@ -670,9 +670,9 @@ Bilocale ||| One-bed ||| 2 pièces ||| 1 dormitorio
 Trilocale ||| Two-bed ||| 3 pièces ||| 2 dormitorios
 4 locali o più ||| Three-bed or more ||| 4 pièces ou plus ||| 3 dormitorios o más
 Quanto puoi spendere al mese? ||| How much can you spend a month? ||| Combien pouvez-vous dépenser par mois ? ||| ¿Cuánto puedes gastar al mes?
-Trascina la scala, oppure tocca il numero e scrivilo. ||| Drag the scale, or tap the number and type it. ||| Faites glisser l'échelle, ou touchez le chiffre pour l'écrire. ||| Arrastra la escala, o toca el número y escríbelo.
+Affitto massimo, spese comprese. ||| Maximum rent, service charges included. ||| Loyer maximum, charges comprises. ||| Alquiler máximo, gastos incluidos.
 Scegli che casa cerchi ||| Choose what home you want ||| Choisissez le logement que vous cherchez ||| Elige qué casa buscas
-Trascina la scala per scegliere il budget ||| Drag the scale to set your budget ||| Faites glisser l'échelle pour choisir le budget ||| Arrastra la escala para elegir el presupuesto
+Ora scegli quanto puoi spendere ||| Now choose how much you can spend ||| Choisissez maintenant votre budget ||| Ahora elige cuánto puedes gastar
 Passo {n} di {t} ||| Step {n} of {t} ||| Étape {n} sur {t} ||| Paso {n} de {t}
 Che casa cerchi e quanto puoi spendere. ||| The home you want and what you can spend. ||| Le logement que vous cherchez et votre budget. ||| La casa que buscas y cuánto puedes gastar.
 I mezzi che usi e quanto ti pesa il viaggio. ||| How you travel and how much it bothers you. ||| Vos moyens de transport et ce que le trajet vous coûte. ||| Los medios que usas y cuánto te pesa el viaje.
@@ -680,7 +680,7 @@ Rispondi in quattro schermate: la casa, come ti sposti, i tuoi luoghi e cosa con
 Che casa cerchi ||| The home you want ||| Votre logement ||| Qué casa buscas
 Tocca il taglio più vicino a quello che vuoi. I metri quadri sono indicativi. ||| Tap the size closest to what you want. The square metres are a guide. ||| Touchez la taille la plus proche de votre souhait. Les mètres carrés sont indicatifs. ||| Toca el tamaño más parecido al que quieres. Los metros cuadrados son orientativos.
 Il tuo budget ||| Your budget ||| Votre budget ||| Tu presupuesto
-Trascina la scala fino alla cifra giusta. È l'affitto massimo al mese. ||| Drag the scale to the right amount. It's the most you'd pay per month. ||| Faites glisser l'échelle jusqu'au bon montant. C'est le loyer maximum par mois. ||| Arrastra la escala hasta la cifra correcta. Es el alquiler máximo al mes.
+Tocca la cifra più vicina alla tua, oppure scrivila in Altra cifra. È l'affitto massimo al mese. ||| Tap the amount closest to yours, or type it in Other. It's the most you'd pay per month. ||| Touchez le montant le plus proche du vôtre, ou écrivez-le dans Autre. C'est le loyer maximum par mois. ||| Toca la cifra más cercana a la tuya, o escríbela en Otra cifra. Es el alquiler máximo al mes.
 Si accende quando hai scelto tutto. Potrai cambiare ogni risposta dal Profilo. ||| It lights up once you've chosen everything. You can change any answer later in Profile. ||| Il s'allume quand vous avez tout choisi. Vous pourrez modifier chaque réponse dans Profil. ||| Se enciende cuando lo has elegido todo. Podrás cambiar cada respuesta desde Perfil.
 Inizia da capo ||| Start over ||| Tout recommencer ||| Empezar de cero
 {c}, passo {n} di {t} ||| {c}, step {n} of {t} ||| {c}, étape {n} sur {t} ||| {c}, paso {n} de {t}
@@ -770,3 +770,4 @@ Ti è stato utile? ||| Was this useful? ||| Est-ce que ça vous a été utile ? 
 Grazie, ci aiuta a migliorare. ||| Thanks, that helps us improve. ||| Merci, cela nous aide à nous améliorer. ||| Gracias, nos ayuda a mejorar.
 Sì ||| Yes ||| Oui ||| Sí
 No ||| No ||| Non ||| No
+Altra cifra ||| Other ||| Autre ||| Otra cifra
