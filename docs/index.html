@@ -3656,7 +3656,7 @@ var ARRIVO = (function () {
 // Contatore anonimo dei passi (worker/index.js): manda solo il nome del passo, l'annuncio di arrivo (utm_ nell'indirizzo) e la versione dell'app.
 // Niente cookie, niente salvato sul telefono: ogni passo conta una volta per apertura, poi si dimentica tutto.
 var CONTA = (function () {
-  var done = {}, src = "diretto", V = +"81" || 0;
+  var done = {}, src = "diretto", V = +"83" || 0;
   // le schermate del percorso, in ordine: "p-casa" = arrivata fin lì (o oltre), "t-casa" = lì ha toccato lo schermo, "s-casa" = lì ha toccato Salta
   var PATH = ["inizio", "citta", "casa", "budget", "mezzi", "luoghi", "cuori", "fine"], cur = "inizio", off = false;
   try {
@@ -3674,6 +3674,8 @@ var CONTA = (function () {
   // schermata raggiunta: chi salta un passo (per esempio la città, scelta dall'annuncio) risulta arrivato anche lì, così i numeri scendono sempre
   count.at = function (k) { var i = PATH.indexOf(k); if (off || i < 0) return; cur = k; for (var j = 1; j <= i; j++) send("p-" + PATH[j]); };
   count.skip = function () { if (!off) send("s-" + cur); };
+  // un tocco che interessa solo dentro il percorso (per esempio l'interruttore "In due")
+  count.tap = function (e) { if (!off) send(e); };
   // chi torna con risposte già salvate, o apre l'invito di un'altra persona, non fa il percorso dall'inizio: si conta a parte
   count.apart = function (e) { off = true; send(e); };
   if (on) {
@@ -6214,11 +6216,12 @@ var CONTA = (function () {
     return t;
   }
   // per una persona o per due: un interruttore sulla prima domanda, non una schermata in più. Parte su "Solo per me"
-  function whoSet(two) { if (two === pair()) return; state.duo = two ? { n: "", plan: true } : null; syncHome(); wizRender(); save(); }
+  function whoSet(two) { if (two === pair()) return; if (two) CONTA.tap("tocca-due"); state.duo = two ? { n: "", plan: true } : null; syncHome(); wizRender(); save(); }
   // prima risposta data (o Salta): da qui il percorso è iniziato davvero e la schermata iniziale non torna
   function begun() {
     try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
     CONTA("iniziato"); CONTA("c-" + cityKey); if (pair() && !duo()) CONTA("due");
+    if (guide) CONTA.tap("casa-" + guide); // dopo il tutorial è andato avanti dalla casa
   }
   function wizAct(k) {
     if (k === "back") { if (wizStep > wizFirst()) { wizStep--; wizRender(); save(); } else if (wizStep === 0) showCityPicker(startTour, true); }
@@ -6358,17 +6361,19 @@ var CONTA = (function () {
     if (tourStage() !== wizStep || $("tour") || $("tedit") || !document.body.classList.contains("wiz")) return;
     openTour("wiz");
   }
+  let guide = null; // com'è stato chiuso il primo riquadro sulla casa: "si" = Mostrami come si fa, "no" = Faccio da solo (o tasto indietro)
   function openTour(kind) {
-    tourKind = kind;
+    tourKind = kind; if (kind === "wiz" && wizStep === 0) CONTA.tap("guida-vista");
     const ov = document.createElement("div"); ov.id = "tour"; ov.setAttribute("data-noi18n", "");
     ov.innerHTML = `<div class="tr-hole"></div><div class="tr-card" role="dialog" aria-modal="true" aria-labelledby="trT" aria-describedby="trD"></div>`;
     document.body.appendChild(ov); tourAt = 0; drawTour(); setTimeout(placeTour, 450); // di nuovo a schermata ferma: mentre entra le misure cambiano
-    ov.addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (!b) return; if (tourKind === "wiz" && !tourSteps()[tourAt].on) CONTA(b.dataset.tr === "end" ? "guida-no" : "guida-si"); if (b.dataset.tr === "end") endTour(); else if (tourAt === tourSteps().length - 1) endTour(true); else { tourAt++; drawTour(); } });
+    ov.addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (!b) return; if (tourKind === "wiz" && !tourSteps()[tourAt].on && b.dataset.tr !== "end") { guide = "si"; CONTA.tap("guida-si"); } if (b.dataset.tr === "end") endTour(); else if (tourAt === tourSteps().length - 1) endTour(true); else { tourAt++; drawTour(); } });
     ov.addEventListener("keydown", (e) => { if (e.key !== "Tab") return; const f = [...ov.querySelectorAll("button")], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); });
   }
   // done = letto fino in fondo: si continua al passo dopo; altrimenti è stato chiuso e non torna
   function endTour(done) {
     const ov = $("tour"); if (!ov) return;
+    if (tourKind === "wiz" && wizStep === 0) { if (tourAt === 0) { guide = "no"; CONTA.tap("guida-no"); } else CONTA.tap("guida-fine"); }
     ov.removeAttribute("id"); ov.className = "tr-out"; ov.inert = true; setTimeout(() => ov.remove(), 220); tourAt = -1;
     if (tourKind === "map") { runDemo(false); mapTold(true); return; }
     wizCard().scrollTop = 0;
