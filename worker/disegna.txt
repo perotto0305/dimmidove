@@ -2,6 +2,7 @@
 function draw(ROWS, TODAY) {
   const $ = (id) => document.getElementById(id), DAY = 864e5;
   const PATH = [["inizio", "Apre l'app"], ["citta", "Scelta della città"], ["chi", "Per chi cerchi casa?"], ["casa", "Che casa cerchi?"], ["budget", "Quanto puoi spendere?"], ["mezzi", "Come ti sposti"], ["luoghi", "I tuoi luoghi"], ["cuori", "Cosa conta per te"], ["fine", "Risultato: le 3 zone"]];
+  const CITIES = [["milano", "Milano"], ["barcellona", "Barcellona"], ["newyork", "New York"], ["parigi", "Parigi"], ["londra", "Londra"], ["amsterdam", "Amsterdam"], ["berlino", "Berlino"]];
   const ours = (s) => /(^|\/)prova(\/|-|$)/.test(s); // le nostre prove tecniche
   const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "–");
   const it = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("it-IT", { day: "numeric", month: "long", timeZone: "UTC" });
@@ -35,10 +36,12 @@ function draw(ROWS, TODAY) {
       }).join("") + `</section>`;
     }
     // le versioni: i numeri vecchi hanno solo il giorno. Il 31/12/2026 alle 11:19 è uscita la casa a cartoline con il budget a rullo
-    const NEW = { 79: "nuovo contatore" };
+    const NEW = { 79: "nuovo contatore", 80: "anche le città" };
     const era = (r) => (r.v ? "Versione " + r.v + (NEW[r.v] ? ", " + NEW[r.v] : "") : r.d <= "2026-12-30" ? "Fino al 30 dicembre, casa e budget di prima" : "Dal 31 dicembre, passaggio alla casa a cartoline (app vecchie e nuove insieme)");
     const eras = group(bySrc, era).sort((a, b) => (a[0] < b[0] ? 1 : -1)).sort((a, b) => (parseInt(b[0].slice(9)) || (/^Dal/.test(b[0]) ? 1 : 0)) - (parseInt(a[0].slice(9)) || (/^Dal/.test(a[0]) ? 1 : 0)));
     h += `<section><h2>Prima e dopo</h2><p>Ogni versione dell'app a confronto, su tutto il periodo. "Iniziati" è chi supera "Per chi cerchi casa?".</p>${table("Versione", eras)}</section>`;
+    const cities = CITIES.map(([k, n]) => [n, o["c-" + k], o["f-" + k]]).filter((c) => c[1]).sort((a, b) => b[1] - a[1]), chosen = cities.reduce((t, c) => t + c[1], 0);
+    if (o.visita) h += `<section><h2>Città scelte</h2><p>${chosen ? "Quante volte è stata scelta ogni città, e quante di queste arrivano al risultato. Chi ne prova due conta in tutte e due." : "Con questi filtri nessuna città scelta. Le città si contano dalla versione 80."}</p>` + cities.map(([n, c, f]) => row(n, c, chosen, f ? `<strong>${people(f, "arriva", "arrivano")} al risultato</strong> (${pct(f, c)}).` : "Nessuna arriva al risultato.")).join("") + `</section>`;
     if (o.visita) {
       h += `<section><h2>Quanto restano</h2><p>Su tutte le ${o.visita} aperture, anche di chi torna.</p>` + [["tocco", "Toccano lo schermo"], ["resta-10", "Restano almeno 10 secondi"], ["resta-30", "Almeno 30 secondi"], ["resta-60", "Almeno un minuto"]].map(([k, n]) => row(n, o[k], o.visita)).join("") + `</section>`;
       const use = [["v-map", "Mappa"], ["v-zones", "Elenco delle zone"], ["v-zona", "Scheda di una zona"], ["v-giornata", "Giornata tipo"], ["v-profile", "Profilo"], ["condiviso", "Condividono"], ["due", "Cercano in due"], ["utile-si", "Utile: sì"], ["utile-no", "Utile: no"], ["v-src", "Da dove vengono i numeri"], ["v-priv", "Privacy"]];

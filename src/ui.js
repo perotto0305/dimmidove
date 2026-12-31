@@ -2470,7 +2470,7 @@
     ov.innerHTML = `<div class="fload">${FINDER.html()}<button class="fskip">${L("Salta")}</button></div>`;
     document.body.appendChild(ov);
     const go = FINDER.run(ov, T, () => {
-      wizEnd(); update(); CONTA("finito"); CONTA.at("fine");
+      wizEnd(); update(); CONTA("finito"); CONTA("c-" + cityKey); CONTA("f-" + cityKey); CONTA.at("fine");
       const sh = buildShare();
       const toMap = () => { ov.classList.add("out"); show("v-map"); window.scrollTo(0, 0); setTimeout(() => { ov.remove(); mapTourSoon(); }, 450); };
       if (!sh) { toMap(); return; }
@@ -2866,6 +2866,7 @@
       if (closed) return; closed = true;
       const city = SCENES[cur][0];
       if (city !== cityKey) { $("city").value = city; $("city").dispatchEvent(new Event("change")); }
+      CONTA("c-" + city);
       wipe(); done(); // la schermata dopo è già sotto mentre questa svanisce: se no si vede per un attimo il budget
       ov.classList.add("out"); setTimeout(() => ov.remove(), 450);
     }
@@ -2894,7 +2895,7 @@
     ov.addEventListener("click", (e) => {
       const b = e.target.closest("[data-who]"); if (!b) return;
       try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e2) { /* niente storage */ }
-      CONTA("iniziato"); if (b.dataset.who === "2") CONTA("due");
+      CONTA("iniziato"); CONTA("c-" + cityKey); if (b.dataset.who === "2") CONTA("due");
       state.duo = b.dataset.who === "2" ? { n: "", plan: true } : null;
       syncHome(); wizRender(); save(); leave(done); wizSeenNow();
     });
