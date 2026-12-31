@@ -6,8 +6,9 @@ import { DurableObject } from "cloudflare:workers";
 import { numbers } from "./pagina.js";
 
 const PATH = ["citta", "chi", "casa", "budget", "mezzi", "luoghi", "cuori", "fine"];
+const CITIES = ["milano", "barcellona", "newyork", "parigi", "londra", "amsterdam", "berlino"]; // le chiavi di CITIES dell'app
 const STEPS = new Set(["visita", "tocco", "iniziato", "finito", "condiviso", "due", "utile-si", "utile-no", "ritorno", "invito", "guida-si", "guida-no", "resta-10", "resta-30", "resta-60",
-  "v-map", "v-zones", "v-profile", "v-src", "v-priv", "v-ad", "v-zona", "v-giornata", "t-inizio"].concat(PATH.flatMap((k) => ["p-" + k, "t-" + k, "s-" + k])));
+  "v-map", "v-zones", "v-profile", "v-src", "v-priv", "v-ad", "v-zona", "v-giornata", "t-inizio"].concat(PATH.flatMap((k) => ["p-" + k, "t-" + k, "s-" + k]), CITIES.flatMap((k) => ["c-" + k, "f-" + k])));
 const SRC = /^[a-z0-9_-]{1,30}(\/[a-z0-9_-]{1,30}){0,2}$/;
 const MAX_SRC = 80; // provenienze (per versione) diverse in un giorno: oltre finiscono in "altro", così nessuno può riempire il contatore di nomi inventati
 
