@@ -45,6 +45,7 @@
   const ADS = false; // "Valuta un annuncio": tolto per ora (Andrea, 29/12/2026). Con true tornano la pagina e il pulsante nella scheda Zone
   $("v-ad").hidden = !ADS;
   const SUB_VIEWS = (ADS ? ["v-ad"] : []).concat("v-src", "v-priv"); // pagine aperte dalla scheda Zone, con "Indietro"
+  let counting = false; // le schede si contano solo da quando l'app è pronta, non mentre si prepara
   function show(view) {
     if (document.body.classList.contains("wiz") && view !== "v-profile") return;
     if (SUB_VIEWS.includes(view) && matchMedia("(min-width:1100px)").matches) { closeZone(); $(view).scrollIntoView({ behavior: "smooth", block: "center" }); return; } // sul computer sono già nella pagina
@@ -54,6 +55,7 @@
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view));
     document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === (SUB_VIEWS.includes(view) ? "v-zones" : view)));
     setHeader();
+    if (counting && !document.body.classList.contains("wiz")) CONTA("v-" + view.slice(2));
     if (view === "v-map") { setHdr(); drawMap(); mapTourSoon(); }
     save();
   }
@@ -2082,7 +2084,7 @@
   function openZone(id) {
     const x = byNil(id); if (!x) return;
     let ov = $("zdet"); const same = state.zdet === id, open = same && ov ? [...ov.querySelectorAll(".more details")].map((d) => d.open) : [];
-    state.zdet = id;
+    state.zdet = id; CONTA("v-zona");
     if (!ov) {
       ov = document.createElement("div"); ov.id = "zdet"; ov.setAttribute("data-noi18n", ""); document.body.appendChild(ov);
       ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".zback")) closeZone(); });
@@ -2194,7 +2196,7 @@
     const ok = !!dayData(x), sub = !ok ? L("Aggiungi un luogo, come il lavoro, per vederla") : inZone ? L("Vivendo a {z}", undefined, { z: x.nil.name }) : L("Dalla sveglia al rientro, con i tuoi tragitti");
     return `<button class="dayrow" ${ok ? `data-day="${x.nil.id}"` : "data-dayadd"}>${DAY_ICO}<span>${L("Guarda la tua giornata")}<small>${esc(sub)}</small></span></button>`;
   }
-  function openDay(id, w) { const x = byNil(id), d = x && dayData(x, w); if (d) { d.onShare = (what, ids, P, msg, box) => shareDay(x, what, ids, P, msg, box); DayStory.open(d); } }
+  function openDay(id, w) { const x = byNil(id), d = x && dayData(x, w); if (d) { d.onShare = (what, ids, P, msg, box) => shareDay(x, what, ids, P, msg, box); CONTA("v-giornata"); DayStory.open(d); } }
   // ---- giornata condivisa: il link contiene solo zona, orari e luoghi scelti (dopo il #, quindi non arriva al server)
   const APP_URL = "https://dimmidove.app/";
   const DAY_MODES = ["metro", "bus", "walk", "bike", "car", "mix"]; // mix = bus e metro insieme, o treno
@@ -2468,7 +2470,7 @@
     ov.innerHTML = `<div class="fload">${FINDER.html()}<button class="fskip">${L("Salta")}</button></div>`;
     document.body.appendChild(ov);
     const go = FINDER.run(ov, T, () => {
-      wizEnd(); update(); CONTA("finito");
+      wizEnd(); update(); CONTA("finito"); CONTA.at("fine");
       const sh = buildShare();
       const toMap = () => { ov.classList.add("out"); show("v-map"); window.scrollTo(0, 0); setTimeout(() => { ov.remove(); mapTourSoon(); }, 450); };
       if (!sh) { toMap(); return; }
@@ -2529,7 +2531,7 @@
   function wizAct(k) {
     if (k === "back") { if (wizStep > wizFirst()) { wizStep--; wizRender(); save(); } }
     else if (k === "next") { if (wizStep === 1) budKeep(); if (wizStep < 3 && homeTodo(wizStep)) { showTodo(); return; } if (wizStep === 3 && !wizHasPlace()) return; if (wizStep < 4) { wizStep++; wizRender(); save(); setTimeout(startTour, 150); } else { wizFind(); } }
-    else if (k === "skip") { homeFill(); syncHearts(); wizEnd(); show("v-profile"); update(); }
+    else if (k === "skip") { CONTA.skip(); homeFill(); syncHearts(); wizEnd(); show("v-profile"); update(); }
     window.scrollTo(0, 0);
   }
   // "Avanti" toccato troppo presto: porta a quello che manca e lo scuote, se no sembra un pulsante rotto
@@ -2540,8 +2542,11 @@
   }
   function wizGo() { const go = document.querySelector(".wn-go"); if (go && wizStep >= 0) go.textContent = wizStep === 4 ? L("Trova la mia zona") : wizStep === 1 ? L("Avanti con {p}", undefined, { p: M.fmtEur(drumV) }) : L("Avanti"); }
   let drawn = -1;
+  // la schermata del percorso si conta quando si vede davvero, non mentre è pronta sotto le schermate iniziali
+  const wizSeenNow = () => setTimeout(() => { if (document.body.classList.contains("wiz") && !["splash", "cpick", "cwho", "duo", "finder"].some((id) => $(id))) CONTA.at(["casa", "budget", "mezzi", "luoghi", "cuori"][wizStep]); });
   function wizRender() {
     if (!document.body.classList.contains("wiz")) return;
+    wizSeenNow();
     const t = wizTop(), first = wizFirst(); if (wizStep < first) wizStep = first;
     ["wz0", "wz1", "wz2"].forEach((k, i) => document.body.classList.toggle(k, wizStep === i)); document.body.classList.toggle("wzh", wizStep < 2);
     const sc = SCENES.find((s) => s[0] === cityKey); if (sc) { document.body.style.setProperty("--wa", sc[2]); document.body.style.setProperty("--wb", sc[3]); }
@@ -2663,7 +2668,7 @@
     const ov = document.createElement("div"); ov.id = "tour"; ov.setAttribute("data-noi18n", "");
     ov.innerHTML = `<div class="tr-hole"></div><div class="tr-card" role="dialog" aria-modal="true" aria-labelledby="trT" aria-describedby="trD"></div>`;
     document.body.appendChild(ov); tourAt = 0; drawTour(); setTimeout(placeTour, 450); // di nuovo a schermata ferma: mentre entra le misure cambiano
-    ov.addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (!b) return; if (b.dataset.tr === "end") endTour(); else if (tourAt === tourSteps().length - 1) endTour(true); else { tourAt++; drawTour(); } });
+    ov.addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (!b) return; if (tourKind === "wiz" && !tourSteps()[tourAt].on) CONTA(b.dataset.tr === "end" ? "guida-no" : "guida-si"); if (b.dataset.tr === "end") endTour(); else if (tourAt === tourSteps().length - 1) endTour(true); else { tourAt++; drawTour(); } });
     ov.addEventListener("keydown", (e) => { if (e.key !== "Tab") return; const f = [...ov.querySelectorAll("button")], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); });
   }
   // done = letto fino in fondo: si continua al passo dopo; altrimenti è stato chiuso e non torna
@@ -2826,6 +2831,7 @@
 
   // scelta della città: rotella orizzontale di tondini con il monumento (scorre, si centra, scala a tante città)
   function showCityPicker(done) {
+    CONTA.at("citta");
     const ov = document.createElement("div"); ov.id = "cpick"; ov.setAttribute("data-noi18n", "");
     ov.innerHTML = `<div class="cp-head">${MARK(true)}<h2>${esc(L("Scegli la città"))}</h2><p>${esc(L("Scorri e tocca la tua città"))}</p></div>` +
       `<div class="cp-wrap"><button class="cp-arr" data-d="-1" aria-label="‹">‹</button><div class="cp-wheel" role="listbox" tabindex="0">` +
@@ -2877,6 +2883,7 @@
 
   // dopo la città: casa per una persona o per due. In due si decide subito, così spazio e budget sono già quelli della casa comune
   function showWho(done, brand) {
+    CONTA.at("chi");
     const sc = SCENES.find((s) => s[0] === cityKey), ov = document.createElement("div"); ov.id = "cwho"; ov.setAttribute("data-noi18n", ""); ov.style.setProperty("--a", sc[2]); ov.style.setProperty("--b", sc[3]);
     const card = (k, t, d) => `<button type="button" class="cw-c" data-who="${k}"><i>${CARD_ART.who(k)}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`;
     ov.innerHTML = `<button type="button" class="cw-b" aria-label="${esc(L("Indietro"))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>${brand ? `<div class="cw-a"><b>Dimmi Dove</b><p>${esc(L("Trova il quartiere giusto in cui vivere"))} · ${esc(L(sc[1]))}</p></div>` : ""}<h2 tabindex="-1">${esc(L("Per chi cerchi casa?"))}</h2><div class="cw-g">` +
@@ -2889,7 +2896,7 @@
       try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e2) { /* niente storage */ }
       CONTA("iniziato"); if (b.dataset.who === "2") CONTA("due");
       state.duo = b.dataset.who === "2" ? { n: "", plan: true } : null;
-      syncHome(); wizRender(); save(); leave(done);
+      syncHome(); wizRender(); save(); leave(done); wizSeenNow();
     });
     document.body.appendChild(ov); ov.querySelector("h2").focus({ preventScroll: true });
   }
@@ -2918,6 +2925,7 @@
     const intro = () => { if (saved() !== "done") startWizard(!fresh, fresh ? wizResume() : 0); home(); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
     const inv = (/^#d=([\w-]+)$/.exec(location.hash) || [])[1], dl = inv && duoUnpack(inv);
+    if (dl) CONTA.apart("invito"); else if (saved()) CONTA.apart("ritorno");
     if (dl) { clean(); openDuoLink(dl, intro); }
     else if (shared) { shared.onClose = () => { clean(); intro(); }; DayStory.open(shared); }
     else { intro(); if (/^#[gd]=/.test(location.hash)) { clean(); dayBad(); } }
@@ -2925,7 +2933,7 @@
     const logo = document.querySelector("header .logo");
     logo.setAttribute("role", "button"); logo.setAttribute("aria-label", "Dimmi Dove");
     logo.addEventListener("click", () => home(true));
-    CONTA("visita");
+    CONTA("visita"); counting = true;
     addEventListener("pointerdown", () => CONTA("tocco"), { once: true, capture: true }); // distingue chi apre e se ne va da chi prova
     if (window.ddBoot) window.ddBoot(); // tutto è al suo posto: via la copertura d'avvio
   }
