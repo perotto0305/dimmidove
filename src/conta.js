@@ -3,7 +3,7 @@
 var CONTA = (function () {
   var done = {}, src = "diretto", V = +"__VER__" || 0;
   // le schermate del percorso, in ordine: "p-casa" = arrivata fin lì (o oltre), "t-casa" = lì ha toccato lo schermo, "s-casa" = lì ha toccato Salta
-  var PATH = ["inizio", "citta", "chi", "casa", "budget", "mezzi", "luoghi", "cuori", "fine"], cur = "inizio", off = false;
+  var PATH = ["inizio", "citta", "casa", "budget", "mezzi", "luoghi", "cuori", "fine"], cur = "inizio", off = false;
   try {
     var q = new URLSearchParams(location.search), a = ["utm_source", "utm_campaign", "utm_content"].map(function (k) { return (q.get(k) || "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").slice(0, 30); }).filter(Boolean);
     src = a.length ? a.join("/") : /^#[gd]=/.test(location.hash) ? "link-condiviso" : "diretto";
