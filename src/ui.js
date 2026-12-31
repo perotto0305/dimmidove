@@ -2095,8 +2095,8 @@
   }
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
   // tasto (o gesto) Indietro del telefono: chiude il pannello aperto o torna al passo prima, invece di uscire dall'app
-  const topLayer = () => $("tour") ? endTour : $("cwho") ? $("cwho").back : $("duo") ? closeDuo : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
-    : document.body.classList.contains("wiz") && wizStep > wizFirst() ? () => wizAct("back") : null;
+  const topLayer = () => $("tour") ? endTour : $("duo") ? closeDuo : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
+    : document.body.classList.contains("wiz") && (wizStep > wizFirst() || !wizStep) && !$("splash") && !$("cpick") ? () => wizAct("back") : null;
   const backGuard = () => { try { if (topLayer() && !(history.state && history.state.dd)) history.pushState({ dd: 1 }, ""); } catch (e) { /* pagina incorporata */ } };
   document.addEventListener("click", () => setTimeout(backGuard), true);
   addEventListener("popstate", () => { const close = topLayer(); if (close) { close(); backGuard(); } });
@@ -2523,15 +2523,22 @@
     if (t) return t;
     t = document.createElement("div"); t.id = "wizTop"; t.setAttribute("data-noi18n", "");
     t.innerHTML = `<div class="wt-row"><button type="button" class="wt-back" data-w="back" aria-label="‹"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="wt-bar"><i></i><i></i><i></i><i></i><i></i></div><button type="button" class="wt-skip" data-w="skip"></button></div>` +
-      `<div class="wt-head"><div class="wt-k"></div><h2></h2><p></p></div>`;
+      `<div class="wt-head"><div class="wt-k"></div><div class="wt-a"></div><h2></h2><p></p><div class="wt-who" role="radiogroup"><button type="button" role="radio" data-who="1"></button><button type="button" role="radio" data-who="2"></button></div></div>`;
     document.body.appendChild(t);
-    t.addEventListener("click", (e) => { const b = e.target.closest("[data-w]"); if (b) wizAct(b.dataset.w); });
+    t.addEventListener("click", (e) => { const b = e.target.closest("[data-w],[data-who]"); if (!b) return; if (b.dataset.who) whoSet(b.dataset.who === "2"); else wizAct(b.dataset.w); });
     return t;
   }
+  // per una persona o per due: un interruttore sulla prima domanda, non una schermata in più. Parte su "Solo per me"
+  function whoSet(two) { if (two === pair()) return; state.duo = two ? { n: "", plan: true } : null; syncHome(); wizRender(); save(); }
+  // prima risposta data (o Salta): da qui il percorso è iniziato davvero e la schermata iniziale non torna
+  function begun() {
+    try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
+    CONTA("iniziato"); CONTA("c-" + cityKey); if (pair() && !duo()) CONTA("due");
+  }
   function wizAct(k) {
-    if (k === "back") { if (wizStep > wizFirst()) { wizStep--; wizRender(); save(); } }
-    else if (k === "next") { if (wizStep === 1) budKeep(); if (wizStep < 3 && homeTodo(wizStep)) { showTodo(); return; } if (wizStep === 3 && !wizHasPlace()) return; if (wizStep < 4) { wizStep++; wizRender(); save(); setTimeout(startTour, 150); } else { wizFind(); } }
-    else if (k === "skip") { CONTA.skip(); homeFill(); syncHearts(); wizEnd(); show("v-profile"); update(); }
+    if (k === "back") { if (wizStep > wizFirst()) { wizStep--; wizRender(); save(); } else if (wizStep === 0) showCityPicker(startTour, true); }
+    else if (k === "next") { if (wizStep === 0 && !homeTodo(0)) begun(); if (wizStep === 1) budKeep(); if (wizStep < 3 && homeTodo(wizStep)) { showTodo(); return; } if (wizStep === 3 && !wizHasPlace()) return; if (wizStep < 4) { wizStep++; wizRender(); save(); setTimeout(startTour, 150); } else { wizFind(); } }
+    else if (k === "skip") { CONTA.skip(); if (!wizStep) begun(); homeFill(); syncHearts(); wizEnd(); show("v-profile"); update(); }
     window.scrollTo(0, 0);
   }
   // "Avanti" toccato troppo presto: porta a quello che manca e lo scuote, se no sembra un pulsante rotto
@@ -2541,9 +2548,9 @@
     [y, box, document.querySelector(".wn-hint")].forEach((el) => { el.classList.remove("miss"); void el.offsetWidth; el.classList.add("miss"); clearTimeout(el._miss); el._miss = setTimeout(() => el.classList.remove("miss"), 1200); });
   }
   function wizGo() { const go = document.querySelector(".wn-go"); if (go && wizStep >= 0) go.textContent = wizStep === 4 ? L("Trova la mia zona") : wizStep === 1 ? L("Avanti con {p}", undefined, { p: M.fmtEur(drumV) }) : L("Avanti"); }
-  let drawn = -1;
+  let drawn = -1, adIn = false;
   // la schermata del percorso si conta quando si vede davvero, non mentre è pronta sotto le schermate iniziali
-  const wizSeenNow = () => setTimeout(() => { if (document.body.classList.contains("wiz") && !["splash", "cpick", "cwho", "duo", "finder"].some((id) => $(id))) CONTA.at(["casa", "budget", "mezzi", "luoghi", "cuori"][wizStep]); });
+  const wizSeenNow = () => setTimeout(() => { if (document.body.classList.contains("wiz") && !["splash", "cpick", "duo", "finder"].some((id) => $(id))) CONTA.at(["casa", "budget", "mezzi", "luoghi", "cuori"][wizStep]); });
   function wizRender() {
     if (!document.body.classList.contains("wiz")) return;
     wizSeenNow();
@@ -2551,10 +2558,13 @@
     ["wz0", "wz1", "wz2"].forEach((k, i) => document.body.classList.toggle(k, wizStep === i)); document.body.classList.toggle("wzh", wizStep < 2);
     const sc = SCENES.find((s) => s[0] === cityKey); if (sc) { document.body.style.setProperty("--wa", sc[2]); document.body.style.setProperty("--wb", sc[3]); }
     t.querySelectorAll(".wt-bar i").forEach((b, i) => { b.hidden = i < first; b.classList.toggle("on", i <= wizStep); });
-    t.querySelector(".wt-back").style.visibility = wizStep === first ? "hidden" : "visible";
+    t.querySelector(".wt-back").style.visibility = wizStep && wizStep === first ? "hidden" : "visible";
     t.querySelector(".wt-skip").textContent = L("Salta");
     t.querySelector(".wt-k").textContent = L("Passo {n} di {t}", undefined, { n: wizStep + 1 - first, t: 5 - first });
     const tx = WIZ_TXT()[wizStep]; t.querySelector("h2").textContent = tx[0]; t.querySelector("p").textContent = tx[1];
+    const wh = t.querySelector(".wt-who"), two = pair(); wh.hidden = wizStep > 0 || !!duo() || !!(state.duo && state.duo.wait); /* con un invito già mandato non si cambia da qui */ t.querySelector("p").hidden = !wh.hidden; wh.setAttribute("aria-label", L("Per chi cerchi casa?"));
+    [...wh.children].forEach((b, i) => { const on = two === !!i; b.textContent = i ? L("In due") : L("Solo per me"); b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    const wa = t.querySelector(".wt-a"); wa.hidden = !adIn || wizStep > 0; wa.innerHTML = `<b>Dimmi Dove</b> · ${esc(cname())}`; // chi arriva da un annuncio non ha visto la schermata iniziale
     wizCards().forEach((c, i) => { const on = c === wizCard(); if (on && drawn !== wizStep) setTimeout(() => { c.scrollTop = 0; }); c.classList.toggle("wizcur", on); });
     drawn = wizStep;
     const n = wizNav(), todo = (wizStep === 0 || wizStep === 2) && homeTodo(wizStep), block = !!todo || (wizStep === 3 && !wizHasPlace()), go = n.querySelector(".wn-go"), hint = n.querySelector(".wn-hint");
@@ -2633,7 +2643,7 @@
     ].filter((s) => (s.on[0] === mapSpot || seen(s.on[0])));
   }
   function mapTour() {
-    if (mapTold() || !W || !state.result || !state.result.top.length || ["tour", "tedit", "day", "psheet", "splash", "cpick", "cwho", "finder"].some((id) => $(id))) return;
+    if (mapTold() || !W || !state.result || !state.result.top.length || ["tour", "tedit", "day", "psheet", "splash", "cpick", "finder"].some((id) => $(id))) return;
     if (/\bwiz\b/.test(document.body.className) || state.picking >= 0 || state.zdet != null || routeData() || state.selected != null || state.area != null) return;
     const r = cv.getBoundingClientRect(); if (!r.height || r.top < 0 || r.bottom > innerHeight + 60) return;
     if (mview) { mview = null; state.sight = null; renderViews(); renderSheet(); drawMap(); }
@@ -2800,7 +2810,7 @@
   }, { passive: false });
   // schermata iniziale. on.start = percorso nuovo (dopo la scelta della città), on.resume = si torna a quello che c'era; niente si cancella finché non si sceglie la città
   function showSplash(on, force) {
-    if ($("splash") || $("cpick") || $("cwho")) return;
+    if ($("splash") || $("cpick")) return;
     let seen = false; try { seen = !!sessionStorage.getItem("dimmidove-splash"); } catch (e) { /* niente storage */ }
     if (seen && !force) { on.resume(); return; }
     const scenes = SCENES, was = saved();
@@ -2830,7 +2840,7 @@
   }
 
   // scelta della città: rotella orizzontale di tondini con il monumento (scorre, si centra, scala a tante città)
-  function showCityPicker(done) {
+  function showCityPicker(done, keep) {
     CONTA.at("citta");
     const ov = document.createElement("div"); ov.id = "cpick"; ov.setAttribute("data-noi18n", "");
     ov.innerHTML = `<div class="cp-head">${MARK(true)}<h2>${esc(L("Scegli la città"))}</h2><p>${esc(L("Scorri e tocca la tua città"))}</p></div>` +
@@ -2841,7 +2851,7 @@
       `<div class="sp-lang" role="group" aria-label="Lingua / Language">${DD_LANGS.map((l) => `<button type="button" data-l="${l}"${l === DD_LANG ? ' class="on"' : ""}>${l.toUpperCase()}</button>`).join("")}</div>`;
     document.body.appendChild(ov);
     const wheel = ov.querySelector(".cp-wheel"), items = [...ov.querySelectorAll(".cp-it")];
-    let cur = Math.max(0, SCENES.findIndex((s) => s[0] === cityKey)), closed = false, raf = 0;
+    const was = cityKey; let cur = Math.max(0, SCENES.findIndex((s) => s[0] === cityKey)), closed = false, raf = 0;
     const paint = () => {
       raf = 0;
       const mid = wheel.scrollLeft + wheel.clientWidth / 2; let best = 0, bd = 1e9;
@@ -2867,8 +2877,9 @@
       const city = SCENES[cur][0];
       if (city !== cityKey) { $("city").value = city; $("city").dispatchEvent(new Event("change")); }
       CONTA("c-" + city);
-      wipe(); done(); // la schermata dopo è già sotto mentre questa svanisce: se no si vede per un attimo il budget
-      ov.classList.add("out"); setTimeout(() => ov.remove(), 450);
+      if (!keep || city !== was) wipe(); // tornando indietro e confermando la stessa città le risposte restano
+      adIn = false; wizRender(); // la schermata dopo è già sotto mentre questa svanisce: se no si vede per un attimo il budget
+      ov.classList.add("out"); setTimeout(() => { ov.remove(); wizSeenNow(); done(); }, 450);
     }
     ov.querySelector("#cpGo").addEventListener("click", pick);
     ov.querySelector(".sp-lang").addEventListener("click", (e) => {
@@ -2880,26 +2891,6 @@
     });
     requestAnimationFrame(() => { go(cur, false); paint(); ov.classList.add("in"); });
     addEventListener("resize", () => { if (document.body.contains(ov)) go(cur, false); });
-  }
-
-  // dopo la città: casa per una persona o per due. In due si decide subito, così spazio e budget sono già quelli della casa comune
-  function showWho(done, brand) {
-    CONTA.at("chi");
-    const sc = SCENES.find((s) => s[0] === cityKey), ov = document.createElement("div"); ov.id = "cwho"; ov.setAttribute("data-noi18n", ""); ov.style.setProperty("--a", sc[2]); ov.style.setProperty("--b", sc[3]);
-    const card = (k, t, d) => `<button type="button" class="cw-c" data-who="${k}"><i>${CARD_ART.who(k)}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`;
-    ov.innerHTML = `<button type="button" class="cw-b" aria-label="${esc(L("Indietro"))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>${brand ? `<div class="cw-a"><b>Dimmi Dove</b><p>${esc(L("Trova il quartiere giusto in cui vivere"))} · ${esc(L(sc[1]))}</p></div>` : ""}<h2 tabindex="-1">${esc(L("Per chi cerchi casa?"))}</h2><div class="cw-g">` +
-      card(1, L("Solo per me"), L("Guardo i tuoi luoghi e i tuoi gusti")) + card(2, L("In due"), L("Metto insieme i luoghi e i gusti di entrambi")) + `</div>`;
-    let closed = false; const leave = (next) => { if (closed) return; closed = true; ov.removeAttribute("id"); ov.className = "cw-out"; ov.inert = true; next(); setTimeout(() => ov.remove(), 450); };
-    ov.back = () => leave(() => showCityPicker(() => showWho(done)));
-    ov.querySelector(".cw-b").onclick = ov.back;
-    ov.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-who]"); if (!b) return;
-      try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e2) { /* niente storage */ }
-      CONTA("iniziato"); CONTA("c-" + cityKey); if (b.dataset.who === "2") CONTA("due");
-      state.duo = b.dataset.who === "2" ? { n: "", plan: true } : null;
-      syncHome(); wizRender(); save(); leave(done); wizSeenNow();
-    });
-    document.body.appendChild(ov); ov.querySelector("h2").focus({ preventScroll: true });
   }
 
   function dayBad() {
@@ -2922,8 +2913,8 @@
     show(matchMedia("(min-width:1100px)").matches ? state.view : state.view || "v-zones");
     // chi ha finito ritrova le sue zone, chi ha lasciato a metà il passo in cui era, gli altri iniziano
     const resume = () => { if (saved() === "done") mapTourSoon(); else { CONTA("iniziato"); startWizard(false, wizResume()); startTour(); } };
-    const home = (force) => { const first = !wizSeen(); const go = () => showWho(() => startTour(!first), ad && !force); if (ad && !force && !saved()) go(); else showSplash({ resume: resume, start: go }, force); };
-    const intro = () => { if (saved() !== "done") startWizard(!fresh, fresh ? wizResume() : 0); home(); };
+    const home = (force) => { const first = !wizSeen(); const go = () => startTour(!first); if (ad && !force && !saved()) go(); else showSplash({ resume: resume, start: go }, force); };
+    const intro = () => { adIn = !!ad && !saved(); if (saved() !== "done") startWizard(!fresh, fresh ? wizResume() : 0); home(); };
     const clean = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* pagina incorporata */ } };
     const inv = (/^#d=([\w-]+)$/.exec(location.hash) || [])[1], dl = inv && duoUnpack(inv);
     if (dl) CONTA.apart("invito"); else if (saved()) CONTA.apart("ritorno");

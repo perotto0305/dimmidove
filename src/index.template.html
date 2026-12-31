@@ -146,17 +146,6 @@ html:has(#boot),html:has(#boot) body{background:var(--boot,#7d3321)}
 #splash #spNew{background:none;border:0;color:#fbf0de;font-size:15px;font-weight:700;padding:12px 24px;min-height:44px}
 #splash:has(.sp-act) .mon{bottom:calc(146px + env(safe-area-inset-bottom,0px))}@media(max-height:600px){#splash:has(.sp-act) .mon{width:min(70vw,250px)}}
 #cpick{--a:#7d3321;--b:#b0562f;position:fixed;inset:0;z-index:99;overflow:hidden;color:#fbf0de;background:linear-gradient(165deg,var(--a),var(--b));transition:opacity .45s,background .6s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,34px);padding:calc(20px + env(safe-area-inset-top,0px)) 0 calc(24px + env(safe-area-inset-bottom,0px))}
-#cwho,.cw-out{--a:#7d3321;--b:#b0562f;position:fixed;inset:0;z-index:99;overflow:auto;color:#fbf0de;background:linear-gradient(165deg,var(--a),var(--b));transition:opacity .45s;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(16px,3.4vh,30px);padding:calc(64px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
-.cw-out{opacity:0;pointer-events:none}
-#cwho h2,.cw-out h2{margin:0;padding:0;font-size:clamp(28px,7.4vw,40px);line-height:1.12;font-weight:800;color:#fbf0de;text-align:center;outline:none;text-wrap:balance}
-.cw-b{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.16);color:#fbf0de;box-shadow:none}
-.cw-a{text-align:center}.cw-a b{display:block;font-size:22px;font-weight:800;line-height:1.2}.cw-a p{margin:4px 0 0;font-size:15px;color:#fbf0de;opacity:.9}#cwho:has(.cw-a){padding-top:calc(30px + env(safe-area-inset-top,0px))}
-.cw-g{display:grid;gap:16px;width:min(100%,330px)}
-.cw-c{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;padding:0;border:0;border-radius:24px;overflow:hidden;background:#fffaf1;color:#2c2218;text-align:left;box-shadow:0 10px 24px rgba(10,4,2,.22);transition:transform .12s}.cw-c:active{transform:scale(.98)}
-.cw-c i{display:block}.cw-c svg{display:block;width:100%;height:clamp(96px,19vh,168px)}.cw-c span{display:block;padding:13px 18px 14px}.cw-c b{display:block;font-size:20px;font-weight:800;line-height:1.2}.cw-c small{display:block;font-size:14px;font-weight:400;line-height:1.35;color:#5d5142;margin-top:2px}
-@media(min-width:700px){.cw-g{grid-template-columns:1fr 1fr;width:min(100%,680px);gap:20px}}
-@media(max-height:600px){#cwho{padding-top:calc(16px + env(safe-area-inset-top,0px));gap:12px}#cwho h2{font-size:24px;padding:0 44px}.cw-g{gap:10px}.cw-c span{padding:8px 14px 9px}}
-@media(max-height:480px){.cw-g{grid-template-columns:1fr 1fr;width:min(100%,560px)}}
 #cpick .cp-head{text-align:center;padding:0 20px}
 #cpick h2{padding:0;margin:6px 0 4px;font-size:clamp(28px,7vw,40px);font-weight:800;color:#fbf0de}
 #cpick .cp-head p{margin:0;opacity:.8;font-size:15px}
@@ -491,6 +480,11 @@ button.li:active,button.trow:active,button.prow:active{transform:none;background
 body.wiz.wzh .mvg,body.wiz.wz2 .szg,body.wiz.wz2 .mvg>h3:first-child{display:none}
 body.wiz #mvQ{margin:0 0 12px;font-size:15.5px;line-height:1.25;font-weight:700;color:var(--ink)}
 /* casa e budget: una domanda per schermata, a colore pieno come "Per chi cerchi casa?" */
+/* solo o in due: interruttore sulla prima domanda */
+.wt-who{display:inline-flex;gap:4px;margin-top:10px;padding:4px;border-radius:999px;background:rgba(20,8,4,.24)}.wt-who[hidden],.wt-a[hidden],#wizTop p[hidden]{display:none!important}
+#wizTop .wt-who button{min-width:118px;min-height:38px;padding:6px 16px;border-radius:999px;font-weight:700;color:#fbf0de}#wizTop .wt-who button.on{background:#fbf0de;color:#2c2218}
+.wt-a{font-size:15px;color:#fbf0de;margin-bottom:6px}.wt-a b{font-weight:800}
+@media(max-height:620px){.wt-who{margin-top:6px;padding:3px}#wizTop .wt-who button{min-height:32px;padding:3px 14px}.wt-a{font-size:13.5px;margin-bottom:2px}}
 .tline b{font-weight:inherit;display:block}#homes .cd{display:none}
 body.wiz.wzh::before{content:"";position:fixed;inset:0;z-index:5;background:linear-gradient(165deg,var(--wa,#7d3321),var(--wb,#b0562f))}
 body.wiz.wzh #wizTop{background:none;padding-bottom:0;text-align:center}body.wiz.wzh #wizTop .wt-head{margin-top:16px}body.wiz.wzh #wizTop h2{padding:0;font-size:clamp(25px,7.4vw,32px);line-height:1.12;text-wrap:balance}body.wiz.wzh #wizTop p{display:block;margin-top:5px;font-size:15.5px}
