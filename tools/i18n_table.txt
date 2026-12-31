@@ -672,16 +672,15 @@ Trilocale ||| Two-bed ||| 3 pièces ||| 2 dormitorios
 Quanto puoi spendere al mese? ||| How much can you spend a month? ||| Combien pouvez-vous dépenser par mois ? ||| ¿Cuánto puedes gastar al mes?
 Affitto massimo, spese comprese. ||| Maximum rent, service charges included. ||| Loyer maximum, charges comprises. ||| Alquiler máximo, gastos incluidos.
 Scegli che casa cerchi ||| Choose what home you want ||| Choisissez le logement que vous cherchez ||| Elige qué casa buscas
-Ora scegli quanto puoi spendere ||| Now choose how much you can spend ||| Choisissez maintenant votre budget ||| Ahora elige cuánto puedes gastar
 Passo {n} di {t} ||| Step {n} of {t} ||| Étape {n} sur {t} ||| Paso {n} de {t}
 Che casa cerchi e quanto puoi spendere. ||| The home you want and what you can spend. ||| Le logement que vous cherchez et votre budget. ||| La casa que buscas y cuánto puedes gastar.
 I mezzi che usi e quanto ti pesa il viaggio. ||| How you travel and how much it bothers you. ||| Vos moyens de transport et ce que le trajet vous coûte. ||| Los medios que usas y cuánto te pesa el viaje.
-Rispondi in quattro schermate: la casa, come ti sposti, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte. ||| Answer on four screens: your home, how you travel, your places and what matters to you. Then I'll show you the areas that suit you best. ||| Répondez en quatre écrans : le logement, vos déplacements, vos lieux et ce qui compte pour vous. Ensuite, je vous montre les zones les plus adaptées. ||| Responde en cuatro pantallas: la casa, cómo te mueves, tus lugares y lo que te importa. Al final te muestro las zonas más adecuadas.
+Rispondi a poche domande: la casa, il budget, come ti sposti, i tuoi luoghi e cosa conta per te. Alla fine ti mostro le zone più adatte. ||| Answer a few questions: your home, your budget, how you travel, your places and what matters to you. Then I'll show you the areas that suit you best. ||| Répondez à quelques questions : le logement, le budget, vos déplacements, vos lieux et ce qui compte pour vous. Ensuite, je vous montre les zones les plus adaptées. ||| Responde a unas preguntas: la casa, el presupuesto, cómo te mueves, tus lugares y lo que te importa. Al final te muestro las zonas más adecuadas.
 Che casa cerchi ||| The home you want ||| Votre logement ||| Qué casa buscas
-Tocca il taglio più vicino a quello che vuoi. I metri quadri sono indicativi. ||| Tap the size closest to what you want. The square metres are a guide. ||| Touchez la taille la plus proche de votre souhait. Les mètres carrés sont indicatifs. ||| Toca el tamaño más parecido al que quieres. Los metros cuadrados son orientativos.
+Tocca la casa più vicina a quella che vuoi: si passa subito al budget. ||| Tap the home closest to what you want: the budget comes next. ||| Touchez le logement le plus proche de ce que vous voulez : on passe tout de suite au budget. ||| Toca la casa más parecida a la que quieres: pasas enseguida al presupuesto.
 Il tuo budget ||| Your budget ||| Votre budget ||| Tu presupuesto
-Tocca la cifra più vicina alla tua, oppure scrivila in Altra cifra. È l'affitto massimo al mese. ||| Tap the amount closest to yours, or type it in Other. It's the most you'd pay per month. ||| Touchez le montant le plus proche du vôtre, ou écrivez-le dans Autre. C'est le loyer maximum par mois. ||| Toca la cifra más cercana a la tuya, o escríbela en Otra cifra. Es el alquiler máximo al mes.
-Si accende quando hai scelto tutto. Potrai cambiare ogni risposta dal Profilo. ||| It lights up once you've chosen everything. You can change any answer later in Profile. ||| Il s'allume quand vous avez tout choisi. Vous pourrez modifier chaque réponse dans Profil. ||| Se enciende cuando lo has elegido todo. Podrás cambiar cada respuesta desde Perfil.
+Gira il rullo col dito fino alla cifra giusta. Si parte dalla media per la casa che hai scelto. ||| Spin the wheel to the right amount. It starts from the average for the home you chose. ||| Faites tourner la roue jusqu'au bon montant. Elle part de la moyenne pour le logement choisi. ||| Gira la rueda hasta la cifra correcta. Empieza en la media para la casa que has elegido.
+Potrai cambiare ogni risposta dal Profilo. ||| You can change any answer later in Profile. ||| Vous pourrez modifier chaque réponse dans Profil. ||| Podrás cambiar cada respuesta desde Perfil.
 Inizia da capo ||| Start over ||| Tout recommencer ||| Empezar de cero
 {c}, passo {n} di {t} ||| {c}, step {n} of {t} ||| {c}, étape {n} sur {t} ||| {c}, paso {n} de {t}
 {c}, le tue zone ||| {c}, your areas ||| {c}, vos zones ||| {c}, tus zonas
@@ -770,4 +769,10 @@ Ti è stato utile? ||| Was this useful? ||| Est-ce que ça vous a été utile ? 
 Grazie, ci aiuta a migliorare. ||| Thanks, that helps us improve. ||| Merci, cela nous aide à nous améliorer. ||| Gracias, nos ayuda a mejorar.
 Sì ||| Yes ||| Oui ||| Sí
 No ||| No ||| Non ||| No
-Altra cifra ||| Other ||| Autre ||| Otra cifra
+Una stanza sola ||| Just one room ||| Une seule pièce ||| Un solo ambiente
+Camera e soggiorno ||| Bedroom and living room ||| Chambre et séjour ||| Dormitorio y salón
+Due camere e soggiorno ||| Two bedrooms and living room ||| Deux chambres et séjour ||| Dos dormitorios y salón
+Tre camere e soggiorno ||| Three bedrooms and living room ||| Trois chambres et séjour ||| Tres dormitorios y salón
+Tocca la tua ||| Tap yours ||| Touchez le vôtre ||| Toca la tuya
+Toccate la vostra ||| Tap yours ||| Touchez le vôtre ||| Tocad la vuestra
+Avanti con {p} ||| Continue with {p} ||| Continuer avec {p} ||| Seguir con {p}
