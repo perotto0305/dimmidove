@@ -2529,7 +2529,7 @@
     return t;
   }
   // per una persona o per due: un interruttore sulla prima domanda, non una schermata in più. Parte su "Solo per me"
-  function whoSet(two) { if (two === pair()) return; state.duo = two ? { n: "", plan: true } : null; syncHome(); wizRender(); save(); }
+  function whoSet(two) { if (two === pair()) return; if (two) CONTA.tap("tocca-due"); state.duo = two ? { n: "", plan: true } : null; syncHome(); wizRender(); save(); }
   // prima risposta data (o Salta): da qui il percorso è iniziato davvero e la schermata iniziale non torna
   function begun() {
     try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }

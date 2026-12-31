@@ -19,6 +19,8 @@ var CONTA = (function () {
   // schermata raggiunta: chi salta un passo (per esempio la città, scelta dall'annuncio) risulta arrivato anche lì, così i numeri scendono sempre
   count.at = function (k) { var i = PATH.indexOf(k); if (off || i < 0) return; cur = k; for (var j = 1; j <= i; j++) send("p-" + PATH[j]); };
   count.skip = function () { if (!off) send("s-" + cur); };
+  // un tocco che interessa solo dentro il percorso (per esempio l'interruttore "In due")
+  count.tap = function (e) { if (!off) send(e); };
   // chi torna con risposte già salvate, o apre l'invito di un'altra persona, non fa il percorso dall'inizio: si conta a parte
   count.apart = function (e) { off = true; send(e); };
   if (on) {

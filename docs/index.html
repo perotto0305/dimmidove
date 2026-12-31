@@ -3656,7 +3656,7 @@ var ARRIVO = (function () {
 // Contatore anonimo dei passi (worker/index.js): manda solo il nome del passo, l'annuncio di arrivo (utm_ nell'indirizzo) e la versione dell'app.
 // Niente cookie, niente salvato sul telefono: ogni passo conta una volta per apertura, poi si dimentica tutto.
 var CONTA = (function () {
-  var done = {}, src = "diretto", V = +"81" || 0;
+  var done = {}, src = "diretto", V = +"82" || 0;
   // le schermate del percorso, in ordine: "p-casa" = arrivata fin lì (o oltre), "t-casa" = lì ha toccato lo schermo, "s-casa" = lì ha toccato Salta
   var PATH = ["inizio", "citta", "casa", "budget", "mezzi", "luoghi", "cuori", "fine"], cur = "inizio", off = false;
   try {
@@ -3674,6 +3674,8 @@ var CONTA = (function () {
   // schermata raggiunta: chi salta un passo (per esempio la città, scelta dall'annuncio) risulta arrivato anche lì, così i numeri scendono sempre
   count.at = function (k) { var i = PATH.indexOf(k); if (off || i < 0) return; cur = k; for (var j = 1; j <= i; j++) send("p-" + PATH[j]); };
   count.skip = function () { if (!off) send("s-" + cur); };
+  // un tocco che interessa solo dentro il percorso (per esempio l'interruttore "In due")
+  count.tap = function (e) { if (!off) send(e); };
   // chi torna con risposte già salvate, o apre l'invito di un'altra persona, non fa il percorso dall'inizio: si conta a parte
   count.apart = function (e) { off = true; send(e); };
   if (on) {
@@ -6214,7 +6216,7 @@ var CONTA = (function () {
     return t;
   }
   // per una persona o per due: un interruttore sulla prima domanda, non una schermata in più. Parte su "Solo per me"
-  function whoSet(two) { if (two === pair()) return; state.duo = two ? { n: "", plan: true } : null; syncHome(); wizRender(); save(); }
+  function whoSet(two) { if (two === pair()) return; if (two) CONTA.tap("tocca-due"); state.duo = two ? { n: "", plan: true } : null; syncHome(); wizRender(); save(); }
   // prima risposta data (o Salta): da qui il percorso è iniziato davvero e la schermata iniziale non torna
   function begun() {
     try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
