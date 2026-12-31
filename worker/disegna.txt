@@ -37,8 +37,24 @@ function draw(ROWS, TODAY) {
         return row(name, at[i], base, note, i === worst && left[i] > 0);
       }).join("") + `</section>`;
     }
+    // il primo riquadro della guida copre "Che casa cerchi?": dalla v83 si sa se ci si ferma davanti a quello o davanti alla casa
+    const g = sum(rows.filter((r) => r.v >= 83)), seen = g["guida-vista"];
+    if (base) {
+      h += `<section><h2>Tutorial o scelta della casa?</h2>`;
+      if (!seen) h += `<p>Con questi filtri nessuno ha ancora visto il tutorial. Si conta dalla versione 83.</p>`;
+      else {
+        const less = (a, b) => Math.max(0, a - b), yes = g["guida-si"], no = g["guida-no"], end = Math.min(yes, g["guida-fine"]), mute = less(seen, yes + no), half = yes - end;
+        const tut = mute + half, home = less(no, g["casa-no"]) + less(end, g["casa-si"]);
+        const on = (n, tot) => (tot ? `<strong>${people(n, "va avanti", "vanno avanti")}</strong> dalla scelta della casa (${pct(n, tot)}).` : "");
+        h += `<p class="big"><b>${people(tut, "se ne va", "se ne vanno")}</b> davanti al tutorial, <b>${people(home, "se ne va", "se ne vanno")}</b> dopo, davanti alla casa.</p>` +
+          row("Vedono il tutorial", seen, seen, mute ? `${people(mute, "lascia", "lasciano")} senza toccare nessuno dei due pulsanti.` : "") +
+          row('Toccano "Faccio da solo"', no, seen, on(g["casa-no"], no)) +
+          row('Toccano "Mostrami come si fa"', yes, seen, [half ? `${people(half, "lascia", "lasciano")} a metà spiegazione.` : "", on(g["casa-si"], yes)].filter(Boolean).join(" "));
+      }
+      h += `</section>`;
+    }
     // le versioni: i numeri vecchi hanno solo il giorno. Il 31/12/2026 alle 11:19 è uscita la casa a cartoline con il budget a rullo
-    const NEW = { 79: "nuovo contatore", 80: "anche le città", 81: "senza la schermata Per chi cerchi casa", 82: "conta i tocchi su In due" };
+    const NEW = { 79: "nuovo contatore", 80: "anche le città", 81: "senza la schermata Per chi cerchi casa", 82: "conta i tocchi su In due", 83: "conta il tutorial" };
     const era = (r) => (r.v ? "Versione " + r.v + (NEW[r.v] ? ", " + NEW[r.v] : "") : r.d <= "2026-12-30" ? "Fino al 30 dicembre, casa e budget di prima" : "Dal 31 dicembre, passaggio alla casa a cartoline (app vecchie e nuove insieme)");
     const eras = group(bySrc, era).sort((a, b) => (a[0] < b[0] ? 1 : -1)).sort((a, b) => (parseInt(b[0].slice(9)) || (/^Dal/.test(b[0]) ? 1 : 0)) - (parseInt(a[0].slice(9)) || (/^Dal/.test(a[0]) ? 1 : 0)));
     h += `<section><h2>Prima e dopo</h2><p>Ogni versione dell'app a confronto, su tutto il periodo. "Iniziati" è chi risponde alla prima domanda: dalla versione 81 è "Che casa cerchi?", prima era "Per chi cerchi casa?".</p>${table("Versione", eras)}</section>`;
