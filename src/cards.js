@@ -53,10 +53,17 @@ var CARD_ART = (function () {
   // frequenza: 7 pallini, uno per giorno della settimana
   function week(d) { return rep(7, function (i) { return O(44 + i * 12, 9, 4, i < d ? "f" : "o"); }); }
   return {
-    // piante dei quattro tagli di casa
-    plan: function (i) {
-      var w = [["blue", "M22 14h36v36H22zM22 38h14v12"], ["ochre", "M14 14h52v36H14zM42 14v20M42 42v8"], ["green", "M10 10h60v44H10zM38 10v16M38 34v20M38 32h14M60 32h10"], ["purple", "M6 8h68v48H6zM30 8v18M52 8v18M6 32h16M30 32h14M52 32h22M40 40v16"]][i];
-      return ART.svg(w[0], P(w[1], "fs4 pl"), "0 0 80 64");
+    // i quattro tagli di casa: una stanza accesa per ogni locale, con letti e divano (y = luce)
+    home: function (i) {
+      var K = ["blue", "ochre", "green", "purple"][i], rooms = [["b"], ["s", "b"], ["s", "b", "b"], ["s", "b", "b", "b"]][i], g = 6, rw = 38, rh = 30, cols = i ? 2 : 1, rows = i > 1 ? 2 : 1;
+      var w = cols * rw + (cols + 1) * g, h = rows * rh + (rows + 1) * g, x = 120 - w / 2, b = 136, y = b - h;
+      var bed = function (X, Y) { return P("M" + X + " " + (Y - 15) + "v15M" + X + " " + (Y - 4) + "h20v4", "ys") + R(X + 3, Y - 11, 6, 5, "y", 2); };
+      var sofa = function (X, Y) { return R(X + 3, Y - 15, 15, 10, "y", 3.5) + R(X - 1, Y - 9, 23, 8, "y", 3.5) + P("M" + (X + 2) + " " + (Y - 1) + "v1M" + (X + 19) + " " + (Y - 1) + "v1", "ys"); };
+      return ART.svg(K, R(x - 34, b - 34, 26, 34, "m") + R(x + w + 8, b - 44, 26, 44, "m") + R(x + w - 20, y - 28, 9, 26) + P("M" + (x - 9) + " " + (y + 1) + "L120 " + (y - 34) + "L" + (x + w + 9) + " " + (y + 1) + "z") + R(x, y, w, h) +
+        rooms.map(function (r, k) {
+          var wide = i === 2 && k === 0, up = i === 2 ? k > 0 : k > 1, c = wide ? 0 : (i === 2 ? k - 1 : k) % 2, W = wide ? rw * 2 + g : rw, X = x + g + c * (rw + g), Y = y + g + (rows > 1 && !up ? rh + g : 0);
+          return R(X, Y, W, rh, "b", 3) + (r === "b" ? bed : sofa)(X + W / 2 - 10, Y + rh - 5);
+        }).join("") + R(x - 44, b, w + 88, 4), "26 4 188 144");
     },
     // la banconota a colori resta nel caricamento (finder.js)
     bill: '<svg viewBox="0 0 154 92" aria-hidden="true"><rect x="-150" y="84" width="454" height="8" fill="#2c2218" opacity=".17"/><g fill="#bfd8b0" stroke="#2f6f5e" stroke-width="3"><rect x="17" y="10" width="120" height="60" rx="8" transform="rotate(-5 77 40)"/><rect x="15" y="17" width="124" height="60" rx="8"/></g><circle cx="30" cy="47" r="10" fill="#2f6f5e" opacity=".25"/><circle cx="124" cy="47" r="10" fill="#2f6f5e" opacity=".25"/></svg>',
