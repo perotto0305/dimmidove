@@ -2594,6 +2594,8 @@
   function quickSport() { return ["palestra", "tennis", "calcio", "nuoto", "padel"].find((k) => C.sports.some((f) => f.c === k)) || null; }
   // tutorial del primo ingresso: illumina un pezzo alla volta della schermata, senza cambiarla. Ogni passo si spiega quando ci si arriva, una volta sola; chiudendolo non torna più, a meno di ripartire da zero
   // in memoria: "p1" o "p2" = prossimo passo da spiegare, "1" = finito o chiuso
+  // SPENTO dalla v84 (1/1/2027) per vedere se più persone vanno avanti: per rimetterlo basta true. La spiegazione della mappa non dipende da qui
+  const TUTORIAL = false;
   const TOUR_KEY = "dimmidove-tour";
   let tourAt = -1;
   const wizSteps = () => { const c = wizCard(), go = document.querySelector(".wn-go"); return [[
@@ -2671,7 +2673,7 @@
   }
   function startTour(again) {
     if (again) { tourStage(0); mapTold(false); }
-    if (tourStage() !== wizStep || $("tour") || $("tedit") || !document.body.classList.contains("wiz")) return;
+    if (!TUTORIAL || tourStage() !== wizStep || $("tour") || $("tedit") || !document.body.classList.contains("wiz")) return;
     openTour("wiz");
   }
   let guide = null; // com'è stato chiuso il primo riquadro sulla casa: "si" = Mostrami come si fa, "no" = Faccio da solo (o tasto indietro)
