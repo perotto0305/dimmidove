@@ -48,14 +48,14 @@
   let counting = false; // le schede si contano solo da quando l'app è pronta, non mentre si prepara
   function show(view) {
     if (document.body.classList.contains("wiz") && view !== "v-profile") return;
-    if (SUB_VIEWS.includes(view) && matchMedia("(min-width:1100px)").matches) { closeZone(); $(view).scrollIntoView({ behavior: "smooth", block: "center" }); return; } // sul computer sono già nella pagina
+    if (SUB_VIEWS.includes(view) && matchMedia("(min-width:1100px)").matches) { if (counting) CONTA("v-" + view.slice(2)); closeZone(); $(view).scrollIntoView({ behavior: "smooth", block: "center" }); return; } // sul computer sono già nella pagina
     closeZone(); closePsheet();
     state.view = view;
     document.body.dataset.view = view;
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view));
     document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === (SUB_VIEWS.includes(view) ? "v-zones" : view)));
     setHeader();
-    if (counting && !document.body.classList.contains("wiz")) CONTA("v-" + view.slice(2));
+    if (counting && !document.body.classList.contains("wiz") && state.picking < 0) CONTA("v-" + view.slice(2)); // la mappa aperta solo per piazzare un luogo non conta
     if (view === "v-map") { setHdr(); drawMap(); mapTourSoon(); }
     save();
   }

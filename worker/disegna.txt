@@ -33,8 +33,9 @@ function draw(ROWS, TODAY) {
         (left[worst] ? `<p class="big">Il punto dove se ne vanno di più è <b>${PATH[worst][1]}</b>: ${people(left[worst], "si ferma", "si fermano")} lì.</p>` : "") + `</section>`;
       // "In due" è un interruttore su "Che casa cerchi?", contato dalla v82: si confronta solo con chi è arrivato lì da allora
       const w = sum(rows.filter((r) => r.v >= 82)), two = w["p-casa"] ? `<strong>${w["tocca-due"]} su ${w["p-casa"]}</strong> ${w["tocca-due"] === 1 ? "tocca" : "toccano"} "In due" (${pct(w["tocca-due"], w["p-casa"])}).` : "";
+      // led: l'annuncio porta direttamente su "Che casa cerchi?", quindi chi arriva da lì non ha toccato né l'inizio né la scelta della città
       h += `<section><h2>Il percorso, schermata per schermata</h2><p>Quante aperture arrivano a ogni schermata. Sotto, chi si ferma lì.</p>` + PATH.map(([k, name], i) => {
-        const skip = i < last ? Math.min(o["s-" + k], at[i] - at[i + 1]) : 0, tried = Math.min(left[i], Math.max(0, o["t-" + k] - at[i + 1 > last ? last : i + 1] - skip)), looked = left[i] - tried;
+        const skip = i < last ? Math.min(o["s-" + k], at[i] - at[i + 1]) : 0, on = at[Math.min(i + 1, last)] - (i < 2 ? led : 0), tried = Math.min(left[i], Math.max(0, o["t-" + k] - on - skip)), looked = left[i] - tried;
         const why = [looked && people(looked, "guarda e basta", "guardano e basta"), tried && people(tried, "tocca qualcosa e poi lascia", "toccano qualcosa e poi lasciano")].filter(Boolean).join(", ");
         const note = [left[i] ? `<strong>${people(left[i], "si ferma", "si fermano")} qui</strong>: ${why}.` : "", skip ? `${people(skip, "tocca", "toccano")} Salta.` : "", k === "citta" && led ? `${people(led, "la salta: arriva", "la saltano: arrivano")} da un annuncio che porta già in una città.` : "", k === "casa" ? two : ""].filter(Boolean).join(" ");
         return row(name, at[i], base, note, i === worst && left[i] > 0);
@@ -61,22 +62,22 @@ function draw(ROWS, TODAY) {
     const era = (r) => (r.v ? "Versione " + r.v + (NEW[r.v] ? ", " + NEW[r.v] : "") : r.d <= "2026-12-30" ? "Fino al 30 dicembre, casa e budget di prima" : "Dal 31 dicembre, passaggio alla casa a cartoline (app vecchie e nuove insieme)");
     const eras = group(bySrc, era).sort((a, b) => (a[0] < b[0] ? 1 : -1)).sort((a, b) => (parseInt(b[0].slice(9)) || (/^Dal/.test(b[0]) ? 1 : 0)) - (parseInt(a[0].slice(9)) || (/^Dal/.test(a[0]) ? 1 : 0)));
     h += `<section><h2>Prima e dopo</h2><p>Ogni versione dell'app a confronto, su tutto il periodo. "Iniziati" è chi risponde alla prima domanda: dalla versione 81 è "Che casa cerchi?", prima era "Per chi cerchi casa?".</p>${table("Versione", eras)}</section>`;
-    // città: n = aperture entrate lì, by = portate dall'annuncio (arrivate su "Che casa cerchi?"), go = di queste, chi poi risponde, f = arrivate al risultato. "c-" da sola non basta: dall'annuncio parte solo con la prima risposta
+    // città: n = aperture entrate lì, by = portate dall'annuncio (arrivate su "Che casa cerchi?"), go = di queste, chi passa al budget, f = arrivate al risultato. "c-" da sola non basta: dall'annuncio parte solo con la prima risposta
     const cr = rows.filter((r) => r.v >= 80), cities = CITIES.map(([k, n]) => {
       const ad = sum(cr.filter((r) => adCity(r.s) === k)), by = ad["p-casa"], hand = sum(cr.filter((r) => adCity(r.s) !== k))["c-" + k];
-      return { n, by, hand, go: Math.min(by, ad["c-" + k]), f: sum(cr)["f-" + k], all: by + hand };
+      return { n, by, hand, go: Math.min(by, ad["p-budget"]), f: Math.min(by, ad["f-" + k], ad["p-fine"]) + Math.min(hand, sum(cr.filter((r) => adCity(r.s) !== k))["f-" + k]), all: by + hand };
     }).filter((c) => c.all).sort((a, b) => b.all - a.all), entered = cities.reduce((a, c) => a + c.all, 0);
     if (o.visita) h += `<section><h2>In quale città entrano</h2><p>${entered ? "Chi arriva dall'annuncio di una città la trova già pronta, gli altri la scelgono. Chi ne prova due conta in tutte e due." : "Con questi filtri nessuna città. Si contano dalla versione 80."}</p>` + cities.map((c) => row(c.n, c.all, entered, [
-      c.by ? `${people(c.by, "portata", "portate")} dall'annuncio, e di queste <strong>${people(c.go, "va avanti", "vanno avanti")}</strong> dalla prima domanda.` : "", c.hand ? `${people(c.hand, "scelta", "scelte")} a mano.` : "",
+      c.by ? `${people(c.by, "portata", "portate")} dall'annuncio, e di queste <strong>${people(c.go, "passa", "passano")}</strong> al budget.` : "", c.hand ? `${people(c.hand, "scelta", "scelte")} a mano.` : "",
       c.f ? `<strong>${people(c.f, "arriva", "arrivano")} al risultato</strong> (${pct(c.f, c.all)}).` : "Nessuna arriva al risultato."].filter(Boolean).join(" "))).join("") + `</section>`;
     if (o.visita) {
       h += `<section><h2>Quanto restano</h2><p>Su tutte le ${o.visita} aperture, anche di chi torna.</p>` + [["tocco", "Toccano lo schermo"], ["resta-10", "Restano almeno 10 secondi"], ["resta-30", "Almeno 30 secondi"], ["resta-60", "Almeno un minuto"]].map(([k, n]) => row(n, o[k], o.visita)).join("") + `</section>`;
       const use = [["v-map", "Mappa"], ["v-zones", "Elenco delle zone"], ["v-zona", "Scheda di una zona"], ["v-giornata", "Giornata tipo"], ["v-profile", "Profilo"], ["condiviso", "Condividono"], ["due", "Cercano in due"], ["utile-si", "Utile: sì"], ["utile-no", "Utile: no"], ["v-src", "Da dove vengono i numeri"], ["v-priv", "Privacy"]];
       h += `<section><h2>Cosa aprono</h2><p>In quante aperture è stata usata ogni parte dell'app, soprattutto dopo il risultato.</p>` + use.map(([k, n]) => row(n, o[k], o.visita)).join("") + `</section>`;
       const x = [[o.ritorno, "Tornano con risposte già salvate"], [o.invito, "Arrivano dall'invito di un'altra persona"], [o["guida-si"], "Toccano \"Mostrami come si fa\""], [o["guida-no"], "Toccano \"Faccio da solo\""]];
-      h += `<section><h2>Altre cose</h2><p>Chi torna e chi è invitato non è contato nel percorso qui sopra, perché non parte dall'inizio.</p>` + x.map(([n, t]) => row(t, n, o.visita)).join("") + `</section>`;
+      h += `<section><h2>Altre cose</h2><p>Chi torna e chi è invitato non è contato nel percorso qui sopra, perché non parte dall'inizio. ${people(Math.max(0, o.finito - o["p-fine"]), "arriva", "arrivano")} comunque al risultato.</p>` + x.map(([n, t]) => row(t, n, o.visita)).join("") + `</section>`;
     }
-    h += `<section><h2>Da dove arrivano</h2>${table("Provenienza", group(rows, (r) => r.s).sort((a, b) => b[1].visita - a[1].visita))}</section>`;
+    h += `<section><h2>Da dove arrivano</h2><p>Qui e nelle tabelle per giorno e per versione ci sono tutte le aperture, anche di chi torna.</p>${table("Provenienza", group(rows, (r) => r.s).sort((a, b) => b[1].visita - a[1].visita))}</section>`;
     h += `<section><h2>Giorno per giorno</h2>${table("Giorno", group(rows, (r) => r.d).sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([d, v]) => [it(d), v]))}</section>`;
     $("out").innerHTML = h;
   }
