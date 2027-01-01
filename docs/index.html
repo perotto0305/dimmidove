@@ -381,7 +381,7 @@ body.wiz .wizcur>h2,body.wiz .wizcur>details.help{display:none}
 .ci .f{fill:var(--f)}.ci .m{fill:var(--m)}.ci .d{fill:var(--d)}.ci .b{fill:var(--k)}.ci .o{fill:var(--o)}.ci .y{fill:#ffcf5c}.ci .ys{fill:none;stroke:#ffcf5c;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .ci :is(.fs,.fs4,.fs5,.fs6,.fs7,.fs9,.fs15,.ms,.ms4,.ds,.bs){fill:none;stroke:var(--f);stroke-width:3;stroke-linecap:round}
 .ci .fs4{stroke-width:4}.ci .fs5{stroke-width:5}.ci .fs6{stroke-width:6}.ci .fs7{stroke-width:7}.ci .fs9{stroke-width:9}.ci .fs15{stroke-width:15}.ci .ms,.ci .ms4{stroke:var(--m);stroke-width:2}.ci .ms4{stroke-width:4}.ci .ds{stroke:var(--d);stroke-width:2.5}.ci .bs{stroke:var(--k);stroke-width:4.5}
-.mvs label:not(:has(input:checked)) .ci,.tline button:not(.on) .ci,.pt:not(.on) .ci,.hc:not(.on) .ci{--f:color-mix(in srgb,var(--b) 62%,#fffaf1);--m:color-mix(in srgb,var(--b) 32%,#fffaf1);--d:rgba(255,250,241,.5);--k:color-mix(in srgb,var(--b) 15%,#fffaf1);background:var(--k)}
+.mvs label:not(:has(input:checked)) .ci,.tline button:not(.on) .ci,.pt:not(.on) .ci,.hc:not(.on) .ci,.mf-cards button:not(.on) .ci{--f:color-mix(in srgb,var(--b) 62%,#fffaf1);--m:color-mix(in srgb,var(--b) 32%,#fffaf1);--d:rgba(255,250,241,.5);--k:color-mix(in srgb,var(--b) 15%,#fffaf1);background:var(--k)}
 #trips .wq-t{text-wrap:balance;font-size:15.5px;font-weight:700;color:var(--ink);margin:0 0 9px;padding-right:34px}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
 .pt{position:relative;border:0;border-radius:20px;padding:0;background:none;color:var(--ink);display:flex;flex-direction:column;text-align:center}
@@ -799,7 +799,7 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
 #mf canvas,.mf-out canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 .mf-top{position:absolute;top:0;left:0;right:0;z-index:3;padding:calc(10px + var(--safe-t)) 20px 16px;color:#fbf0de;background:var(--wa);border-radius:0 0 26px 26px;text-align:center}
 .mf-row{display:flex;align-items:center;justify-content:center;min-height:38px;position:relative}.mf-back{position:absolute;left:0;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:14px;display:grid;place-items:center;color:#fbf0de;background:rgba(251,240,222,.16)}.mf-brand{font-size:15px}.mf-brand b{font-weight:800}
-.mf-top h2{margin:8px 0 2px;padding:0;font-size:clamp(25px,7.4vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.02em;color:#fbf0de}.mf-top p{margin:0;font-size:15.5px;opacity:.9}
+.mf-top h2{margin:8px 0 2px;padding:0;font-size:clamp(23px,6.7vw,30px);line-height:1.1;font-weight:800;letter-spacing:-.02em;color:#fbf0de}.mf-top p{margin:0;font-size:15.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mf-sheet{position:absolute;left:0;right:0;bottom:0;z-index:3;max-width:520px;margin:0 auto;padding:18px 20px max(14px,var(--safe-b));background:#fffaf1;border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(40,20,10,.16)}
 .mf-find{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 18px;border:0;border-radius:18px;background:#f5ead6;color:#5d4f3e;font-size:16.5px;font-weight:600;text-align:left}.mf-find svg{flex:none;color:var(--wa)}
 .mf-link{display:block;width:100%;min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--wa);font-size:15px;font-weight:700}
@@ -810,7 +810,11 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
 .mf-dl span{flex:none;width:100px;line-height:54px;text-align:center;scroll-snap-align:center;font-size:18px;font-weight:600;color:#8b7c69;white-space:nowrap;cursor:pointer}.mf-dl span.on{font-size:27px;font-weight:800;color:#2c2218;letter-spacing:-.02em}
 .mf-n{margin:6px 0 10px;min-height:22px;text-align:center;font-size:15px;color:#5d4f3e}.mf-n b{color:#2c2218}
 .mf-cuts{display:flex;gap:6px;margin-bottom:12px}.mf-cuts button{flex:1 1 auto;min-height:40px;padding:0 4px;border:0;border-radius:13px;background:#f5ead6;color:#5d4f3e;font-size:14px;font-weight:600;white-space:nowrap}.mf-cuts button.on{background:#2c2218;color:#fffaf1}
-.mf-top3{margin:-6px 0 8px}.mf-top3 button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:5px 0;border:0;border-bottom:1px solid #f0e4cd;border-radius:0;background:none;color:#2c2218;text-align:left}.mf-top3 button:last-child{border:0}.mf-top3 button>b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#13242e;color:#fff;font-size:14px}.mf-top3 span{flex:1;min-width:0;font-size:16.5px;font-weight:700;line-height:1.2}.mf-top3 em{font-style:normal;font-size:16.5px;font-weight:800;text-align:right;line-height:1.2}.mf-top3 small{display:block;font-size:13.5px;font-weight:500;color:#6b5c49}
+.mf-top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mf-top3 button{min-height:84px;padding:8px 8px 7px;border:0;border-radius:16px;background:#f5ead6;color:#2c2218;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;line-height:1.2}.mf-top3 button.new,.mf-pill.new{animation:mfn .6s cubic-bezier(.3,1.6,.5,1)}.mf-top3 button.new{background:#dcebd6}@keyframes mfn{from{scale:.6;opacity:0}}.mf-top3 button>span{display:flex;align-items:center;justify-content:space-between;width:100%}.mf-top3 b{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#13242e;color:#fff;font-size:12.5px}.mf-top3 em{font-style:normal;font-size:14px;font-weight:700}.mf-top3 strong{margin:5px 0 1px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;letter-spacing:-.01em;font-weight:800}.mf-top3 small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:#5d4f3e}
+#mf[data-step="2"] .mf-n{margin:9px 0;min-height:21px;font-size:14.5px}
+.mf-cards{display:flex;gap:10px;margin:0 -20px 10px;padding:4px 20px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}.mf-cards::-webkit-scrollbar{display:none}
+.mf-cards button{flex:none;width:88px;min-height:0;padding:0;border:0;background:none;color:#5d4f3e;font-size:13px;font-weight:600;line-height:1.15;text-align:center}.mf-cards i{display:block;position:relative;height:56px;border-radius:15px;overflow:hidden}.mf-cards i svg,.mf-cards .hp svg{position:absolute;inset:0;width:100%;height:100%;display:block}.mf-cards .hp,.mf-cards .ci{display:block;height:100%;width:100%;border-radius:0;aspect-ratio:auto}.mf-cards span{display:block}.mf-cards button>span{margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mf-cards button.on{color:#2c2218;font-weight:800}.mf-cards button.on i{box-shadow:0 0 0 2px #fffaf1,0 0 0 4px #2c2218;overflow:visible}.mf-cards button.on i>*{border-radius:15px;overflow:hidden}
+.mf-leg u{width:92px;height:9px;border-radius:5px;background:linear-gradient(90deg,#3f7d63,#a0b96e,#ecc86e,#de864a,#b03430)}
 .mf-pins{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}.mf-pins>*{position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap}
 .mf-spot{display:flex;align-items:center;gap:6px;min-height:0;height:31px;padding:0 10px 0 7px;border:0;border-radius:16px;background:#fffaf1;color:#2c2218;font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(40,20,10,.22);pointer-events:auto}.mf-spot i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--wb);box-shadow:0 0 0 0 var(--wb)}.mf-spot.fl{flex-direction:row-reverse;padding:0 7px 0 10px}
 .mf-spot::after{content:"";position:absolute;inset:-6px 0}#mf:not(.still) .mf-spot[data-i="0"] i{animation:mfp 1.8s ease-out infinite}@keyframes mfp{70%,100%{box-shadow:0 0 0 13px transparent}}
@@ -821,8 +825,8 @@ body.picking .msearch,body.picking #mviews,body.picking .mapwrap .legend,body.pi
 .mf-tip{position:absolute;left:0;top:0;z-index:2;padding:7px 13px 8px;border-radius:14px;background:#2c2218;color:#fffaf1;font-size:14px;line-height:1.3;pointer-events:none;white-space:nowrap}.mf-tip b,.mf-tip span{display:block}.mf-tip span{opacity:.85}
 .mf-list{z-index:5}#mf .tpkh .tpx{width:48px}
 @media(max-width:350px){.mf-cuts button{font-size:12.5px}.mf-leg{gap:7px;font-size:11.5px}.mf-find{font-size:14px;padding:0 14px;gap:9px}.mf-n,.mf-link{font-size:13.5px}}
-@media(max-height:700px){.mf-top{padding-top:calc(6px + var(--safe-t));padding-bottom:12px}.mf-top h2{margin-top:2px;font-size:25px}.mf-top p{font-size:14.5px}.mf-sheet{padding-top:13px}.mf-n{margin:3px 0 7px}.mf-cuts{margin-bottom:9px}.mf-cuts button{min-height:36px}.mf-go{min-height:50px}.mf-top3 button{min-height:48px;padding:3px 0}.mf-link{min-height:40px}}
-@media(max-height:580px){.mf-row{min-height:30px}.mf-back{width:38px;height:38px;top:0}.mf-top h2{font-size:22px}.mf-top p{display:none}.mf-drum{height:46px;margin-top:2px}.mf-drum::before{height:42px;top:2px}.mf-dl span{line-height:46px}.mf-q{font-size:15.5px}}
+@media(max-height:700px){.mf-top{padding-top:calc(6px + var(--safe-t));padding-bottom:12px}.mf-top h2{margin-top:2px;font-size:24px}.mf-top p{font-size:14.5px}.mf-sheet{padding-top:13px}.mf-n{margin:3px 0 7px}.mf-cuts{margin-bottom:9px}.mf-cuts button{min-height:36px}.mf-go{min-height:50px}.mf-link{min-height:40px}#mf[data-step="2"] .mf-n{margin:7px 0 5px}.mf-cards{margin-bottom:8px}.mf-cards i{height:50px}}
+@media(max-height:580px){.mf-row{min-height:30px}.mf-back{width:38px;height:38px;top:0}.mf-top h2{font-size:22px}.mf-top p{display:none}.mf-drum{height:46px;margin-top:2px}.mf-drum::before{height:42px;top:2px}.mf-dl span{line-height:46px}.mf-q{font-size:15.5px}#mf[data-step="2"] .mf-go{min-height:44px}.mf-cards i{height:42px}.mf-top3 button{min-height:0;padding:6px 8px}.mf-top3 strong{margin-top:2px}}
 @media(prefers-reduced-motion:reduce){.mf-spot i,.mf-pin svg{animation:none!important}}
 </style>
 </head>
@@ -3684,10 +3688,11 @@ var ARRIVO = (function () {
 })();
 
 // Partenza dalla mappa: si apre sulla città con una sola domanda ("Dove lavori o studi?"). Le zone si colorano con i minuti di viaggio,
-// poi il budget spegne quelle troppo care e si accendono le tre migliori. Casa, mezzi e preferenze si affinano dopo.
+// poi il budget spegne quelle troppo care e si accendono le tre migliori. È una risposta a metà: "E per il resto della tua vita?".
+// Si aggiunge una cosa alla volta (amici, sport, verde...) e a ogni aggiunta mappa e zone cambiano.
 // Solo disegno e tocchi: dati e calcoli arrivano da ui.js (mapFirst) nell'oggetto A.
 var PARTENZA = (function () {
-  var ov, A, cv, ctx, W, H, S, OX, OY, S0, step, place, mins, sqm, budget, sel, top3, zones, paths, raf, tween, wave, pts, moved, drum, list, hand, drumT, nudge, lay;
+  var ov, A, cv, ctx, W, H, S, OX, OY, S0, step, place, mins, sqm, budget, sel, top3, zones, paths, raf, tween, wave, pts, moved, drum, list, hand, drumT, nudge, lay, extra, ask, msg, fresh, swipe;
   var NEUTRAL = [233, 220, 194], OFF = [221, 215, 204], BANDS = [[20, [47, 125, 91]], [30, [141, 187, 122]], [45, [236, 203, 118]], [1e9, [217, 138, 90]]];
   var q = function (s) { return ov.querySelector(s); };
   var css = function (c, k) { return "rgb(" + c.map(function (v, i) { return Math.round(k === undefined ? v : v * (1 - k) + [30, 22, 34][i] * k); }).join(",") + ")"; };
@@ -3701,7 +3706,7 @@ var PARTENZA = (function () {
   var PIN = '<svg viewBox="0 0 34 44" aria-hidden="true"><path d="M17 1C8 1 1.500 7.600 1.500 16 1.500 27.500 17 43 17 43s15.500-15.500 15.500-27C32.500 7.600 26 1 17 1z" fill="#2c2218" stroke="#fffaf1" stroke-width="2"/><circle cx="17" cy="16" r="5.500" fill="#fffaf1"/></svg>';
 
   function open(api) {
-    close(true); A = api; step = 0; place = mins = sel = top3 = null; sqm = 50; budget = 0; tween = wave = null; pts = {}; hand = false; lay = "";
+    close(true); A = api; step = 0; place = mins = sel = top3 = null; sqm = 50; budget = 0; tween = wave = null; pts = {}; hand = false; lay = ""; extra = { trips: {}, hearts: Object.assign({}, A.hearts), modes: {} }; ask = null; msg = ""; fresh = []; swipe = 0;
     ov = document.createElement("div"); ov.id = "mf"; ov.setAttribute("data-noi18n", "");
     ov.style.setProperty("--wa", A.col[0]); ov.style.setProperty("--wb", A.col[1]);
     ov.innerHTML = '<canvas aria-hidden="true"></canvas><div class="mf-pins"></div><div class="mf-top"><div class="mf-row"><button type="button" class="mf-back" data-mf="back" aria-label="' + A.esc(A.L("Indietro")) + '">' + BACK + '</button><span class="mf-brand"><b>Dimmi Dove</b> · ' + A.esc(A.city) + '</span></div><h2></h2><p></p></div><div class="mf-leg" hidden></div><div class="mf-tip" hidden></div><div class="mf-sheet"></div>';
@@ -3724,24 +3729,25 @@ var PARTENZA = (function () {
   function wall(polys) { var o = []; polys.forEach(function (g) { g.forEach(function (a, i) { var c = g[(i + 1) % g.length]; if (c[0] < a[0]) o.push([a, c]); }); }); return o; }
 
   // ---------- inquadratura
-  function free() { var t = q(".mf-top").offsetHeight, l = step === 1 ? 34 : 0; return [t + 14, H - q(".mf-sheet").offsetHeight - 14 - l]; }
+  function free() { var t = q(".mf-top").offsetHeight, l = step === 1 || (step === 2 && !ask && H >= 600) ? 34 : 0; return [t + 14, H - q(".mf-sheet").offsetHeight - 14 - l]; }
   function frame(ps, max) {
     var xs = ps.map(function (v) { return v[0]; }), ys = ps.map(function (v) { return v[1]; }), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys), f = free(), m = max ? [step ? 56 : 48, step ? 44 : 20] : [8, 4];
     var s = Math.min((W - 2 * m[0]) / (x1 - x0 || 1), Math.max(40, f[1] - f[0] - 2 * m[1]) / (y1 - y0 || 1), max || 1e9);
     return [s, W / 2 - (x0 + x1) / 2 * s, (f[0] + f[1]) / 2 - (y0 + y1) / 2 * s];
   }
   function home() {
-    if (step === 2 && top3) { var ps = [place.c]; top3.forEach(function (t) { zones.forEach(function (z) { if (z.id === t.id) z.polys.forEach(function (g) { ps = ps.concat(g); }); }); }); return frame(ps, S0 * 2.6); }
-    if (!step) return frame(A.spots.slice(0, 8).map(function (s) { return s.c; }), S0 * 2); // si parte da vicino: i nomi noti hanno più posto e si toccano meglio
+    if (step === 2 && top3 && !ask) { var ps = spotsOn().map(function (p) { return p.c; }).filter(function (c) { return zones.some(function (z) { return z.polys.some(function (g) { return inside(c, g); }); }); }); top3.forEach(function (t) { zones.forEach(function (z) { if (z.id === t.id) z.polys.forEach(function (g) { ps = ps.concat(g); }); }); }); return frame(ps, S0 * 2.2); }
+    if (!step || ask) return frame(A.spots.slice(0, 8).map(function (s) { return s.c; }), S0 * 2); // si parte da vicino: i nomi noti hanno più posto e si toccano meglio
     return frame([].concat.apply([], zones.map(function (z) { return [].concat.apply([], z.polys); })));
   }
   function go(v, ms) { if (A.calm()) ms = 0; if (!ms) { S = v[0]; OX = v[1]; OY = v[2]; tween = null; draw(); return; } tween = { a: [S, OX, OY], b: v, t0: performance.now(), ms: ms }; draw(); }
   function onSize() {
     if (!ov) return; var w = ov.clientWidth, h = ov.clientHeight, f, key; if (!w || !h) return;
-    var first = !W || !S || lay === "", d = Math.min(3, devicePixelRatio || 1); W = w; H = h; f = free(); key = [w, h, f[0], f[1], step].join();
+    var first = !W || !S || lay === "", d = Math.min(3, devicePixelRatio || 1); W = w; H = h; f = free(); key = [w, h, f[0], f[1], step, ask && ask.id, top3 && top3.map(function (t) { return t.id; }), Object.keys(extra.trips)].join();
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    q(".mf-leg").style.visibility = step === 2 && h < 600 ? "hidden" : "";
     if (key === lay) { draw(); return; } lay = key;
-    var st = step; step = 1; S0 = home()[0]; step = st; ov.style.setProperty("--sh", q(".mf-sheet").offsetHeight + "px"); go(home(), first ? 0 : 420);
+    var st = step, as = ask; step = 1; ask = null; S0 = home()[0]; step = st; ask = as; ov.style.setProperty("--sh", q(".mf-sheet").offsetHeight + "px"); go(home(), first ? 0 : 420);
   }
 
   // ---------- disegno
@@ -3752,9 +3758,11 @@ var PARTENZA = (function () {
     // i minuti si allargano a onda dal luogo scelto
     var far = 0; if (wave) { far = A.calm() ? 1e9 : Math.max(0, now - wave) / 1300 * 75; if (far > 150) wave = null; else more = true; }
     zones.forEach(function (z) {
-      var m = mins && mins[z.id], k = !mins || m == null ? 0 : wave ? Math.max(0, Math.min(1, (far - m) / 9)) : 1, o = step && dear(z) ? 1 : 0, dim = step === 2 && top3 && !top3.some(function (x) { return x.id === z.id; }) ? 1 : 0;
+      var m = mins && mins[z.id], k = !mins || m == null ? 0 : wave ? Math.max(0, Math.min(1, (far - m) / 9)) : 1, o = step && dear(z) ? 1 : 0, end = step === 2 && top3 && !ask, dim = end && !isTop(z) ? 1 : 0;
       z.k = k; ["off", "dim"].forEach(function (n) { var to = n === "off" ? o : dim, v = z[n] || 0; if (v !== to) { z[n] = A.calm() ? to : Math.abs(to - v) < 0.04 ? to : v + (to - v) * 0.22; more = true; } });
       z.fill = mix(mix(mix(NEUTRAL, m == null ? NEUTRAL : band(m), k), OFF, z.off || 0), [233, 225, 208], (z.dim || 0) * 0.72);
+      // con le tre zone il colore dice quanto una zona è adatta: a ogni cosa aggiunta scivola verso il colore nuovo
+      if (end) { var f = z.id in fitNow ? A.ramp(fitNow[z.id]) : OFF, c2 = mix(f, [240, 232, 214], isTop(z) ? 0 : 0.42); z.now = !z.now || A.calm() ? (z.now ? c2 : z.fill) : mix(z.now, c2, 0.11); if (z.now.some(function (v, i) { return Math.abs(v - c2[i]) > 1.5; })) more = true; else z.now = c2; z.fill = z.now; } else if (ask) z.fill = NEUTRAL; else z.now = null;
     });
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.fillStyle = "#cfe6e4"; ctx.fillRect(0, 0, W, H); ctx.lineJoin = ctx.lineCap = "round";
     var at = function (dy) { ctx.setTransform(d * S, 0, 0, d * S, d * OX, d * (OY + (dy || 0))); }, u = 1 / S;
@@ -3767,36 +3775,42 @@ var PARTENZA = (function () {
     });
     ctx.save(); at(); ctx.clip(paths.city); ctx.fillStyle = step ? "rgba(60,110,70,.16)" : "rgba(140,190,115,.45)"; ctx.fill(paths.park);
     ctx.fillStyle = ctx.strokeStyle = "#a9d3dc"; ctx.fill(paths.water); ctx.lineWidth = 2 * u; ctx.stroke(paths.canal); ctx.strokeStyle = "rgba(255,253,247,.75)"; ctx.lineWidth = 1.7 * u; ctx.stroke(paths.r0); if (S > S0 * 1.3) { ctx.lineWidth = 1.1 * u; ctx.stroke(paths.r1); } ctx.restore();
-    at(); zones.forEach(function (z) { var t = step === 2 && top3 && top3.some(function (x) { return x.id === z.id; }), s = z.id === sel; if (!t && !s) return; [["#fffaf1", 5], ["#13242e", 2.4]].forEach(function (l) { ctx.lineWidth = l[1] * u; ctx.strokeStyle = l[0]; ctx.stroke(z.path); }); });
+    at(); zones.forEach(function (z) { var t = step === 2 && !ask && isTop(z), s = z.id === sel; if (!t && !s) return; [["#fffaf1", 5], ["#13242e", 2.4]].forEach(function (l) { ctx.lineWidth = l[1] * u; ctx.strokeStyle = l[0]; ctx.stroke(z.path); }); });
     labels(); if (more) draw();
   }
+  var fitNow = {}, isTop = function (z) { return !!top3 && top3.some(function (x) { return x.id === z.id; }); };
+  var spotsOn = function () { return [place].concat(Object.keys(extra.trips).map(function (k) { return extra.trips[k]; }).filter(function (p) { return p.c; })); };
   var dear = function (z) { return budget && A.rent(z.id, sqm) > budget; };
 
   // ---------- nomi, segnaposto ed etichette: elementi veri della pagina, così si toccano bene
   function pins() {
     var h = "";
-    A.spots.forEach(function (s, i) { if (!place || s.name !== place.name) h += step ? '<span class="mf-nm" data-i="' + i + '">' + A.esc(s.name) + "</span>" : '<button type="button" class="mf-spot" data-spot="' + i + '" data-i="' + i + '"><i></i>' + A.esc(s.name) + "</button>"; });
-    if (step === 2) top3.forEach(function (t, i) { h += '<button type="button" class="mf-pill" data-z="' + t.id + '"><b>' + (i + 1) + "</b>" + A.esc(t.name.split(" - ")[0]) + "</button>"; });
-    if (place && step) h += '<span class="mf-pin">' + PIN + "<em>" + A.esc(place.name) + "</em></span>";
+    var mine = place ? spotsOn() : [], pick = !step || ask;
+    A.spots.forEach(function (s, i) { if (pick || !mine.some(function (p) { return p.name === s.name; })) h += pick ? '<button type="button" class="mf-spot" data-spot="' + i + '" data-i="' + i + '"><i></i>' + A.esc(s.name) + "</button>" : '<span class="mf-nm" data-i="' + i + '">' + A.esc(s.name) + "</span>"; });
+    if (step === 2 && !ask) top3.forEach(function (t, i) { h += '<button type="button" class="mf-pill' + (fresh.indexOf(t.id) >= 0 ? " new" : "") + '" data-z="' + t.id + '"><b>' + (i + 1) + "</b>" + A.esc(short(t.name)) + "</button>"; });
+    if (place && step && !ask) mine.forEach(function (p, i) { h += '<span class="mf-pin" data-pin="' + i + '">' + PIN + "<em>" + A.esc(i ? p.label : p.name) + "</em></span>"; });
     q(".mf-pins").innerHTML = h; [].forEach.call(q(".mf-pins").children, function (e) { e.w = e.offsetWidth; e.h = e.offsetHeight; });
   }
   function labels() {
     var box = [], f = free(), hit = function (b) { return box.some(function (o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; }); };
     var put = function (e, x, y) { e.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)"; e.style.visibility = "visible"; box.push([x - 3, y - 3, x + e.w + 3, y + e.h + 3]); };
-    var P = q(".mf-pins"), pin = P.querySelector(".mf-pin");
-    if (pin) { var px = X(place.c), py = Y(place.c); pin.style.transform = "translate(" + px + "px," + py + "px)"; pin.style.visibility = "visible"; box.push([px - 17, py - 44, px + 17, py + 2]); var em = pin.lastChild; em.w = em.w || em.offsetWidth; var right = px + em.w + 24 < W; em.style.left = right ? "19px" : -19 - em.w + "px"; box.push(right ? [px + 17, py - 40, px + 22 + em.w, py - 14] : [px - 22 - em.w, py - 40, px - 17, py - 14]); }
-    if (step === 2) top3.forEach(function (t) {
-      var e = P.querySelector('[data-z="' + t.id + '"]'), z = zones.filter(function (q) { return q.id === t.id; })[0], x = X(z.c), y = Y(z.c), c = [[-e.w / 2, -e.h - 14], [-e.w / 2, 14], [14, -e.h / 2], [-e.w - 14, -e.h / 2], [-e.w - 14, 14], [14, 14], [-e.w - 14, -e.h - 14], [14, -e.h - 14], [-e.w / 2, 40], [-e.w / 2, -e.h - 40], [-e.w - 50, -e.h / 2], [50, -e.h / 2], [-e.w / 2, 66], [-e.w / 2, -e.h / 2]].map(function (o) { return [Math.max(6, Math.min(W - e.w - 6, x + o[0])), y + o[1]]; });
+    var P = q(".mf-pins"), mine = place ? spotsOn() : [], pick = !step || ask;
+    [].forEach.call(P.querySelectorAll(".mf-pin"), function (pin) { var at = mine[+pin.dataset.pin]; if (!at) return; var px = X(at.c), py = Y(at.c); pin.style.transform = "translate(" + px + "px," + py + "px)"; pin.style.visibility = "visible"; box.push([px - 17, py - 44, px + 17, py + 2]); var em = pin.lastChild; em.w = em.w || em.offsetWidth; var right = px + em.w + 24 < W; em.style.left = right ? "19px" : -19 - em.w + "px"; box.push(right ? [px + 17, py - 40, px + 22 + em.w, py - 14] : [px - 22 - em.w, py - 40, px - 17, py - 14]); });
+    if (step === 2 && !ask) top3.forEach(function (t) {
+      var e = P.querySelector('[data-z="' + t.id + '"]'), z = zones.filter(function (q) { return q.id === t.id; })[0], x = X(z.c), y = Y(z.c), c = [[-e.w / 2, -e.h - 14], [-e.w / 2, 14], [14, -e.h / 2], [-e.w - 14, -e.h / 2]], a, l;
+      for (l = 40; l < 150; l += 14) for (a = 0; a < 12; a++) c.push([-e.w / 2 + Math.cos(a * Math.PI / 6) * l, -e.h / 2 + Math.sin(a * Math.PI / 6) * l]); // dove c'è posto, il più vicino possibile
+      c = c.map(function (o) { return [Math.max(6, Math.min(W - e.w - 6, x + o[0])), Math.max(f[0] - 8, Math.min(f[1] - e.h + 8, y + o[1]))]; });
       var k = c.filter(function (o) { return !hit([o[0], o[1], o[0] + e.w, o[1] + e.h]); })[0] || c[0]; put(e, k[0], k[1]);
     });
     [].forEach.call(P.querySelectorAll("[data-i]"), function (e) {
-      var s = A.spots[+e.dataset.i], cx = X(s.c), y0 = Y(s.c) - e.h / 2, at = step ? [[cx - e.w / 2, 0, 0]] : [].concat.apply([], [0, 9, -9, 15].map(function (d) { return [[cx - 13, 0, d], [cx - e.w + 13, 1, d]]; })), k = at.filter(function (o) { var y = y0 + o[2]; return !(o[0] < 2 || o[0] + e.w > W - 2 || y < f[0] - 8 || y + e.h > f[1] + 12 || hit([o[0], y, o[0] + e.w, y + e.h])); })[0];
+      var s = A.spots[+e.dataset.i], cx = X(s.c), y0 = Y(s.c) - e.h / 2, at = !pick ? [[cx - e.w / 2, 0, 0]] : [].concat.apply([], [0, 9, -9, 15].map(function (d) { return [[cx - 13, 0, d], [cx - e.w + 13, 1, d]]; })), k = at.filter(function (o) { var y = y0 + o[2]; return !(o[0] < 2 || o[0] + e.w > W - 2 || y < f[0] - 8 || y + e.h > f[1] + 12 || hit([o[0], y, o[0] + e.w, y + e.h])); })[0];
       if (!k) { e.style.visibility = "hidden"; return; }
       e.classList.toggle("fl", !!k[1]); put(e, k[0], y0 + k[2]);
     });
     var tip = q(".mf-tip"), z = sel != null && zones.filter(function (q) { return q.id === sel; })[0];
     tip.hidden = !z; if (z) { var tw = tip.offsetWidth, th = tip.offsetHeight, ty = Y(z.c) - th - 16; var tx = Math.max(8, Math.min(W - tw - 8, X(z.c) - tw / 2)), bad = place && X(place.c) + 90 > tx && X(place.c) - 20 < tx + tw && Y(place.c) > ty && Y(place.c) - 46 < ty + th; if (ty < f[0] || bad) ty = Y(z.c) + 16; tip.style.transform = "translate(" + tx + "px," + ty + "px)"; }
   }
+  var short = function (n) { return n.split(" - ")[0]; };
   function tip() {
     var z = zones.filter(function (q) { return q.id === sel; })[0]; if (!z) return;
     q(".mf-tip").innerHTML = "<b>" + A.esc(z.name) + "</b><span>" + (mins[z.id] != null ? A.L("{m} min", "{m} min", { m: mins[z.id] }) + " · " : "") + A.esc(A.L(dear(z) ? "{p} al mese, fuori budget" : "{p} al mese", dear(z) ? "{p} a month, over budget" : "{p} a month", { p: A.eur(Math.round(A.rent(z.id, sqm) / 10) * 10) })) + "</span>";
@@ -3806,19 +3820,46 @@ var PARTENZA = (function () {
   function render() {
     var T = [[A.L("Dove lavori o studi?", "Where do you work or study?"), A.L("Tocca il posto sulla mappa.", "Tap the place on the map.")],
       [A.L("Ecco quanto ci metti", "Here is how long it takes"), A.L("Tocca una zona per i minuti e il prezzo.", "Tap an area for minutes and price.")],
-      [A.L("Io cercherei casa qui", "I would look here"), A.L("Le tre zone più adatte, per ora.", "The three best areas, so far.")]][step];
+      !place ? [] : count2() ? [A.L("Cos’altro conta per te?", "What else matters to you?"), A.L("Ora conto: {x}.", "Now counting: {x}.", { x: [A.word(place)].concat(added()).join(", ") })]
+        : [A.L("E per il resto della tua vita?", "And the rest of your life?"), A.L("Queste zone vanno bene per: {x}.", "These areas work for: {x}.", { x: A.word(place) })]][step];
+    if (ask) T = [ask.ask, A.L("Tocca il posto sulla mappa.", "Tap the place on the map.")];
     q("h2").textContent = T[0]; q(".mf-top p").textContent = T[1]; ov.dataset.step = step; q(".mf-tip").hidden = true;
-    var leg = q(".mf-leg"); leg.hidden = step !== 1;
+    var leg = q(".mf-leg"); leg.hidden = !step || !!ask;
     if (step === 1) leg.innerHTML = [A.L("20 min", "20 min"), "30", "45", A.L("oltre", "more")].map(function (t, i) { return '<span><i style="background:' + css(BANDS[i][1]) + '"></i>' + t + "</span>"; }).join("") + '<span><i style="background:' + css(OFF) + '"></i>' + A.L("troppo care", "too expensive") + "</span>";
-    var s = q(".mf-sheet");
+    if (step === 2) leg.innerHTML = "<span>" + A.L("più adatta", "better fit") + '</span><u></u><span>' + A.L("meno", "less") + "</span>";
+    var s = q(".mf-sheet"); if (ask) { s.innerHTML = '<button type="button" class="mf-find" data-mf="find">' + LENS + "<span>" + A.L("Cerca un posto") + '</span></button><button type="button" class="mf-link" data-mf="back">' + A.L("Annulla", "Cancel") + "</button>"; pins(); return; }
     if (!step) s.innerHTML = '<button type="button" class="mf-find" data-mf="find">' + LENS + "<span>" + A.L("Cerca azienda, università o zona", "Search company, university or area") + '</span></button><button type="button" class="mf-link" data-mf="house">' + A.L("Lavoro da casa", "I work from home") + "</button>";
     else if (step === 1) {
       s.innerHTML = '<p class="mf-q">' + A.L("Quanto puoi spendere al mese?", "How much can you spend a month?") + '</p><div class="mf-drum"><div class="mf-dl" role="slider" tabindex="0" aria-label="' + A.esc(A.L("Budget al mese", "Monthly budget")) + '"></div></div><p class="mf-n" aria-live="polite"></p><div class="mf-cuts" role="radiogroup">' + A.cuts.map(function (c) { return '<button type="button" role="radio" data-m="' + c.m + '">' + A.esc(c.n) + "</button>"; }).join("") + '</div><button type="button" class="mf-go" data-mf="top">' + A.L("Mostrami le 3 zone migliori", "Show me the 3 best areas") + "</button>";
       drumInit();
     } else {
-      s.innerHTML = '<div class="mf-top3">' + top3.map(function (t, i) { return '<button type="button" data-z="' + t.id + '"><b>' + (i + 1) + "</b><span>" + A.esc(t.name.split(" - ")[0]) + "<small>" + t.min + " min, " + A.esc(t.via) + "</small></span><em>" + t.price + "<small>" + A.L("mezzi compresi", "with transport") + "</small></em></button>"; }).join("") + '</div><button type="button" class="mf-go" data-mf="map">' + A.L("Esplora la mappa", "Explore the map") + '</button><button type="button" class="mf-link" data-mf="more">' + A.L("Affina: mezzi, altri luoghi, cosa conta per te", "Refine: transport, other places, what matters") + "</button>";
+      s.innerHTML = '<div class="mf-top3">' + top3.map(function (t, i) { return '<button type="button" data-z="' + t.id + '"' + (fresh.indexOf(t.id) >= 0 ? ' class="new"' : "") + "><span><b>" + (i + 1) + "</b><em>" + A.esc(t.price) + "</em></span><strong>" + A.esc(short(t.name)) + "</strong>" + t.trips.slice(0, 1).concat(t.trips.slice(1).slice(-1)).map(function (q) { return "<small>" + q.min + " min " + A.esc(q.label) + "</small>"; }).join("") + "</button>"; }).join("") + '</div><p class="mf-n" role="status">' + (msg || A.L("Aggiungi una cosa e guarda la mappa cambiare.", "Add something and watch the map change.")) + '</p><div class="mf-cards">' + A.cards.map(function (c) { var n = on(c); return '<button type="button" data-card="' + c.id + '" aria-pressed="' + !!n + '"' + (n ? ' class="on"' : "") + "><i>" + c.art(n) + "</i><span>" + A.esc(c.tab) + "</span></button>"; }).join("") + '</div><button type="button" class="mf-go" data-mf="map">' + A.L("Vedi le mie zone", "See my areas") + "</button>";
+      var cs = q(".mf-cards"); cs.scrollLeft = swipe; cs.onscroll = function () { swipe = cs.scrollLeft; };
     }
     pins();
+  }
+
+  // ---------- il resto della vita: cartoline da toccare. Un luogo si aggiunge o si toglie, una preferenza prende un cuore alla volta (fino a tre)
+  var card = function (id) { return A.cards.filter(function (c) { return c.id === id; })[0]; };
+  var on = function (c) { return c.t === "place" || c.t === "sport" ? (extra.trips[c.id] ? 1 : 0) : c.t === "mode" ? (extra.modes[c.id] ? 1 : 0) : extra.hearts[c.id] || 0; };
+  var added = function () { return A.cards.filter(function (c) { return c.t === "heart" ? on(c) > (A.hearts[c.id] || 0) : on(c); }).map(function (c) { return c.word; }); };
+  var count2 = function () { return added().length; };
+  function recount(c, put) {
+    var was = top3 || [], r = A.commit(place, sqm, budget, extra); if (!r.top.length) { top3 = null; return false; } top3 = r.top; fitNow = r.fit; fresh = []; msg = ""; if (!c) return true;
+    var ids = was.map(function (t) { return t.id; }), nm = function (l) { return "<b>" + l.map(function (t) { return A.esc(short(t.name)); }).join(A.L(" e ", " and ")) + "</b>"; }, inn = top3.filter(function (t) { return ids.indexOf(t.id) < 0; }), out = was.filter(function (t) { return !top3.some(function (x) { return x.id === t.id; }); });
+    fresh = inn.map(function (t) { return t.id; });
+    if (inn.length === 3) msg = A.L("Cambia tutto: ecco tre zone nuove.", "Everything changes: three new areas."); else if (inn.length) msg = A.L(inn.length > 1 ? "Entrano {a}." : "Entra {a}, esce {b}.", inn.length > 1 ? "{a} come in." : "{a} in, {b} out.", { a: nm(inn), b: nm(out) });
+    else if (top3[0].id !== ids[0]) msg = A.L("{a} passa al primo posto.", "{a} moves to first place.", { a: nm([top3[0]]) });
+    else msg = put ? (c.t === "heart" && on(c) < 3 ? A.L("Le zone reggono. Prova un altro cuore.", "The areas hold. Try another heart.") : A.L("Le zone vanno bene anche per questo.", "The areas work for this too.")) : A.L("Tolto: le zone restano queste.", "Removed: the areas stay.");
+    return true;
+  }
+  function touch(c) {
+    sel = null; var put = true;
+    if (c.t === "heart") { var n = on(c) + 1, used = 0; Object.keys(extra.hearts).forEach(function (k) { used += extra.hearts[k]; }); if (n < 4 && used >= 6) { msg = A.L("Hai usato tutti e sei i cuori: toccane uno fino a svuotarlo.", "All six hearts are used: tap a card until it empties."); fresh = []; render(); return; } put = n < 4; extra.hearts[c.id] = put ? n : 0; }
+    else if (on(c)) { put = false; delete extra.trips[c.id]; delete extra.modes[c.id]; }
+    else if (c.t === "place") { ask = c; render(); onSize(); draw(); return; }
+    else if (c.t === "sport") extra.trips[c.id] = { v: c.v, label: c.tab }; else extra.modes[c.id] = true;
+    recount(c, put); render(); onSize(); draw();
   }
 
   // ---------- budget: il rullo, coricato per lasciare spazio alla mappa
@@ -3852,20 +3893,23 @@ var PARTENZA = (function () {
 
   // ---------- azioni
   function choose(p) {
-    place = p; mins = A.minutes(p); sel = null; step = 1; budget = 0; hand = false; wave = performance.now() + 250; A.step(1); render(); onSize(); draw();
+    if (ask) { var c = ask; ask = null; extra.trips[c.id] = Object.assign({}, p, { label: c.tab }); recount(c, true); render(); onSize(); draw(); return; }
+    place = p; mins = A.minutes(p); sel = null; step = 1; budget = 0; extra = { trips: {}, hearts: Object.assign({}, A.hearts), modes: {} }; hand = false; wave = performance.now() + 250; A.step(1); render(); onSize(); draw();
   }
   function back() {
     if (q(".mf-list")) { q(".mf-list").remove(); return; }
+    if (ask) { ask = null; render(); onSize(); draw(); return; }
     if (step === 2) { step = 1; top3 = null; sel = null; render(); onSize(); } else if (step === 1) { step = 0; cancelAnimationFrame(nudge); place = mins = sel = wave = null; budget = 0; render(); onSize(); } else A.back();
   }
   function onClick(e) {
     var b = e.target.closest("button"); if (!b) return; var d = b.dataset;
     if (d.spot) choose(A.spots[+d.spot]); else if (d.p) { choose(A.find(d.p)); var l = q(".mf-list"); if (l) l.remove(); }
     else if (d.m) { sqm = +d.m; cancelAnimationFrame(nudge); budget = A.mean(sqm); drumInit(); if (sel != null) tip(); draw(); }
+    else if (d.card) touch(card(d.card));
     else if (d.z) A.zone(+d.z);
     else if (d.mf === "back") back(); else if (d.mf === "find") search(); else if (d.mf === "house") choose(A.centre());
-    else if (d.mf === "top") { cancelAnimationFrame(nudge); top3 = A.commit(place, sqm, budget); if (!top3.length) { top3 = null; return; } sel = null; step = 2; A.step(2); render(); onSize(); draw(); }
-    else if (d.mf === "map") A.map(); else if (d.mf === "more") A.more();
+    else if (d.mf === "top") { cancelAnimationFrame(nudge); if (!recount()) return; sel = null; step = 2; A.step(2); render(); onSize(); draw(); }
+    else if (d.mf === "map") A.map();
   }
   function search() {
     var box = document.createElement("div"); box.className = "mf-list tpk";
@@ -3889,7 +3933,7 @@ var PARTENZA = (function () {
   }
   function tap(x, y) {
     var p = [(x - OX) / S, (y - OY) / S], z = zones.filter(function (q) { return q.polys.some(function (g) { return inside(p, g); }); })[0];
-    if (!step) { if (z || A.land.some(function (g) { return inside(p, g); })) choose(A.point(p, z ? z.name : "")); return; }
+    if (!step || ask) { if (z || A.land.some(function (g) { return inside(p, g); })) choose(A.point(p, z ? z.name : "")); return; }
     sel = z && z.id !== sel ? z.id : null; if (sel != null) tip(); draw();
   }
   return { open: open, close: close, back: back };
@@ -3898,7 +3942,7 @@ var PARTENZA = (function () {
 // Contatore anonimo dei passi (worker/index.js): manda solo il nome del passo, l'annuncio di arrivo (utm_ nell'indirizzo) e la versione dell'app.
 // Niente cookie, niente salvato sul telefono: ogni passo conta una volta per apertura, poi si dimentica tutto.
 var CONTA = (function () {
-  var done = {}, src = "diretto", V = +"86" || 0;
+  var done = {}, src = "diretto", V = +"87" || 0;
   // le schermate del percorso, in ordine: "p-casa" = arrivata fin lì (o oltre), "t-casa" = lì ha toccato lo schermo, "s-casa" = lì ha toccato Salta
   var PATH = ["inizio", "citta", "casa", "budget", "mezzi", "luoghi", "cuori", "fine"], cur = "inizio", off = false;
   try {
@@ -6662,6 +6706,14 @@ var CONTA = (function () {
     // un luogo = { name: testo breve, v: chiave di C.places o punto libero, c: posizione sul disegno }; gli aeroporti lontani non hanno un punto: si usa il centro
     const spot = (name, v) => { const pl = typeof v === "string" ? C.places[v] : v; return { name: name, v: v, c: at(pl.lat != null ? pl : centre) }; };
     const kind = (v) => (typeof v === "string" && C.places[v].kind === "uni" ? "uni" : "work");
+    // le cose da aggiungere dopo le prime tre zone: luoghi, preferenze (cuori) e mezzi, con gli stessi disegni del percorso
+    const H0 = {}; H_IDS.forEach((id) => { H0[id] = [...$(id).options].findIndex((o) => o.value === defaultsHTML[id]); });
+    const qs = quickSport(), gym = qs ? sportLabel(qs).split(" / ")[0] : "", tab = { friends: L("Amici", "Friends"), p_green: L("Verde", "Green"), p_night: L("Vita serale"), sport: gym }, heart = (id, name, word) => ({ id: id, t: "heart", name: name, word: word, art: (n) => HEART_ART.card(id, n) }), place = (id, name, word, ask) => ({ id: id, t: "place", name: name, word: word, ask: ask, art: () => CARD_ART.place(id) });
+    const CARDS = [place("friends", L("Amici e famiglia"), L("amici", "friends"), L("Dove vedi amici e famiglia?", "Where do you see friends and family?")), heart("p_green", L("Verde e parchi"), L("verde", "green")), heart("p_night", L("Vita serale"), L("vita serale", "nightlife")),
+      qs && { id: "sport", t: "sport", name: sportLabel(qs), word: gym.toLowerCase(), v: { sport: qs, name: SPORT_LABELS[qs] }, art: () => CARD_ART.place("sport") }, heart("p_quiet", L("Quiete"), L("quiete", "quiet")), heart("p_safe", L("Sicurezza"), L("più sicurezza", "more safety")),
+      place("other", L("Altro posto"), L("un altro posto", "another place"), L("Dove vai spesso?", "Where do you often go?")), { id: "m_bike", t: "mode", name: L("Bici", "Bike"), word: L("bici", "bike"), art: () => CARD_ART.mode("m_bike") }].filter(Boolean); CARDS.forEach((c) => { c.tab = tab[c.id] || c.name; });
+    const wordOf = (p) => (p.home ? L("centro", "centre") : kind(p.v) === "uni" ? L("università", "university") : L("lavoro", "work"));
+    const rgbOfRamp = (t) => rgbOf(ramp(t));
     PARTENZA.open({
       L: L, esc: esc, eur: (v) => M.fmtEur(v), calm: calmMotion, city: cname(), col: [sc[2], sc[3]], ext: [EXT.w, EXT.h], base: baseOf().at, land: (cut.land || []).map(flat),
       zones: C.nils.map((n) => ({ id: n.id, name: n.name, c: at(n), polys: ((cut.zones && cut.zones[n.id]) || [n.poly]).map(flat) })),
@@ -6677,15 +6729,17 @@ var CONTA = (function () {
       },
       step: () => {}, back: () => showCityPicker(() => {}, true),
       // le risposte diventano il profilo vero; il resto parte dai valori di sempre e si cambia da "Affina" o dal Profilo
-      commit: (p, m, b) => {
-        const k = p.home ? "other" : kind(p.v); homeBlank(); homeFill(); $("sqm").value = m; $("budget").value = b; $("vot").value = defaultsHTML.vot;
-        state.trips = [{ k: k, label: p.home ? L("Centro") : kindName(k), place: p.v, perMonth: p.home ? 4 : PER[k] }]; state.avoid = []; state.selected = null;
-        wizEnd(); renderTrips(); syncHome(); syncHearts(); update(); CONTA("iniziato"); CONTA("finito"); CONTA("c-" + cityKey); CONTA("f-" + cityKey); CONTA.at("fine"); try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
-        return state.result.top.map((x) => ({ id: x.nil.id, name: x.nil.name, min: x.trips[0].oneWayMin, via: modeShort(x.trips[0].mode).toLowerCase(), price: M.fmtEur(spend(x)) }));
+      commit: (p, m, b, x) => {
+        const k = p.home ? "other" : kind(p.v), used = CARDS.filter((c) => x.trips[c.id]); homeBlank(); homeFill(); $("sqm").value = m; $("budget").value = b; $("vot").value = defaultsHTML.vot;
+        state.trips = [{ k: k, label: p.home ? L("Centro") : kindName(k), place: p.v, perMonth: p.home ? 4 : PER[k] }].concat(used.map((c) => ({ k: c.id, label: c.name, place: x.trips[c.id].v, perMonth: PER[c.id] })));
+        H_IDS.forEach((id) => { $(id).selectedIndex = x.hearts[id] || 0; }); Object.keys(x.modes).forEach((id) => { $(id).checked = true; });
+        state.avoid = []; state.selected = null; wizEnd(); renderTrips(); syncHome(); syncHearts(); update(); CONTA("iniziato"); CONTA("finito"); CONTA("c-" + cityKey); CONTA("f-" + cityKey); CONTA.at("fine"); try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
+        const ok = state.result.eligible, fit = {}; ok.forEach((z, i) => { fit[z.nil.id] = ok.length > 1 ? i / (ok.length - 1) : 0; });
+        return { fit: fit, top: state.result.top.map((z) => ({ id: z.nil.id, name: z.nil.name, price: M.fmtEur(spend(z)), trips: z.trips.map((t, i) => ({ label: i ? used[i - 1].word : wordOf(p), min: t.oneWayMin })) })) };
       },
+      word: wordOf, cards: CARDS, hearts: H0, ramp: rgbOfRamp,
       map: () => { mapTold(true); show("v-map"); window.scrollTo(0, 0); PARTENZA.close(); },
-      zone: (id) => { mapTold(true); show("v-map"); openZone(id); PARTENZA.close(); },
-      more: () => { PARTENZA.close(); startWizard(false, 2); }
+      zone: (id) => { mapTold(true); show("v-map"); openZone(id); PARTENZA.close(); }
     });
   }
 

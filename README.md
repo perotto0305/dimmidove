@@ -195,7 +195,9 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 
 ## Partenza dalla mappa (gen 2027, in prova)
 - `src/partenza.js` (disegno e tocchi) e `mapFirst()` in `src/ui.js` (dati e calcoli). Vale per le città in `MAP_FIRST` (solo Milano) e solo per chi non ha niente di salvato; senza la città nell'elenco si parte da "Che casa cerchi?".
-- Tre schermate: "Dove lavori o studi?" (nomi noti da toccare, un punto qualunque della mappa o la ricerca), zone colorate con i minuti e budget che spegne quelle care (bilocale di partenza, si cambia lì), tre zone migliori. I calcoli sono quelli del modello: mezzi, peso del viaggio e sicurezza partono dai valori di sempre. "Affina" apre il percorso da "Come ti sposti".
+- Tre schermate: "Dove lavori o studi?" (nomi noti da toccare, un punto qualunque della mappa o la ricerca), zone colorate con i minuti e budget che spegne quelle care (bilocale di partenza, si cambia lì), tre zone migliori. I calcoli sono quelli del modello: mezzi, peso del viaggio e sicurezza partono dai valori di sempre. 
+- Le prime tre zone sono una risposta a metà: "E per il resto della tua vita?". Si aggiunge una cosa alla volta (`CARDS` in `mapFirst()`): amici, verde, vita serale, palestra, quiete, sicurezza, altro posto, bici. Un luogo si tocca sulla mappa e un altro tocco lo toglie; una preferenza prende un cuore per tocco (fino a tre, sei in tutto). Ogni volta `commit` riscrive il profilo e ricalcola: cambiano colori (posto in classifica), zone e una frase che dice chi entra e chi esce. Frequenze di partenza: `PER`.
+- Misurato il 1/1/2027 su 39 casi (13 luoghi di lavoro, 3 tagli, budget medio): la classifica delle tre cambia nel 62% dei casi con gli amici, 77% con la palestra, 38% con un cuore sul verde, 77% con tre.
 - "Lavoro da casa" = centro città, una volta a settimana.
 - Da fare prima di pubblicare: passi nuovi nel contatore (`PATH` in `src/conta.js`, `worker/index.js`, `worker/disegna.txt`; ora si contano solo "iniziato" e "finito") e traduzioni FR/ES in `tools/i18n_table.txt` (ora in inglese).
 

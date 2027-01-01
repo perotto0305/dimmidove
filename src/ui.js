@@ -2733,6 +2733,14 @@
     // un luogo = { name: testo breve, v: chiave di C.places o punto libero, c: posizione sul disegno }; gli aeroporti lontani non hanno un punto: si usa il centro
     const spot = (name, v) => { const pl = typeof v === "string" ? C.places[v] : v; return { name: name, v: v, c: at(pl.lat != null ? pl : centre) }; };
     const kind = (v) => (typeof v === "string" && C.places[v].kind === "uni" ? "uni" : "work");
+    // le cose da aggiungere dopo le prime tre zone: luoghi, preferenze (cuori) e mezzi, con gli stessi disegni del percorso
+    const H0 = {}; H_IDS.forEach((id) => { H0[id] = [...$(id).options].findIndex((o) => o.value === defaultsHTML[id]); });
+    const qs = quickSport(), gym = qs ? sportLabel(qs).split(" / ")[0] : "", tab = { friends: L("Amici", "Friends"), p_green: L("Verde", "Green"), p_night: L("Vita serale"), sport: gym }, heart = (id, name, word) => ({ id: id, t: "heart", name: name, word: word, art: (n) => HEART_ART.card(id, n) }), place = (id, name, word, ask) => ({ id: id, t: "place", name: name, word: word, ask: ask, art: () => CARD_ART.place(id) });
+    const CARDS = [place("friends", L("Amici e famiglia"), L("amici", "friends"), L("Dove vedi amici e famiglia?", "Where do you see friends and family?")), heart("p_green", L("Verde e parchi"), L("verde", "green")), heart("p_night", L("Vita serale"), L("vita serale", "nightlife")),
+      qs && { id: "sport", t: "sport", name: sportLabel(qs), word: gym.toLowerCase(), v: { sport: qs, name: SPORT_LABELS[qs] }, art: () => CARD_ART.place("sport") }, heart("p_quiet", L("Quiete"), L("quiete", "quiet")), heart("p_safe", L("Sicurezza"), L("più sicurezza", "more safety")),
+      place("other", L("Altro posto"), L("un altro posto", "another place"), L("Dove vai spesso?", "Where do you often go?")), { id: "m_bike", t: "mode", name: L("Bici", "Bike"), word: L("bici", "bike"), art: () => CARD_ART.mode("m_bike") }].filter(Boolean); CARDS.forEach((c) => { c.tab = tab[c.id] || c.name; });
+    const wordOf = (p) => (p.home ? L("centro", "centre") : kind(p.v) === "uni" ? L("università", "university") : L("lavoro", "work"));
+    const rgbOfRamp = (t) => rgbOf(ramp(t));
     PARTENZA.open({
       L: L, esc: esc, eur: (v) => M.fmtEur(v), calm: calmMotion, city: cname(), col: [sc[2], sc[3]], ext: [EXT.w, EXT.h], base: baseOf().at, land: (cut.land || []).map(flat),
       zones: C.nils.map((n) => ({ id: n.id, name: n.name, c: at(n), polys: ((cut.zones && cut.zones[n.id]) || [n.poly]).map(flat) })),
@@ -2748,15 +2756,17 @@
       },
       step: () => {}, back: () => showCityPicker(() => {}, true),
       // le risposte diventano il profilo vero; il resto parte dai valori di sempre e si cambia da "Affina" o dal Profilo
-      commit: (p, m, b) => {
-        const k = p.home ? "other" : kind(p.v); homeBlank(); homeFill(); $("sqm").value = m; $("budget").value = b; $("vot").value = defaultsHTML.vot;
-        state.trips = [{ k: k, label: p.home ? L("Centro") : kindName(k), place: p.v, perMonth: p.home ? 4 : PER[k] }]; state.avoid = []; state.selected = null;
-        wizEnd(); renderTrips(); syncHome(); syncHearts(); update(); CONTA("iniziato"); CONTA("finito"); CONTA("c-" + cityKey); CONTA("f-" + cityKey); CONTA.at("fine"); try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
-        return state.result.top.map((x) => ({ id: x.nil.id, name: x.nil.name, min: x.trips[0].oneWayMin, via: modeShort(x.trips[0].mode).toLowerCase(), price: M.fmtEur(spend(x)) }));
+      commit: (p, m, b, x) => {
+        const k = p.home ? "other" : kind(p.v), used = CARDS.filter((c) => x.trips[c.id]); homeBlank(); homeFill(); $("sqm").value = m; $("budget").value = b; $("vot").value = defaultsHTML.vot;
+        state.trips = [{ k: k, label: p.home ? L("Centro") : kindName(k), place: p.v, perMonth: p.home ? 4 : PER[k] }].concat(used.map((c) => ({ k: c.id, label: c.name, place: x.trips[c.id].v, perMonth: PER[c.id] })));
+        H_IDS.forEach((id) => { $(id).selectedIndex = x.hearts[id] || 0; }); Object.keys(x.modes).forEach((id) => { $(id).checked = true; });
+        state.avoid = []; state.selected = null; wizEnd(); renderTrips(); syncHome(); syncHearts(); update(); CONTA("iniziato"); CONTA("finito"); CONTA("c-" + cityKey); CONTA("f-" + cityKey); CONTA.at("fine"); try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
+        const ok = state.result.eligible, fit = {}; ok.forEach((z, i) => { fit[z.nil.id] = ok.length > 1 ? i / (ok.length - 1) : 0; });
+        return { fit: fit, top: state.result.top.map((z) => ({ id: z.nil.id, name: z.nil.name, price: M.fmtEur(spend(z)), trips: z.trips.map((t, i) => ({ label: i ? used[i - 1].word : wordOf(p), min: t.oneWayMin })) })) };
       },
+      word: wordOf, cards: CARDS, hearts: H0, ramp: rgbOfRamp,
       map: () => { mapTold(true); show("v-map"); window.scrollTo(0, 0); PARTENZA.close(); },
-      zone: (id) => { mapTold(true); show("v-map"); openZone(id); PARTENZA.close(); },
-      more: () => { PARTENZA.close(); startWizard(false, 2); }
+      zone: (id) => { mapTold(true); show("v-map"); openZone(id); PARTENZA.close(); }
     });
   }
 
