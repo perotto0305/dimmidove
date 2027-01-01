@@ -193,6 +193,12 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Quattro passi, due domande per schermata, tutto visibile senza scorrere: casa e budget (`wz0`), mezzi e peso del viaggio (`wz1`, stessa scheda del Profilo), luoghi, cuori. Chi è invitato in due parte dal secondo (`wizFirst()`).
 - Ripartenza: la schermata iniziale mostra "Inizia" se non c'è niente, altrimenti "Riprendi" (passo lasciato a metà o le proprie zone) e "Inizia da capo". Si cancella solo dopo aver scelto la città (`wipe()`), mai toccando il logo. `saved()` dice cosa c'è, `wizResume()` da quale passo; il passo sta nel salvataggio (`step`).
 
+## Partenza dalla mappa (gen 2027, in prova)
+- `src/partenza.js` (disegno e tocchi) e `mapFirst()` in `src/ui.js` (dati e calcoli). Vale per le città in `MAP_FIRST` (solo Milano) e solo per chi non ha niente di salvato; senza la città nell'elenco si parte da "Che casa cerchi?".
+- Tre schermate: "Dove lavori o studi?" (nomi noti da toccare, un punto qualunque della mappa o la ricerca), zone colorate con i minuti e budget che spegne quelle care (bilocale di partenza, si cambia lì), tre zone migliori. I calcoli sono quelli del modello: mezzi, peso del viaggio e sicurezza partono dai valori di sempre. "Affina" apre il percorso da "Come ti sposti".
+- "Lavoro da casa" = centro città, una volta a settimana.
+- Da fare prima di pubblicare: passi nuovi nel contatore (`PATH` in `src/conta.js`, `worker/index.js`, `worker/disegna.txt`; ora si contano solo "iniziato" e "finito") e traduzioni FR/ES in `tools/i18n_table.txt` (ora in inglese).
+
 ## Indirizzo del sito (dimmidove.app)
 - Hosting: Cloudflare (Worker `dimmidove`: file statici più il contatore, vedi `wrangler.jsonc`), cartella `docs`. Non aggiungere un file `CNAME` in `docs`: GitHub Pages rimanderebbe subito al dominio e i dati salvati sul vecchio indirizzo non si potrebbero più passare.
 - `src/trasloco.js`: sul vecchio indirizzo prende i dati salvati e apre dimmidove.app, che li importa solo se arrivano dal vecchio sito e se non ce ne sono già. Si pubblica in due passi: prima con `GO = false`, poi, quando dimmidove.app ha la versione nuova, con `GO = true`.
