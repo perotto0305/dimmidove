@@ -193,6 +193,15 @@ Da questo ambiente i portali open data (Comune di Milano, Agenzia Entrate/OMI, A
 - Quattro passi, due domande per schermata, tutto visibile senza scorrere: casa e budget (`wz0`), mezzi e peso del viaggio (`wz1`, stessa scheda del Profilo), luoghi, cuori. Chi è invitato in due parte dal secondo (`wizFirst()`).
 - Ripartenza: la schermata iniziale mostra "Inizia" se non c'è niente, altrimenti "Riprendi" (passo lasciato a metà o le proprie zone) e "Inizia da capo". Si cancella solo dopo aver scelto la città (`wipe()`), mai toccando il logo. `saved()` dice cosa c'è, `wizResume()` da quale passo; il passo sta nel salvataggio (`step`).
 
+## Partenza dalla mappa (gen 2027, in prova)
+- `src/partenza.js` (disegno e tocchi) e `mapFirst()` in `src/ui.js` (dati e calcoli). Vale per le città in `MAP_FIRST` (solo Milano) e solo per chi non ha niente di salvato; senza la città nell'elenco si parte da "Che casa cerchi?".
+- Tre schermate: "Dove lavori o studi?" (nomi noti da toccare, un punto qualunque della mappa o la ricerca), zone colorate con i minuti e budget che spegne quelle care (bilocale di partenza, si cambia lì), tre zone migliori. I calcoli sono quelli del modello: mezzi, peso del viaggio e sicurezza partono dai valori di sempre. 
+- Le prime tre zone sono una risposta a metà: "E per il resto della tua vita?". Si aggiunge una cosa alla volta (`CARDS` in `mapFirst()`): amici, verde, vita serale, palestra, quiete, sicurezza, altro posto, bici. Un luogo si tocca sulla mappa e un altro tocco lo toglie; una preferenza prende un cuore per tocco (fino a tre, sei in tutto). Ogni volta `commit` riscrive il profilo e ricalcola: cambiano colori (posto in classifica), zone e una frase che dice chi entra e chi esce. Frequenze di partenza: `PER`.
+- Misurato il 1/1/2027 su 39 casi (13 luoghi di lavoro, 3 tagli, budget medio): la classifica delle tre cambia nel 62% dei casi con gli amici, 77% con la palestra, 38% con un cuore sul verde, 77% con tre.
+- "Lavoro da casa" = centro città, una volta a settimana.
+- Contatore: finché mancano i passi della mappa, chi arriva alle tre zone fa scattare `CONTA.at("fine")`, che segna come viste anche casa, budget, mezzi, luoghi e cuori (mai viste), e /conteggi dà per entrato su "Che casa cerchi?" chi arriva con utm_campaign=milano: numeri falsi se si pubblicasse così.
+- Da fare prima di pubblicare: passi nuovi nel contatore (`PATH` in `src/conta.js`, `worker/index.js`, `worker/disegna.txt`; ora si contano solo "iniziato" e "finito") e traduzioni FR/ES in `tools/i18n_table.txt` (ora in inglese).
+
 ## Indirizzo del sito (dimmidove.app)
 - Hosting: Cloudflare (Worker `dimmidove`: file statici più il contatore, vedi `wrangler.jsonc`), cartella `docs`. Non aggiungere un file `CNAME` in `docs`: GitHub Pages rimanderebbe subito al dominio e i dati salvati sul vecchio indirizzo non si potrebbero più passare.
 - `src/trasloco.js`: sul vecchio indirizzo prende i dati salvati e apre dimmidove.app, che li importa solo se arrivano dal vecchio sito e se non ce ne sono già. Si pubblica in due passi: prima con `GO = false`, poi, quando dimmidove.app ha la versione nuova, con `GO = true`.

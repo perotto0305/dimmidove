@@ -2095,7 +2095,7 @@
   }
   function closeZone() { state.zdet = null; const ov = $("zdet"); if (ov) ov.remove(); }
   // tasto (o gesto) Indietro del telefono: chiude il pannello aperto o torna al passo prima, invece di uscire dall'app
-  const topLayer = () => $("tour") ? endTour : $("duo") ? closeDuo : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
+  const topLayer = () => $("mf") && !$("cpick") && !$("splash") ? PARTENZA.back : $("tour") ? endTour : $("duo") ? closeDuo : $("tedit") ? closeTrip : $("day") ? DayStory.close : $("psheet") ? closePsheet : state.zdet != null ? closeZone : state.picking >= 0 ? endPick : SUB_VIEWS.includes(state.view) ? () => { show("v-zones"); window.scrollTo(0, 0); }
     : document.body.classList.contains("wiz") && (wizStep > wizFirst() || !wizStep) && !$("splash") && !$("cpick") ? () => wizAct("back") : null;
   const backGuard = () => { try { if (topLayer() && !(history.state && history.state.dd)) history.pushState({ dd: 1 }, ""); } catch (e) { /* pagina incorporata */ } };
   document.addEventListener("click", () => setTimeout(backGuard), true);
@@ -2551,7 +2551,7 @@
   function wizGo() { const go = document.querySelector(".wn-go"); if (go && wizStep >= 0) go.textContent = wizStep === 4 ? L("Trova la mia zona") : wizStep === 1 ? L("Avanti con {p}", undefined, { p: M.fmtEur(drumV) }) : L("Avanti"); }
   let drawn = -1, adIn = false;
   // la schermata del percorso si conta quando si vede davvero, non mentre è pronta sotto le schermate iniziali
-  const wizSeenNow = () => setTimeout(() => { if (document.body.classList.contains("wiz") && !["splash", "cpick", "duo", "finder"].some((id) => $(id))) CONTA.at(["casa", "budget", "mezzi", "luoghi", "cuori"][wizStep]); });
+  const wizSeenNow = () => setTimeout(() => { if (document.body.classList.contains("wiz") && !["splash", "cpick", "duo", "finder", "mf"].some((id) => $(id))) CONTA.at(["casa", "budget", "mezzi", "luoghi", "cuori"][wizStep]); });
   function wizRender() {
     if (!document.body.classList.contains("wiz")) return;
     wizSeenNow();
@@ -2721,6 +2721,53 @@
   function startWizard(clean, step) {
     wizStep = step || wizFirst(); if (clean) { homeBlank(); update(); } wizPick = false; document.body.classList.add("wiz"); show("v-profile"); wizRender(); ddTranslateDom();
     window.scrollTo(0, 0);
+    if (MAP_FIRST[cityKey] && !step && !wizStep && !saved() && !pair()) mapFirst(); else PARTENZA.close(true);
+  }
+  // ---------- partenza dalla mappa (src/partenza.js): nelle città elencate chi inizia da zero vede subito la mappa, con una sola domanda.
+  // Per ogni città pochi nomi noti, che servono a orientarsi e si toccano: [nome, luogo in C.places] oppure [nome, lat, lon]. Senza la città nell'elenco si parte da "Che casa cerchi?"
+  const MAP_FIRST = { milano: [["Duomo", "Duomo"], ["Centrale", "Stazione Centrale"], ["Navigli", 45.4517, 9.1750], ["CityLife", "CityLife"], ["San Siro", 45.4781, 9.1240], ["Bicocca", "Bicocca Università"], ["Città Studi", "Politecnico Leonardo"], ["Rogoredo", "Rogoredo FS (AV)"], ["Bocconi", "Bocconi"], ["Porta Nuova", "Porta Nuova / Gae Aulenti"], ["Bovisa", "Politecnico Bovisa"], ["Linate", "Aeroporto Linate"], ["Lambrate", 45.4849, 9.2370]] };
+  function mapFirst() {
+    const sc = SCENES.find((s) => s[0] === cityKey), cut = (typeof MAP3D !== "undefined" && MAP3D[cityKey]) || {}, flat = (p) => p.map((v) => iso(toKm(v[0], v[1]))), at = (pl) => iso(toKm(pl.lat, pl.lon));
+    const P = Object.assign({}, DEFAULTS, readParams()), by = new Map(C.nils.map((n) => [n.id, n])), modes = {}; MODES.forEach((id) => { modes[id.slice(2)] = defaultsHTML[id] || (id === "m_bike" && !!C.bikeDefault); });
+    const centre = C.places[C.defaultPlace], custom = (name, lat, lon) => ({ name: name, lat: lat, lon: lon, egressMin: 5 });
+    // un luogo = { name: testo breve, v: chiave di C.places o punto libero, c: posizione sul disegno }; gli aeroporti lontani non hanno un punto: si usa il centro
+    const spot = (name, v) => { const pl = typeof v === "string" ? C.places[v] : v; return { name: name, v: v, c: at(pl.lat != null ? pl : centre) }; };
+    const kind = (v) => (typeof v === "string" && C.places[v].kind === "uni" ? "uni" : "work");
+    // le cose da aggiungere dopo le prime tre zone: luoghi, preferenze (cuori) e mezzi, con gli stessi disegni del percorso
+    const H0 = {}; H_IDS.forEach((id) => { H0[id] = [...$(id).options].findIndex((o) => o.value === defaultsHTML[id]); });
+    const qs = quickSport(), gym = qs ? sportLabel(qs).split(" / ")[0] : "", tab = { friends: L("Amici", "Friends"), p_green: L("Verde", "Green"), p_night: L("Vita serale"), sport: gym }, heart = (id, name, word) => ({ id: id, t: "heart", name: name, word: word, art: (n) => HEART_ART.card(id, n) }), place = (id, name, word, ask) => ({ id: id, t: "place", name: name, word: word, ask: ask, art: () => CARD_ART.place(id) });
+    const CARDS = [place("friends", L("Amici e famiglia"), L("amici", "friends"), L("Dove vedi amici e famiglia?", "Where do you see friends and family?")), heart("p_green", L("Verde e parchi"), L("verde", "green")), heart("p_night", L("Vita serale"), L("vita serale", "nightlife")),
+      qs && { id: "sport", t: "sport", name: sportLabel(qs), word: gym.toLowerCase(), v: { sport: qs, name: SPORT_LABELS[qs] }, art: () => CARD_ART.place("sport") }, heart("p_quiet", L("Quiete"), L("quiete", "quiet")), heart("p_safe", L("Sicurezza"), L("più sicurezza", "more safety")),
+      place("other", L("Altro posto"), L("un altro posto", "another place"), L("Dove vai spesso?", "Where do you often go?")), { id: "m_bike", t: "mode", name: L("Bici", "Bike"), word: L("bici", "bike"), art: () => CARD_ART.mode("m_bike") }].filter(Boolean); CARDS.forEach((c) => { c.tab = tab[c.id] || c.name; });
+    const wordOf = (p) => (p.home ? L("centro", "centre") : kind(p.v) === "uni" ? L("università", "university") : L("lavoro", "work"));
+    const rgbOfRamp = (t) => rgbOf(ramp(t));
+    PARTENZA.open({
+      L: L, esc: esc, eur: (v) => M.fmtEur(v), calm: calmMotion, city: cname(), col: [sc[2], sc[3]], ext: [EXT.w, EXT.h], base: baseOf().at, land: (cut.land || []).map(flat),
+      zones: C.nils.map((n) => ({ id: n.id, name: n.name, c: at(n), polys: ((cut.zones && cut.zones[n.id]) || [n.poly]).map(flat) })),
+      spots: MAP_FIRST[cityKey].map((s) => spot(s[0], s.length > 2 ? custom(s[0], s[1], s[2]) : s[1])),
+      cuts: CUTS.map((c) => ({ m: c.m, n: c.m === 100 ? L("4 locali", "4 rooms") : L(c.n) })), rent: (id, m) => (by.get(id).rentSqm + (P.condoPerSqm || 0)) * m,
+      mean: (m) => { const h = rents(m); return Math.round(h.reduce((a, b) => a + b, 0) / h.length / DRUM.step) * DRUM.step; },
+      minutes: (p) => { const o = {}; M.rank({ sqm: 50, budget: 0, valueOfTimeHour: 15, topN: 3, modes: modes, trips: [{ label: "", place: p.v, perMonth: 20 }], prefs: {}, avoid: [], carParkingPerTrip: 0 }, C.nils, P, C.places, C.sports).all.forEach((x) => { o[x.nil.id] = x.trips[0].oneWayMin; }); return o; },
+      point: (k, zone) => { const q = unIso(k), g = fromKm(q[0], q[1]), n = zone ? zone.split(" - ")[0] : L("Punto scelto", "Chosen spot"); return spot(n, custom(n, g.lat, g.lon)); },
+      find: (v) => spot(placeLabel(v).split(/ [(/]/)[0], v), centre: () => Object.assign(spot(L("Centro"), C.defaultPlace), { home: true }),
+      search: (txt) => {
+        const norm = (v) => noAcc(v).replace(/['’.]/g, ""), q = norm(txt.trim()), of = (k) => placeNames.filter((n) => (C.places[n].kind || (isAir(n) ? "air" : "zone")) === k && !C.places[n].old && (q || !C.places[n].more)).map((n) => ({ v: n, t: placeLabel(n), s: C.places[n].addr || "" }));
+        return [[L("Aziende"), of("job")], [L("Atenei"), of("uni")], [L("Ospedali"), of("hosp")], [L("Zone e stazioni"), of("zone")], [L("Comuni fuori {c}", "Towns outside {c}", { c: cname() }), comuneNames.map((n) => ({ v: n, t: n, s: "" }))], [L("Aeroporti", "Airports"), of("air")]].map((g) => [g[0], g[1].filter((o) => !q || norm(o.t + " " + o.s).includes(q))]).filter((g) => g[1].length);
+      },
+      step: () => {}, back: () => showCityPicker(() => {}, true),
+      // le risposte diventano il profilo vero; il resto parte dai valori di sempre e si cambia da "Affina" o dal Profilo
+      commit: (p, m, b, x) => {
+        const k = p.home ? "other" : kind(p.v), used = CARDS.filter((c) => x.trips[c.id]); homeBlank(); homeFill(); $("sqm").value = m; $("budget").value = b; $("vot").value = defaultsHTML.vot;
+        state.trips = [{ k: k, label: p.home ? L("Centro") : kindName(k), place: p.v, perMonth: p.home ? 4 : PER[k] }].concat(used.map((c) => ({ k: c.id, label: c.name, place: x.trips[c.id].v, perMonth: PER[c.id] })));
+        H_IDS.forEach((id) => { $(id).selectedIndex = x.hearts[id] || 0; }); Object.keys(x.modes).forEach((id) => { $(id).checked = true; });
+        state.avoid = []; state.selected = null; wizEnd(); renderTrips(); syncHome(); syncHearts(); update(); CONTA("iniziato"); CONTA("finito"); CONTA("c-" + cityKey); CONTA("f-" + cityKey); CONTA.at("fine"); try { sessionStorage.setItem("dimmidove-splash", "1"); } catch (e) { /* niente storage */ }
+        const ok = state.result.eligible, fit = {}; ok.forEach((z, i) => { fit[z.nil.id] = ok.length > 1 ? i / (ok.length - 1) : 0; });
+        return { fit: fit, top: state.result.top.map((z) => ({ id: z.nil.id, name: z.nil.name, price: M.fmtEur(spend(z)), trips: z.trips.map((t, i) => ({ label: i ? used[i - 1].word : wordOf(p), min: t.oneWayMin })) })) };
+      },
+      word: wordOf, cards: CARDS, hearts: H0, ramp: rgbOfRamp,
+      map: () => { mapTold(true); show("v-map"); window.scrollTo(0, 0); PARTENZA.close(); },
+      zone: (id) => { mapTold(true); show("v-map"); openZone(id); PARTENZA.close(); }
+    });
   }
 
   // ---------- schermata iniziale: titolo + monumenti stilizzati delle città
